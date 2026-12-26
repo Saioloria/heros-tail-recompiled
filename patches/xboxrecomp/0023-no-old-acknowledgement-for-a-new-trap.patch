@@ -1,0 +1,40 @@
+Do not take an old acknowledgement for a new trap
+
+xbox_Nv2aPgraphWaitAck went on when g_pgraph_acked was set. On POSIX (patch 0008) the
+thread that runs the title's handler sets it after its write to PGRAPH, outside the
+page's lock. When the host switches away from it in between, the GPU thread sees by its
+polling that the trap is over, goes on and raises the next one, and only then the event
+of the first arrives: the wait for the second ends at once, before the title has seen it.
+
+The pushbuffer then overwrites what the trap left in the registers. D3D's InsertCallback
+passes its function in 0x401A88: the handler found 0 there and called it. Seen now and
+then with several games at once. With the event held back by 0.3 ms every 50th time, two
+of three runs called 0 and two of three did not get past their menu; with this patch all
+three ran.
+
+The event now only ends the 2 ms sleep early; whether the trap is over is read.
+
+--- a/src/kernel/xbox_memory_layout.c
++++ b/src/kernel/xbox_memory_layout.c
+@@ -1752,8 +1752,9 @@
+         uint64_t start = xbox_HostNowNs(), raised = 0, now;
+ 
+         for (;;) {
+-            if (pgraph_trap_over()
+-                    || WaitForSingleObject(g_pgraph_acked, 0) == WAIT_OBJECT_0)
++            /* Not the event: the title's thread sets it a moment after its
++             * write, and by then this can be the wait for the next trap. */
++            if (pgraph_trap_over())
+                 return 1;
+             if (*flush & (LONG)NV2A_ACK[0].busy_mask)
+                 InterlockedAnd(flush, ~(LONG)NV2A_ACK[0].busy_mask);
+@@ -1779,7 +1780,8 @@
+          * between commands; a title kicking off meanwhile waits on it. */
+         nv2a_ack_busy_bits(0);
+         xbox_Nv2aRaiseGpuIrq();
+-        if (WaitForSingleObject(g_pgraph_acked, 2) == WAIT_OBJECT_0)
++        if (WaitForSingleObject(g_pgraph_acked, 2) == WAIT_OBJECT_0
++                && pgraph_trap_over())
+             return 1;
+     }
+     EnterCriticalSection(&g_pgraph_cs);
