@@ -92,8 +92,7 @@ bool sounds_there(void)
     return device != 0;
 }
 
-/* Bent, so that half of the way sounds about half as loud. At its loudest the crystals burst just below what the device
- * can take. */
+/* Bent, so that half of the way sounds about half as loud. */
 static float loudness(void)
 {
     return powf(setting(SETTING_LAUNCHER_VOLUME) / 100.0f, 1.5f);

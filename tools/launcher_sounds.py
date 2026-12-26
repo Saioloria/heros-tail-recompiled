@@ -302,8 +302,8 @@ def withered():
 # The sound, how loud its loudest moment is, and whether it goes on for ever.
 SOUNDS = {"move": (move, .10, False), "select": (select, .20, False), "back": (back, .18, False), "change": (change, .16, False),
           "switch_on": (switch_on, .18, False), "switch_off": (switch_off, .17, False), "page": (page, .24, False), "error": (error, .42, False),
-          "stone": (stone, .34, False), "ready": (ready, .36, False), "chirp": (chirp, .26, False), "crack": (crack, .30, False),
-          "burst": (burst, .80, False), "dive": (dive, .62, False), "awake": (awake, None, True), "withered": (withered, None, True)}
+          "stone": (stone, .34, False), "ready": (ready, .24, False), "chirp": (chirp, .26, False), "crack": (crack, .30, False),
+          "burst": (burst, .42, False), "dive": (dive, .62, False), "awake": (awake, None, True), "withered": (withered, None, True)}
 
 STEPS = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253,
          279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026,
