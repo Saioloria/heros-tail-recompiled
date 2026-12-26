@@ -72,6 +72,7 @@ static struct {
 static struct {
     float x, y, down_x, down_y, up_x, up_y, wheel;
     bool held, released, taken, back;
+    bool pulling;               /* something else than an entry follows the pointer */
     SDL_Keycode keys[16];
     int key_count;
     char wanted[256];           /* the label a test script looks for */
@@ -866,11 +867,22 @@ void ui_point(float x, float y)
     entries.moved = true;
 }
 
-void ui_click(float x, float y)
+void ui_hold(float x, float y)
 {
     ui_point(x, y);
-    input.down_x = input.up_x = x;
-    input.down_y = input.up_y = y;
+    if (!input.held) {
+        input.down_x = x;
+        input.down_y = y;
+    }
+    input.held = true;
+}
+
+void ui_click(float x, float y)
+{
+    ui_hold(x, y);
+    input.up_x = x;
+    input.up_y = y;
+    input.held = false;
     input.released = true;
 }
 
@@ -1493,6 +1505,23 @@ bool ui_pointed(float x, float y, float w, float h, bool *clicked)
     return over;
 }
 
+bool ui_pulled(float x, float y, float w, float h, float *at)
+{
+    const float px = input.held ? input.x : input.up_x, py = input.held ? input.y : input.up_y;
+    const bool mine = !entries.disabled && (input.held || (input.released && !input.taken)) && inside(input.down_x, input.down_y, x, y, w, h);
+    float along, unused;
+
+    input.pulling = mine && input.held;
+    entries.pointed |= mine || (!entries.disabled && inside(input.x, input.y, x, y, w, h));
+    /* Both are negative while the pointer is outside the window. */
+    if (!mine || (px < 0 && py < 0))
+        return false;
+    input.taken |= input.released;
+    through(surface->back, px, py, &along, &unused);
+    *at = SDL_clamp((along - x) / w, 0.0f, 1.0f);
+    return true;
+}
+
 /* `over` is where the pointer is, `from` and `to` where the button went down and up. */
 static UiTouch entry(Place place, bool over, bool from, bool to, const char *label)
 {
@@ -1503,7 +1532,7 @@ static UiTouch entry(Place place, bool over, bool from, bool to, const char *lab
         return touch;
     id = entries.count++;
     entries.places[id] = place;
-    if (over && entries.moved) {
+    if (over && entries.moved && !input.pulling) {
         entries.focus = id;
         entries.keyed = false;
     }

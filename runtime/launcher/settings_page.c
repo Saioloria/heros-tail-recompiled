@@ -260,19 +260,23 @@ static void draw_system(void)
 /* The game's sound, and what only the launcher sounds like. */
 static void draw_sound(void)
 {
-    static const int values[] = { 0, 25, 50, 75, 100 };
-    const Language language = setting_language();
-    const char *const names[] = { menu_text(T_OFF, language), menu_text(T_PERCENT_25, language), menu_text(T_PERCENT_50, language),
-                                  menu_text(T_PERCENT_75, language), menu_text(T_PERCENT_100, language) };
-    const int count = page_rows(PAGE_SOUND);
+    enum { STEPS = 100 / VOLUME_STEP + 1 };
+    const int count = page_rows(PAGE_SOUND), volume = setting(SETTING_LAUNCHER_VOLUME);
+    char text[16];
+    BoxChange change;
 
     box_list_open(count + 1, 0);
     for (int row = 0; row < count; row++)
         if (row_kind(PAGE_SOUND, row) == ROW_CHOICE)
             draw_choice(box_list_line(row), PAGE_SOUND, row);
-    draw_own(box_list_line(count - 1), L_SOUNDS, L_ABOUT_SOUNDS, SETTING_LAUNCHER_SOUND, values, names, SDL_arraysize(values));
+    SDL_snprintf(text, sizeof text, "%d%%", volume);
+    change = box_value(box_list_line(count - 1), tr(L_SOUNDS), volume ? text : text_of(T_OFF), volume / VOLUME_STEP, STEPS, false);
+    if (change.step)
+        setting_change(SETTING_LAUNCHER_VOLUME, SDL_clamp((volume / VOLUME_STEP + change.step) * VOLUME_STEP, 0, 100));
+    if (change.hot)
+        box_about(tr(L_ABOUT_SOUNDS));
     if (draw_defaults(box_list_line(count), PAGE_SOUND))
-        setting_change(SETTING_LAUNCHER_SOUND, setting_default(SETTING_LAUNCHER_SOUND));
+        setting_change(SETTING_LAUNCHER_VOLUME, setting_default(SETTING_LAUNCHER_VOLUME));
     box_list_close();
 }
 

@@ -21,6 +21,7 @@ Nothing moves by itself then, so that two pictures of the same page are the same
 | `wait 300` | waits for so many milliseconds |
 | `choose DISCS` | chooses an entry, by the name of its text in `texts.h` or by what it says |
 | `point 960 540`, `click 960 540` | the pointer, in design pixels |
+| `hold 1640 59` | the button goes down there, or stays down as the pointer moves there; `click` lets it go |
 | `key Down` | a key, by SDL's name |
 | `pad a` | a button of a controller that only SDL knows, by SDL's name; `pad none` only connects it |
 | `answer FILE` | what the file dialog answers from now on, without opening |

@@ -32,7 +32,8 @@ The mouse pointer is the hatchling's paw. Its gem sparkles over whatever can be 
 
 Menus, stones, crystals and the gate sound, and the valley has its wind: a dark one while it is withered, a light one with
 birds while it is awake. The valley is silent while another window is in use, and everything while the game runs.
-`launcher-sound` is the volume. `tools/launcher_sounds.py` computes all of them from noise and decaying tones; nothing is
+The slider at the top right of every page is their volume (`launcher-volume`); the horn beside it turns them off and on.
+It is for the pointer, keys and controllers have the same in the settings under Sound. `tools/launcher_sounds.py` computes all of them from noise and decaying tones; nothing is
 recorded or taken from the game. They lie in `assets/launcher/sounds/` as WAV files with IMA ADPCM, a quarter of the usual
 size.
 

@@ -1,5 +1,7 @@
 #include "sounds.h"
 
+#include <math.h>
+
 #include <SDL3/SDL.h>
 
 #include "../log.h"
@@ -85,10 +87,16 @@ void sounds_close(void)
     device = 0;
 }
 
-/* At its loudest the crystals burst just below what the device can take. */
+bool sounds_there(void)
+{
+    return device != 0;
+}
+
+/* Bent, so that half of the way sounds about half as loud. At its loudest the crystals burst just below what the device
+ * can take. */
 static float loudness(void)
 {
-    return setting(SETTING_LAUNCHER_SOUND) / 100.0f;
+    return powf(setting(SETTING_LAUNCHER_VOLUME) / 100.0f, 1.5f);
 }
 
 void sound_play(LauncherSound sound)
@@ -97,7 +105,7 @@ void sound_play(LauncherSound sound)
     const Recording *of = &recordings[sound];
     SDL_AudioStream *voice = voices[next_voice];
 
-    if (!device || !voice || !setting(SETTING_LAUNCHER_SOUND))
+    if (!device || !voice || !setting(SETTING_LAUNCHER_VOLUME))
         return;
     /* A pointer that crosses a list would rattle. */
     if (sound == SOUND_MOVE && SDL_GetTicks() - moved < 45)

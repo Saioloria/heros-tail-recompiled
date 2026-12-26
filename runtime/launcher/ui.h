@@ -64,6 +64,8 @@ bool ui_caught(int *code);
 /* For test scripts: the pointer or a click at a place, the entry with this label, the next frame saved as a BMP file. */
 void ui_point(float x, float y);
 void ui_click(float x, float y);
+/* The button goes down there, or is still held as the pointer moves there. A click lets it go. */
+void ui_hold(float x, float y);
 void ui_choose(const char *label);
 bool ui_choosing(void);
 void ui_shot(const char *path);
@@ -121,6 +123,9 @@ UiTouch ui_touch(float x, float y, float w, float h, const char *label, bool sid
 UiTouch ui_thing(SceneThing thing, const char *label);
 /* An area for the pointer only, which keys do not get to: whether it is there, and whether it was clicked. */
 bool ui_pointed(float x, float y, float w, float h, bool *clicked);
+/* The same for one that is pulled: true while the button that went down in it is held and as it is let go, wherever the
+ * pointer went since. `at` is how far from its left to its right side, 0 to 1. */
+bool ui_pulled(float x, float y, float w, float h, float *at);
 /* The pointer reaches nothing above `top` and below `bottom` from now on, until both are the same. `moves` when what is
  * between them goes by under it. */
 void ui_band(float top, float bottom, bool moves);

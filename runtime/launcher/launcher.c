@@ -505,6 +505,44 @@ static void draw_fault(void)
     box_alone_close();
 }
 
+/* How loud the launcher is, at the top right of every page. For the pointer alone: keys would come across it on their way
+ * through each page, and have a line in the settings. */
+static void draw_volume(void)
+{
+    enum { X = 1552, Y = 26, W = 342, H = 66, MIDDLE = Y + H / 2, TRACK = X + 84, TRACK_W = 136 };
+    static int before;          /* what comes back after silence */
+    const int volume = setting(SETTING_LAUNCHER_VOLUME);
+    int wanted = volume;
+    float at, x;
+    bool over, silence;
+    char text[16];
+
+    if (!sounds_there())
+        return;
+    if (volume)
+        before = volume;
+    ui_box(X, Y, W, H, EDGE_VIOLET, 47);
+    over = ui_pointed(X + 12, Y, 58, H, &silence);
+    if (silence)
+        wanted = volume ? 0 : before ? before : setting_default(SETTING_LAUNCHER_VOLUME);
+    if (ui_pulled(TRACK - 10, Y, TRACK_W + 20, H, &at))
+        wanted = VOLUME_STEP * (int)lroundf(SDL_clamp((at * (TRACK_W + 20) - 10) / TRACK_W, 0.0f, 1.0f) * 100 / VOLUME_STEP);
+    if (wanted != volume) {
+        setting_change(SETTING_LAUNCHER_VOLUME, wanted);
+        ui_says(SOUND_CHANGE);
+    }
+    x = TRACK + TRACK_W * wanted / 100.0f;
+    ui_part_as(KIT_ICON_SOUND, X + 42, MIDDLE, over ? 0.98f : 0.9f, 0, (SDL_FColor){ 1, 1, 1, wanted ? 1 : 0.45f });
+    if (!wanted)
+        ui_line(X + 24, MIDDLE + 17, X + 60, MIDDLE - 17, 5, INK_RED);
+    ui_line(TRACK, MIDDLE, TRACK + TRACK_W, MIDDLE, 6, INK_FADED);
+    if (wanted)
+        ui_line(TRACK, MIDDLE, x, MIDDLE, 6, INK_GOLD);
+    ui_part(KIT_DOT_ON, x, MIDDLE, 1.15f);
+    SDL_snprintf(text, sizeof text, "%d%%", wanted);
+    ui_text(FONT_SMALL, X + W - 24, MIDDLE, ALIGN_RIGHT, INK_WHITE, text);
+}
+
 static void draw(void)
 {
     char image[2048];
@@ -546,6 +584,7 @@ static void draw(void)
     ui_disabled(false);
     if (failed)
         draw_fault();
+    draw_volume();
     if (screen != SCREEN_MAIN && ui_take_back())
         screen_open(SCREEN_MAIN);
 }
@@ -648,6 +687,8 @@ static bool run_script(void)
         ui_point(x, y);
     else if (!SDL_strcmp(word, "click") && sscanf(rest, "%f %f", &x, &y) == 2)
         ui_click(x, y);
+    else if (!SDL_strcmp(word, "hold") && sscanf(rest, "%f %f", &x, &y) == 2)
+        ui_hold(x, y);
     else if (!SDL_strcmp(word, "key"))
         press_key(rest);
     else if (!SDL_strcmp(word, "pad"))
