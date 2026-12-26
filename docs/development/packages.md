@@ -6,7 +6,7 @@ The program is the same with and without a disc, and nothing of the game goes in
 | System | Packages |
 |---|---|
 | Windows x86_64 | installer from Inno Setup (`packaging/windows/installer.iss`) and a zip |
-| Linux x86_64 | tar.gz, built on Ubuntu 22.04 for an old glibc, and an AppImage as soon as there is an icon |
+| Linux x86_64 | an AppImage and a tar.gz, built on Ubuntu 22.04 for an old glibc |
 | macOS arm64 | the app in a DMG and in a zip, for macOS 11 or newer, signed only ad hoc. `dmgbuild` makes the DMG |
 
 Beside them lies the source of the build in one file, `-source.tar.xz`, with the toolkit, which GitHub's own source
@@ -40,9 +40,14 @@ no section stops the CI before it builds; only a pre-release, with a hyphen such
 
 ## Pictures
 
+The icon is the logo on a shield, laid out like the title picture that the Xbox showed for the game, with shapes and letters of
+our own. `python tools/icon_art.py` renders it and writes every size into `assets/icon/`. On Windows and Linux it is a plain
+square. Current versions of macOS put any other shape than their own on a grey tile, so the Mac gets the same picture in that
+shape.
+
 The installer and the disk image look like the launcher. The launcher itself shows its valley for them, hidden, and
 `tools/package_art.py` puts boxes, letters and parts on it as `ui.c` does and writes the result into `assets/package/`.
-It needs Pillow and numpy; the build only reads the files.
+Both tools need Pillow and numpy, the icon Blender too; the build only reads the files.
 
 - In the installer the valley is withered at first, wakes up from the gate on as the installation goes on, and the gate is
   open at the end. The words are in `installer.iss`, in English and German.

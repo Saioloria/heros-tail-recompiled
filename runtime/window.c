@@ -9,6 +9,7 @@
 #include "controls.h"
 #include "gpu/gpu.h"
 #include "gpu/timing.h"
+#include "icon.h"
 #include "menu_pointer.h"
 #include "packs.h"
 #include "recomp_exit_hook.h"
@@ -338,6 +339,7 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
             fprintf(stderr, "[WINDOW] %s\n", SDL_GetError());
             return 1;
         }
+        icon_give(window);
         place_window();
     }
     packs_folder = user_folder;

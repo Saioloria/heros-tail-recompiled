@@ -14,6 +14,7 @@
 #endif
 
 #include "../gpu/shader_compiler.h"
+#include "../icon.h"
 #include "../keys.h"
 #include "../log.h"
 #include "../pads.h"
@@ -438,6 +439,7 @@ bool ui_open(const char *title, const char *driver)
                               SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
     if (!window)
         return false;
+    icon_give(window);
     SDL_SetWindowAspectRatio(window, (float)STAGE_W / STAGE_H, (float)STAGE_W / STAGE_H);
     SDL_SetWindowMinimumSize(window, 800, 450);
 #ifdef _WIN32

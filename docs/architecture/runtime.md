@@ -45,6 +45,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | File | Does |
 |---|---|
 | `window.c` | the window, F11 for the full screen; shows the renderer's pictures in 4:3, with VSync or without |
+| `icon.c` | gives the windows the program's [icon](../development/packages.md#pictures) on Linux, and on a Mac when it runs without its app. Elsewhere the system finds it by itself |
 | `gamepads.c` | controllers through SDL3, in place of the toolkit's XInput and SDL2; off without a window, so that tests do not follow someone else's controller. Of several, the one that is used goes to port 1. `pads.h` lists what the buttons do; which button that is follows from `pad-*` in the settings, else from the controller and from `shoulder-buttons`. The GameCube's Z is BACK, which it does not have |
 | `pointer.c` | the mouse pointer of ours for launcher and game, from `assets/launcher/pointer.png`; it sparkles where something can be clicked |
 | `switch2.c` | the Pro Controller of the Switch 2 on a cable, on Windows: tells SDL which of its buttons is which, starts its reports through WinUSB and centres its sticks |

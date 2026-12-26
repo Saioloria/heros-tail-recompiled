@@ -3,6 +3,7 @@
     blender -b -P tools/launcher_kit.py -- WORK           everything into WORK/kit.npz and WORK/kit.json
     blender -b -P tools/launcher_kit.py -- WORK panel     the leather behind the pages, WORK/panel.npz
     blender -b -P tools/launcher_kit.py -- WORK pointer   the mouse pointer, by day and in the light of its gem
+    blender -b -P tools/launcher_kit.py -- WORK crest     the logo on a shield, for the program's icon (tools/icon_art.py)
 
 x goes to the right and z up, one unit is 100 pixels of the stage. tools/launcher_art.py calls it and turns the
 sheet into assets/launcher/kit.png and runtime/launcher/kit_places.h. All shapes are our own.
@@ -43,8 +44,8 @@ def middle(name):
     return Vector(((left + wide / 2) / 100, 0, -(top + high / 2) / 100))
 
 
-def scaled_tail(m, control, thick, size=1.0):
-    """A dragon's tail along these points: scales in rows, horn plates on its back, a fan of five spines."""
+def scaled_tail(m, control, thick, size=1.0, fan=True):
+    """A dragon's tail along these points: scales in rows, horn plates on its back, a fan of five spines or a horn at its end."""
     count, path = 420, spline([Vector(point) for point in control], 420)
     length = [0.0]
     for a, b in zip(path[:-1], path[1:]):
@@ -100,6 +101,10 @@ def scaled_tail(m, control, thick, size=1.0):
         mesh("plate", points, grid(6, 14, True), m["horn"])
         s += high * 1.25
     ahead, side, up = frames[-1]
+    if not fan:
+        end, turn = path[-1] - ahead * .5 * thick, side * size
+        horn([(*(end + ahead * a * thick + turn * b * thick), r * thick) for a, b, r in ((0, 0, .26), (.5, 0, .50), (1.3, .05, .52), (2.3, .25, .34), (3.3, .62, .03))], 7, m["horn"], None, 28)
+        return
     tip, spines, long = path[-1] - ahead * .3 * thick, 5, [1.05, 1.5, 1.75, 1.5, 1.05]
     angles, across, down, points, uv = np.linspace(-62, 62, spines), 33, 20, [], []
     for b in range(down):
@@ -155,29 +160,105 @@ def on_arc(text, size, at, bend, m, deep, spacing=1.0, swell=.0):
             letters(letter, size * (1 + swell * t * t), Vector(at) + Vector((whole / 2 * t * (1 - .06 * bend * bend), -.02 * t, -whole / 2 * bend / 2 * t * t)), m, deep, a, 1 + swell * .5 * t * t)
 
 
+def ribbon(m, at, wide, high, word, size, lean=0.0):
+    """The ribbon with the second word: its middle in front, its ends folded back."""
+    across, points, slope = 120, [], math.tan(math.radians(lean))
+    for row in range(10):
+        for i in range(across):
+            t = i / (across - 1) * 2 - 1
+            fold = .10 * math.sin(t * 3.1) + .05 * math.sin(t * 9)
+            points.append(tuple(at + Vector((t * wide / 2, -fold * .5 - .10 * math.cos(t * 1.5), .12 * t * t + (row / 9 - .5) * high + .05 * math.sin(t * 4) + slope * t * wide / 2))))
+    mesh("ribbon", points, grid(across, 10), m["ribbon"]).modifiers.new("solid", "SOLIDIFY").thickness = .03
+    for side in (-1, 1):
+        end = [tuple(at + Vector((side * (wide * .43 + .95 * u), .26 + .10 * math.sin(u * 4),
+                                  -.04 + slope * side * (wide * .43 + .95 * u) + (v - .5) * high * .96 - .12 * u + (.12 * (abs(v - .5) * 2 - 1) if u > .95 else 0))))
+               for v in np.linspace(0, 1, 5) for u in np.linspace(0, 1, 14)]
+        mesh("end", end, grid(14, 5), m["ribbon dark"]).modifiers.new("solid", "SOLIDIFY").thickness = .03
+    curve = bpy.data.curves.new("word", "FONT")
+    curve.body, curve.font = word, bpy.data.fonts.load(os.path.join(FONTS, "title.ttf"), check_existing=True)
+    curve.size, curve.align_x, curve.align_y, curve.extrude, curve.bevel_depth, curve.space_character = size, "CENTER", "CENTER", .02, .010, 1.22
+    curve.materials.append(m["cream"])
+    text = link(bpy.data.objects.new("word", curve))
+    text.location, text.rotation_euler = at + Vector((0, -.18, .04)), (math.pi / 2, -math.radians(lean), 0)
+
+
+def shield():
+    """The outline of a shield with a peak, sides that swing in, and a point below; clockwise from the peak."""
+    right = [(0, 4.42), (1.50, 3.76), (3.10, 3.20), (3.86, 3.02), (3.80, 1.50), (3.62, .10), (3.60, -1.20), (3.40, -2.35), (2.76, -3.16), (1.74, -3.52), (.86, -3.92), (0, -4.62)]
+    corners = {0, 3, 11}
+    points, part = [], [right[0]]
+    for i, point in enumerate(right[1:], 1):
+        part.append(point)
+        if i in corners:
+            points += [(p.x, p.z) for p in spline([Vector((x, 0, z)) for x, z in part], 60)][:-1]
+            part = [point]
+    return points + [right[-1]] + [(-x, z) for x, z in points[:0:-1]]
+
+
+def make_crest(m):
+    """The logo as the console showed its games: before a shield with a golden rim, red scales and a gem."""
+    at, outline = Vector((5.12, 0, -5.12)), np.array(shield())
+    # Which way is out, and at a corner how much farther
+    sides = np.roll(outline, -1, 0) - outline
+    sides = np.stack([-sides[:, 1], sides[:, 0]], 1) / np.linalg.norm(sides, axis=1)[:, None]
+    out = sides + np.roll(sides, 1, 0)
+    out /= np.linalg.norm(out, axis=1)[:, None]
+    out /= np.maximum((out * sides).sum(1), .45)[:, None]
+    count, rings = len(outline), []
+    for less, y in ((.03, 1.20), (0, .74), (.05, .62), (.20, .44), (.27, .43), (.37, .66), (.40, .95)):
+        rings += [tuple(at + Vector((x, y, z))) for x, z in outline - out * less]
+    rim = mesh("rim", rings, grid(count, 7, True), m["crest gold"], False)
+    bevel = rim.modifiers.new("bevel", "BEVEL")
+    bevel.width, bevel.segments, bevel.limit_method, bevel.angle_limit = .035, 3, "ANGLE", math.radians(24)
+    mesh("ground", [tuple(at + Vector((x * s, 1.10, z * s))) for s in (.96, .5, .001) for x, z in outline], grid(count, 3, True), m["crest dark"])
+    # Rows of scales that hang over each other, the lower ones on top
+    across, down, own = 9, 8, random.Random(9)
+    form = [((u / (across - 1) * 2 - 1), v / (down - 1)) for v in range(down) for u in range(across)]
+    blocks, tones, number = [], [], 0
+    edge = outline - out * .33
+    edge = np.concatenate([edge, edge[:1]])
+
+    def within(x, z):
+        a, b = edge[:-1], edge[1:]
+        cross = (a[:, 1] > z) != (b[:, 1] > z)
+        return np.count_nonzero(x < (b[cross, 0] - a[cross, 0]) * (z - a[cross, 1]) / (b[cross, 1] - a[cross, 1]) + a[cross, 0]) % 2 == 1
+    wide, high = .50, .64
+    for row in range(34):
+        z = 4.35 - row * high * .42
+        for column in range(-9, 10):
+            x = (column + row % 2 * .5) * wide
+            if not within(x, z - high * .45):
+                continue
+            grow, tilt = own.uniform(1.04, 1.16), own.uniform(-.05, .05)
+            for u, v in form:
+                half = .5 * math.sqrt(max(0, 1 - max(0, (v - .30) / .70) ** 2.0))
+                blocks.append(tuple(at + Vector((x + (u * half + tilt * v) * wide * grow, 1.02 - .15 * v - .08 * (1 - u * u) * (1 - .5 * v) - .035 * math.exp(-(u / .22) ** 2), z - v * high * grow))))
+            tones += [own.random()] * len(form)
+            number += 1
+    faces = np.concatenate([grid(across, down) + n * len(form) for n in range(number)])
+    mesh("scales", blocks, faces, m["crest"], vein=tones, uv=np.tile(np.array([((u + 1) / 2, v) for u, v in form]), (number, 1))).modifiers.new("solid", "SOLIDIFY").thickness = .03
+    # The tail is wound round the first letter: behind the word, but before the rim, so it comes forward in between.
+    path = [(-1.28, 1.02, 1.45), (-1.62, .96, 2.08), (-1.90, .78, 2.45), (-2.26, .36, 2.86), (-2.70, .02, 3.16), (-3.20, -.12, 3.31), (-3.78, -.16, 3.22), (-4.42, -.14, 2.66), (-4.66, -.12, 1.84), (-4.60, -.12, 1.02), (-4.50, .0, .38), (-4.62, .10, -.12)]
+    scaled_tail(m, [tuple(at + Vector(p)) for p in path], .47, -1.0, False)
+    on_arc("HERO'S", 2.56, at + Vector((.10, -.10, 1.56)), .20, m, .30, 1, .14)
+    on_arc("TAIL", 2.50, at + Vector((.10, -.26, -.76)), -.08, m, .32, 1.1, .05)
+    ribbon(m, at + Vector((0, -.44, -2.72)), 7.2, 1.0, "RECOMPILED", .80, 4)
+    # A cut stone: a flat table above, a point below
+    points = []
+    for r, z in ((.001, -.80), (.70, .10), (.72, .16), (.46, .46), (.001, .47)):
+        points += [(r * math.cos(2 * math.pi * k / 8 + .39) * .74, r * math.sin(2 * math.pi * k / 8 + .39) * .60, z * .68) for k in range(8)]
+    stone = mesh("stone", points, grid(8, 5, True), m["crest gem"], False)
+    stone.location = at + Vector((0, .12, -3.74))
+
+
 def make_emblem(m):
     at = middle("emblem") + Vector((0, 0, -.10))
     path = [(-2.35, 1.0, .55), (-3.25, .90, .02), (-3.52, .80, -.85), (-2.75, .74, -1.62), (-1.3, .70, -1.98), (.5, .70, -2.05), (2.3, .70, -1.80), (3.42, .70, -1.05), (3.62, .72, .15), (3.12, .74, 1.20), (2.28, .60, 1.78), (1.55, .42, 1.98)]
     scaled_tail(m, [tuple(at + Vector(p)) for p in path], .46, -1.0)
     on_arc("HERO'S", 1.95, at + Vector((-.38, 0, 1.02)), .22, m, .26, 1, .12)
     on_arc("TAIL", 2.10, at + Vector((.20, -.12, -.62)), -.10, m, .28, 1.1, .05)
-    # The ribbon with the second word, on which the launcher does not write.
-    across, points = 120, []
-    for row in range(10):
-        for i in range(across):
-            t = i / (across - 1) * 2 - 1
-            fold = .10 * math.sin(t * 3.1) + .05 * math.sin(t * 9)
-            points.append(tuple(at + Vector((t * 2.35, -.42 - fold * .5 - .10 * math.cos(t * 1.5), -1.94 + .12 * t * t + (row / 9 - .5) * .56 + .05 * math.sin(t * 4)))))
-    mesh("ribbon", points, grid(across, 10), m["ribbon"]).modifiers.new("solid", "SOLIDIFY").thickness = .03
-    for side in (-1, 1):
-        end = [tuple(at + Vector((side * (2.02 + .95 * u), -.16 + .10 * math.sin(u * 4), -1.98 + (v - .5) * .54 * (1 - .0 * u) - .12 * u + (.12 * (abs(v - .5) * 2 - 1) if u > .95 else 0)))) for v in np.linspace(0, 1, 5) for u in np.linspace(0, 1, 14)]
-        mesh("end", end, grid(14, 5), m["ribbon dark"]).modifiers.new("solid", "SOLIDIFY").thickness = .03
-    curve = bpy.data.curves.new("word", "FONT")
-    curve.body, curve.font = "RECOMPILED", bpy.data.fonts.load(os.path.join(FONTS, "title.ttf"), check_existing=True)
-    curve.size, curve.align_x, curve.align_y, curve.extrude, curve.bevel_depth, curve.space_character = .40, "CENTER", "CENTER", .02, .010, 1.22
-    curve.materials.append(m["cream"])
-    word = link(bpy.data.objects.new("word", curve))
-    word.location, word.rotation_euler = at + Vector((0, -.60, -1.90)), FACING
+    # The launcher does not write on it.
+    ribbon(m, at + Vector((0, -.42, -1.94)), 4.7, .56, "RECOMPILED", .40)
 
 
 def cut_gem(at, size, material, turn=0.0, tall=1.0):
@@ -499,6 +580,18 @@ def materials():
          "block": painted("block", (.060, .010, .170), (.180, .045, .400), (.38, .15, .66), 2.5, .34, .2, .7), "skin": plain("skin", (.06, .02, .18), .6), "cream": plain("cream", (.98, .88, .62), .4, 0, .1),
          "straw": plain("straw", (.86, .58, .16), .8), "twig": plain("twig", (.40, .20, .07), .85), "gem dead": plain("gem dead", (.085, .055, .125), .22, 0, .4, 9, .1),
          **{name: plain(name, colour, .30, 0, .2, 7, .1) for name, colour in (("red", (.85, .05, .06)), ("yellow", (1.0, .70, .06)), ("green", (.10, .62, .10)), ("blue", (.05, .28, .92)), ("violet dot", (.45, .10, .80)))}}
+    m["crest dark"] = plain("crest dark", (.030, .002, .006), .8)
+    m["crest gold"] = painted("crest gold", (.42, .10, .010), (.90, .34, .028), (1.0, .66, .15), 2.2, .30, .12, .7, .15)
+    crest = Material("crest")
+    tone, grain = crest.n("Attribute", attribute_name="vein").outputs["Fac"], crest.noise(8, 4, .6)
+    colour = crest.ramp(crest.math("ADD", crest.math("MULTIPLY", tone, .7), crest.math("MULTIPLY", grain, .3)), [(.10, (.060, .003, .006)), (.45, (.180, .008, .010)), (.80, (.360, .022, .014)), (1, (.60, .090, .030))])
+    across, down = crest.n("SeparateXYZ", v0=crest.n("TexCoord").outputs["UV"]).outputs[:2]
+    colour = crest.mix(crest.spread(down, .15, .60, .9, 0), colour, (.030, .002, .006))
+    m["crest"] = crest.finish(colour, .36, 0, crest.bump(grain, .35, .02), .5, Coat_Weight=.35, Coat_Roughness=.25)
+    gem = Material("crest gem")
+    normal = gem.n("SeparateXYZ", v0=gem.n("NewGeometry").outputs["Normal"]).outputs
+    colour = gem.ramp(gem.math("ADD", gem.math("MULTIPLY", normal[2], .45), gem.math("ADD", gem.math("MULTIPLY", normal[0], -.30), .45)), [(.05, (.12, .07, .30)), (.35, (.36, .27, .66)), (.62, (.70, .62, .95)), (.90, (1.0, .98, 1.0))])
+    m["crest gem"] = gem.finish(colour, .06, 0, None, .9, Emission_Color=colour, Emission_Strength=.35, Coat_Weight=1.0, Coat_Roughness=.04)
     # The face of the letters: gold that is darker below.
     face = Material("letter")
     z = face.n("SeparateXYZ", v0=face.n("TexCoord").outputs["Generated"]).outputs[1]
@@ -603,7 +696,7 @@ def make_panel():
 
 
 def main():
-    size = {"kit": SHEET, "pointer": (420, 420)}.get(MODE, (1280, 960))
+    size = {"kit": SHEET, "pointer": (420, 420), "crest": (1024, 1024)}.get(MODE, (1280, 960))
     scene = start((int(size[0] * 1.5), int(size[1] * 1.5)), int(os.environ.get("HT_ART_PERCENT", 100)), 128)
     if MODE == "kit":
         worn.update(edge=.022, corner=.30)
@@ -618,6 +711,10 @@ def main():
         with open(os.path.join(WORK, "kit.json"), "w", encoding="ascii") as file:
             json.dump({"size": SHEET, "parts": PLACES}, file)
         light(None)
+    elif MODE == "crest":
+        worn.update(edge=.022, corner=.30)
+        make_crest(materials())
+        light(None)
     elif MODE == "pointer":
         worn.update(edge=.030, corner=.35)
         make_pointer(materials())
@@ -628,7 +725,7 @@ def main():
         lamp("AREA", (-3, -5, 4), (1.0, .86, .80), 900, 5, (6, 0, -5))
         lamp("SUN", (8, -10, 6), (.75, .62, 1.0), 1.4, .4, (0, 0, 0))
     view = bpy.data.cameras.new("camera")
-    view.type, view.ortho_scale = "ORTHO", max(size) / 100
+    view.type, view.ortho_scale = "ORTHO", max(size) / 100 * (1.08 if MODE == "crest" else 1)
     camera = scene.camera = link(bpy.data.objects.new("camera", view))
     camera.location, camera.rotation_euler = (size[0] / 200, -30, -size[1] / 200), (math.pi / 2, 0, 0)
     light_only(scene, ((.42, .36, .62), .42), "sun")

@@ -134,9 +134,9 @@ def stage(folder, build, version, clang):
 def pack_linux(dist, folder, base):
     with tarfile.open(dist / f"{base}.tar.gz", "w:gz") as archive:
         archive.add(folder, arcname=folder.name)
-    tool, icon = os.environ.get("APPIMAGETOOL"), ICONS / "icon-256.png"
-    if not tool or not icon.is_file():
-        print("no AppImage:", "it needs an icon" if tool else "APPIMAGETOOL is not set")
+    tool = os.environ.get("APPIMAGETOOL")
+    if not tool:
+        print("no AppImage: APPIMAGETOOL is not set")
         return
     appdir = dist / "AppDir"
     shutil.copytree(folder, appdir / "usr" / "bin", symlinks=True)
@@ -146,7 +146,7 @@ def pack_linux(dist, folder, base):
     for part, end in (("", "desktop"), ("usr/share/applications", "desktop"), ("usr/share/metainfo", "appdata.xml")):
         (appdir / part).mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PACKAGING / "linux" / f"{APP_ID}.{end}", appdir / part / f"{APP_ID}.{end}")
-    shutil.copyfile(icon, appdir / f"{NAME}.png")
+    shutil.copyfile(ICONS / "icon-256.png", appdir / f"{NAME}.png")
     run(tool, appdir, dist / f"{base}.AppImage", env={**os.environ, "ARCH": "aarch64" if ARCH == "arm64" else ARCH})
     shutil.rmtree(appdir)
 
@@ -163,9 +163,7 @@ def pack_macos(dist, folder, base, version):
             shutil.copytree(item, target, symlinks=True)
         else:
             shutil.copy2(item, target)
-    icon = ICONS / "icon.icns"
-    if icon.is_file():
-        shutil.copyfile(icon, resources / "icon.icns")
+    shutil.copyfile(ICONS / "icon.icns", resources / "icon.icns")
     # The oldest macOS it was built for, from its load commands.
     shown = subprocess.run(["vtool", "-show-build", contents / "MacOS" / NAME], capture_output=True, text=True).stdout
     minimum = re.search(r"minos\s+([0-9.]+)", shown)
@@ -184,9 +182,9 @@ def disk_image(target, app):
     """The app and the Applications folder in the valley."""
     import dmgbuild
 
-    icon, size = ICONS / "icon.icns", sum(path.lstat().st_size for path in app.rglob("*"))
+    size = sum(path.lstat().st_size for path in app.rglob("*"))
     dmgbuild.build_dmg(str(target), TITLE, settings={
-        "files": [str(app)], "symlinks": {"Applications": "/Applications"}, **({"icon": str(icon)} if icon.is_file() else {}),
+        "files": [str(app)], "symlinks": {"Applications": "/Applications"}, "icon": str(ICONS / "icon.icns"),
         # From tools/package_art.py; dmgbuild takes the @2x picture beside it for sharp displays.
         "background": str(ROOT / "assets" / "package" / "disk-image.jpg"), "window_rect": ((200, 160), (720, 470 + TITLE_BAR)),
         "icon_locations": {app.name: (170, 224), "Applications": (408, 214)}, "icon_size": 112, "text_size": 13, "format": "ULMO",

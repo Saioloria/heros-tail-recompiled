@@ -49,6 +49,6 @@ changing them. `HT_ART_PERCENT=50` renders smaller, for trying things.
 | Tool | Makes |
 |---|---|
 | `launcher_scene.py` | the valley |
-| `launcher_kit.py` | the emblem, gems, stones, icons, keys and buttons, seen from the front, the leather of the boxes, and the mouse pointer |
+| `launcher_kit.py` | the emblem, gems, stones, icons, keys and buttons, seen from the front, the leather of the boxes, the mouse pointer, and the shield of the [icon](../development/packages.md#pictures) |
 | `launcher_shapes.py` | shapes and painted materials for both |
 | `launcher_art.py` | calls the others, turns what they render into `assets/launcher/`, and writes where everything is |

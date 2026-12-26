@@ -50,6 +50,7 @@ set(RUNTIME_SOURCES
     runtime/screenshots.c
     runtime/settings.c
     runtime/button_pictures.c
+    runtime/icon.c
     runtime/console.c
     runtime/atlas.c
     runtime/controls.c
@@ -156,7 +157,13 @@ endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/disc_constants.h" CONTENT "${constants}" @ONLY)
 
 # The launcher's pictures and fonts, too large for arrays in C: a resource on Windows, and what the
-# assembler's .incbin takes in elsewhere (runtime/launcher/art.c).
+# assembler's .incbin takes in elsewhere (runtime/launcher/art.c). There the window's icon is one of them.
+set(icon_picture "")
+if(APPLE)
+    set(icon_picture assets/icon/icon-mac.png)
+elseif(NOT WIN32)
+    set(icon_picture assets/icon/icon-256.png)
+endif()
 set(art_names "")
 set(art_resources "")
 set(art_files "")
@@ -167,7 +174,7 @@ foreach(file assets/launcher/sun.jpg assets/launcher/gate.jpg assets/launcher/gl
         assets/launcher/kit.jpg assets/launcher/kit.png assets/launcher/panel.jpg assets/launcher/pointer.png
         third_party/fonts/menu.ttf
         assets/launcher/sounds/select.wav assets/launcher/sounds/back.wav assets/launcher/sounds/change.wav
-        assets/launcher/sounds/switch_on.wav assets/launcher/sounds/switch_off.wav)
+        assets/launcher/sounds/switch_on.wav assets/launcher/sounds/switch_off.wav ${icon_picture})
     set(path "${CMAKE_CURRENT_SOURCE_DIR}/${file}")
     list(APPEND art_files "${path}")
     math(EXPR art_number "${art_number} + 1")
@@ -192,6 +199,10 @@ target_link_libraries(${target} PRIVATE xboxrecomp SDL3::SDL3 glslang SPIRV
 # Outside Windows the library takes g_recomp_regs from the program by name.
 set_target_properties(${target} PROPERTIES ENABLE_EXPORTS ON)
 if(WIN32)
+    # What Explorer, the Start menu, the task bar and the window show
+    set(icon_file "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon/icon.ico")
+    list(APPEND art_files "${icon_file}")
+    string(APPEND art_resources "1 ICON \"${icon_file}\"\n")
     file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/art.rc" CONTENT "${art_resources}" @ONLY)
     set_source_files_properties("${CMAKE_BINARY_DIR}/generated/art.rc" PROPERTIES OBJECT_DEPENDS "${art_files}")
     target_sources(${target} PRIVATE "${CMAKE_BINARY_DIR}/generated/art.rc" packaging/windows/heros-tail-recompiled.manifest)
