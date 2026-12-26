@@ -61,6 +61,12 @@ def knock(t, low=1.0):
     return tones(t, [(172 * low, 1, .055), (318 * low, .7, .038), (590 * low, .45, .024), (1130 * low, .2, .012)]) + .5 * click
 
 
+def wood(t, f):
+    """A soft mallet on a bar of wood: warm, and gone before it can ring."""
+    tap = spectrum(rng.standard_normal(len(t)), around(700, 1.0)) * np.exp(-t / .007)
+    return (tones(t, [(f, 1, .060), (f * 3.93, .13, .014)]) + .35 * tap / np.abs(tap).max()) * np.minimum(1, t / .003)
+
+
 def later(x, length, begin, rate=RATE):
     """x beginning there, in a silence of that length."""
     out, at = np.zeros(int(length * rate)), int(begin * rate)
@@ -118,13 +124,13 @@ def move():
 
 
 def select():
-    t = seconds(.9)
-    return hall(wide(knock(t) + .30 * later(bell(t, 1318.5, .28), .9, .012) + .24 * later(bell(t, 1975.5, .32), .9, .060)), .28, .30)
+    t = seconds(.45)
+    return hall(wide(wood(t, 330) + .62 * later(wood(t, 495), .45, .058)), .16, .16, 2600)
 
 
 def back():
-    t = seconds(.6)
-    return hall(wide(knock(t, .82) + .24 * later(bell(t, 987.8, .20), .6, .01) + .20 * later(bell(t, 659.3, .24), .6, .07)), .24, .28)
+    t = seconds(.45)
+    return hall(wide(wood(t, 392) + .72 * later(wood(t, 262), .45, .062)), .16, .16, 2600)
 
 
 def change():
@@ -133,13 +139,13 @@ def change():
 
 
 def switch_on():
-    t = seconds(.55)
-    return hall(wide(.6 * knock(t, 1.3) + .4 * bell(t, 880, .14) + .5 * later(bell(t, 1318.5, .22), .55, .075)), .2, .25)
+    t = seconds(.4)
+    return hall(wide(.7 * wood(t, 392) + later(wood(t, 587), .4, .070)), .14, .15, 2600)
 
 
 def switch_off():
-    t = seconds(.55)
-    return hall(wide(.6 * knock(t, 1.1) + .4 * bell(t, 1318.5, .12) + .5 * later(bell(t, 880, .20), .55, .075)), .2, .25)
+    t = seconds(.4)
+    return hall(wide(.7 * wood(t, 587) + later(wood(t, 392), .4, .070)), .14, .15, 2600)
 
 
 def page():
@@ -185,12 +191,19 @@ def chirp():
 # ---- the valley ----
 
 def crack():
-    out, t = np.zeros(int(.7 * RATE)), seconds(.7)
-    for at in np.sort(rng.uniform(0, .13, 5)):
-        f = rng.uniform(900, 2600)
-        snap = spectrum(rng.standard_normal(len(t)), around(f, .9)) * np.exp(-t / rng.uniform(.004, .014))
-        out += later(snap + .35 * tones(t, [(f * 1.7, 1, .05), (f * 3.1, .5, .03)]), .7, at) * rng.uniform(.4, 1)
-    return hall(wide(out + .5 * tones(t, [(134, 1, .06), (207, .6, .04)])), .6, .42)
+    """Rock that gives way: only noise and a thump, as anything that rings sounds like a bell when it comes again and again."""
+    long, t = 1.1, seconds(1.1)
+    out = np.zeros(len(t))
+    for at, strong in ((0, 1), (.035, .45), (.085, .8), (.19, .35)):
+        f = rng.uniform(330, 760)
+        out += later(spectrum(rng.standard_normal(len(t)), around(f, .8)) * np.exp(-t / rng.uniform(.012, .030)), long, at) * strong
+    crumbs = np.zeros(len(t))
+    for _ in range(46):
+        at = .06 + rng.exponential(.17)
+        if at < long - .1:
+            crumbs += later(spectrum(rng.standard_normal(2048), around(rng.uniform(500, 1500), .6)) * np.exp(-np.arange(2048) / RATE / rng.uniform(.003, .009)), long, at) * rng.uniform(.1, 1) * np.exp(-at / .35)
+    thump = np.sin(2 * np.pi * (58 * t + 2.2 * (1 - np.exp(-t / .03)))) * np.exp(-t / .11)
+    return hall(wide(out / np.abs(out).max() + .30 * crumbs / np.abs(crumbs).max() + .55 * thump), .7, .30, 1500)
 
 
 def burst():
@@ -287,8 +300,8 @@ def withered():
 
 
 # The sound, how loud its loudest moment is, and whether it goes on for ever.
-SOUNDS = {"move": (move, .10, False), "select": (select, .34, False), "back": (back, .30, False), "change": (change, .16, False),
-          "switch_on": (switch_on, .26, False), "switch_off": (switch_off, .24, False), "page": (page, .24, False), "error": (error, .42, False),
+SOUNDS = {"move": (move, .10, False), "select": (select, .20, False), "back": (back, .18, False), "change": (change, .16, False),
+          "switch_on": (switch_on, .18, False), "switch_off": (switch_off, .17, False), "page": (page, .24, False), "error": (error, .42, False),
           "stone": (stone, .34, False), "ready": (ready, .36, False), "chirp": (chirp, .26, False), "crack": (crack, .30, False),
           "burst": (burst, .80, False), "dive": (dive, .62, False), "awake": (awake, None, True), "withered": (withered, None, True)}
 

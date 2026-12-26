@@ -188,7 +188,7 @@ static void draw_valley(void)
     valley.known = true;
     valley.was_awake = awake;
     /* The crystals give way, and more often towards the end. */
-    if (working && SDL_randf() < ui_step() * (0.15f + 1.1f * now->done))
+    if (working && SDL_randf() < ui_step() * (0.10f + 0.35f * now->done))
         sound_play(SOUND_CRACK);
     sounds_valley(valley.front / SCENE_AWAKE, near_by() * (1 - 0.55f * valley.away) * (1 - valley.dive));
     valley.locked = ui_towards(valley.locked, awake ? 0.0f : 1.0f, awake ? 4.0f : 2.0f);
