@@ -102,8 +102,8 @@ void ui_line(float x0, float y0, float x1, float y1, float width, UiInk ink);
 
 /* What was chosen in this frame sounds like this, and not as any entry does. */
 void ui_says(LauncherSound sound);
-/* The hatchling was clicked. It blinks. */
-bool ui_hatchling(void);
+/* The hatchling blinks when it is clicked. */
+void ui_hatchling(void);
 
 /* A picture that is no part of the menus, such as a texture. The surface is gone afterwards. */
 SDL_Texture *ui_picture(SDL_Surface *surface);

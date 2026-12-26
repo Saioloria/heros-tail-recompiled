@@ -906,8 +906,8 @@ void ui_disabled(bool on)
     entries.disabled = on;
 }
 
-/* The sound of this frame, -1 for none, and the entry whose turn was heard last. */
-static int says = -1, heard;
+/* The sound of this frame, -1 for none. */
+static int says = -1;
 
 void ui_says(LauncherSound sound)
 {
@@ -918,13 +918,10 @@ static void speak(void)
 {
     if (says >= 0)
         sound_play((LauncherSound)says);
-    else if (entries.focus != heard && entries.focus >= 0)
-        sound_play(SOUND_MOVE);
-    heard = entries.focus;
     says = -1;
 }
 
-bool ui_hatchling(void)
+void ui_hatchling(void)
 {
     const bool over = scene_thing_at(&scene, input.x, input.y) == THING_NEST;
     const bool clicked = !entries.disabled && input.released && !input.taken && scene_thing_at(&scene, input.down_x, input.down_y) == THING_NEST
@@ -934,16 +931,13 @@ bool ui_hatchling(void)
     if (clicked) {
         input.taken = true;
         motion.blink = 1;
-        ui_says(SOUND_CHIRP);
     }
-    return clicked;
 }
 
 int ui_new_page(int focus)
 {
     const int before = entries.focus;
 
-    heard = focus;
     entries.focus = focus;
     entries.activated = -1;
     entries.last_count = 0;

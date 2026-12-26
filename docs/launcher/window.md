@@ -31,12 +31,10 @@ The mouse pointer is the hatchling's paw. Its gem sparkles over whatever can be 
 
 ## Sounds
 
-Menus, stones, crystals and the gate sound, and the valley has its wind: a dark one while it is withered, a light one with
-birds while it is awake. The valley is silent while another window is in use, and everything while the game runs.
-The slider at the top right of every page is their volume (`launcher-volume`); the horn beside it turns them off and on.
-It is for the pointer, keys and controllers have the same in the settings under Sound. `tools/launcher_sounds.py` computes all of them from noise and decaying tones; nothing is
-recorded or taken from the game. They lie in `assets/launcher/sounds/` as WAV files with IMA ADPCM, a quarter of the usual
-size.
+A click sounds like wood: choosing something, going back, changing a value, a switch going on or off. Pointing at
+something makes no sound. The slider at the top right of every page is the volume (`launcher-volume`); the horn beside it
+turns it off and on. It is for the pointer, keys and controllers have the same in the settings under Sound.
+`tools/launcher_sounds.py` computes the sounds in `assets/launcher/sounds/`; nothing is recorded or taken from the game.
 
 ## Texts
 
@@ -58,7 +56,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `boxes.c` | what pages are made of: boxes, tabs, lines, lists, buttons, hints |
 | `ui.c` | the window, the text, input, and drawing the parts of the menus |
 | `scene.c`, `scene_shaders.h` | the valley |
-| `sounds.c` | plays the sounds |
+| `sounds.c` | plays the sound of a click |
 | `art.c` | the pictures and sounds of `assets/launcher/` and the font, built into the program |
 | `texts.h` | the texts |
 | `scene_places.h`, `kit_places.h`, `pointer_places.h` | where everything is in the pictures, written by `tools/launcher_art.py` |

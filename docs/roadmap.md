@@ -87,7 +87,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] Setting a disc up and playing it without a window (`--prepare`, `--play`)
 - [x] One log for the launcher, the preparing and the game
 - [x] Saved games in the launcher: importing, and bringing back what was saved over
-- [x] Sounds in the launcher, and a mouse pointer of ours there and in the menus of the game
+- [x] The sound of a click in the launcher, and a mouse pointer of ours there and in the menus of the game
 - [ ] Icons of our own
 
 ## 6. Better than the original, each switchable

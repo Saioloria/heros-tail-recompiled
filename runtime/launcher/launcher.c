@@ -31,16 +31,10 @@ void screen_open(Screen next)
     screen_next = next;
 }
 
-static void fail(void)
-{
-    failed = true;
-    ui_says(SOUND_ERROR);
-}
-
 void show_fault(LauncherText text)
 {
     fault_text = text;
-    fail();
+    failed = true;
 }
 
 static void turn_page(void)
@@ -159,12 +153,6 @@ static void tint_towards(SceneTint *tint, const SceneTint *goal)
         now[i] = ui_towards(now[i], to[i], 4);
 }
 
-/* Nobody wants to hear birds from a window they do not use. */
-static float near_by(void)
-{
-    return SDL_GetWindowFlags(ui_window()) & SDL_WINDOW_INPUT_FOCUS || SDL_getenv("HT_HIDE_WINDOW") ? 1.0f : 0.0f;
-}
-
 /* The land lives while any disc is ready. Until then it follows how far the first one is translated. */
 static void draw_valley(void)
 {
@@ -183,14 +171,9 @@ static void draw_valley(void)
     } else if (awake && !valley.was_awake) {
         valley.tint = *tint;
         scene_burst();
-        sound_play(SOUND_BURST);
     }
     valley.known = true;
     valley.was_awake = awake;
-    /* The crystals give way, and more often towards the end. */
-    if (working && SDL_randf() < ui_step() * (0.10f + 0.35f * now->done))
-        sound_play(SOUND_CRACK);
-    sounds_valley(valley.front / SCENE_AWAKE, near_by() * (1 - 0.55f * valley.away) * (1 - valley.dive));
     valley.locked = ui_towards(valley.locked, awake ? 0.0f : 1.0f, awake ? 4.0f : 2.0f);
     valley.light = ui_towards(valley.light, awake ? 1.0f : 0.0f, awake ? 2.2f : 3.0f);
     valley.heat = ui_towards(valley.heat, working ? 1.5f + 2.2f * now->done : 1.0f, 3);
@@ -245,19 +228,18 @@ void play_disc(int disc_number)
     AllowSetForegroundWindow(ASFW_ANY);
 #endif
     if (!work_play(NULL, 0)) {
-        fail();
+        failed = true;
         return;
     }
     if (ui_moves())
         diving = SDL_GetTicks();
-    ui_says(SOUND_DIVE);
 }
 
 void prepare_disc(const char *image, int disc_number)
 {
     discs_page_show(image ? -1 : disc_number);
     if (!work_prepare(image, disc_number))
-        fail();
+        failed = true;
     /* Nobody should miss how the valley wakes up. */
     else if (work_chosen() < 0 && screen != SCREEN_MAIN)
         screen_open(SCREEN_MAIN);
@@ -274,6 +256,7 @@ static void hide_for_game(void)
     away = true;
     SDL_HideWindow(ui_window());
     ui_rest();
+    sounds_rest(true);
 }
 
 static void come_back(void)
@@ -301,11 +284,6 @@ static void follow_work(void)
     if (event == WORK_MAKES_AGAIN)
         screen_open(SCREEN_DISCS);
     failed = event == WORK_FAILED;
-    if (failed)
-        sound_play(SOUND_ERROR);
-    /* The first one lets the crystals burst, which is louder. */
-    else if (event == WORK_PREPARED && valley.was_awake)
-        sound_play(SOUND_READY);
 }
 
 /* ---- the pages ---- */
@@ -367,10 +345,8 @@ static void draw_stones(void)
             screen_open(SCREEN_DISCS);
         else if (mine)
             play_disc(number);
-        else {
+        else
             work_choose(number);
-            ui_says(SOUND_STONE);
-        }
     }
 }
 
@@ -430,10 +406,8 @@ static void draw_main(void)
             continue;
         if (rows[i].leads == SCREENS)
             quit = true;
-        else if (rows[i].leads != SCREEN_MAIN) {
+        else if (rows[i].leads != SCREEN_MAIN)
             screen_open(rows[i].leads);
-            ui_says(SOUND_PAGE);
-        }
         else
             go();
     }
@@ -524,10 +498,11 @@ static void draw_volume(void)
 {
     enum { X = 1552, Y = 26, W = 342, H = 66, MIDDLE = Y + H / 2, TRACK = X + 84, TRACK_W = 136 };
     static int before;          /* what comes back after silence */
+    static bool pulling;
     const int volume = setting(SETTING_LAUNCHER_VOLUME);
     int wanted = volume;
     float at, x;
-    bool over, silence;
+    bool over, silence, pulled;
     char text[16];
 
     if (!sounds_there())
@@ -538,12 +513,15 @@ static void draw_volume(void)
     over = ui_pointed(X + 12, Y, 58, H, &silence);
     if (silence)
         wanted = volume ? 0 : before ? before : setting_default(SETTING_LAUNCHER_VOLUME);
-    if (ui_pulled(TRACK - 10, Y, TRACK_W + 20, H, &at))
+    pulled = ui_pulled(TRACK - 10, Y, TRACK_W + 20, H, &at);
+    if (pulled)
         wanted = VOLUME_STEP * (int)lroundf(SDL_clamp((at * (TRACK_W + 20) - 10) / TRACK_W, 0.0f, 1.0f) * 100 / VOLUME_STEP);
-    if (wanted != volume) {
+    if (wanted != volume)
         setting_change(SETTING_LAUNCHER_VOLUME, wanted);
-        ui_says(SOUND_CHANGE);
-    }
+    /* Once it is let go, so that the new volume can be heard. */
+    if (silence || (pulling && !pulled))
+        ui_says(SOUND_SELECT);
+    pulling = pulled;
     x = TRACK + TRACK_W * wanted / 100.0f;
     ui_part_as(KIT_ICON_SOUND, X + 42, MIDDLE, over ? 0.98f : 0.9f, 0, (SDL_FColor){ 1, 1, 1, wanted ? 1 : 0.45f });
     if (!wanted)
@@ -787,10 +765,8 @@ int launcher_run(const char *home, const char *user)
         follow_work();
         again = run_script();
         hide_for_game();
-        if (away) {
-            sounds_rest(true);
+        if (away)
             continue;
-        }
         draw();
         again |= ui_end();
     }

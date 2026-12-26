@@ -195,12 +195,12 @@
       "Automatisch volgt je geluidsapparaat. Pro Logic is voor oudere receivers.") \
     X(SOUNDS, "Sounds of the launcher", "Töne im Launcher", "Sons du lanceur", "Sonidos del lanzador", \
       "Suoni del launcher", "Geluiden van de launcher") \
-    X(ABOUT_SOUNDS, "How loud the menus and the valley are here. The game has its own volume in its options.", \
-      "Wie laut die Menüs und das Tal hier sind. Das Spiel hat seine eigene Lautstärke in den Optionen.", \
-      "Le volume des menus et de la vallée ici. Le jeu a le sien dans ses options.", \
-      "El volumen de los menús y del valle aquí. El juego tiene el suyo en sus opciones.", \
-      "Il volume dei menu e della valle qui. Il gioco ha il suo nelle opzioni.", \
-      "Hoe luid de menu's en de vallei hier zijn. Het spel heeft zijn eigen volume in de opties.") \
+    X(ABOUT_SOUNDS, "How loud a click is in the launcher. The game has its own volume in its options.", \
+      "Wie laut ein Klick im Launcher ist. Das Spiel hat seine eigene Lautstärke in den Optionen.", \
+      "Le volume des clics dans le lanceur. Le jeu a le sien dans ses options.", \
+      "El volumen de los clics en el lanzador. El juego tiene el suyo en sus opciones.", \
+      "Il volume dei clic nel launcher. Il gioco ha il suo nelle opzioni.", \
+      "Hoe luid een klik in de launcher is. Het spel heeft zijn eigen volume in de opties.") \
     X(ABOUT_MOUSE_CAMERA, "The mouse turns the camera.", "Die Maus dreht die Kamera.", "La souris tourne la caméra.", \
       "El ratón gira la cámara.", "Il mouse gira la telecamera.", "De muis draait de camera.") \
     X(ABOUT_MOUSE_SPEED, "How far the camera turns when the mouse moves.", \
