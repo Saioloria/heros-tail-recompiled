@@ -32,8 +32,6 @@ typedef struct {
     float sway;             /* how much the valley shifts with it, 0 to 1 */
     SceneThing thing;       /* the one that is pointed at */
     float glow;             /* how much it is lit up */
-    float gaze_x, gaze_y;   /* where the hatchling looks, -1 to 1 */
-    float lids;             /* 0 open, 1 closed */
 } SceneState;
 
 /* `device` is the renderer's, or NULL for a renderer without a graphics card. When a card does not take the shaders,

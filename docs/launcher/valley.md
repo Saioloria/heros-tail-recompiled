@@ -4,8 +4,8 @@ Behind the menus is a valley at dusk with a village, velvet trees and a gate of 
 look and made by us: `tools/launcher_scene.py` builds all of it, nothing comes from the game.
 
 Without a disc the enemy's dark crystals stand in the gate and the land is withered. While the first disc is translated,
-the crystals glow and life comes back from the gate on, as far as the translating is. At the end the crystals burst, the
-gate opens, and the hatchling in the nest has left its egg.
+the crystals glow and life comes back from the gate on, as far as the translating is. At the end the crystals burst and
+the gate opens.
 
 ## Light
 
@@ -28,9 +28,9 @@ Others tell the shader where things are:
 | `fields` | how far each place is from the gate over the ground, how much the wind moves it, how near it is |
 | `things` | which thing is where, for the pointer |
 
-The sky, what turns in the gate, the haze and the hatchling's eyes are drawn by the shader. A second pass develops the
-result: the glow around what is bright, the tone, and the valley out of focus behind a page. SDL's renderer cannot take
-our shaders, so both draw into a texture of our own, which it then shows.
+The sky, what turns in the gate and the haze are drawn by the shader. A second pass develops the result: the glow around
+what is bright, the tone, and the valley out of focus behind a page. SDL's renderer cannot take our shaders, so both
+draw into a texture of our own, which it then shows.
 
 Without a graphics card for the shaders the valley is a still picture, put together once from the same files. The land wakes
 up by showing through. `SDL_RENDER_DRIVER=software` shows that.

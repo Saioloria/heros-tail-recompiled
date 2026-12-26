@@ -24,7 +24,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector, noise
 
-from launcher_shapes import (FACING, Material, bark_material, ball, box, broad_leaf, crop, crystal, curl, dabs, empty, fractal, glowing, grid, horn, lamp, lathe,
+from launcher_shapes import (FACING, Material, bark_material, ball, broad_leaf, crop, crystal, curl, dabs, empty, fractal, glowing, grid, horn, lamp, lathe,
                              leaf_green, light_only, link, many, mesh, mushroom, painted, plain, put, render, rocky, shaded, shaggy, spline, start, strips, timber,
                              tube, tufts, velvet)
 
@@ -34,11 +34,10 @@ WITHERED = "withered" in (MODE, *REST[:1])
 STAGE, SIZE = (1920, 1080), (2560, 1440)
 EYE, LOOK, LENS = Vector((0, -12.4, 3.55)), Vector((.4, 6, 3.35)), 27
 GATE, NEST, GATE_SIZE = Vector((4.35, 5.6, 0)), Vector((6.55, -.35, 0)), 1.20
-THINGS = ("gate", "nest")
-EYES, EYE_REACH = 20, (.190, .130, .215)    # the numbers of the hatchling's eyes begin here
+THINGS = ("gate",)
 EGG_H, EGG_R = 1.85, .72
 
-eyes, written = [], []
+written = []
 
 
 class Numbered:
@@ -52,7 +51,7 @@ class Numbered:
 
     def __exit__(self, *_):
         for thing in set(bpy.data.objects) - self.before:
-            thing.pass_index = thing.get("number", self.number)
+            thing.pass_index = self.number
 
 
 def rim(x):
@@ -508,8 +507,7 @@ def egg_reach(z):
 
 
 def nest(m):
-    """The hatchling: ours, small and round, still with half of its shell on its head. In the withered valley its
-    egg is whole."""
+    """A dragon's egg in its straw, still closed."""
     base = empty("nest", (NEST.x, NEST.y, ground(NEST.x, NEST.y)), -14)
     base.scale = (.92,) * 3
     own = random.Random(1)
@@ -519,64 +517,8 @@ def nest(m):
         straw = [(r * (1 + .48 * (k / 4 - .5) ** 2) * math.cos(a + long * (k / 4 - .5)), r * (1 + .48 * (k / 4 - .5) ** 2) * math.sin(a + long * (k / 4 - .5)), z + rise * (k / 4 - .5) * 2) for k in range(5)]
         stalk = tube(straw, own.uniform(.009, .021), m["straw" if own.random() < .7 else "twig"], base)
         stalk.data.splines[0].bezier_points[0].radius = stalk.data.splines[0].bezier_points[-1].radius = .25
-    shell = m["shell"]
-    if WITHERED:
-        profile = [(egg_reach(EGG_H / 2 * (1 - math.cos(math.pi * i / 59))) + .0005, EGG_H / 2 * (1 - math.cos(math.pi * i / 59))) for i in range(60)]
-        lathe("egg", profile, shell, 120, base)
-        return
-    steps, teeth = 144, 13
-    peaks = [own.uniform(.10, .26) for _ in range(teeth)]
-
-    def jag(k):
-        t = k / steps * teeth
-        return (1 - abs(2 * (t % 1) - 1)) * peaks[int(t) % teeth] - .08
-
-    def part(low):
-        rows, points = 30, []
-        for i in range(rows):
-            for k in range(steps):
-                a, edge = 2 * math.pi * k / steps, EGG_H * .47 + jag(k)
-                z = edge * i / (rows - 1) if low else EGG_H - (EGG_H - edge) * i / (rows - 1)
-                points.append((max(.0005, egg_reach(z)) * math.cos(a), max(.0005, egg_reach(z)) * math.sin(a), z))
-        thing = mesh("shell", points, grid(steps, rows, True), shell, parent=base)
-        solid = thing.modifiers.new("solid", "SOLIDIFY")
-        solid.thickness, solid.offset = .045, -1
-        return thing
-
-    part(True)
-    cap = part(False)
-    cap.location, cap.rotation_euler = (.06, .20, .56), (-.34, .16, .3)
-    skin, pale = m["skin baby"], m["skin pale"]
-    ball((0, -.02, 1.20), (.56, .50, .50), skin, parent=base)
-    ball((0, -.40, 1.03), (.27, .27, .165), pale, parent=base)
-    ball((0, -.38, 1.115), (.245, .255, .130), skin, parent=base)
-    for side in (-1, 1):
-        ball((side * .085, -.612, 1.165), (.017, .013, .013), m["black"], (0, side * .5, 0), base, 16)
-        eye = Vector((side * .235, -.375, 1.36))
-        white = ball(eye, EYE_REACH, m["eye white"], (.12, 0, side * .20), base)
-        white["number"] = EYES + (side > 0)
-        eyes.append((base, eye))
-        lid = ball(eye + Vector((0, .012, .030)), (.206, .142, .215), skin, (-.42, 0, side * .20), base)
-        cut = lid.modifiers.new("cut", "BOOLEAN")
-        block = box("block", (1, 1, 1), eye + Vector((0, -.05, -.435)), m["black"], base, 0)
-        block.rotation_euler = (.10, side * -.16, 0)
-        block.hide_render = True
-        cut.object, cut.operation = block, "DIFFERENCE"
-        points = [(side * .48, .02, 1.36), (side * .84, .12, 1.56), (side * .74, .10, 1.32), (side * .90, .14, 1.24), (side * .72, .10, 1.12), (side * .76, .12, .96), (side * .49, .02, 1.04)]
-        ear = mesh("ear", [(side * .46, .0, 1.20), *points], [(0, i + 1, i + 2, i + 2) for i in range(6)], m["fin"], False, uv=[(.5, 0), *[(.5, .9 if i % 2 else .4) for i in range(7)]], parent=base)
-        ear.modifiers.new("solid", "SOLIDIFY").thickness = .04
-        ball((side * .40, -.64, .97), (.135, .105, .085), skin, (.3, side * .2, 0), base)
-        for i in range(3):
-            claw = lathe("claw", [(.034, 0), (.026, .06), (.0005, .115)], m["cream"], 14, base, (side * .40 + (i - 1) * .078, -.725, .93), turned=(2.35, 0, 0))
-        little = tube([(side * .20, .02, 1.60), (side * .26, .04, 1.80), (side * .38, .06, 1.96)], .060, m["horn"], base)
-        for i, p in enumerate(little.data.splines[0].bezier_points):
-            p.radius = 1 - .42 * i
-    smile = [(math.sin(a) * .262, -.40 - math.cos(a) * .262, .995 + .075 * abs(math.sin(a)) ** 1.5) for a in np.linspace(-1.05, 1.05, 11)]
-    tube(smile, .011, m["black"], base)
-    for a in (.3, 2.6, 4.2, 5.6):
-        bit = mesh("bit", [(0, 0, 0), (.22, .04, .02), (.10, .19, .03)], [(0, 1, 2, 2)], shell, False, parent=base)
-        bit.location, bit.rotation_euler = (1.02 * math.cos(a), 1.02 * math.sin(a), .06), (own.uniform(-.5, .5), own.uniform(-.5, .5), a)
-        bit.modifiers.new("solid", "SOLIDIFY").thickness = .035
+    profile = [(egg_reach(EGG_H / 2 * (1 - math.cos(math.pi * i / 59))) + .0005, EGG_H / 2 * (1 - math.cos(math.pi * i / 59))) for i in range(60)]
+    lathe("egg", profile, m["shell"], 120, base)
 
 
 def shell_material():
@@ -661,14 +603,12 @@ def roof_material():
 
 
 def materials():
-    m = {"black": plain("black", (.01, .01, .01), .6), "cream": plain("cream", (.80, .70, .50), .5), "straw": plain("straw", (.86, .58, .16), .8), "twig": plain("twig", (.40, .20, .07), .85),
-         "eye white": plain("eye white", (.80, .80, .80), .22, 0, 0, 3, 0), "sign wood": timber("sign wood", (.15, .055, .050), (.38, .165, .075), (.70, .37, .16), .9),
+    m = {"straw": plain("straw", (.86, .58, .16), .8), "twig": plain("twig", (.40, .20, .07), .85),
+         "sign wood": timber("sign wood", (.15, .055, .050), (.38, .165, .075), (.70, .37, .16), .9),
          "stalk": painted("stalk", (.55, .36, .22), (.88, .72, .36), (1.0, .92, .62), 2.0, streak=.6),
          "shoot": painted("shoot", (.06, .20, .04), (.16, .42, .05), (.50, .72, .10), 1.4, edge=.4), "vine leaf": leaf_green("vine leaf", (.05, .22, .03), (.40, .62, .06)),
          "dark shoot": painted("dark shoot", (.012, .006, .022), (.045, .018, .070), (.14, .06, .19), 2.0, .5, .5, .8, .6),
-         "skin baby": painted("skin baby", (.02, .16, .17), (.05, .42, .38), (.22, .70, .52), 3.2, .46, .1, .2, .12, detail=.35),
-         "skin pale": painted("skin pale", (.52, .36, .16), (.92, .74, .40), (1.0, .92, .66), 3.0, .5, .1, .2, .1, detail=.25),
-         "horn": painted("horn", (.62, .24, .05), (.98, .60, .14), (1.0, .86, .42), 3.0, .4), "gem dead": plain("gem dead", (.05, .03, .07), .25, 0, .4, 5, .1),
+         "gem dead": plain("gem dead", (.05, .03, .07), .25, 0, .4, 5, .1),
          "shell": shell_material(),
          **{f"petal {name}": plain(f"petal {name}", colour, .6, 0, 0) for name, colour in (("pink", (.95, .20, .55)), ("yellow", (1.0, .78, .10)), ("white", (.95, .92, 1.0)))}}
     awake = {"cliff": (rocky, (.060, .038, .095), (.165, .110, .205), (.33, .23, .33), .62, .7, .45, 1.6), "stone": (rocky, (.100, .074, .140), (.25, .19, .245), (.47, .37, .37), 1.25, .9),
@@ -721,15 +661,6 @@ def materials():
         m[name] = cap.finish(tone, .36, 0, cap.bump(cap.math("SUBTRACT", cap.math("MULTIPLY", flames, .3), cap.spread(dots, .22, .27, -.6, 0)), .5, .03), .5,
                              Emission_Color=tone, Emission_Strength=cap.math("MULTIPLY", cap.switch("glow"), shine))
 
-
-    fin = Material("fin")
-    out = fin.n("SeparateXYZ", v0=fin.n("TexCoord").outputs["UV"]).outputs[1]
-    colour = fin.ramp(out, [(0, (.34, .05, .42)), (.45, (.85, .16, .30)), (1, (1.0, .55, .12))])
-    colour = fin.mix(fin.spread(fin.noise(7, 4, .6), .45, .7, 0, .5), colour, (.45, .05, .25))
-    m["fin"] = fin.finish(colour, .4, 0, fin.bump(fin.noise(16, 4, .6), .3, .02), .5)
-    both = fin.n("MixShader", v0=.45, v1=fin.surface.outputs[0], v2=fin.n("BsdfTranslucent", i_Color=colour).outputs[0])
-    fin.tree.links.new(both.outputs[0], next(node for node in fin.tree.nodes if node.type == "OUTPUT_MATERIAL").inputs[0])
-
     horn_ = Material("gate horn")
     tone = horn_.n("Attribute", attribute_name="vein").outputs["Fac"]
     colour = horn_.ramp(horn_.math("ADD", tone, horn_.math("MULTIPLY", horn_.math("SUBTRACT", horn_.noise(1.2, 3, .5), .5), .3)),
@@ -781,12 +712,8 @@ def write_places(scene, camera):
 
     foot = Vector((GATE.x, GATE.y, ground(GATE.x, GATE.y)))
     middle, side, top = (seen(foot + Vector(way) * GATE_SIZE) for way in ((0, 0, 2.5), (2.1, 0, 2.5), (0, 0, 5.5)))
-    found = {"things": THINGS, "gate": [*middle, round(side[0] - middle[0], 1), round(middle[1] - top[1], 1)], "centre": list(GATE), "eyes": [],
+    found = {"things": THINGS, "gate": [*middle, round(side[0] - middle[0], 1), round(middle[1] - top[1], 1)], "centre": list(GATE),
              "box": around([foot + Vector((x, y, z)) * GATE_SIZE for x in (-3.9, 3.9) for y in (-3.4, 1) for z in (-.3, 6.9)])}
-    for base, eye in eyes:
-        middle = seen(base.matrix_world @ (eye + Vector((0, -EYE_REACH[1] * .9, 0))))
-        side, top = seen(base.matrix_world @ (eye + Vector((EYE_REACH[0], 0, 0)))), seen(base.matrix_world @ (eye + Vector((0, 0, EYE_REACH[2]))))
-        found["eyes"].append([*middle, round(math.dist(middle, side), 2), round(math.dist(middle, top), 2)])
     base, corners = written
     found["board"] = [seen(base.matrix_world @ Vector(corner)) for corner in corners]
     with open(os.path.join(WORK, "places.json"), "w", encoding="ascii") as file:
@@ -808,8 +735,7 @@ def make_valley(m, locked=False):
             dark_crystals(m, GATE, GATE_SIZE, 3)
     path(m)
     plants(m)
-    with Numbered("nest"):
-        nest(m)
+    nest(m)
     make_cliff(m, [(4.4, 17), (7.5, 16.2), (11, 14.6), (14.2, 11.5), (18, 8.5), (24, 6.5)], 5.2, 8, 1.2)
     for i, ((x, y), size, colour) in enumerate(TREES):
         if WITHERED and i % 2 == 0:

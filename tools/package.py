@@ -16,7 +16,6 @@ import re
 import shutil
 import stat
 import subprocess
-import sys
 import tarfile
 from pathlib import Path
 
@@ -176,18 +175,23 @@ def pack_macos(dist, folder, base, version):
     run("codesign", "--force", "--deep", "--sign", "-", app)
     run("codesign", "--verify", "--deep", "--strict", app)
 
+    disk_image(dist / f"{base}.dmg", app)
+    run("ditto", "-c", "-k", "--norsrc", "--noextattr", "--keepParent", app, dist / f"{base}.zip")
+    shutil.rmtree(app.parent)
+
+
+def disk_image(target, app):
+    """The app and the Applications folder in the valley."""
     import dmgbuild
 
-    size = sum(path.lstat().st_size for path in app.rglob("*"))
-    dmgbuild.build_dmg(str(dist / f"{base}.dmg"), TITLE, settings={
+    icon, size = ICONS / "icon.icns", sum(path.lstat().st_size for path in app.rglob("*"))
+    dmgbuild.build_dmg(str(target), TITLE, settings={
         "files": [str(app)], "symlinks": {"Applications": "/Applications"}, **({"icon": str(icon)} if icon.is_file() else {}),
         # From tools/package_art.py; dmgbuild takes the @2x picture beside it for sharp displays.
         "background": str(ROOT / "assets" / "package" / "disk-image.jpg"), "window_rect": ((200, 160), (720, 470 + TITLE_BAR)),
         "icon_locations": {app.name: (170, 224), "Applications": (408, 214)}, "icon_size": 112, "text_size": 13, "format": "ULMO",
         # Its own reckoning can be too little for a package with a compiler in it.
         "size": str(size * 6 // 5 + (64 << 20))})
-    run("ditto", "-c", "-k", "--norsrc", "--noextattr", "--keepParent", app, dist / f"{base}.zip")
-    shutil.rmtree(app.parent)
 
 
 def main():

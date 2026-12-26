@@ -32,7 +32,7 @@ void ui_calm(bool on);
 
 void ui_event(const SDL_Event *event);
 void ui_begin(void);
-/* The valley, first in a frame. The place of the pointer, what is pointed at and the hatchling's eyes are filled in here. */
+/* The valley, first in a frame. The place of the pointer and what is pointed at are filled in here. */
 void ui_scene(SceneState *state);
 /* True when the next frame should follow at once. */
 bool ui_end(void);
@@ -102,8 +102,6 @@ void ui_line(float x0, float y0, float x1, float y1, float width, UiInk ink);
 
 /* What was chosen in this frame sounds like this, and not as any entry does. */
 void ui_says(LauncherSound sound);
-/* The hatchling blinks when it is clicked. */
-void ui_hatchling(void);
 
 /* A picture that is no part of the menus, such as a texture. The surface is gone afterwards. */
 SDL_Texture *ui_picture(SDL_Surface *surface);

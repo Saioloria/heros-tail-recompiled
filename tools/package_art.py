@@ -112,11 +112,15 @@ class Stage:
         layer = np.asarray(layer).astype("float32") * (.38 + .62 * np.clip((light - .5) * 2, 0, 1))[..., None]
         self.image.paste(Image.fromarray(layer.astype("uint8")), (0, 0), mask)
 
-    def part(self, name, x, y, size=1.0, turn=0.0, wide=None):
+    def part(self, name, x, y, size=1.0, turn=0.0, wide=None, light=1.0):
         """A part of kit.jpg around x, y, its middle stretched to `wide`."""
         left, top, w, h = PARTS[name]
         grain = KIT.width / 1500
         piece = KIT.crop(tuple(round(v * grain) for v in (left, top, left + w, top + h)))
+        if light != 1:
+            solid = piece.getchannel("A")
+            piece = piece.convert("RGB").point(lambda v: 255 * (v / 255) ** (1 / light))
+            piece.putalpha(solid)
         k = self.k * size
         if wide:
             end = round(min(h * .62, w / 2 - 1) * grain)
@@ -220,7 +224,7 @@ def installer(preset):
     start, page, end, *waking = valleys(preset, [(0, 0), (0, 1), (AWAKE, 0), *((front, 0) for front in WAKING)])
     for valley, name in ((start, "start"), (end, "end")):
         stage = Stage(INSTALLER, 2, valley)
-        stage.box(478, 372, 610, 520, "white", 3)
+        stage.box(478, 372, 610, 562, "white", 3)
         stage.part("EMBLEM", 786, 196, .62)
         stage.save(f"installer-{name}.png", dots=True)
     stage = Stage(INSTALLER, 2, page)
@@ -237,15 +241,16 @@ def installer(preset):
 def disk_image(preset):
     """tools/package.py puts the app at (170, 224) and the Applications folder at (408, 214) of the picture."""
     stage = Stage(DISK, 2, valleys(preset, [(AWAKE, 0)])[0])
-    # It stands in front of the signpost, which says something in the launcher only.
-    stage.box(536, 316, 492, 486, "white", 3)
+    # It stands in front of the signpost, which says something in the launcher only. Nothing is to be read further down:
+    # Finder lays its path and its status bar over the last 60 pixels when the player has them on.
+    stage.box(536, 316, 492, 548, "white", 3)
     stage.part("EMBLEM", 782, 180, .53)
-    # The names below the icons are black or white, as the player's system is: the violet of the plates takes both.
-    stage.part("PLATE", 782, 660, 1.0, wide=400)
-    stage.part("PLATE", GATE[0], 623, .72, wide=270)
+    # Finder writes the names below the icons, always in black.
+    stage.part("BUTTON", 782, 658, .92, wide=416, light=1.45)
+    stage.part("BUTTON", GATE[0], 637, .72, wide=276, light=1.45)
     stage.pull([(884, 560), (930, 470), (1000, 408), (1080, 400), (1150, 440), (1178, 486)])
-    stage.box(462, 872, 800, 118, "violet", 41)
-    stage.text(494, 931, "macOS will not open it the first time? Then:\nSystem Settings, Privacy & Security, Open Anyway", 26, anchor="lm", between=1.5)
+    stage.text(782, 744, "Will not open the first time?", 26, GOLD)
+    stage.text(782, 798, "System Settings, Privacy &\nSecurity, Open Anyway", 25, between=1.42)
     stage.save("disk-image@2x.jpg")
     stage.save("disk-image.jpg", scale=.5)
 

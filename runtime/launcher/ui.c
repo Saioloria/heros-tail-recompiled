@@ -85,7 +85,7 @@ static struct {
 static struct {
     float now, step;
     float mouse_x, mouse_y;     /* follows the pointer a little late */
-    float sway, glow, gaze_x, gaze_y, blink_at, blink;
+    float sway, glow;
     SceneThing thing, last_thing;
     bool stirring;
 } motion;
@@ -459,7 +459,6 @@ bool ui_open(const char *title, const char *driver)
     input.x = input.y = -1;
     motion.mouse_x = STAGE_W / 2.0f;
     motion.mouse_y = STAGE_H / 2.0f;
-    motion.blink_at = 3;
     entries.activated = -1;
     if (!fit_window())
         return false;
@@ -921,19 +920,6 @@ static void speak(void)
     says = -1;
 }
 
-void ui_hatchling(void)
-{
-    const bool over = scene_thing_at(&scene, input.x, input.y) == THING_NEST;
-    const bool clicked = !entries.disabled && input.released && !input.taken && scene_thing_at(&scene, input.down_x, input.down_y) == THING_NEST
-                         && scene_thing_at(&scene, input.up_x, input.up_y) == THING_NEST;
-
-    entries.pointed |= over;
-    if (clicked) {
-        input.taken = true;
-        motion.blink = 1;
-    }
-}
-
 int ui_new_page(int focus)
 {
     const int before = entries.focus;
@@ -969,46 +955,6 @@ void ui_begin(void)
     SDL_RenderClear(renderer);
 }
 
-/* The hatchling looks at the pointer, or around when nothing happens, and blinks. */
-static void look_around(SceneState *state)
-{
-    static const float eyes[2][4] = SCENE_EYES;
-    static float moved_at, last_x, last_y, idle_x, idle_y, idle_at;
-    const float x = (eyes[0][0] + eyes[1][0]) / 2, y = (eyes[0][1] + eyes[1][1]) / 2;
-    float dx = motion.mouse_x - x, dy = motion.mouse_y - y, distance = sqrtf(dx * dx + dy * dy) + 1;
-
-    if (fabsf(input.x - last_x) + fabsf(input.y - last_y) > 2)
-        moved_at = motion.now;
-    last_x = input.x;
-    last_y = input.y;
-    if (motion.now - moved_at > 5) {
-        if (motion.now > idle_at) {
-            idle_at = motion.now + 0.9f + 2.6f * SDL_randf();
-            idle_x = 1.6f * SDL_randf() - 0.8f;
-            idle_y = 1.1f * SDL_randf() - 0.5f;
-        }
-        dx = idle_x;
-        dy = idle_y;
-        distance = 1;
-    } else {
-        const float reach = SDL_min(1.0f, distance / 260);
-
-        dx *= reach;
-        dy *= reach;
-    }
-    motion.gaze_x = ui_towards(motion.gaze_x, dx / distance, 11);
-    motion.gaze_y = ui_towards(motion.gaze_y, dy / distance, 11);
-    if (motion.now > motion.blink_at) {
-        motion.blink = 1;
-        /* Now and then twice in a row. */
-        motion.blink_at = motion.now + (SDL_randf() < 0.2f ? 0.28f : 1.8f + 3.6f * SDL_randf());
-    }
-    motion.blink = SDL_max(0.0f, motion.blink - motion.step * 5.5f);
-    state->gaze_x = calm ? -0.3f : motion.gaze_x;
-    state->gaze_y = calm ? 0.1f : motion.gaze_y;
-    state->lids = calm ? 0 : smooth(1 - fabsf(2 * motion.blink - 1)) + 0.12f * (motion.blink > 0);
-}
-
 void ui_scene(SceneState *state)
 {
     const SDL_FRect all = { left, top, STAGE_W * scale, STAGE_H * scale };
@@ -1020,7 +966,6 @@ void ui_scene(SceneState *state)
     state->sway = calm ? 0 : motion.sway;
     state->thing = motion.glow > 0 ? motion.last_thing : THING_NONE;
     state->glow = motion.glow;
-    look_around(state);
     scene = *state;
     scene_draw(state, &all, ui_step());
 }

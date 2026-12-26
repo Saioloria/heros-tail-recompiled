@@ -27,7 +27,7 @@ Lists that do not fit are moved by the wheel, and follow what is chosen.
 The settings are those of the menu in the game and lie in the same `settings.ini`, so a change in one shows in the
 other. Both take their rows from `more_options.c`.
 
-The mouse pointer is the hatchling's paw. Its gem sparkles over whatever can be clicked, in the menus of the game too.
+The mouse pointer is a dragon's paw. Its gem sparkles over whatever can be clicked, in the menus of the game too.
 
 ## Sounds
 

@@ -18,10 +18,10 @@ static const ArtFile plates[PLATES] = {
 
 /* The block State in scene_shaders.h. */
 typedef struct {
-    float light[4], pointer[4], view[4], look[4], tints[4][4], gate[4], box[4], eyes[2][4];
+    float light[4], pointer[4], view[4], life[4], tints[4][4], gate[4], box[4];
 } SceneNumbers;
 
-static const float gate[4] = SCENE_GATE, box[4] = SCENE_BOX, eyes[2][4] = SCENE_EYES;
+static const float gate[4] = SCENE_GATE, box[4] = SCENE_BOX;
 
 static SDL_Renderer *renderer;
 static SDL_GPUDevice *device;
@@ -243,39 +243,6 @@ static void draw_sky(const SDL_FRect *stage, float awake)
     SDL_RenderGeometry(renderer, NULL, vertices, SDL_arraysize(vertices), indices, count);
 }
 
-static void draw_oval(float x, float y, float rx, float ry, SDL_FColor colour)
-{
-    enum { AROUND = 28 };
-    SDL_Vertex vertices[AROUND + 1] = { { { x, y }, colour, { 0, 0 } } };
-    int indices[3 * AROUND];
-
-    for (int i = 0; i < AROUND; i++) {
-        const float a = i * 2 * SDL_PI_F / AROUND;
-
-        vertices[i + 1] = (SDL_Vertex){ { x + rx * cosf(a), y + ry * sinf(a) }, colour, { 0, 0 } };
-        indices[3 * i] = 0;
-        indices[3 * i + 1] = i + 1;
-        indices[3 * i + 2] = (i + 1) % AROUND + 1;
-    }
-    SDL_RenderGeometry(renderer, NULL, vertices, AROUND + 1, indices, 3 * AROUND);
-}
-
-/* The hatchling's eyes are only white in the picture. */
-static void draw_eyes(const SceneState *state, const SDL_FRect *stage)
-{
-    const float scale = stage->w / STAGE_W;
-
-    for (int i = 0; i < 2; i++) {
-        const float rx = eyes[i][2] * 0.62f * scale, ry = eyes[i][3] * 0.62f * scale;
-        const float x = stage->x + (eyes[i][0] + state->gaze_x * eyes[i][2] * 0.3f) * scale, y = stage->y + (eyes[i][1] + state->gaze_y * eyes[i][3] * 0.24f) * scale;
-
-        draw_oval(x, y, rx, ry, (SDL_FColor){ 0.42f, 0.13f, 0.02f, 1 });
-        draw_oval(x, y, rx * 0.86f, ry * 0.86f, (SDL_FColor){ 0.96f, 0.56f, 0.10f, 1 });
-        draw_oval(x, y, rx * 0.38f, ry * 0.70f, (SDL_FColor){ 0.03f, 0.01f, 0.03f, 1 });
-        draw_oval(x - rx * 0.32f, y - ry * 0.42f, rx * 0.24f, ry * 0.24f, (SDL_FColor){ 1, 1, 1, 1 });
-    }
-}
-
 static void draw_still(const SceneState *state, const SDL_FRect *stage)
 {
     const float awake = SDL_clamp(state->front / SCENE_AWAKE, 0.0f, 1.0f), *high = state->tint.high;
@@ -289,8 +256,6 @@ static void draw_still(const SceneState *state, const SDL_FRect *stage)
     SDL_SetTextureColorModFloat(still.hole, SDL_min(high[0], 1.0f), SDL_min(high[1], 1.0f), SDL_min(high[2], 1.0f));
     SDL_SetTextureAlphaModFloat(still.hole, state->light);
     SDL_RenderTexture(renderer, still.hole, NULL, stage);
-    if (awake > 0.99f)
-        draw_eyes(state, stage);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColorFloat(renderer, 0.06f, 0.02f, 0.12f, 0.55f * state->away);
     SDL_RenderFillRect(renderer, stage);
@@ -398,15 +363,12 @@ SDL_FPoint scene_shift(const SceneState *state, float x, float y)
 SceneThing scene_thing_at(const SceneState *state, float x, float y)
 {
     const SDL_FPoint shift = scene_shift(state, x, y);
-    int number;
 
     x -= shift.x;
     y -= shift.y;
     if (!things.pixels || x < 0 || y < 0 || x >= STAGE_W || y >= STAGE_H)
         return THING_NONE;
-    number = things.pixels[4 * ((int)y * STAGE_W + (int)x)] / 10;
-    /* The eyes have numbers of their own. */
-    return number >= THING_COUNT ? THING_NEST : (SceneThing)number;
+    return (SceneThing)(things.pixels[4 * ((int)y * STAGE_W + (int)x)] / 10);
 }
 
 static SDL_GPUTexture *new_target(SDL_GPUTextureFormat format, int w, int h, int levels)
@@ -463,7 +425,7 @@ static void add_up_light(const SceneState *state)
         .light = { state->time, state->light, state->locked, state->heat },
         .pointer = { state->x, state->y, (float)state->thing, state->glow },
         .view = { state->sway, state->dive, state->away, state->front >= SCENE_AWAKE ? 1.0f : 0.0f },
-        .look = { state->gaze_x, state->gaze_y, state->lids, state->front }
+        .life = { state->front }
     };
     SDL_GPUTextureSamplerBinding bindings[PLATES];
     SDL_GPUCommandBuffer *commands = SDL_AcquireGPUCommandBuffer(device);
@@ -474,7 +436,6 @@ static void add_up_light(const SceneState *state)
         memcpy(numbers.tints[i], colours[i], 3 * sizeof(float));
     memcpy(numbers.gate, gate, sizeof numbers.gate);
     memcpy(numbers.box, box, sizeof numbers.box);
-    memcpy(numbers.eyes, eyes, sizeof numbers.eyes);
     for (int i = 0; i < PLATES; i++)
         bindings[i] = (SDL_GPUTextureSamplerBinding){ textures[i], samplers[i == PLATE_THINGS] };
     draw_pass(commands, 0, lit, bindings, PLATES, &numbers);

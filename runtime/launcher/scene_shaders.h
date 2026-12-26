@@ -22,11 +22,10 @@ static const char corner_source[] =
         vec4 light;         /* time, the light in the gate, whether its crystals are there, their heat */ \
         vec4 pointer;       /* x, y, thing, glow */ \
         vec4 view;          /* sway, dive, away, how much is awake at least */ \
-        vec4 look;          /* where the hatchling looks: x, y; its lids; how far the life has come */ \
+        vec4 life;          /* how far it has come from the gate */ \
         vec4 tints[4];      /* the gate: deep, middle, high, its light on the land */ \
         vec4 gate;          /* the middle, the reach to the side and up */ \
         vec4 box;           /* the part of the picture with the crystals: left, top, right, bottom */ \
-        vec4 eyes[2]; \
     }; \
     const vec2 stage = vec2(1920.0, 1080.0); \
     float time = light.x; \
@@ -114,22 +113,6 @@ static const char valley_source[] = COMMON
         float shine = pow(max(dot(normal, normalize(dir + vec3(0.0, 0.0, 1.0))), 0.0), 34.0);
         return (colour * max(dot(normal, dir), 0.0) * 0.55 + shine * 0.10) * vec3(1.0, 0.84, 0.55) * near * near;
     }
-    vec3 eye(vec3 c, vec2 px, int which) {
-        vec2 q = (px - eyes[which].xy) / eyes[which].zw;
-        vec2 i = (q - look.xy * vec2(0.34, 0.26)) / 0.66;
-        float r = length(i);
-        float lit = dot(c, vec3(0.33));
-        vec3 iris = mix(vec3(1.0, 0.78, 0.12), vec3(0.92, 0.27, 0.02), smoothstep(0.20, 0.85, r));
-        iris = mix(iris, vec3(0.20, 0.03, 0.0), smoothstep(0.80, 1.0, r)) * (0.82 + 0.35 * noise(vec2(atan(i.y, i.x) * 6.0, r * 2.0)));
-        float pupil = smoothstep(0.06, -0.06, length(i * vec2(2.7, 1.45)) - 1.0);
-        vec3 ball = mix(c, mix(iris * (lit * 1.15 + 0.10), vec3(0.004, 0.002, 0.004), pupil), smoothstep(1.06, 0.96, r));
-        ball = mix(ball, vec3(1.7), smoothstep(0.30, 0.20, length(i - vec2(-0.32, -0.42))));
-        ball += vec3(0.35, 0.40, 0.55) * smoothstep(0.24, 0.10, length(i - vec2(0.36, 0.44)));
-        float lid = mix(-1.5, 1.3, look.z) + 0.28 * q.x * q.x;
-        vec3 skin = vec3(0.05, 0.36, 0.33) * (lit * 1.1 + 0.03) * (0.72 + 0.35 * smoothstep(-1.0, 0.8, q.y));
-        ball = mix(ball, skin, smoothstep(0.06, -0.06, q.y - lid));
-        return mix(ball, skin * 0.35, smoothstep(0.10, 0.02, abs(q.y - lid)) * step(0.02, look.z));
-    }
     void main() {
         /* Into the gate, and never quite as far as the edge of the pictures. */
         vec2 px = 0.5 * stage + (at - 0.5) * stage * 0.984;
@@ -144,7 +127,7 @@ static const char valley_source[] = COMMON
         uv += vec2(swing * gust * 10.0, swing * swing * 2.6) * field.g / stage;
         px = uv * stage;
 
-        float come = look.w;
+        float come = life.x;
         float way = field.r * 32.0;
         float ragged = way + (clouds(px / 46.0) - 0.5) * 5.2 + (clouds(px / 13.0 + 7.0) - 0.5) * 1.3;
         float awake = max(clamp((come - ragged) / 0.55, 0.0, 1.0), view.w);
@@ -174,9 +157,6 @@ static const char valley_source[] = COMMON
                 day = mix(day, dark, there * stays);
                 day += vec3(1.5, 0.55, 1.3) * there * stays * (1.0 - stays) * 3.0;
             }
-            float number = number_at(px);
-            if (number > 19.5 && number < 21.5)
-                day = eye(day, px, int(number - 19.5));
             /* Haze between the hills, and rays that fall in from the right. */
             day += vec3(0.30, 0.13, 0.26) * far * far * 0.30 * mask.r;
             if (mask.r < 1.0)

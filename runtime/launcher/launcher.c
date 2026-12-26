@@ -414,8 +414,6 @@ static void draw_main(void)
     box_hints(X + W / 2, END - 48, ALIGN_MIDDLE, &hint, 1);
     draw_gate();
     draw_stones();
-    if (chosen >= 0)
-        ui_hatchling();
     ui_push(X + W / 2 + 10, top - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
     ui_part(KIT_EMBLEM, 0, 0, 1);
     ui_pop();

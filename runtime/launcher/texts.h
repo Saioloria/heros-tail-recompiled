@@ -219,12 +219,12 @@
       "Cuánto tarda el juego en volver a mover la cámara tras el último movimiento del ratón.", \
       "Dopo quanto dall'ultimo movimento del mouse il gioco riprende la telecamera.", \
       "Hoelang na de laatste muisbeweging het spel de camera weer zelf draait.") \
-    X(ABOUT_POINTER, "The hatchling's paw instead of the system's mouse pointer, here and in the menus of the game.", \
-      "Die Pfote des Kleinen statt des Mauszeigers vom System, hier und in den Menüs des Spiels.", \
-      "La patte du petit dragon à la place du pointeur du système, ici et dans les menus du jeu.", \
-      "La pata de la cría en lugar del puntero del sistema, aquí y en los menús del juego.", \
-      "La zampa del cucciolo al posto del puntatore di sistema, qui e nei menu del gioco.", \
-      "De poot van het draakje in plaats van de muisaanwijzer van het systeem, hier en in de menu's van het spel.") \
+    X(ABOUT_POINTER, "A dragon's paw instead of the system's mouse pointer, here and in the menus of the game.", \
+      "Eine Drachenpfote statt des Mauszeigers vom System, hier und in den Menüs des Spiels.", \
+      "Une patte de dragon à la place du pointeur du système, ici et dans les menus du jeu.", \
+      "Una pata de dragón en lugar del puntero del sistema, aquí y en los menús del juego.", \
+      "Una zampa di drago al posto del puntatore di sistema, qui e nei menu del gioco.", \
+      "Een drakenpoot in plaats van de muisaanwijzer van het systeem, hier en in de menu's van het spel.") \
     X(ABOUT_SHOULDERS, "Where aiming and the strong attack are. On the Xbox they were on the triggers.", \
       "Wo Zielen und der starke Angriff liegen. Auf der Xbox waren sie auf den Triggern.", \
       "Où sont la visée et l'attaque forte. Sur Xbox, elles étaient sur les gâchettes.", \

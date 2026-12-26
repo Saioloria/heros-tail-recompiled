@@ -463,7 +463,7 @@ def make_stones(m):
 
 
 def make_pointer(m):
-    """The paw of the hatchling: short and round, with a golden ring and a gem on the finger that points. It lies along
+    """The paw of a small dragon: short and round, with a golden ring and a gem on the finger that points. It lies along
     z with the claw up and is then turned to the left."""
     base = empty("pointer", (0, 0, 0))
     base.rotation_euler, base.location = (0, math.radians(-33), 0), (.34, 0, -.28)

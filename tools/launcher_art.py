@@ -242,8 +242,6 @@ def write_places():
              "/* The gate: the middle and how far it reaches to the side and up; left, top, right and bottom of the part in",
              " * locked.jpg. */",
              f"#define SCENE_GATE {row(found['gate'])}", f"#define SCENE_BOX {row(found['box'])}", "",
-             "/* The hatchling's eyes: the middle, and how far each reaches to the side and up. */",
-             f"#define SCENE_EYES {{ {', '.join(map(row, found['eyes']))} }}", "",
              "/* The corners of the board that is written on: top left, top right, bottom left, bottom right. */",
              f"#define SCENE_BOARD {row(found['board'])}", "", "#endif", ""]
     (ROOT / "runtime" / "launcher" / "scene_places.h").write_text("\n".join(lines), encoding="ascii", newline="\n")

@@ -122,7 +122,7 @@ static void draw_fact(float y, LauncherText name, const char *value)
     ui_text(FONT_TEXT, X + SDL_max(w + 24, 210.0f), y, ALIGN_LEFT, INK_WHITE, value);
 }
 
-/* The hatchling's egg is open where somebody plays. */
+/* The egg is open where somebody plays. */
 static void draw_place(int number)
 {
     enum { X = LINES_X + 100, Y = 380 };
