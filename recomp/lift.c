@@ -13,9 +13,11 @@ int seh_prolog_count;
 Map not_lifted;
 
 /* What an instruction does in every frame: a step it reads, one that is on the stack already, a part of the way, a divisor
- * that makes one, a divisor times the length of the frame, what is left of a value that gets smaller, a counter. */
+ * that makes one, what is left of a value that gets smaller, a counter. From FRAME_SHARE on it is about what the instruction
+ * works out: a part of the way, a way, a divisor times the length of the frame, something of the frame before. */
 typedef enum {
-    FRAME_NONE, FRAME_STEP, FRAME_ONTO, FRAME_PART, FRAME_DIVISOR, FRAME_INVERSE, FRAME_DECAY, FRAME_COUNT
+    FRAME_NONE, FRAME_STEP, FRAME_ONTO, FRAME_PART, FRAME_DIVISOR, FRAME_DECAY, FRAME_COUNT,
+    FRAME_SHARE, FRAME_WAY, FRAME_INVERSE, FRAME_LATE
 } FrameKind;
 typedef struct { uint32_t address; FrameKind kind; bool watch; } FrameUse;
 static FrameUse *frame_uses;
@@ -30,7 +32,9 @@ static int by_use(const void *a, const void *b)
 
 void frames_read(const char *path)
 {
-    static const char *const kinds[] = { "", "step", "onto", "part", "divisor", "inverse", "decay", "count" };
+    static const char *const kinds[] = {
+        "", "step", "onto", "part", "divisor", "decay", "count", "share", "way", "inverse", "late"
+    };
     Json *json = json_read(path);
 
     for (const Json *item = json->first; item; item = item->next) {
@@ -38,10 +42,10 @@ void frames_read(const char *path)
         const Json *watch = json_find(item, "watch");
         int kind = FRAME_STEP;
 
-        while (kind <= FRAME_COUNT && (!as || strcmp(as, kinds[kind])))
+        while (kind <= FRAME_LATE && (!as || strcmp(as, kinds[kind])))
             kind++;
-        if (kind > FRAME_COUNT)
-            fail("%s: %08X is neither step, onto, part, divisor, inverse, decay nor count.", path, json_number(item, "at"));
+        if (kind > FRAME_LATE)
+            fail("%s: %08X is nothing that goes by the frame.", path, json_number(item, "at"));
         frame_uses = must(realloc(frame_uses, (frame_use_count + 1) * sizeof *frame_uses));
         frame_uses[frame_use_count++] = (FrameUse){ json_number(item, "at"), (FrameKind)kind,
                                                     watch && watch->kind == JSON_TRUE };
@@ -62,7 +66,7 @@ static const FrameUse *frame_use(const Code *code)
 /* A float the instruction reads, by the length of the frame. `before` is what it goes to. */
 static const char *by_frame(Lines *out, const Code *code, const char *value, const char *before)
 {
-    static const char *const macros[] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "", "FRAME_DECAY", "" };
+    static const char *const macros[] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY", "", "", "", "", "" };
     const FrameUse *use = frame_use(code);
 
     if (use->watch)
@@ -80,6 +84,16 @@ static const char *by_frame(Lines *out, const Code *code, const char *value, con
     if (!*macros[use->kind])
         fail("%08X: %s cannot be what the list says.", code->address, code->name->text);
     return text("%s(%s)", macros[use->kind], value);
+}
+
+static const char *result_by_frame(const Code *code, const char *result)
+{
+    switch (frame_use(code)->kind) {
+    case FRAME_SHARE: return text("FRAME_PART(%s)", result);
+    case FRAME_WAY: return text("FRAME_STEP(%s)", result);
+    case FRAME_INVERSE: return text("FRAME_INVERSE(%s)", result);
+    default: return text("FRAME_LATE(0x%08Xu, %s)", code->address, result);
+    }
 }
 
 static void leave_to_toolkit(const Code *code)
@@ -1415,7 +1429,7 @@ static void lift_float_arithmetic(Lines *out, const Code *code)
     const bool pops = ends(name, "p"), integer = name[1] == 'i', reverse = strchr(name + 4, 'r') != NULL;
     const char first = name[integer ? 2 : 1], second = name[integer ? 3 : 2];
     const char sign = first == 'a' ? '+' : first == 's' ? '-' : first == 'm' ? '*' : '/';
-    const bool inverse = sign == '*' && frame_use(code)->kind == FRAME_INVERSE;
+    const bool whole = frame_use(code)->kind >= FRAME_SHARE;
     const char *to, *from, *result;
 
     (void)second;
@@ -1424,7 +1438,7 @@ static void lift_float_arithmetic(Lines *out, const Code *code)
     if (ops[0].type == OP_MEMORY) {
         to = "fp_top()";
         from = integer ? text("(double)%s(%s)", ops[0].size == 2 ? "SMEM16" : "SMEM32", address_of(&ops[0]))
-                       : inverse ? read_float(&ops[0]) : by_frame(out, code, read_float(&ops[0]), "(float)fp_top()");
+                       : whole ? read_float(&ops[0]) : by_frame(out, code, read_float(&ops[0]), "(float)fp_top()");
     } else if (code->count >= 2) {
         to = stack_place(stack_index(&ops[0]));
         from = stack_place(stack_index(&ops[1]));
@@ -1432,10 +1446,12 @@ static void lift_float_arithmetic(Lines *out, const Code *code)
         to = pops ? stack_place(stack_index(&ops[0])) : "fp_top()";
         from = pops ? "fp_top()" : stack_place(stack_index(&ops[0]));
     }
-    if (!integer && !inverse && ops[0].type != OP_MEMORY)
+    if (!integer && !whole && ops[0].type != OP_MEMORY)
         from = by_frame(out, code, from, text("(float)%s", to));
     result = text("RECOMP_FP_PC(%s %c %s)", reverse ? from : to, sign, reverse ? to : from);
-    put(out, text("%s = %s;%s /* %s %s */", to, inverse ? text("FRAME_INVERSE(%s)", result) : result,
+    if (whole)
+        result = result_by_frame(code, result);
+    put(out, text("%s = %s;%s /* %s %s */", to, result,
                   pops && ops[0].type != OP_MEMORY ? " fp_pop();" : "", name, code->operands));
 }
 

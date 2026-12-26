@@ -27,6 +27,7 @@ import zlib
 from pathlib import Path
 
 from program import VERSIONS
+from toolkit import HOME
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -113,13 +114,13 @@ def start(version, folder, options=(), env=(), preset="release", hidden=True, pr
         program = ROOT / "build" / preset / "bin" / "heros-tail-recompiled"
         if sys.platform == "win32":
             program = program.with_suffix(".exe")
-    command = [program, "--game", ROOT / "work" / version, "--user-dir", folder / "user",
+    command = [program, "--game", HOME / "work" / version, "--user-dir", folder / "user",
                *(["--shots", folder] if shots else []), *options]
     if hidden:
         command += ["--headless", "--mute"]
     # The controller on the desk stays still.
     everything = {**os.environ, "RECOMP_RUMBLE": "0", **{k: str(v) for k, v in dict(env).items()}}
-    return subprocess.Popen(list(map(str, command)), cwd=ROOT, env=everything, text=True,
+    return subprocess.Popen(list(map(str, command)), cwd=HOME, env=everything, text=True,
                             encoding="utf-8", errors="replace",
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 

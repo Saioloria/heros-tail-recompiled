@@ -80,7 +80,13 @@ Among them:
 | 0x0007E1D0, 0x0009C2F0, 0x00200E80 | bring a value closer to another one: by one part in so many or by a part, and not by more than a step. The callers give both for one frame; some multiply them by its length, some only one of the two |
 | 0x000DDA80, 0x000DDC10, 0x00102DD0, 0x0010EBC0, 0x00120970, 0x00129FD0, 0x0012D510 | bring the speed of a figure, +0x6B0, closer to how far the stick is out. They multiply the length of the frame into the divisor, which is upside down: at 240 frames a second Spyro would be as fast as the stick says at once, where he takes a third of a second at 60. 0x00104100, 0x00104550 and 0x00126CBE do it with +0x6D4 and +0x6D8 |
 | 0x000C5240 | remembers [where the stick was](controls.md#where-the-stick-was) |
-| 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom |
+| 0x000CD160 | lets a body fall: +0x7C is its speed in units a second, 20 at most, +0x80 what gravity takes from that, +0x94 how far it goes in this frame. +0x150 counts the frames since it touched the ground; after ten of them a figure falls |
+| 0x000EF5B0, 0x00101540, 0x00108B90, 0x00109690, 0x0010BAC0, 0x0012C7E0, 0x00126740, 0x001280A0 | draw a figure to its place by a tenth of what is left |
+| 0x000F3B70 | Spyro at a pole: turns by +0x6D8, then flies off for so many frames as +0x770 says, with his own fall at +0x938 |
+| 0x000E0B50 | flowing water, which takes a figure along |
+| 0x000EC7C0, 0x0010A530, 0x00123B50, 0x001315B0 | count at +0x770 100 frames, the last one 200, until a figure that died comes back |
+| 0x0003F190, 0x0004B3E0 | waits of enemies. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
+| 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom. 0x00143F10 brings the camera behind the figure closer to its place by 1 / +0x2F4, 4 by itself, and what it looks at by 1 / +0x2F8 |
 | 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
 | 0x00022CD0 | counts an object's age at +0x70, by which texts blink |
 | 0x0001305D | takes one from the time of the legal text |

@@ -22,6 +22,8 @@ extern FrameShare frame_share;
 void frame_rate_frame(const FrameRateAddresses *game);
 /* In place of the function that works out the length of a frame. */
 void frame_rate_length(const FrameRateAddresses *game, uint32_t original);
+/* In place of the function that lets a body fall for a frame. */
+void frame_rate_fall(uint32_t original);
 /* In place of Direct3D's GetDisplayFieldStatus. Only the film decoder asks for it: the count of blanks is its clock. */
 void frame_rate_field_status(uint32_t original);
 

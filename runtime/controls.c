@@ -16,6 +16,7 @@
 #include "pointer.h"
 #include "recomp_types.h"
 #include "settings.h"
+#include "stick_history.h"
 
 /* docs/game-notes/controls.md */
 enum {
@@ -580,8 +581,12 @@ void controls_idle(void)
 
 void controls_direction_taken(uint32_t original)
 {
+    const uint32_t figure = g_ecx;
+
     controls_figure();
+    stick_history_before(figure);
     controls_reads(original);
+    stick_history_after(figure);
 }
 
 /* The second question asks the first one about presses that came a little early. */
@@ -807,7 +812,7 @@ void controls_follow(uint32_t original)
 static void print_moves(const ControlAddresses *game, uint32_t camera)
 {
     enum { CAMERA_PLACE = 0x2A4, CAMERA_FIGURE = 0x384, PLACE = 0xC8, FACING = 0xDC, MOVEMENT = 0x178 };
-    enum { SPEED = 0x6B0, STATE = 0x7EC, STICKS = 0x984, STICK = 0xD04, STICK_SIZE = 0x1C, FAR_OUT = 0x14 };
+    enum { SPEED = 0x6B0, STATE = 0x7EC };
     static int wanted = -1;
     const uint32_t figure = MEM32(camera + CAMERA_FIGURE);
 
@@ -819,7 +824,7 @@ static void print_moves(const ControlAddresses *game, uint32_t camera)
                 (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEMF(figure + PLACE), MEMF(figure + PLACE + 4), MEMF(figure + PLACE + 8),
                 MEMF(camera + CAMERA_PLACE), MEMF(camera + CAMERA_PLACE + 4), MEMF(camera + CAMERA_PLACE + 8),
                 MEMF(game->played), MEMF(game->frame_time), played ? MEM32(played + STATE) : 0, played ? MEMF(played + SPEED) : 0,
-                played ? MEMF(played + STICKS + (MEM32(played + STICK) & 31) * STICK_SIZE + FAR_OUT) : 0, MEM32(figure + MOVEMENT),
+                played ? MEMF(played + STICKS + MEM32(played + STICK_NEWEST) % STICK_PLACES * STICK_SIZE + STICK_FAR_OUT) : 0, MEM32(figure + MOVEMENT),
                 MEMF(figure + FACING));
 }
 

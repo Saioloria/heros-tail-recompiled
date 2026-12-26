@@ -6,7 +6,7 @@
 
 /* Raise the number when anything here changes, or when players have to translate their disc
  * again for a fix in recomp/, a seed or a patch: their library outlives updates of the program. */
-#define GAME_LIBRARY_INTERFACE 3u
+#define GAME_LIBRARY_INTERFACE 4u
 
 typedef void (*GuestFunction)(void);
 
@@ -17,6 +17,7 @@ typedef struct FrameShare {
     volatile uint32_t count;        /* 1 in a frame with which another sixtieth begins, else 0 */
     float (*part)(float part);      /* what is a part of the way in a sixtieth, in this frame */
     void (*watch)(uint32_t at, uint32_t who, float before, float change);
+    float (*late)(uint32_t at, float value);    /* of what the instruction there got, that of a sixtieth ago */
 } FrameShare;
 
 typedef struct GameHost {

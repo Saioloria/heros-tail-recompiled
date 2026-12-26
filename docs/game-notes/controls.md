@@ -40,7 +40,7 @@ each takes 0x1C bytes from +0x984 on:
 | +0x14 | how far it is out, 1 at most |
 | +0x18 | the buttons that are down |
 
-0x000C1F90 answers with the one of so many frames ago. A figure follows the stick of two frames ago: 0x000C3440 puts its
+0x000C1F90 answers with the one of so many frames ago. 0x000C3500 empties the ring. A figure follows the stick of two frames ago: 0x000C3440 puts its
 direction at +0x6A8 and how far it is out at +0x6AC. +0x6B0 is how fast the figure wants to go, from 0 to 1, and goes a part
 of the way to +0x6AC in every frame, 0.3 for Spyro on foot. 0x000C2400 changes the state at +0x7EC, by what became of the
 stick:

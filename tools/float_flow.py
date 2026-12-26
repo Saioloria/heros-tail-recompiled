@@ -125,6 +125,10 @@ class Flow:
                     for c, way in ((other.a, other.b), (other.b, other.a)):
                         if const(c) and way.kind == "-" and way.b.key() == old and 0 < c.a < 1:
                             yield "part", c.at
+                    for c, way in ((other.a, other.b), (other.b, other.a)):
+                        # x + -x * c
+                        if const(c) and way.kind == "neg" and way.a.key() == old and 0 < c.a < 1:
+                            yield "part", c.at
                 elif own.kind == "*" and other.kind == "*":
                     # x * (1 - c) + y * c
                     for a, x in ((own.a, own.b), (own.b, own.a)):
@@ -150,16 +154,23 @@ class Flow:
             return "step", other.at
         return "onto" if other is v.on_top else "step" if other is v.read else "hidden", v.at
 
-    def upside_down(self, v):
-        """(y - x) / (n * length): one part in n of the way, but the shorter the frame, the larger."""
-        for c, way in ((v.a, v.b), (v.b, v.a)):
-            if v.kind == "*" and way.kind == "-" and c.kind == "/" and c.a.kind == "const" and c.a.a == 1 and c.b.kind == "*" \
-                    and any(x.kind == "length" and x.a in self.game.longer for x in (c.b.a, c.b.b)):
-                self.found.setdefault(c.b.at, "inverse")
+    def one_in_so_many(self, v):
+        """x + (y - x) / n, and (y - x) / (n * length), where the part is the larger, the shorter the frame."""
+        if v.kind not in "+*":
+            return
+        for own, other in ((v.a, v.b), (v.b, v.a)) if v.kind == "+" else ((None, v),):
+            for c, way in ((other.a, other.b), (other.b, other.a)) if other.kind == "*" else ():
+                if way.kind != "-" or c.kind != "/" or c.a.kind != "const" or c.a.a != 1:
+                    continue
+                if c.b.kind == "*" and any(x.kind == "length" and x.a in self.game.longer for x in (c.b.a, c.b.b)):
+                    self.found.setdefault(c.b.at, "inverse")
+                elif own and own.kind == "old" and own.a[0] != "stack" and not c.has("length") and c.b.kind != "const" \
+                        and way.b.key() == own.key():
+                    self.found.setdefault(c.at, "share")
 
     def mix(self, v):
         """Every x + (y - x) * c that is made, also when nobody can tell where it goes."""
-        self.upside_down(v)
+        self.one_in_so_many(v)
         for own, other in ((v.a, v.b), (v.b, v.a)):
             if own.kind in ("old", "?") and other.kind == "*":
                 for c, way in ((other.a, other.b), (other.b, other.a)):
@@ -283,7 +294,7 @@ class Flow:
 
 
 def flow(game, same_value=()):
-    """address: step, onto, part, inverse, decay, limited (a part whose largest step is no constant), hidden (cannot be named)
+    """address: step, onto, part, share, inverse, decay, limited (a part whose largest step is no constant), hidden (cannot be named)
     or mixed (a part of the way whose end is not seen), for all functions of a game (frame_steps.Game). And of the mixed ones the
     share, and how the instruction that adds it up is named."""
     found, sums = {}, {}

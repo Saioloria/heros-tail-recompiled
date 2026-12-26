@@ -98,6 +98,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |
 | `HT_SOUND_WAV=FILE` | records the sound in the channels of the sound mode, before any muting; the toolkit's `RECOMP_AUDIO_WAV` records the stereo |
-| `HT_HOME`, `HT_CLANG`, `HT_TRANSLATOR` | for `recomp` ([translating.md](../architecture/translating.md#when-a-stage-runs-again)) |
+| `HT_HOME` | another folder with `work/` and `gen/`, for `recomp`, `run.py` and `pace.py`: tests of a translation while someone plays |
+| `HT_CLANG`, `HT_TRANSLATOR` | for `recomp` ([translating.md](../architecture/translating.md#when-a-stage-runs-again)) |
 
 The toolkit has [its own](../../xboxrecomp/docs/runtime/environment-variables.md).

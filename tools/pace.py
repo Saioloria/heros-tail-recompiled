@@ -3,9 +3,9 @@
     python tools/pace.py europe                     at 60 frames a second, then at 120, 144 and without a limit
     python tools/pace.py usa --hz 0 60 240          0 is the disc's own rate
 
-At each rate Spyro jumps, jumps and glides, walks and charges, then the camera is turned, each by the same presses. A
-number that changes with the rate shows what goes by the frame and not by its length
-(docs/game-notes/program.md#the-length-of-a-frame).
+At each rate Spyro jumps, jumps and glides, walks, runs until the stick is let go and springs back, and charges, and the
+camera is turned, each by the same presses. A number that changes with the rate shows what goes by the frame and not by its
+length (docs/game-notes/program.md#the-length-of-a-frame).
 """
 
 import argparse
@@ -24,22 +24,26 @@ READY = 31
 # A short press would tell how fast the game answers: he rises for as long as the button is down. Straight back he would
 # turn to either side, so he walks at an angle. Charging he ends at a wall, somewhere else each time: it comes last.
 ACTS = {"jump": [("a", 0, 900)], "glide": [("a", 3000, 300), ("a", 3450, 1800)], "walk": [("ldown+lright", 8000, 1600)],
-        "camera": [("rright", 11500, 1200)], "charge": [("ldown", 15000, 700), ("ldown+b", 15700, 1500)]}
-END = 20
+        "stop": [("stick", 10500, 900)], "camera": [("rright", 13000, 1200)], "charge": [("ldown", 16500, 700), ("ldown+b", 17200, 1500)]}
+END = 21.5
+# A real stick takes this long to spring back
+BACK = 40
 # Presses that lead there from the title
 STEPS_BEFORE = 20
 PRESS = re.compile(r"PAD: t=\d+ ms step (\d+) ")
-MOVE = re.compile(r"\[MOVE\] (\S+) figure (\S+) (\S+) (\S+) camera (\S+) (\S+) (\S+) played (\S+) length (\S+)")
+MOVE = re.compile(r"\[MOVE\] (\S+) figure (\S+) (\S+) (\S+) camera (\S+) (\S+) (\S+) played (\S+) length (\S+) state \S+ speed (\S+) stick (\S+)")
 
 
-def play(version, rate):
+def play(version, rate, preset):
     folder = FOLDER / f"{version}-{rate}"
     shutil.rmtree(folder, ignore_errors=True)
     (folder / "user").mkdir(parents=True)
     presses = ["4000:start", "5000:start"] + [f"{t}000:a" for t in range(7, 5 + STEPS_BEFORE)]
-    presses += [f"{READY * 1000 + at}:{button}:{hold}" for act in ACTS.values() for button, at, hold in act]
-    process = start(version, folder, ["--skip-intro", "1", "--frame-rate", str(rate)], shots=False, env={
-        "HT_START_MAP": "0x0100003A", "HT_MOVES": 1, "RECOMP_PAD_SCRIPT": ",".join(presses)})
+    presses += [f"{READY * 1000 + at}:{button}:{hold}" for act in ACTS.values() for button, at, hold in act if button != "stick"]
+    out, back = (READY * 1000 + ACTS["stop"][0][1] + ms for ms in (0, ACTS["stop"][0][2]))
+    process = start(version, folder, ["--skip-intro", "1", "--frame-rate", str(rate)], shots=False, preset=preset, env={
+        "HT_START_MAP": "0x0100003A", "HT_MOVES": 1, "RECOMP_PAD_SCRIPT": ",".join(presses),
+        "HT_STICK": f"{out}:0:0,{out + 25}:-0.7:0.7,{back}:-0.7:0.7,{back + BACK}:0:0"})
     timer = threading.Timer(READY + END + 2, process.kill)
     timer.start()
     log = process.stdout.read()
@@ -54,13 +58,18 @@ def acts(log):
     first = STEPS_BEFORE
     steps = {}
     for name, act in ACTS.items():
-        steps[first] = name
-        first += len(act)
+        if act[0][0] != "stick":
+            steps[first] = name
+            first += len(act)
     for line in log.splitlines():
         if move := MOVE.search(line):
             frames.append(tuple(map(float, move.groups())))
         elif (press := PRESS.search(line)) and int(press[1]) in steps:
             begins[steps[int(press[1])]] = len(frames)
+    if begins.get("walk", len(frames)) < len(frames):
+        then = frames[begins["walk"]][0] + ACTS["stop"][0][1] - ACTS["walk"][0][1]
+        begins["stop"] = next((i for i, f in enumerate(frames) if f[0] >= then), len(frames))
+        begins = dict(sorted(begins.items(), key=lambda begin: begin[1]))
     ends = [*begins.values()][1:] + [len(frames)]
     return {name: frames[begin:end] for (name, begin), end in zip(begins.items(), ends)}, frames
 
@@ -95,6 +104,16 @@ def fastest(frames, span=0.4):
     return best
 
 
+def stopped(frames):
+    """How far he goes on once the stick begins to spring back, and for how many milliseconds."""
+    let_go = next((i for i, f in enumerate(frames) if i and frames[i - 1][10] >= 0.98 > f[10]), None)
+    if not let_go:
+        return None
+    rest = [f for f in frames[let_go - 1:] if f[0] - frames[let_go][0] < 1200]
+    moving = [b[0] for a, b in zip(rest, rest[1:]) if way([a, b]) > 0.5 * (b[0] - a[0]) / 1000]
+    return way(rest), (moving[-1] if moving else rest[0][0]) - rest[0][0]
+
+
 def turned(frames):
     angles = [math.atan2(f[1] - f[4], f[3] - f[6]) for f in frames]
     return math.degrees(sum((b - a + math.pi) % (2 * math.pi) - math.pi for a, b in zip(angles, angles[1:])))
@@ -108,10 +127,12 @@ def describe(act, frames):
     if not act.get("jump"):
         return f"did not get to the level, see {FOLDER.relative_to(ROOT)}"
     still = act["jump"]
+    ran = stopped(act.get("stop") or [])
+    stop = f"{ran[0]:4.2f} {ran[1]:3.0f}ms" if ran else "-".rjust(10)
     jump, glide = flight(act["jump"]), flight(act.get("glide") or act["jump"][:2])
     return (f"{len(still) / seconds(still):6.1f}  {sum(f[8] for f in still) / len(still):6.3f}  "
             f"{jump[0]:5.2f} {jump[1]:4.2f}s {glide[0]:5.2f} {glide[1]:4.2f}s  "
-            f"{number('walk', 0.6, 1.8, '5.2f', fastest)}  {number('charge', 0.7, 2.2, '6.2f', fastest)}  "
+            f"{number('walk', 0.6, 1.8, '5.2f', fastest)}  {number('charge', 0.7, 2.2, '6.2f', fastest)}  {stop}  "
             f"{number('camera', 0.1, 0.7, '6.1f', lambda part: turned(part) / seconds(part))}  "
             f"{(frames[-1][7] - frames[0][7]) / seconds(frames):.3f}")
 
@@ -131,11 +152,12 @@ def main():
     parser.add_argument("version", choices=VERSIONS)
     parser.add_argument("--hz", nargs="+", type=int, default=[60, 120, 144, 1000])
     parser.add_argument("--jobs", type=int, default=3, help="games at once, two cores each")
+    parser.add_argument("--preset", default="release", help="which build of the program")
     args = parser.parse_args()
-    print("  rate  frames  length  jump        glide         walk  charge  camera  clock")
+    print("  rate  frames  length  jump        glide         walk  charge  stop        camera  clock")
     played = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for rate, (act, frames) in zip(args.hz, pool.map(lambda hz: play(args.version, hz), args.hz)):
+        for rate, (act, frames) in zip(args.hz, pool.map(lambda hz: play(args.version, hz, args.preset), args.hz)):
             print(f"{rate:6}  {describe(act, frames)}")
             played.append((rate, act))
     first, acts_there = played[0]

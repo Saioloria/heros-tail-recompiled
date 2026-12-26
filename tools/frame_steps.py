@@ -6,8 +6,9 @@
 
 Above 60 frames a second these places go too fast. recomp translates the ones in the list so that they go by the length of
 the frame (docs/architecture/runtime.md#frame-rates). A place is a step that is added to a value, a part of the way to
-another one, the divisor or the part that a helper gets, a divisor that the game multiplies by the length of the frame, a
-factor that makes a value smaller, or a counter. float_flow.py finds them. A part of the way goes into the list when the code
+another one, the divisor or the part that a helper gets, a part or a way that the instruction works out, a divisor that the
+game multiplies by the length of the frame, something that is as old as the frame is long, a factor that makes a value smaller,
+or a counter. float_flow.py finds them. A part of the way goes into the list when the code
 shows that the value starts from its own last one. The others do when the value was seen to go on from one frame to the next where it had stopped, and when the step is as large
 at 120 frames a second as at 60: else the game goes by the length of the frame itself there.
 
@@ -54,10 +55,45 @@ READ = {
     0x000F10AA: "step", 0x0001305D: "count",
     # Where the stick was in the last 32 frames, by which the game sees it let go or turned round
     0x000C5252: "count",
+    # How fast a figure was in the frame before: how sharply it turns, and whether it is fast enough to turn round skidding
+    0x000DDB33: "late", 0x000DDCEA: "late", 0x00102E98: "late", 0x00120A28: "late", 0x0012A08D: "late",
+    0x000F5348: "late", 0x0012B05A: "late", 0x001346B9: "late",
     # Ways that belong to a speed whose change is in the list: a push that gets weaker, and falls
     0x000C7BAC: "onto", 0x000C7BC4: "onto", 0x000C7BDC: "onto", 0x000C7BF8: "onto",
     0x000F1BB3: "onto", 0x0010420C: "step", 0x00126BFC: "step",
     0x00066D24: "onto", 0x00066E11: "step", 0x00066FB4: "step", 0x00067263: "step", 0x0006727A: "onto",
+    # Waits: how long a body has been off the ground, until a figure that died comes back, the first frames of a skid, a camera
+    # that has just been placed
+    **dict.fromkeys((0x000CD3A2, 0x000F2E7D, 0x000EC81E, 0x000EE64C, 0x000F5C07, 0x000FFF0A, 0x0010A584, 0x00123BA4,
+                     0x0013167B, 0x00133ED9, 0x00139DD9, 0x001441B4), "count"),
+    # Waits whose frames come from the rate measured, but which go down by the length of the frame
+    **dict.fromkeys((0x0003ACA3, 0x0003F90C, 0x0004A29A, 0x0004A2B5, 0x0004A3E0, 0x0004A3FB, 0x0004AF1F, 0x0004AF3B, 0x0004B450,
+                     0x001747FE, 0x001749DA, 0x00174E88), "step"),
+    # A figure that is drawn to its place, a tenth of what is left in a frame: onto a ledge, a ladder, a gadget
+    **dict.fromkeys((0x000EF6FC, 0x000EF714, 0x000EF72C, 0x000EF74C, 0x001016DF, 0x001016F7, 0x0010170F, 0x0010172F,
+                     0x00109486, 0x00109492, 0x0010949E, 0x001094AA, 0x00109915, 0x0010992D, 0x00109945, 0x0010995D,
+                     0x0010BC28, 0x0010BC40, 0x0010BC58, 0x0010BC78, 0x001268A8, 0x001268C0, 0x001268D8, 0x001268F8,
+                     0x00128234, 0x0012824C, 0x00128264, 0x00128284, 0x0012C99F, 0x0012C9B5, 0x0012C9CB, 0x0012C9E1,
+                     0x00101F9B, 0x00108DAE, 0x00127BFA, 0x00101B60, 0x000FFF9D), "part"),
+    **dict.fromkeys((0x000EF770, 0x000EF793, 0x000EF7A5, 0x000EF7B7, 0x00101753, 0x00101776, 0x00101788, 0x0010179A,
+                     0x001094E6, 0x001094FA, 0x0010950E, 0x00109522, 0x00109975, 0x00109987, 0x00109999, 0x001099AB,
+                     0x0010BC9C, 0x0010BCBF, 0x0010BCD1, 0x0010BCE3, 0x0012691C, 0x0012693F, 0x00126951, 0x00126963,
+                     0x001282A8, 0x001282CB, 0x001282DD, 0x001282EF, 0x00101FBA, 0x00108DC4, 0x00127C18), "decay"),
+    # What a figure loses of its speed while it skids, falls, lands, swims or was hit
+    **dict.fromkeys((0x000EBC6F, 0x000EBC81, 0x000EBC93, 0x000EBCA5, 0x000ED10F, 0x000ED2DC, 0x000EE87B, 0x000F518E, 0x000F51A0,
+                     0x000F51B2, 0x000F51C4, 0x000F5B99, 0x000F5BA4, 0x000F5BB0, 0x000F5BBC, 0x000FC78D, 0x000FFECB, 0x0010254B,
+                     0x00102556, 0x00102562, 0x0010256E, 0x00103F21, 0x00104922, 0x00105485, 0x001056B6, 0x00108078, 0x0010B55C,
+                     0x0010E152, 0x0010F510, 0x00124481, 0x0012C012, 0x001335E5, 0x001335F2, 0x001335FE, 0x0013360A, 0x001339BE,
+                     0x001339CB, 0x001339D7, 0x001339E3), "decay"),
+    # Swinging round a pole, and the flight off it: a turn, a way and a fall in every frame, for so many frames
+    0x000F3EC0: "step", 0x000F3EEF: "decay", 0x000F3F89: "step", 0x000F41C8: "part", 0x000F42B4: "onto",
+    0x000F40F6: "decay", 0x000F410A: "decay", 0x000F411E: "decay", 0x000F4132: "decay",
+    0x000F4677: "way", 0x000F4685: "way", 0x000F4691: "way", 0x000F469D: "way",
+    0x000F4C4E: "step", 0x000F4C6A: "count", 0x000F4DE6: "step",
+    # A figure that appears and vanishes, and the way flowing water takes one
+    0x000EEBF4: "onto", 0x000EEDB0: "step", 0x000E1282: "way", 0x000E128A: "way", 0x000E1292: "way", 0x000E12A1: "way",
+    # The camera behind the figure and another one, on the way that float_flow.py does not take
+    0x001443DC: "share", 0x00139FFE: "share",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet
 NOT = {0x0002DC98}
@@ -194,7 +230,8 @@ def play(run):
 
 
 def watch():
-    write_list("europe", {at: kind for at, kind in candidates(Game("europe")).items() if kind != "inverse"}, watch=True)
+    write_list("europe", {at: kind for at, kind in candidates(Game("europe")).items()
+                          if kind not in ("share", "inverse")}, watch=True)
     for tool in (["recompile.py", "europe"], ["build.py", "--no-test"]):
         subprocess.run([sys.executable, ROOT / "tools" / tool[0], *tool[1:]], check=True, stdout=subprocess.DEVNULL)
     places = [(number, place) for number, place, _ in levels()]
@@ -246,7 +283,7 @@ def by_frame(game):
         if at in handed:
             if at in at_60 and not by_length(at):
                 chosen[at] = kind
-        elif kind in ("part", "inverse") or limit or kind == "step" and constant(at) and abs(constant(at)) <= SMALL or proven(at, kind):
+        elif kind in ("part", "share", "inverse") or limit or kind == "step" and constant(at) and abs(constant(at)) <= SMALL or proven(at, kind):
             chosen[at] = kind
         elif at_60.get(at, (0,))[0]:
             on, off, _ = at_60[at]

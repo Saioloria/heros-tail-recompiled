@@ -44,6 +44,11 @@ static void frame_length(void)
     frame_rate_length(&frame_rate, 0x001C0EC0);
 }
 
+static void fall(void)
+{
+    frame_rate_fall(0x000CC920);
+}
+
 static void field_status(void)
 {
     frame_rate_field_status(0x00286D90);
@@ -162,6 +167,7 @@ static void title(void)
 
 static const DiscHook hooks[] = {
     HOOK_REPLACE(0x001C0EC0, frame_length),
+    HOOK_REPLACE(0x000CC920, fall),
     HOOK_REPLACE(0x00286D90, field_status),
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),

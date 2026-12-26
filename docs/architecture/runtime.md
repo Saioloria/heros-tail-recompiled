@@ -30,6 +30,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
+| `stick_history.c` | what a figure remembers of [the stick](../game-notes/controls.md#where-the-stick-was), by time instead of by frames |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
@@ -133,6 +134,8 @@ looks ([program.md](../game-notes/program.md#the-length-of-a-frame)), also where
 |---|---|
 | the length of a frame | in place of the game's average in whole frames a second: a whole number of blanks, or without a limit the time it took |
 | films | their clock are the blanks, which are counted down to the disc's rate |
+| jumps and falls | the game makes a body faster first and then lets it go the whole frame at that speed, so a jump is lower the longer the frame is. `frame_rate_fall()` takes from the way what a sixtieth would have |
+| the stick's past | `stick_history.c` puts into the game's ring what was there so many sixtieths of a second ago |
 | what goes by a fixed amount in every frame | the instructions in `config/<version>.frames.json`, which `recomp lift` translates so that they go by the length of the frame |
 
 An instruction in the list is one of these. The length is that of the frame in sixtieths of a second, and 1 at the disc's own rate,
@@ -144,14 +147,18 @@ where every one of them does what the disc does:
 | `onto` | adds what is on the stack of the x87 to what the instruction reads | times the length |
 | `part` | goes this part of the way to another value | 1 - (1 - part) ^ length |
 | `divisor` | goes one part in so many of the way | the same |
+| `share` | works such a part out itself, 1 / n | as with `part` |
 | `inverse` | goes one part in so many of the way, but multiplies that number by the length: the shorter the frame, the larger the part | as with `divisor` |
+| `way` | works out how far something goes in this frame | times the length |
+| `late` | works out something of the frame before, which is a sixtieth of a second old at 60 | what it was that long ago |
 | `decay` | keeps this much of the value | value ^ length |
 | `count` | adds or takes 1 | once in every sixtieth of a second |
 
 `tools/frame_steps.py` makes the list from the code of the European disc and from what goes on from one frame to the next in the
-running game. The same instructions of the US disc are found by those around them. A place no run has reached, and whose code alone
-does not prove it, is not in the list and goes faster above 60. `tools/pace.py` shows how far the figure and the camera are from where
-they are at 60 at the same time.
+running game. What the states of the figures do was read by hand where no run came by. The same instructions of the US disc are found
+by those around them. A place no run has reached, whose code alone does not prove it and nobody has read is not in the list and goes
+faster above 60. `tools/pace.py` shows how Spyro jumps, runs and comes to a stop at each rate, and how far he and the camera are from
+where they are at 60 at the same time.
 
 ## Threads
 
@@ -171,6 +178,8 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `startup_sequence`, `startup_notice` | before the first of the logos is made, and in each frame of the legal text | `skip-intro` begins with the text, the last part, and ends it at once ([program.md](../game-notes/program.md#start-up)) |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
+| `direction` | in place of the game's, which runs inside | the keys move the stick, and a figure looks back at it by time |
+| `frame_length`, `field_status`, `fall` | in place of the game's, which run inside | [frame rates](#frame-rates) |
 | `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |

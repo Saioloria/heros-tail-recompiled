@@ -67,7 +67,31 @@ static void print_watched(void)
                     sites[i].twice, sites[i].size / (sites[i].on + sites[i].off + sites[i].twice));
 }
 
-FrameShare frame_share = { 1, 1, part_of_the_way, watch };
+/* At 60 what the frame before did is a sixtieth of a second old. Shorter frames have to look further back for that. */
+static double sixtieths;
+
+static float late(uint32_t at, float value)
+{
+    enum { KEPT = 32 };
+    static struct { uint32_t at, frame, count; struct { double when; float value; } kept[KEPT]; } readers[16];
+    size_t i = 0;
+    uint32_t back = 0;
+
+    while (i < SDL_arraysize(readers) - 1 && readers[i].at && readers[i].at != at)
+        i++;
+    if (readers[i].at != at || frame_number - readers[i].frame > 1)
+        readers[i].count = 0;
+    readers[i].at = at;
+    readers[i].frame = frame_number;
+    readers[i].kept[readers[i].count % KEPT].when = sixtieths;
+    readers[i].kept[readers[i].count++ % KEPT].value = value;
+    while (back + 1 < SDL_min(readers[i].count, KEPT)
+           && sixtieths - readers[i].kept[(readers[i].count - 1 - back) % KEPT].when < 0.99 - (double)frame_share.length)
+        back++;
+    return readers[i].kept[(readers[i].count - 1 - back) % KEPT].value;
+}
+
+FrameShare frame_share = { 1, 1, part_of_the_way, watch, late };
 
 void frame_rate_frame(const FrameRateAddresses *game)
 {
@@ -108,6 +132,7 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
         took = SDL_max(SDL_roundf(took * (float)rate), 1) / (float)rate;
     took = SDL_min(took, longest);
     frame_share.length = 60 * took;
+    sixtieths += frame_share.length;
     part += frame_share.length;
     frame_share.count = part >= 1;
     part = SDL_min(part - (float)frame_share.count, 1);
@@ -118,6 +143,21 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
     MEMF(game->rates + OF_60) = MEMF(game->rates + OF_60_TOO) = 1 / (60 * took);
     MEMF(game->rates + LENGTH_SCALED) = MEMF(game->rates + LENGTH_SCALED_TOO) = scale * 60 * took;
     MEMF(game->rates + OF_60_SCALED) = MEMF(game->rates + OF_60_SCALED_TOO) = 1 / (scale * 60 * took);
+}
+
+/* A body gets faster first and then falls for the whole frame at that speed, which makes jumps lower the longer the frame is.
+ * What a frame of a sixtieth would add to its way is added here, so that they are as high as at 60. */
+void frame_rate_fall(uint32_t original)
+{
+    enum { FLAGS = 0x8, WEIGHTLESS = 1, TOUCHES_GROUND = 2, REST = 0xA, RESTS = 1, SPEED = 0x7C, GRAVITY = 0x80, WAY = 0x94 };
+    static const float fastest = 20;
+    const uint32_t body = g_ecx, flags = MEM16(body + FLAGS);
+    const float length = frame_share.length, gravity = MEMF(body + GRAVITY);
+
+    if (length < 1 && !(flags & WEIGHTLESS) && (flags & TOUCHES_GROUND || !(MEM8(body + REST) & RESTS))
+        && MEMF(body + SPEED) - length * gravity > -fastest)
+        MEMF(body + WAY) -= gravity * (1 - length) / 2 * length / 60;
+    library_original(original);
 }
 
 void frame_rate_field_status(uint32_t original)

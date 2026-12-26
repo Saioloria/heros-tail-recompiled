@@ -79,6 +79,7 @@ set(RUNTIME_SOURCES
     runtime/sound_spatial.c
     runtime/start_map.c
     runtime/startup.c
+    runtime/stick_history.c
     runtime/frame_rate.c
     runtime/saves.c
     runtime/save_convert.c
