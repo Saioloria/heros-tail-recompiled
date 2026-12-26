@@ -3,6 +3,7 @@
     python tools/levels.py usa                       every level of the list, five at a time
     python tools/levels.py europe usa                both discs
     python tools/levels.py usa --only Realm2 Boss    the ones with one of these words in their name
+    python tools/levels.py usa --frame-rate 240      at another rate than the disc's
     python tools/levels.py usa --window              in windows side by side, --at 2560,0 on another screen
     python tools/levels.py --names                   print the levels
 
@@ -57,12 +58,12 @@ def play(version, number, code, args, place):
     (folder / "user").mkdir(parents=True)
     seconds = MENU[version] + TO_LEVEL + args.seconds
     env = {"HT_START_MAP": code, "RECOMP_PAD_SCRIPT": presses(version, seconds)}
-    options = ["--mute", "--skip-intro", "1"]
+    options = ["--mute", "--skip-intro", "1", "--frame-rate", str(args.frame_rate)]
     if args.window:
         x, y = (int(n) for n in args.at.split(","))
         env |= {"HT_WINDOW_AT": f"{x + place % 3 * 800},{y + place // 3 * 640}", "SDL_WINDOW_ACTIVATE_WHEN_SHOWN": "0"}
         options += ["--window-size", "1"]
-    process = start(version, folder, options, env, hidden=not args.window)
+    process = start(version, folder, options, env, args.preset, hidden=not args.window)
     timer = threading.Timer(seconds, process.kill)
     timer.start()
     log = process.stdout.read()
@@ -108,6 +109,8 @@ def main():
     parser.add_argument("--only", nargs="+", default=[], metavar="WORD")
     parser.add_argument("--seconds", type=int, default=20, help="how long to play each level")
     parser.add_argument("--jobs", type=int, default=5, help="games at once, two cores each")
+    parser.add_argument("--frame-rate", type=int, default=0)
+    parser.add_argument("--preset", default="release", help="which build of the program")
     parser.add_argument("--window", action="store_true")
     parser.add_argument("--at", default="0,30", help="the upper left corner of the first window")
     parser.add_argument("--names", action="store_true")
