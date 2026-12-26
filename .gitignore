@@ -18,6 +18,8 @@ Filelist.*
 *.log
 *.bmp
 *.wav
+# but not the launcher's own sounds (tools/launcher_sounds.py)
+!/assets/launcher/sounds/*.wav
 *.raw
 /*.png
 

@@ -14,6 +14,8 @@ DASHES = re.compile("[\N{EN DASH}\N{EM DASH}]")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 GAME_FILE = re.compile(r"\.(xbe|iso|xiso|edb|sfx|xmv|xbx|bmp|wav|exe|dll)$|(^|/)Filelist\.|^(work|gen|build)/",
                        re.IGNORECASE)
+# Computed by tools/launcher_sounds.py.
+OUR_SOUND = re.compile(r"^assets/launcher/sounds/[a-z_]+\.wav$")
 
 
 def anchors(markdown):
@@ -26,7 +28,7 @@ def anchors(markdown):
 def main():
     listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT,
                             capture_output=True, text=True, check=True).stdout.splitlines()
-    problems = [f"{name}: looks like a game file" for name in listed if GAME_FILE.search(name)]
+    problems = [f"{name}: looks like a game file" for name in listed if GAME_FILE.search(name) and not OUR_SOUND.match(name)]
     for name in listed:
         path = ROOT / name
         # Other people's files stay as they are.
