@@ -37,6 +37,20 @@ no section stops the CI before it builds; only a pre-release, with a hyphen such
 - For Linux the desktop entry and the description in `packaging/linux/`. Their name, the id in them and the one
   `runtime/main.c` gives the window have to be the same.
 
+## Pictures
+
+The installer and the disk image look like the launcher. The launcher itself shows its valley for them, hidden, and
+`tools/package_art.py` puts boxes, letters and parts on it as `ui.c` does and writes the result into `assets/package/`.
+It needs Pillow and numpy; the build only reads the files.
+
+- In the installer the valley is withered at first, wakes up from the gate on as the installation goes on, and the gate is
+  open at the end. The words are in `installer.iss`, in English and German.
+- In the disk image the app is dragged into the gate, where the Applications folder is. `package.py` has the places.
+
+`tools/installer_test.py` tries the installer on Windows. It builds harmless copies, goes through every page in English and
+German on a desktop nobody sees, takes pictures of them in `build/installer-test`, and measures the installation with and
+without the window. A message box or a missing file is an error. The CI keeps the pictures as "installer pages".
+
 ## Trying one
 
 `tools/package_test.py` installs, mounts or unpacks each package of a folder as a player would, starts the program, has the

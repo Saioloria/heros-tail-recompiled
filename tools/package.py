@@ -31,6 +31,8 @@ SOURCE = "https://github.com/fthomys/heros-tail-recompiled"
 # License texts that packages for other systems do not need.
 ONLY_ON = {"OpenSSL.txt": ["linux", "macos"], "AppImage-runtime.txt": ["linux"], "MinGW-w64.txt": ["windows"]}
 SYSTEM, ARCH = translator.system()
+# The height Finder counts as part of a window, above the picture.
+TITLE_BAR = 28
 
 
 def run(*command, **kwargs):
@@ -178,9 +180,10 @@ def pack_macos(dist, folder, base, version):
 
     size = sum(path.lstat().st_size for path in app.rglob("*"))
     dmgbuild.build_dmg(str(dist / f"{base}.dmg"), TITLE, settings={
-        "files": [str(app)], "symlinks": {"Applications": "/Applications"}, "background": "builtin-arrow",
-        **({"icon": str(icon)} if icon.is_file() else {}), "window_rect": ((200, 160), (640, 320)),
-        "icon_locations": {app.name: (140, 120), "Applications": (500, 120)}, "icon_size": 112, "text_size": 13, "format": "ULMO",
+        "files": [str(app)], "symlinks": {"Applications": "/Applications"}, **({"icon": str(icon)} if icon.is_file() else {}),
+        # From tools/package_art.py; dmgbuild takes the @2x picture beside it for sharp displays.
+        "background": str(ROOT / "assets" / "package" / "disk-image.jpg"), "window_rect": ((200, 160), (720, 470 + TITLE_BAR)),
+        "icon_locations": {app.name: (170, 224), "Applications": (408, 214)}, "icon_size": 112, "text_size": 13, "format": "ULMO",
         # Its own reckoning can be too little for a package with a compiler in it.
         "size": str(size * 6 // 5 + (64 << 20))})
     run("ditto", "-c", "-k", "--norsrc", "--noextattr", "--keepParent", app, dist / f"{base}.zip")

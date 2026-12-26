@@ -136,6 +136,19 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$env:VERSION" `
             "/DSource=$pwd\dist\heros-tail-recompiled" "/DOutput=$pwd\dist" packaging\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # through all its pages in both languages, with a picture of each
+      - name: Installer pages
+        if: runner.os == 'Windows'
+        run: |
+          $PY -m pip install --quiet pillow
+          $PY tools/installer_test.py
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows' && !cancelled()
+        with:
+          name: installer pages
+          path: build/installer-test/look/*/*.png
+          if-no-files-found: warn
+          retention-days: 7
       # as a player would: installed or unpacked, started, and removed again
       - name: Try the package
         run: $PY tools/package_test.py dist
