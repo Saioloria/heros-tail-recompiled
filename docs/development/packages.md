@@ -1,0 +1,50 @@
+# Packages and releases
+
+The program is the same with and without a disc, and nothing of the game goes into a package. The CI
+(`.github/workflows/build.yml`) builds it with every push, tests what needs no game, and packs it with `tools/package.py`:
+
+| System | Packages |
+|---|---|
+| Windows x86_64 | installer from Inno Setup (`packaging/windows/installer.iss`) and a zip |
+| Linux x86_64 | tar.gz, built on Ubuntu 22.04 for an old glibc, and an AppImage as soon as there is an icon |
+| macOS arm64 | the app in a DMG and in a zip, for macOS 11 or newer, signed only ad hoc. `dmgbuild` makes the DMG |
+
+Beside them lies the source of the build in one file, `-source.tar.xz`, with the toolkit, which GitHub's own source
+archives leave out.
+
+## Nightly
+
+Every push to `main` makes one, `nightly-<date>-<commit>`. Its packages are kept for 30 days with the
+[run](https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml), under "Artifacts", where GitHub shows them
+to whoever is signed in. Nothing is published as a release.
+
+## Release
+
+Only a tag `v*` makes one, and only the owner sets it. Its notes are the version's section of
+[CHANGELOG.md](../../CHANGELOG.md), `## v0.1.0 (2026-12-31)`, and then `packaging/release-notes.md`. A tag whose version has
+no section stops the CI before it builds; only a pre-release, with a hyphen such as `v0.1.0-rc1`, needs none.
+`python tools/release_notes.py v0.1.0` prints them before the tag.
+
+## What is in a package
+
+- The program, with OpenSSL (`-D HT_STATIC_OPENSSL=ON`) and on Windows Visual C++'s runtime inside. `package.py` stops when
+  it needs a library that a player may not have.
+- The folder `translator` with everything that prepares a disc, so that nothing has to be installed. `tools/translator.py`
+  puts it together: `recomp`, the toolkit's headers, `config/`, `runtime/library/`, the hooks in `runtime/manual_*.c`, and
+  clang with lld from llvm-mingw, by address and checksum in that file. Nothing is written into it later.
+- `README.txt`, and `licenses/` with the text of everything built in. `package.py` stops when `packaging/licenses.txt` and
+  the texts it copies differ.
+- For Linux the desktop entry and the description in `packaging/linux/`. Their name, the id in them and the one
+  `runtime/main.c` gives the window have to be the same.
+
+## Trying one
+
+`tools/package_test.py` installs, mounts or unpacks each package of a folder as a player would, starts the program, has the
+packed translator make a small library and the program run it, and removes everything again. The CI does so with every
+package. With a disc it goes the whole way:
+
+```
+python tools/build.py --program -D HT_STATIC_OPENSSL=ON
+python tools/package.py test --out build/package
+python tools/package_test.py build/package --disc IMAGE
+```

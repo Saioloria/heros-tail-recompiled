@@ -1,0 +1,32 @@
+Hero's Tail Recompiled is under the GNU General Public License 3 or later
+(heros-tail-recompiled.txt). Built into it:
+
+  xboxrecomp, the translator and the Xbox kernel replacement: MIT
+  (xboxrecomp.txt), with parts from xemu under the LGPL 2.1 or later
+  (LGPL-2.1.txt; xboxrecomp-NOTICE.txt names them)
+  SDL3: zlib (SDL3.txt)
+  glslang: BSD 3-clause and others (glslang.txt)
+  SPIRV-Cross: Apache 2.0 (SPIRV-Cross.txt)
+  stb_truetype and stb_image: public domain
+  Galindo, the launcher's font: SIL Open Font License 1.1 (Galindo.txt)
+  OpenSSL, on Linux and macOS: Apache 2.0 (OpenSSL.txt)
+  The AppImage's runtime, on Linux: MIT, with libraries under the terms it
+  names (AppImage-runtime.txt)
+
+Beside it, in the folder "translator", for preparing a disc:
+
+  recomp, our translator, with Capstone built into it: BSD 3-clause
+  (capstone.txt), with parts of LLVM (capstone-LLVM.txt)
+  clang and lld, of the LLVM project, as built by llvm-mingw: Apache 2.0 with
+  LLVM exceptions (LLVM.txt); on Windows with the runtime of MinGW-w64
+  (MinGW-w64.txt)
+
+The source code of this build, with the toolkit and the changes made to it
+(patches/xboxrecomp), is at
+@SOURCE@
+and, in one file, beside the packages: the one that ends in
+-source.tar.xz.
+
+None of it is the game: Spyro: A Hero's Tail belongs to its owners, and every
+player brings their own disc. Hero's Tail Recompiled is an independent project,
+not affiliated with or endorsed by Activision, Eurocom or Microsoft.

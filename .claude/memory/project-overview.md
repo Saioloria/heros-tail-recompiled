@@ -28,8 +28,8 @@ The owner's standing decisions:
 - Saved games of our own and importing come after the game is playable. A
   chosen file is only read.
 - Sound: Dolby Digital 5.1 is the goal. Pro Logic II was never in this version.
-- The CI builds and checks. No packages, nightlies or releases until the owner
-  asks for them.
+- The CI makes a nightly with every push, kept with the run and not published.
+  A release comes only from a tag, and only the owner sets one.
 
 **How to apply:** product questions (names, defaults, what becomes a
 setting) are the owner's: ask with a recommendation. Technical choices:

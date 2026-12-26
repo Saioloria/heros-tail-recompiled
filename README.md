@@ -58,7 +58,9 @@ What comes next, and what is planned after that, is on the [roadmap](docs/roadma
 
 ## Quick start
 
-There is no package to download yet. Until then the way is the one [for developers](#for-developers).
+There is no release yet. Every change makes a nightly for Windows, Linux and Macs with Apple silicon: open the newest
+[run](https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml?query=branch%3Amain), signed in to GitHub, and take the packages for your system under
+"Artifacts". It may break things that worked. The launcher asks for the image of your disc and does the rest.
 
 ## Something went wrong?
 

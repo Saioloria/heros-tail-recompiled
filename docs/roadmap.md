@@ -80,9 +80,10 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] A launcher that takes the player's disc image, recognises the version and translates it
       on their machine, for any number of discs. Tried on a Mac only
 - [x] A still picture of its valley for computers without a graphics card
-- [ ] A compiler and the translator in the package, so players install nothing else.
+- [x] A compiler and the translator in the package, so players install nothing else.
       `tools/translator.py` puts them together and checks them without a game
-- [ ] Packages for Windows, Linux and macOS with every license text, a nightly, a release
+- [x] [Packages](development/packages.md) for Windows, Linux and macOS with every license text, and a nightly with every push
+- [ ] A first release
 - [x] Setting a disc up and playing it without a window (`--prepare`, `--play`)
 - [x] One log for the launcher, the preparing and the game
 - [x] Saved games in the launcher: importing, and bringing back what was saved over

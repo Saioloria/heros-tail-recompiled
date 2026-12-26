@@ -1,59 +1,92 @@
-# Builds the program and the translator on Windows, Linux and macOS. No game is needed for that, and nothing
-# that was built is kept or published.
+# Builds, tests and packs the program on every system (docs/development/packages.md). Every push to main makes a
+# nightly, whose packages are kept with the run. Only a tag v* publishes a release. No game is needed for any of it.
 name: Build
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'recomp/**'
-      - 'runtime/**'
-      - 'tools/**'
-      - 'cmake/**'
-      - 'patches/**'
-      - 'config/**'
-      - 'packaging/**'
-      - 'assets/**'
-      - 'third_party/**'
-      - 'CMakeLists.txt'
-      - 'CMakePresets.json'
-      - 'xboxrecomp'
-      - '.github/workflows/build.yml'
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Every push keeps its nightly; only a pull request gives up the run before.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - id: v
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            python3 tools/release_notes.py "$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "version=nightly-$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            python3 tools/release_notes.py --check
+          fi
+      # GitHub's own source archives leave the toolkit out, which is a submodule of another project
+      - name: Source
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          mkdir dist
+          git ls-files --recurse-submodules -z | tar --create --xz --null --files-from=- \
+            --transform="s,^,heros-tail-recompiled-$VERSION-source/," --file="dist/heros-tail-recompiled-$VERSION-source.tar.xz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages source
+          path: dist/*.tar.xz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
   build:
     name: ${{ matrix.system }}
+    needs: version
     strategy:
       fail-fast: false
       matrix:
         include:
           - system: windows
             runner: windows-latest
+            settings: ''
+          # the oldest runner: the program needs a glibc at least as old as the one it was built with
           - system: linux
-            runner: ubuntu-24.04
+            runner: ubuntu-22.04
+            settings: -D HT_STATIC_OPENSSL=ON
           - system: macos
             runner: macos-15
+            settings: -D HT_STATIC_OPENSSL=ON
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     defaults:
       run:
         shell: bash
     env:
+      VERSION: ${{ needs.version.outputs.version }}
       # the oldest macOS the game libraries are made for (recomp/compile.c)
       MACOSX_DEPLOYMENT_TARGET: '11.0'
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
+      # the clang that goes into the packages
+      - uses: actions/cache@v6
+        with:
+          path: build/downloads/*.*
+          key: translator-${{ matrix.system }}-${{ hashFiles('tools/translator.py') }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
@@ -73,9 +106,73 @@ jobs:
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
-        run: $PY tools/build.py --program --no-test -j 4 -D HT_WARNINGS_AS_ERRORS=ON -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+        run: $PY tools/build.py --program --no-test -j 4 -D HT_WARNINGS_AS_ERRORS=ON -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON ${{ matrix.settings }}
       - name: Test
         run: |
           build/release/bin/heros-tail-recompiled --help
           build/release/bin/sound-check
           build/release/bin/pads-check
+      - name: Package
+        run: |
+          if [[ $RUNNER_OS == Linux ]]; then
+            # appimagetool checks the program's description with it; its links are not looked up
+            sudo apt-get install -y --no-install-recommends appstream
+            export AS_VALIDATE_NONET=1
+            curl -fsSL --retry 3 -o appimagetool \
+              https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+            chmod +x appimagetool
+            # the runners have no FUSE for an AppImage to mount itself
+            export APPIMAGETOOL=$PWD/appimagetool APPIMAGE_EXTRACT_AND_RUN=1
+          elif [[ $RUNNER_OS == macOS ]]; then
+            $PY -m pip install --quiet dmgbuild==2.0.0
+          fi
+          $PY tools/package.py "$VERSION"
+      - name: Installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # newer than the one some runner images bring
+          choco upgrade innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$env:VERSION" `
+            "/DSource=$pwd\dist\heros-tail-recompiled" "/DOutput=$pwd\dist" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # as a player would: installed or unpacked, started, and removed again
+      - name: Try the package
+        run: $PY tools/package_test.py dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages ${{ matrix.system }}
+          path: |
+            dist/*.zip
+            dist/*.exe
+            dist/*.tar.gz
+            dist/*.AppImage
+            dist/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: packages *
+          path: dist
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # a tag with a hyphen (v0.2.0-rc1) is a pre-release
+          pre=()
+          [[ $VERSION == *-* ]] && pre=(--prerelease)
+          python3 tools/release_notes.py "$VERSION" > notes.md
+          gh release create "$VERSION" dist/* --verify-tag --title "Hero's Tail Recompiled $VERSION" --notes-file notes.md "${pre[@]}"

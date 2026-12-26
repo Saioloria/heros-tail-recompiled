@@ -18,6 +18,12 @@ endif()
 
 option(HT_WARNINGS_AS_ERRORS "A warning in our own code ends the build, as in the CI" OFF)
 
+# Visual C++'s runtime inside the programs: a player's Windows may not have it.
+if(MSVC)
+    set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX)
 # The game libraries find the guest's registers through this (patch 0011).
 add_compile_definitions(RECOMP_REGS_BLOCK=1)

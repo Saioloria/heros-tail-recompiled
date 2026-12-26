@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hero's Tail Recompiled
+Comment=Spyro: A Hero's Tail from your own Xbox disc, as a native program
+Exec=heros-tail-recompiled
+Icon=heros-tail-recompiled
+Terminal=false
+Categories=Game;
+StartupWMClass=io.github.fthomys.heros_tail_recompiled
