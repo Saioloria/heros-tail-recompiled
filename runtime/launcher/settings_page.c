@@ -251,10 +251,15 @@ static void draw_system(void)
     const char *const languages[LANGUAGES] = { text_of(T_AUTOMATIC), "English", "Deutsch", "Français", "Español", "Italiano", "Nederlands" };
     static const int language_values[LANGUAGES] = { 0, 1, 2, 3, 4, 5, 6 }, log_values[] = { 5, 4, 3, 2, 1 };
     const char *const logs[] = { tr(L_LOG_ERRORS), tr(L_LOG_WARNINGS), text_of(T_NORMAL), tr(L_LOG_DETAILED), tr(L_LOG_ALL) };
+    int line = 0;
 
-    box_list_open(2, 0);
-    draw_own(box_list_line(0), L_LANGUAGE, L_ABOUT_LANGUAGE, SETTING_LANGUAGE, language_values, languages, LANGUAGES);
-    draw_own(box_list_line(1), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
+    box_list_open(3, 0);
+    draw_own(box_list_line(line++), L_LANGUAGE, L_ABOUT_LANGUAGE, SETTING_LANGUAGE, language_values, languages, LANGUAGES);
+    /* What stands beside the pages in the game's own menu */
+    for (int row = 0; row < page_rows(PAGE_ROOT); row++)
+        if (row_kind(PAGE_ROOT, row) == ROW_CHOICE)
+            draw_choice(box_list_line(line++), PAGE_ROOT, row);
+    draw_own(box_list_line(line), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
     box_list_close();
 }
 

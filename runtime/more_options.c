@@ -80,7 +80,8 @@ static bool mouse_is_free(void)
 static const Row root[] = {
     { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
     { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
-    { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS }
+    { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS },
+    CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL)
 }, display[] = {
     CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
@@ -110,7 +111,6 @@ static const Row root[] = {
     { ROW_DEFAULTS, T_DEFAULTS }
 }, enhancements[] = {
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
-    CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL),
     CHOICE(T_FRAME_RATE, SETTING_FRAME_RATE, rates, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {

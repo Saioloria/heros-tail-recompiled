@@ -121,7 +121,8 @@ memory of its own, because the game empties its heap with every level.
 "Exit Game" is one more line in the title's menu, added the same way. It leads to a page with a question, whose "Yes" ends
 the program.
 
-What the original cannot do at all is switched on the page "Enhancements". A new setting needs a line in `more_options.c` and
+What the original cannot do at all is switched on the page "Enhancements". The first page ends with "Skip intro", which
+belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
 
