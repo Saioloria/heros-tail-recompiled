@@ -13,9 +13,10 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 | Tools | the log, the user folder, the project's page |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
 
-In the valley, the gate plays the disc that is named on the board beside it. With more than one disc there is a stone for
-each in front of the gate: choosing one gives the gate its colours, choosing it again plays it. While the first disc is
-translated, the gate shows the percentage, while another one is, its stone does.
+In the valley, the gate plays the disc that is named on the board beside it; the board says so while the gate is pointed
+at. With more than one disc there is a stone for each in front of the gate: choosing one gives the gate its colours,
+choosing it again plays it. While the first disc is translated, the gate shows the percentage, while another one is, its
+stone does. The first one leads back to the valley from whatever page it was added on, as the valley wakes up meanwhile.
 
 ## Choosing
 

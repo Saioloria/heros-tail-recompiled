@@ -215,18 +215,22 @@ static void draw_valley(void)
     ui_scene(&state);
 }
 
-/* On the board beside the gate: the disc that is behind it. */
+static bool gate_hot;
+
+/* On the board beside the gate: the disc that is behind it, and what the gate does while it is pointed at. */
 static void draw_board(void)
 {
     static const float corners[8] = SCENE_BOARD;
-    const char *name;
+    static float turned;
+    const char *text;
 
     if (work_chosen() < 0)
         return;
-    name = tr(disc_look(work_chosen())->name);
+    turned = ui_towards(turned, gate_hot ? 1.0f : 0.0f, 13);
+    text = tr(turned > 0.5f ? L_PLAY : disc_look(work_chosen())->name);
     ui_push_between(corners, 260, 74);
-    ui_push(130, 37, SDL_min(1.0f, 226 / SDL_max(1.0f, ui_text_width(FONT_TITLE, name))), 0, 0.92f);
-    ui_text(FONT_TITLE, 0, 0, ALIGN_MIDDLE, INK_BURNT, name);
+    ui_push(130, 37, SDL_min(1.0f, 226 / SDL_max(1.0f, ui_text_width(FONT_TITLE, text))), 0, 0.92f * fabsf(2 * turned - 1));
+    ui_text(FONT_TITLE, 0, 0, ALIGN_MIDDLE, INK_BURNT, text);
     ui_pop();
     ui_pop();
 }
@@ -254,6 +258,9 @@ void prepare_disc(const char *image, int disc_number)
     discs_page_show(image ? -1 : disc_number);
     if (!work_prepare(image, disc_number))
         fail();
+    /* Nobody should miss how the valley wakes up. */
+    else if (work_chosen() < 0 && screen != SCREEN_MAIN)
+        screen_open(SCREEN_MAIN);
 }
 
 /* The window is gone while the game runs. */
@@ -313,6 +320,11 @@ static void draw_note(float x, float y, UiEdge edge, const char *text)
 }
 
 /* The first line of the menu and the gate do the same. */
+static LauncherText go_text(void)
+{
+    return work_chosen() >= 0 ? L_PLAY : work_is_preparing() ? L_PROGRESS : L_CHOOSE_IMAGE;
+}
+
 static void go(void)
 {
     if (work_chosen() >= 0)
@@ -370,6 +382,7 @@ static void draw_gate(void)
     const UiTouch touch = ui_thing(THING_GATE, tr(ready ? disc_look(work_chosen())->name : L_CHOOSE_IMAGE));
     char text[120];
 
+    gate_hot = touch.hot;
     if (working && !ready) {
         SDL_snprintf(text, sizeof text, "%d%%", (int)(100 * now->done));
         ui_ring(gate[0], gate[1] + 14, 250, now->done);
@@ -378,8 +391,8 @@ static void draw_gate(void)
     if (working) {
         disc_step_text(text, sizeof text);
         draw_note(gate[0], NOTE_Y, EDGE_GREEN, text);
-    } else if (touch.hot) {
-        draw_note(gate[0], ready ? gate[1] + 30 : NOTE_Y, EDGE_VIOLET, tr(ready ? L_PLAY : L_CHOOSE_IMAGE));
+    } else if (touch.hot && !ready) {
+        draw_note(gate[0], NOTE_Y, EDGE_VIOLET, tr(L_CHOOSE_IMAGE));
     }
     if (touch.chosen)
         go();
@@ -390,7 +403,7 @@ static void draw_main(void)
     enum { X = 92, W = 520, ROW = 62, END = 1004 };
     const int chosen = work_chosen();
     const struct { LauncherText text; Screen leads; } rows[] = {
-        { chosen >= 0 ? L_PLAY : L_CHOOSE_IMAGE, SCREEN_MAIN }, { L_DISCS, SCREEN_DISCS }, { L_SAVES, SCREEN_SAVES },
+        { go_text(), SCREEN_MAIN }, { L_DISCS, SCREEN_DISCS }, { L_SAVES, SCREEN_SAVES },
         { L_SETTINGS, SCREEN_SETTINGS }, { L_TEXTURES, SCREEN_TEXTURES }, { L_TOOLS, SCREEN_TOOLS }, { L_QUIT, SCREENS }
     };
     const float h = 122 + ROW * SDL_arraysize(rows), top = END - h;

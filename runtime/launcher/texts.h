@@ -18,6 +18,8 @@
     X(CANCEL, "Cancel", "Abbrechen", "Annuler", "Cancelar", "Annulla", "Annuleren") \
     X(CHOOSE_IMAGE, "Choose a disc image", "Disc-Image auswählen", "Choisir une image disque", \
       "Elegir una imagen de disco", "Scegli un'immagine disco", "Disc-image kiezen") \
+    X(PROGRESS, "Show progress", "Fortschritt zeigen", "Voir la progression", "Ver el progreso", "Mostra i progressi", \
+      "Voortgang tonen") \
     X(EUROPE, "Europe", "Europa", "Europe", "Europa", "Europa", "Europa") \
     X(USA, "USA", "USA", "USA", "EE. UU.", "USA", "VS") \
     X(ABOUT_EUROPE, "Six languages, 50 pictures a second", "Sechs Sprachen, 50 Bilder pro Sekunde", \
