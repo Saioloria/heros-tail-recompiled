@@ -13,6 +13,7 @@
 #include "keys.h"
 #include "library_host.h"
 #include "menu_pointer.h"
+#include "pointer.h"
 #include "recomp_types.h"
 #include "settings.h"
 
@@ -160,6 +161,8 @@ void controls_window(SDL_Window *window)
         SDL_HideCursor();
     else
         SDL_ShowCursor();
+    if (!take)
+        pointer_show(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_LMASK ? POINTER_DOWN : menu_pointer_is_over() ? POINTER_OVER : POINTER_PLAIN);
 }
 
 /* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the

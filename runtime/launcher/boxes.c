@@ -293,6 +293,8 @@ BoxChange box_switch(float y, const char *caption, const char *value, bool on, b
     ui_part_as(on ? KIT_TOGGLE_ON : KIT_TOGGLE_OFF, VALUE_X - 60, y, touch.hot ? 0.98f : 0.90f, 0, off ? dim : plain);
     ui_text(FONT_ROW, VALUE_X + 18, y, ALIGN_LEFT, off ? INK_FADED : on ? INK_GREEN : INK_WHITE, value);
     /* A switch has two sides: left is off, right is on. */
+    if (touch.chosen || (touch.step && (touch.step > 0) != on))
+        ui_says(on ? SOUND_SWITCH_OFF : SOUND_SWITCH_ON);
     if (touch.step)
         return (BoxChange){ touch.hot, (touch.step > 0) != on ? touch.step : 0 };
     return (BoxChange){ touch.hot, !touch.chosen ? 0 : on ? -1 : 1 };

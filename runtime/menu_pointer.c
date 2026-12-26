@@ -28,9 +28,13 @@ enum {
 /* In 1/16 of the game's pixels, both in one word. */
 static SDL_AtomicInt place;
 static SDL_AtomicInt moves;
+/* The frame in which it was last on something, and the one there is. */
+static SDL_AtomicInt over_frame, now_frame;
 
 /* The game's thread. */
 static uint32_t frame, menu_frame, dragged;
+/* The menu with a row under the pointer, which stays there until it moves. */
+static uint32_t over_menu;
 static bool held, clicked, has_moved;
 
 void menu_pointer_moved(float x, float y)
@@ -46,6 +50,7 @@ bool menu_pointer_next_frame(bool down, bool pressed)
     const int now = SDL_GetAtomicInt(&moves);
 
     frame++;
+    SDL_SetAtomicInt(&now_frame, (int)frame);
     has_moved = now != seen;
     seen = now;
     held = down;
@@ -58,6 +63,16 @@ bool menu_pointer_next_frame(bool down, bool pressed)
 void menu_pointer_claim(void)
 {
     menu_frame = frame;
+}
+
+bool menu_pointer_is_over(void)
+{
+    return (uint32_t)SDL_GetAtomicInt(&now_frame) - (uint32_t)SDL_GetAtomicInt(&over_frame) <= 2;
+}
+
+static void note_over(void)
+{
+    SDL_SetAtomicInt(&over_frame, (int)frame);
 }
 
 bool menu_pointer_at(float *x, float *y)
@@ -79,7 +94,10 @@ bool menu_pointer_clicks(MenuBox box)
     float x, y;
 
     menu_pointer_at(&x, &y);
-    if (!clicked || !inside(box, x, y))
+    if (!inside(box, x, y))
+        return false;
+    note_over();
+    if (!clicked)
         return false;
     clicked = false;
     return true;
@@ -201,8 +219,12 @@ void menu_pointer_menu(const MenuAddresses *game)
         return;
     menu_pointer_claim();
     menu_pointer_at(&x, &y);
-    if (!has_moved && !clicked && !(held && dragged))
+    if (!has_moved && !clicked && !(held && dragged)) {
+        if (menu == over_menu)
+            note_over();
         return;
+    }
+    over_menu = 0;
     buttons = has_buttons(menu);
     for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT), order++) {
         const uint32_t row = MEM32(node + NODE_ROW), number = MEM32(row + ROW_NUMBER), sound = SOUND_MOVE;
@@ -210,11 +232,14 @@ void menu_pointer_menu(const MenuAddresses *game)
         const bool bar = MEM32(MEM32(row) + ROW_FRAME) == game->bar_frame;
 
         if (row == dragged) {
+            note_over();
             drag(row, &box, x);
             return;
         }
         if (dragged || MEM32(row + ROW_FLAGS) & ROW_OFF || !inside(box, x, y))
             continue;
+        note_over();
+        over_menu = menu;
         if (!buttons && number != MEM32(menu + MENU_CHOSEN)) {
             engine_call(game->choose, menu, 1, &number);
             engine_call(game->sound, 0, 1, &sound);

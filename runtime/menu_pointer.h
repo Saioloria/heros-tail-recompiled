@@ -20,6 +20,9 @@ typedef struct {
 /* The window's thread, in the 640x480 of the game's screen. */
 void menu_pointer_moved(float x, float y);
 
+/* The window's thread: whether the pointer is on something that can be clicked. */
+bool menu_pointer_is_over(void);
+
 /* Once a frame, before any menu, with the left button. Whether the click belongs to a menu. */
 bool menu_pointer_next_frame(bool down, bool pressed);
 /* On entry of the frame of a menu. */

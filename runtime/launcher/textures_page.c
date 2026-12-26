@@ -318,8 +318,10 @@ static void draw_remaster(void)
     const RemasterState state = remaster_state(&report);
     const bool done = state == REMASTER_DONE || (state == REMASTER_READY && !report.all);
 
-    if (state != before && done)
+    if (state != before && done) {
         switch_on();
+        ui_says(SOUND_READY);
+    }
     before = state;
     if (work_chosen() < 0 && !remaster_working()) {
         draw_easel(-1);

@@ -31,10 +31,16 @@ void screen_open(Screen next)
     screen_next = next;
 }
 
+static void fail(void)
+{
+    failed = true;
+    ui_says(SOUND_ERROR);
+}
+
 void show_fault(LauncherText text)
 {
     fault_text = text;
-    failed = true;
+    fail();
 }
 
 static void turn_page(void)
@@ -153,6 +159,12 @@ static void tint_towards(SceneTint *tint, const SceneTint *goal)
         now[i] = ui_towards(now[i], to[i], 4);
 }
 
+/* Nobody wants to hear birds from a window they do not use. */
+static float near_by(void)
+{
+    return SDL_GetWindowFlags(ui_window()) & SDL_WINDOW_INPUT_FOCUS || SDL_getenv("HT_HIDE_WINDOW") ? 1.0f : 0.0f;
+}
+
 /* The land lives while any disc is ready. Until then it follows how far the first one is translated. */
 static void draw_valley(void)
 {
@@ -171,9 +183,14 @@ static void draw_valley(void)
     } else if (awake && !valley.was_awake) {
         valley.tint = *tint;
         scene_burst();
+        sound_play(SOUND_BURST);
     }
     valley.known = true;
     valley.was_awake = awake;
+    /* The crystals give way, and more often towards the end. */
+    if (working && SDL_randf() < ui_step() * (0.15f + 1.1f * now->done))
+        sound_play(SOUND_CRACK);
+    sounds_valley(valley.front / SCENE_AWAKE, near_by() * (1 - 0.55f * valley.away) * (1 - valley.dive));
     valley.locked = ui_towards(valley.locked, awake ? 0.0f : 1.0f, awake ? 4.0f : 2.0f);
     valley.light = ui_towards(valley.light, awake ? 1.0f : 0.0f, awake ? 2.2f : 3.0f);
     valley.heat = ui_towards(valley.heat, working ? 1.5f + 2.2f * now->done : 1.0f, 3);
@@ -224,18 +241,19 @@ void play_disc(int disc_number)
     AllowSetForegroundWindow(ASFW_ANY);
 #endif
     if (!work_play(NULL, 0)) {
-        failed = true;
+        fail();
         return;
     }
     if (ui_moves())
         diving = SDL_GetTicks();
+    ui_says(SOUND_DIVE);
 }
 
 void prepare_disc(const char *image, int disc_number)
 {
     discs_page_show(image ? -1 : disc_number);
     if (!work_prepare(image, disc_number))
-        failed = true;
+        fail();
 }
 
 /* The window is gone while the game runs. */
@@ -257,6 +275,7 @@ static void come_back(void)
     if (!away)
         return;
     away = false;
+    sounds_rest(false);
     ui_wake();
     if (SDL_getenv("HT_HIDE_WINDOW"))
         return;
@@ -275,6 +294,11 @@ static void follow_work(void)
     if (event == WORK_MAKES_AGAIN)
         screen_open(SCREEN_DISCS);
     failed = event == WORK_FAILED;
+    if (failed)
+        sound_play(SOUND_ERROR);
+    /* The first one lets the crystals burst, which is louder. */
+    else if (event == WORK_PREPARED && valley.was_awake)
+        sound_play(SOUND_READY);
 }
 
 /* ---- the pages ---- */
@@ -331,8 +355,10 @@ static void draw_stones(void)
             screen_open(SCREEN_DISCS);
         else if (mine)
             play_disc(number);
-        else
+        else {
             work_choose(number);
+            ui_says(SOUND_STONE);
+        }
     }
 }
 
@@ -391,14 +417,18 @@ static void draw_main(void)
             continue;
         if (rows[i].leads == SCREENS)
             quit = true;
-        else if (rows[i].leads != SCREEN_MAIN)
+        else if (rows[i].leads != SCREEN_MAIN) {
             screen_open(rows[i].leads);
+            ui_says(SOUND_PAGE);
+        }
         else
             go();
     }
     box_hints(X + W / 2, END - 48, ALIGN_MIDDLE, &hint, 1);
     draw_gate();
     draw_stones();
+    if (chosen >= 0)
+        ui_hatchling();
     ui_push(X + W / 2 + 10, top - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
     ui_part(KIT_EMBLEM, 0, 0, 1);
     ui_pop();
@@ -516,7 +546,7 @@ static void draw(void)
     ui_disabled(false);
     if (failed)
         draw_fault();
-    if (ui_back() && screen != SCREEN_MAIN)
+    if (screen != SCREEN_MAIN && ui_take_back())
         screen_open(SCREEN_MAIN);
 }
 
@@ -666,6 +696,7 @@ int launcher_run(const char *home, const char *user)
         return 1;
     }
     controls_learn_keys();
+    sounds_open();
     load_script();
     while (!quit) {
         SDL_Event event;
@@ -682,13 +713,16 @@ int launcher_run(const char *home, const char *user)
         follow_work();
         again = run_script();
         hide_for_game();
-        if (away)
+        if (away) {
+            sounds_rest(true);
             continue;
+        }
         draw();
         again |= ui_end();
     }
     work_close();
     textures_page_close();
+    sounds_close();
     ui_close();
     SDL_free(script.text);
     return 0;

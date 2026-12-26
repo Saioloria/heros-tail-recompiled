@@ -43,12 +43,14 @@ give the picture of the Xbox.
 | `--write-textures N` | 0 | 1 writes what the game draws to `Textures of the game` |
 | `--vsync N` | 1 | 0 shows each picture at once, which can tear |
 | `--sound-mode N` | 0 | 1 stereo, 2 surround 5.1, 3 Pro Logic II, 4 mono; 0 gives surround to a device with six channels or more and to headphones with Windows' spatial sound on, stereo to the rest. The console tells the game the same |
+| `--launcher-sound N` | 50 | how loud the launcher is, in percent; 0 is off. The game has its own volume in its options |
 | `--language N` | 0 | on the European disc 1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch; 0 is the computer's. A language chosen in the game's options is kept here |
 | `--button-pictures N` | 0 | the buttons in texts: 1 Xbox, 2 PlayStation 2 and 3, 3 GameCube, 4 keys, 5 Xbox One and Series, 6 Xbox 360, 7 Switch, 8 PlayStation 4, 9 PlayStation 5; 0 is what is in use |
 | `--shoulder-buttons N` | 1 | the game's L and R are LB and RB, or L1 and R1, and black and white are the triggers; 0 is the other way round, as on the Xbox. A GameCube controller always has L and R on its triggers, and Z is BACK |
 | `--mouse-camera N` | 1 | 0 leaves the camera to the game and the mouse free |
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
+| `--own-pointer N` | 1 | the paw as the mouse pointer, in the launcher and in menus; 0 is the system's |
 | `--camera-return N` | 3 | seconds without the mouse until the game turns the camera again; 0 is never |
 | `--charge-camera N` | 1 | 0 keeps the camera behind Spyro during a charge, as in the original; with 1 the mouse turns it then too |
 | `--frame-rate N` | 0 | frames a second: 0 the disc's 50 or 60, else 60 to 1000, where 1000 is without a limit. The game keeps its speed; `tools/pace.py` measures it at each |

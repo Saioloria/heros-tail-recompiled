@@ -43,6 +43,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_MOUSE_SPEED:      return L_ABOUT_MOUSE_SPEED;
     case SETTING_MOUSE_INVERT:     return L_ABOUT_MOUSE_Y;
     case SETTING_CAMERA_RETURN:    return L_ABOUT_RETURN;
+    case SETTING_OWN_POINTER:      return L_ABOUT_POINTER;
     case SETTING_SHOULDER_BUTTONS: return L_ABOUT_SHOULDERS;
     case SETTING_BUTTON_PICTURES:  return L_ABOUT_PICTURES;
     case SETTING_CHARGE_CAMERA:    return L_ABOUT_CHARGE;
@@ -81,7 +82,7 @@ static void draw_choice(float y, MenuPage page, int row)
         box_about(tr(about_setting(row_act(page, row))));
 }
 
-static void draw_defaults(float y, MenuPage page)
+static bool draw_defaults(float y, MenuPage page)
 {
     const UiTouch touch = box_line(y, KIT_ICON_BACK, text_of(T_DEFAULTS), NULL, INK_WHITE, false);
 
@@ -89,6 +90,7 @@ static void draw_defaults(float y, MenuPage page)
         box_about(tr(L_ABOUT_DEFAULTS));
     if (touch.chosen)
         page_defaults(page);
+    return touch.chosen;
 }
 
 static void ask(bool pad, int act, int which)
@@ -255,6 +257,25 @@ static void draw_system(void)
     box_list_close();
 }
 
+/* The game's sound, and what only the launcher sounds like. */
+static void draw_sound(void)
+{
+    static const int values[] = { 0, 25, 50, 75, 100 };
+    const Language language = setting_language();
+    const char *const names[] = { menu_text(T_OFF, language), menu_text(T_PERCENT_25, language), menu_text(T_PERCENT_50, language),
+                                  menu_text(T_PERCENT_75, language), menu_text(T_PERCENT_100, language) };
+    const int count = page_rows(PAGE_SOUND);
+
+    box_list_open(count + 1, 0);
+    for (int row = 0; row < count; row++)
+        if (row_kind(PAGE_SOUND, row) == ROW_CHOICE)
+            draw_choice(box_list_line(row), PAGE_SOUND, row);
+    draw_own(box_list_line(count - 1), L_SOUNDS, L_ABOUT_SOUNDS, SETTING_LAUNCHER_SOUND, values, names, SDL_arraysize(values));
+    if (draw_defaults(box_list_line(count), PAGE_SOUND))
+        setting_change(SETTING_LAUNCHER_SOUND, setting_default(SETTING_LAUNCHER_SOUND));
+    box_list_close();
+}
+
 static void draw_rows(MenuPage page)
 {
     box_list_open(page_rows(page), 0);
@@ -286,6 +307,8 @@ void draw_settings(void)
         draw_keys();
     else if (open_tab == TAB_PADS)
         draw_pads();
+    else if (open_tab == TAB_SOUND)
+        draw_sound();
     else if (open_tab == TAB_SYSTEM)
         draw_system();
     else

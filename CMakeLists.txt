@@ -66,6 +66,7 @@ set(RUNTIME_SOURCES
     runtime/menu_texts.c
     runtime/more_options.c
     runtime/packs.c
+    runtime/pointer.c
     runtime/sha256.c
     runtime/sound_device.c
     runtime/sound_mix.c
@@ -93,6 +94,7 @@ set(RUNTIME_SOURCES
     runtime/launcher/saves_page.c
     runtime/launcher/scene.c
     runtime/launcher/settings_page.c
+    runtime/launcher/sounds.c
     runtime/launcher/system_tools.c
     runtime/launcher/texts.c
     runtime/launcher/textures_page.c
@@ -155,7 +157,14 @@ set(art_number 0)
 foreach(file assets/launcher/sun.jpg assets/launcher/gate.jpg assets/launcher/glow.jpg
         assets/launcher/moon.jpg assets/launcher/crystal.jpg assets/launcher/normal.jpg assets/launcher/colour.jpg
         assets/launcher/masks.png assets/launcher/fields.png assets/launcher/locked.jpg assets/launcher/things.png
-        assets/launcher/kit.jpg assets/launcher/kit.png assets/launcher/panel.jpg third_party/fonts/menu.ttf)
+        assets/launcher/kit.jpg assets/launcher/kit.png assets/launcher/panel.jpg assets/launcher/pointer.png
+        third_party/fonts/menu.ttf
+        assets/launcher/sounds/move.wav assets/launcher/sounds/select.wav assets/launcher/sounds/back.wav
+        assets/launcher/sounds/change.wav assets/launcher/sounds/switch_on.wav assets/launcher/sounds/switch_off.wav
+        assets/launcher/sounds/page.wav assets/launcher/sounds/error.wav assets/launcher/sounds/stone.wav
+        assets/launcher/sounds/ready.wav assets/launcher/sounds/chirp.wav assets/launcher/sounds/crack.wav
+        assets/launcher/sounds/burst.wav assets/launcher/sounds/dive.wav assets/launcher/sounds/awake.wav
+        assets/launcher/sounds/withered.wav)
     set(path "${CMAKE_CURRENT_SOURCE_DIR}/${file}")
     list(APPEND art_files "${path}")
     math(EXPR art_number "${art_number} + 1")

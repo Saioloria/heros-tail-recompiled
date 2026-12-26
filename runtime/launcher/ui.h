@@ -7,6 +7,7 @@
 
 #include "kit_places.h"
 #include "scene.h"
+#include "sounds.h"
 
 /* The launcher's window and pen. Pages are drawn anew in each frame, and an entry says it was chosen as it is drawn.
  * Positions are pixels of a stage of 1920x1080, scaled to the window. */
@@ -96,6 +97,11 @@ void ui_shadow(float x, float y, float w, float h, float strength, float soft);
 void ui_ring(float x, float y, float size, float done);
 void ui_bar(float x, float y, float w, float done);
 void ui_line(float x0, float y0, float x1, float y1, float width, UiInk ink);
+
+/* What was chosen in this frame sounds like this, and not as any entry does. */
+void ui_says(LauncherSound sound);
+/* The hatchling was clicked. It blinks. */
+bool ui_hatchling(void);
 
 /* A picture that is no part of the menus, such as a texture. The surface is gone afterwards. */
 SDL_Texture *ui_picture(SDL_Surface *surface);

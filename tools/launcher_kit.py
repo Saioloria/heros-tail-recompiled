@@ -2,6 +2,7 @@
 
     blender -b -P tools/launcher_kit.py -- WORK           everything into WORK/kit.npz and WORK/kit.json
     blender -b -P tools/launcher_kit.py -- WORK panel     the leather behind the pages, WORK/panel.npz
+    blender -b -P tools/launcher_kit.py -- WORK pointer   the mouse pointer, by day and in the light of its gem
 
 x goes to the right and z up, one unit is 100 pixels of the stage. tools/launcher_art.py calls it and turns the
 sheet into assets/launcher/kit.png and runtime/launcher/kit_places.h. All shapes are our own.
@@ -461,6 +462,31 @@ def make_stones(m):
         disc_stone(m, f"{name} light", size, tilt, True)
 
 
+def make_pointer(m):
+    """The paw of the hatchling: short and round, with a golden ring and a gem on the finger that points. It lies along
+    z with the claw up and is then turned to the left."""
+    base = empty("pointer", (0, 0, 0))
+    base.rotation_euler, base.location = (0, math.radians(-33), 0), (.34, 0, -.28)
+    paw = [((.20, .10, -2.92), (1.02, .74, .84), 0), ((.02, -.02, -2.02), (.52, .50, .62), 0),
+           ((.74, -.34, -2.22), (.40, .42, .46), .35), ((1.10, -.26, -2.66), (.38, .40, .43), .65), ((1.16, -.16, -3.14), (.34, .36, .38), .95), ((-.70, -.26, -2.66), (.36, .38, .50), -.55)]
+    for i, (at, radii, turn) in enumerate(paw):
+        ball(at, radii, m["paw"], (0, turn, 0), base, 56)
+        if i < 2:
+            continue
+        # Small claws that curl towards the player.
+        out = Vector((math.sin(turn), 0, math.cos(turn)))
+        root = Vector(at) + out * radii[2] * .62 + Vector((0, -radii[1] * .62, 0))
+        horn([(*(root - out * .06), .150), (*(root + out * .13 + Vector((0, -.10, 0))), .115), (*(root + out * .27 + Vector((0, -.12, 0))), .012)], 3, m["cream horn"], base, 28)
+    for at, r in (((.10, -.60, -3.02), .115), ((.42, -.585, -3.28), .085), ((-.22, -.54, -3.30), .075)):
+        ball(at, (r, .05, r), m["paw light"], (0, 0, 0), base, 24)
+    horn([(0, 0, -1.66, .43), (0, 0, -1.34, .415), (-.03, -.05, -.84, .315), (-.04, -.06, -.38, .180), (0, 0, 0, .022)], 7, m["cream horn"], base, 44)
+    for z, r, thick in ((-1.52, .50, .125), (-1.33, .455, .065)):
+        tube([(math.cos(t) * r, math.sin(t) * r, z) for t in np.linspace(0, 2 * math.pi, 44, endpoint=False)], thick, m["gold"], base, True)
+    lathe("setting", [(.02, 0), (.30, .0), (.345, .07), (.30, .17), (.22, .18)], m["gold"], 44, base, (0, -.52, -1.52), turned=FACING)
+    gem = cut_gem((0, 0, 0), .285, m["gem pointer"], .3, .74)
+    gem.parent, gem.location = base, (0, -.76, -1.50)
+
+
 def materials():
     m = {"gold": painted("gold", (.52, .19, .05), (.95, .55, .10), (1.0, .86, .36), 5, .30, .2, .6, .25), "gold horn": painted("gold horn", (.55, .20, .05), (.95, .54, .12), (1.0, .84, .38), 5, .34, .3, .7, .3),
          "cream horn": painted("cream horn", (.42, .22, .14), (.88, .62, .34), (1.0, .88, .60), 5, .42, .3, .6, .3), "horn": painted("horn", (.62, .24, .05), (.98, .60, .14), (1.0, .86, .42), 4, .4),
@@ -488,6 +514,16 @@ def materials():
         m[name] = gem.finish(colour, .06, 0, None, .9, Transmission_Weight=.25, IOR=1.5, Emission_Color=colour, Emission_Strength=light, Coat_Weight=1.0, Coat_Roughness=.04)
     m["disc stone"] = painted("disc stone", (.13, .085, .16), (.40, .31, .40), (.78, .67, .66), 3.2, .62, .3, .55, .6)
     m["stone glow"] = glowing("stone glow", "sun", (1, 1, 1), 1.0)
+    for name, shift in (("paw", 0), ("paw light", .22)):
+        paw = Material(name)
+        at = paw.n("TexCoord").outputs["Object"]
+        colour = paw.ramp(paw.math("ADD", paw.noise(1.6, 4, .55, at, .5), shift), [(.34, (.006, .200, .200)), (.52, (.020, .430, .380)), (.74, (.110, .720, .560)), (.92, (.42, .95, .70))])
+        m[name] = paw.finish(shaded(paw, colour, (.004, .10, .13), (.55, 1.0, .82), .45, .5), .34, 0, paw.bump(paw.noise(7, 3, .5, at), .12, .02), .5, Coat_Weight=.45, Coat_Roughness=.2)
+    gem = Material("gem pointer")
+    facing = gem.n("LayerWeight", i_Blend=.4).outputs["Facing"]
+    colour = gem.mix(facing, (1.0, .30, .95), (.55, .02, .62))
+    shine = gem.math("ADD", gem.math("MULTIPLY", gem.switch("sun"), .30), gem.math("MULTIPLY", gem.switch("glow"), 3.2))
+    m["gem pointer"] = gem.finish(colour, .06, 0, None, .9, Transmission_Weight=.2, IOR=1.5, Emission_Color=colour, Emission_Strength=shine, Coat_Weight=1.0, Coat_Roughness=.04)
     portal = Material("portal")
     at = portal.n("TexCoord").outputs["Object"]
     x, y, _ = portal.n("SeparateXYZ", v0=at).outputs
@@ -567,7 +603,7 @@ def make_panel():
 
 
 def main():
-    size = SHEET if MODE == "kit" else (1280, 960)
+    size = {"kit": SHEET, "pointer": (420, 420)}.get(MODE, (1280, 960))
     scene = start((int(size[0] * 1.5), int(size[1] * 1.5)), int(os.environ.get("HT_ART_PERCENT", 100)), 128)
     if MODE == "kit":
         worn.update(edge=.022, corner=.30)
@@ -582,6 +618,11 @@ def main():
         with open(os.path.join(WORK, "kit.json"), "w", encoding="ascii") as file:
             json.dump({"size": SHEET, "parts": PLACES}, file)
         light(None)
+    elif MODE == "pointer":
+        worn.update(edge=.030, corner=.35)
+        make_pointer(materials())
+        light(None)
+        lamp("POINT", (1.16, -1.5, -1.55), (1.0, .45, .95), 22, .3, group="glow")
     else:
         make_panel()
         lamp("AREA", (-3, -5, 4), (1.0, .86, .80), 900, 5, (6, 0, -5))
@@ -592,6 +633,9 @@ def main():
     camera.location, camera.rotation_euler = (size[0] / 200, -30, -size[1] / 200), (math.pi / 2, 0, 0)
     light_only(scene, ((.42, .36, .62), .42), "sun")
     render(scene, WORK, MODE)
+    if MODE == "pointer":
+        light_only(scene, ((0, 0, 0), 0), "glow")
+        render(scene, WORK, "pointer-glow")
 
 
 main()

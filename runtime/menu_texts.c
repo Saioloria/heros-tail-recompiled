@@ -131,6 +131,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_RIGHT_STICK] = { "Press right stick", "Rechter Stick gedrückt", "Stick droit enfoncé", "Pulsar stick derecho",
                         "Levetta destra premuta", "Rechterstick ingedrukt" },
     [T_BUTTON] = { "Button %d", "Knopf %d", "Bouton %d", "Botón %d", "Pulsante %d", "Knop %d" },
+    [T_OWN_POINTER] = { "Paw as pointer", "Pfote als Mauszeiger", "Patte comme pointeur", "Pata como puntero", "Zampa come puntatore",
+                        "Poot als aanwijzer" },
     [T_CROSS] = { "Cross", "Kreuz", "Croix", "Equis", "Croce", "Kruisje" },
     [T_CIRCLE] = { "Circle", "Kreis", "Rond", "Círculo", "Cerchio", "Rondje" },
     [T_SQUARE] = { "Square", "Quadrat", "Carré", "Cuadrado", "Quadrato", "Vierkant" },

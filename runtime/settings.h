@@ -18,6 +18,7 @@ typedef enum {
     SETTING_GRAPHICS,           /* 0: what suits the system, 1: Vulkan, 2: Direct3D 12 */
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
     SETTING_SOUND_MODE,         /* SoundMode */
+    SETTING_LAUNCHER_SOUND,     /* percent, for the launcher alone */
     SETTING_LANGUAGE,           /* Language, of the launcher and the game */
     SETTING_DISC,               /* played last. 0: none yet, then as in discs[] */
     SETTING_LOG_LEVEL,          /* LogLevel in log.h: what the launcher's log keeps */
@@ -26,6 +27,7 @@ typedef enum {
     SETTING_MOUSE_CAMERA,       /* the mouse turns the camera */
     SETTING_MOUSE_SPEED,        /* percent */
     SETTING_MOUSE_INVERT,       /* mouse forwards looks down */
+    SETTING_OWN_POINTER,        /* our mouse pointer, not the system's */
     SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */
     SETTING_CHARGE_CAMERA,      /* the mouse turns the camera during a charge too, which the game does not allow */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */

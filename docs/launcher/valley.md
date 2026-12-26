@@ -40,6 +40,7 @@ up by showing through. `SDL_RENDER_DRIVER=software` shows that.
 ```
 python tools/launcher_art.py            # everything, about seven minutes on an M4
 python tools/launcher_art.py kit        # only the parts of the menus
+python tools/launcher_art.py pointer    # only the mouse pointer
 ```
 
 It needs Blender 5, Pillow and numpy. The build takes the finished files from `assets/launcher/`, so this is only for
@@ -48,6 +49,6 @@ changing them. `HT_ART_PERCENT=50` renders smaller, for trying things.
 | Tool | Makes |
 |---|---|
 | `launcher_scene.py` | the valley |
-| `launcher_kit.py` | the emblem, gems, stones, icons, keys and buttons, seen from the front, and the leather of the boxes |
+| `launcher_kit.py` | the emblem, gems, stones, icons, keys and buttons, seen from the front, the leather of the boxes, and the mouse pointer |
 | `launcher_shapes.py` | shapes and painted materials for both |
 | `launcher_art.py` | calls the others, turns what they render into `assets/launcher/`, and writes where everything is |

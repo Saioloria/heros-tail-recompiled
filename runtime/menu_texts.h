@@ -27,6 +27,7 @@ typedef enum {
     T_PADS, T_PRESS_A_BUTTON, T_PAUSE, T_PAD_UP, T_PAD_DOWN, T_PAD_LEFT, T_PAD_RIGHT, T_LEFT_STICK, T_RIGHT_STICK, T_BUTTON,
     /* On a PlayStation's controller. */
     T_CROSS, T_CIRCLE, T_SQUARE, T_TRIANGLE,
+    T_OWN_POINTER,
     /* The same in every language. */
     T_SAME, T_SIZE_1 = T_SAME, T_SIZE_2, T_SIZE_3, T_SIZE_4, T_SIZE_5, T_SIZE_6, T_SIZE_7, T_SIZE_8,
     T_TIMES_2, T_TIMES_4, T_TIMES_8, T_TIMES_16,

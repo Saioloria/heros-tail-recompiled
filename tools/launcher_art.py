@@ -1,7 +1,7 @@
 """Make the launcher's pictures: python tools/launcher_art.py
 
     python tools/launcher_art.py                  everything, some minutes with a fast graphics card
-    python tools/launcher_art.py withered marks   only these parts: awake, withered, locked, marks, kit
+    python tools/launcher_art.py withered marks   only these parts: awake, withered, locked, marks, kit, pointer
     python tools/launcher_art.py --convert        only turn what is rendered into assets/launcher/
 
 The valley is rendered by tools/launcher_scene.py, the parts of the menus by tools/launcher_kit.py. Into
@@ -16,8 +16,9 @@ assets/launcher/:
     things.png                          which thing is where, 10 a number
     kit.jpg, kit.png                    gems, arrows, icons, keys and what else the menus are made of, and what is solid of it
     panel.jpg                           the leather behind the pages
+    pointer.png                         the mouse pointer: a column for each picture, a row for each size
 
-and runtime/launcher/scene_places.h and kit_places.h, where everything is. Needs Blender 5 (on the path, in its
+and runtime/launcher/scene_places.h, kit_places.h and pointer_places.h, where everything is. Needs Blender 5 (on the path, in its
 usual place, or named by BLENDER), Pillow and numpy. Only for changing the pictures; the build reads the files.
 """
 
@@ -135,6 +136,70 @@ def convert_kit():
     (ROOT / "runtime" / "launcher" / "kit_places.h").write_text("\n".join(lines), encoding="ascii", newline="\n")
 
 
+# The part of the render with the paw in it, the place it points at, and the sizes for screens of 100 to 300 percent.
+POINTER_PART, POINTER_TIP, POINTER_SIZES, SPARKLES = 366, (34, 28), (48, 72, 96, 144), 12
+
+
+def star(size, x, y, reach):
+    """A sparkle with four rays."""
+    down, across = np.mgrid[:size, :size] + .5
+    dx, dy = np.abs(across - x), np.abs(down - y)
+    far = np.hypot(dx, dy)
+    rays = np.exp(-dx * dy / (reach * .22) ** 2 * 1.6) * np.clip(1 - far / reach, 0, 1) ** 1.5
+    return np.clip(rays + np.exp(-(far / (reach * .20)) ** 2), 0, 1)
+
+
+def convert_pointer():
+    day, gem = (load(name)["Combined"] for name in ("pointer", "pointer-glow"))
+    size, big = day.shape[0], 4 * POINTER_SIZES[-1]
+    part = round(size * POINTER_PART / 420)
+
+    def picture(shine, twinkle=0.0, pressed=False):
+        solid = np.clip(day[..., 3], 0, 1)
+        colour = tone((day[..., :3] + shine * gem[..., :3]) / np.maximum(solid, 1e-3)[..., None]) * (solid > .02)[..., None]
+        paw = Image.fromarray(np.dstack([bytes_of(colour), bytes_of(solid)])).crop((0, 0, part, part)).resize((big, big), Image.LANCZOS)
+        if pressed:
+            # It dips towards the thing it points at, around its tip.
+            tip = tuple(big * place / POINTER_PART for place in POINTER_TIP)
+            paw = paw.rotate(9, Image.BICUBIC, center=tip)
+            small = paw.resize((round(big * .93),) * 2, Image.LANCZOS)
+            paw = Image.new("RGBA", (big, big))
+            paw.paste(small, tuple(round(place * .07) for place in tip))
+        # A dark edge, so that it can be seen on anything.
+        alpha = np.asarray(paw)[..., 3].astype("float32") / 255
+        wide = Image.fromarray(bytes_of(alpha)).filter(ImageFilter.MaxFilter(2 * round(big / 64) + 1)).filter(ImageFilter.GaussianBlur(big / 260))
+        edge = np.asarray(wide).astype("float32") / 255 * .92
+        both = edge + alpha * (1 - edge)
+        dark = np.array([.075, .020, .110])
+        seen = (np.asarray(paw)[..., :3] / 255 * alpha[..., None] + dark * (edge * (1 - alpha))[..., None]) / np.maximum(alpha + edge * (1 - alpha), 1e-3)[..., None]
+        if twinkle > 0:
+            light = twinkle * star(big, big * .318, big * .392, big * .36 * twinkle)
+            seen = seen + (np.array([1, .93, 1]) - seen) * light[..., None]
+            both = np.maximum(both, light)
+        return Image.fromarray(np.dstack([bytes_of(seen), bytes_of(both)]))
+
+    frames = [picture(.12)]
+    for i in range(SPARKLES):
+        t = i / SPARKLES
+        frames.append(picture(.75 + .45 * np.sin(2 * np.pi * t), max(0, np.sin(2 * np.pi * (t - .08)) - .25) / .75))
+    frames.append(picture(1.2, pressed=True))
+    sheet = Image.new("RGBA", (POINTER_SIZES[-1] * len(frames), sum(POINTER_SIZES)))
+    top = 0
+    for wide in POINTER_SIZES:
+        for i, frame in enumerate(frames):
+            sheet.paste(frame.resize((wide, wide), Image.LANCZOS), (i * wide, top))
+        top += wide
+    sheet.save(ASSETS / "pointer.png", optimize=True)
+    tip = [round(POINTER_SIZES[0] * place / POINTER_PART) for place in POINTER_TIP]
+    (ROOT / "runtime" / "launcher" / "pointer_places.h").write_text("\n".join([
+        "#ifndef HEROS_TAIL_POINTER_PLACES_H", "#define HEROS_TAIL_POINTER_PLACES_H", "",
+        "/* Written by tools/launcher_art.py: pointer.png has a row for each size, one below the other, and in each row the",
+        " * pointer at rest, those that sparkle, and the one that is pressed. */",
+        f"#define POINTER_SIZES {row(POINTER_SIZES)}",
+        f"enum {{ POINTER_SPARKLES = {SPARKLES}, POINTER_TIP_X = {tip[0]}, POINTER_TIP_Y = {tip[1]} /* in the first size */ }};", "", "#endif", ""]),
+        encoding="ascii", newline="\n")
+
+
 def convert_marks():
     found, where = load("marks"), places()
     solid, withered = (np.clip(alpha, 0, 1) for alpha in (found["Combined"][..., 3], load("withered-sun")["Combined"][..., 3]))
@@ -186,9 +251,9 @@ def write_places():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    steps = {"awake": convert_awake, "withered": convert_withered, "locked": convert_locked, "marks": convert_marks, "kit": convert_kit}
+    steps = {"awake": convert_awake, "withered": convert_withered, "locked": convert_locked, "marks": convert_marks, "kit": convert_kit, "pointer": convert_pointer}
     jobs = {"awake": [("awake", "sun", "gate", "glow")], "withered": [("withered", "sun", "crystal")], "locked": [("locked",)], "marks": [("marks",)],
-            "kit": [("kit",), ("panel",)]}
+            "kit": [("kit",), ("panel",)], "pointer": [("pointer",)]}
     parser.add_argument("parts", nargs="*", metavar="PART", help=", ".join(steps))
     parser.add_argument("--convert", action="store_true")
     args = parser.parse_args()
@@ -199,10 +264,11 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
     if not args.convert:
         with ThreadPoolExecutor(2) as pool:
-            list(pool.map(lambda job: render("launcher_kit.py" if job[0] in ("kit", "panel") else "launcher_scene.py", *job), [job for part in wanted for job in jobs[part]]))
+            list(pool.map(lambda job: render("launcher_kit.py" if job[0] in ("kit", "panel", "pointer") else "launcher_scene.py", *job), [job for part in wanted for job in jobs[part]]))
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda part: steps[part](), wanted))
-    write_places()
+    if set(wanted) - {"kit", "pointer"}:
+        write_places()
     print(f"{sum(file.stat().st_size for file in ASSETS.glob('*.*')) / 1e6:.1f} MB in {ASSETS}")
 
 

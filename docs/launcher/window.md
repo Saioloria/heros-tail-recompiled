@@ -26,6 +26,16 @@ Lists that do not fit are moved by the wheel, and follow what is chosen.
 The settings are those of the menu in the game and lie in the same `settings.ini`, so a change in one shows in the
 other. Both take their rows from `more_options.c`.
 
+The mouse pointer is the hatchling's paw. Its gem sparkles over whatever can be clicked, in the menus of the game too.
+
+## Sounds
+
+Menus, stones, crystals and the gate sound, and the valley has its wind: a dark one while it is withered, a light one with
+birds while it is awake. The valley is silent while another window is in use, and everything while the game runs.
+`launcher-sound` is the volume. `tools/launcher_sounds.py` computes all of them from noise and decaying tones; nothing is
+recorded or taken from the game. They lie in `assets/launcher/sounds/` as WAV files with IMA ADPCM, a quarter of the usual
+size.
+
 ## Texts
 
 In the six languages of the game, in `texts.h`; what the menu in the game says as well comes from `menu_texts.c`. The
@@ -46,6 +56,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `boxes.c` | what pages are made of: boxes, tabs, lines, lists, buttons, hints |
 | `ui.c` | the window, the text, input, and drawing the parts of the menus |
 | `scene.c`, `scene_shaders.h` | the valley |
-| `art.c` | the pictures of `assets/launcher/` and the font, built into the program |
+| `sounds.c` | plays the sounds |
+| `art.c` | the pictures and sounds of `assets/launcher/` and the font, built into the program |
 | `texts.h` | the texts |
-| `scene_places.h`, `kit_places.h` | where everything is in the pictures, written by `tools/launcher_art.py` |
+| `scene_places.h`, `kit_places.h`, `pointer_places.h` | where everything is in the pictures, written by `tools/launcher_art.py` |

@@ -17,6 +17,7 @@
 #include "../keys.h"
 #include "../log.h"
 #include "../pads.h"
+#include "../pointer.h"
 #include "art.h"
 
 #define PI 3.14159265f
@@ -55,7 +56,6 @@ static int atlas_w, atlas_h, rim;
 enum { SOLID_ROWS = 4 };
 static SDL_FPoint solid_at;
 static float scale, left, top;
-static SDL_Cursor *hand, *arrow;
 static bool calm, resting;
 
 /* The entries of the last frame, for the arrow keys. */
@@ -455,8 +455,6 @@ bool ui_open(const char *title, const char *driver)
     spot = open_spot();
     if (!kit || !panel || !spot)
         return false;
-    hand = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_POINTER);
-    arrow = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_DEFAULT);
     input.x = input.y = -1;
     motion.mouse_x = STAGE_W / 2.0f;
     motion.mouse_y = STAGE_H / 2.0f;
@@ -472,8 +470,7 @@ bool ui_open(const char *title, const char *driver)
 
 void ui_close(void)
 {
-    SDL_DestroyCursor(hand);
-    SDL_DestroyCursor(arrow);
+    pointer_close();
     scene_close();
     SDL_DestroyTexture(atlas);
     SDL_DestroyTexture(kit);
@@ -483,7 +480,6 @@ void ui_close(void)
     SDL_DestroyWindow(window);
     if (device)
         SDL_DestroyGPUDevice(device);
-    hand = arrow = NULL;
     atlas = kit = panel = spot = NULL;
     renderer = NULL;
     device = NULL;
@@ -811,6 +807,8 @@ bool ui_take_back(void)
     const bool now = input.back;
 
     input.back = false;
+    if (now)
+        ui_says(SOUND_BACK);
     return now;
 }
 
@@ -896,10 +894,44 @@ void ui_disabled(bool on)
     entries.disabled = on;
 }
 
+/* The sound of this frame, -1 for none, and the entry whose turn was heard last. */
+static int says = -1, heard;
+
+void ui_says(LauncherSound sound)
+{
+    says = sound;
+}
+
+static void speak(void)
+{
+    if (says >= 0)
+        sound_play((LauncherSound)says);
+    else if (entries.focus != heard && entries.focus >= 0)
+        sound_play(SOUND_MOVE);
+    heard = entries.focus;
+    says = -1;
+}
+
+bool ui_hatchling(void)
+{
+    const bool over = scene_thing_at(&scene, input.x, input.y) == THING_NEST;
+    const bool clicked = !entries.disabled && input.released && !input.taken && scene_thing_at(&scene, input.down_x, input.down_y) == THING_NEST
+                         && scene_thing_at(&scene, input.up_x, input.up_y) == THING_NEST;
+
+    entries.pointed |= over;
+    if (clicked) {
+        input.taken = true;
+        motion.blink = 1;
+        ui_says(SOUND_CHIRP);
+    }
+    return clicked;
+}
+
 int ui_new_page(int focus)
 {
     const int before = entries.focus;
 
+    heard = focus;
     entries.focus = focus;
     entries.activated = -1;
     entries.last_count = 0;
@@ -1002,10 +1034,11 @@ bool ui_end(void)
         shot_path[0] = 0;
     }
     SDL_RenderPresent(renderer);
+    speak();
     input.released = input.taken = input.back = false;
     input.wheel = 0;
     input.key_count = 0;
-    SDL_SetCursor(entries.pointed ? hand : arrow);
+    pointer_show(input.held ? POINTER_DOWN : entries.pointed ? POINTER_OVER : POINTER_PLAIN);
     entries.activated = -1;
     entries.step = 0;
     entries.moved = entries.pointed = false;
@@ -1494,6 +1527,8 @@ static UiTouch entry(Place place, bool over, bool from, bool to, const char *lab
         touch.x = input.up_x;
         touch.y = input.up_y;
     }
+    if (touch.chosen || touch.step)
+        ui_says(place.sides ? SOUND_CHANGE : SOUND_SELECT);
     return touch;
 }
 

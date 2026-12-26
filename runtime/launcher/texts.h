@@ -191,6 +191,14 @@
       "Automático sigue a tu dispositivo de audio. Pro Logic es para receptores antiguos.", \
       "Automatico segue il tuo dispositivo audio. Pro Logic è per i ricevitori meno recenti.", \
       "Automatisch volgt je geluidsapparaat. Pro Logic is voor oudere receivers.") \
+    X(SOUNDS, "Sounds of the launcher", "Töne im Launcher", "Sons du lanceur", "Sonidos del lanzador", \
+      "Suoni del launcher", "Geluiden van de launcher") \
+    X(ABOUT_SOUNDS, "How loud the menus and the valley are here. The game has its own volume in its options.", \
+      "Wie laut die Menüs und das Tal hier sind. Das Spiel hat seine eigene Lautstärke in den Optionen.", \
+      "Le volume des menus et de la vallée ici. Le jeu a le sien dans ses options.", \
+      "El volumen de los menús y del valle aquí. El juego tiene el suyo en sus opciones.", \
+      "Il volume dei menu e della valle qui. Il gioco ha il suo nelle opzioni.", \
+      "Hoe luid de menu's en de vallei hier zijn. Het spel heeft zijn eigen volume in de opties.") \
     X(ABOUT_MOUSE_CAMERA, "The mouse turns the camera.", "Die Maus dreht die Kamera.", "La souris tourne la caméra.", \
       "El ratón gira la cámara.", "Il mouse gira la telecamera.", "De muis draait de camera.") \
     X(ABOUT_MOUSE_SPEED, "How far the camera turns when the mouse moves.", \
@@ -209,6 +217,12 @@
       "Cuánto tarda el juego en volver a mover la cámara tras el último movimiento del ratón.", \
       "Dopo quanto dall'ultimo movimento del mouse il gioco riprende la telecamera.", \
       "Hoelang na de laatste muisbeweging het spel de camera weer zelf draait.") \
+    X(ABOUT_POINTER, "The hatchling's paw instead of the system's mouse pointer, here and in the menus of the game.", \
+      "Die Pfote des Kleinen statt des Mauszeigers vom System, hier und in den Menüs des Spiels.", \
+      "La patte du petit dragon à la place du pointeur du système, ici et dans les menus du jeu.", \
+      "La pata de la cría en lugar del puntero del sistema, aquí y en los menús del juego.", \
+      "La zampa del cucciolo al posto del puntatore di sistema, qui e nei menu del gioco.", \
+      "De poot van het draakje in plaats van de muisaanwijzer van het systeem, hier en in de menu's van het spel.") \
     X(ABOUT_SHOULDERS, "Where aiming and the strong attack are. On the Xbox they were on the triggers.", \
       "Wo Zielen und der starke Angriff liegen. Auf der Xbox waren sie auf den Triggern.", \
       "Où sont la visée et l'attaque forte. Sur Xbox, elles étaient sur les gâchettes.", \

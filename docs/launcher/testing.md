@@ -10,6 +10,9 @@ The window follows a script, hidden and with a user folder of its own:
 HT_HIDE_WINDOW=1 HT_LAUNCHER_SCRIPT=script.txt build/release/bin/heros-tail-recompiled --home . --user-dir build/runs/launcher
 ```
 
+`SDL_AUDIO_DRIVER=disk` with `SDL_AUDIO_DISK_OUTPUT_FILE=FILE` writes what it sounds like into a file, 16 bits, stereo; without
+them it is silent while hidden. A game started from there would write into the same file.
+
 Nothing moves by itself then, so that two pictures of the same page are the same.
 
 | Step | Does |
