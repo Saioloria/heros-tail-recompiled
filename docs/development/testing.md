@@ -68,7 +68,7 @@ Seconds until the game is that far on an M4. A computer with 16 threads took as 
 
 | Workflow | When | What |
 |---|---|---|
-| `build.yml` | code changes, pull requests | builds the program and `recomp` on Windows, Linux and macOS, starts the program with `--help` and runs `sound-check` and `pads-check`. A warning in our own code is an error there (`HT_WARNINGS_AS_ERRORS`); the toolkit's headers do not count |
+| `build.yml` | code changes, pull requests | builds the program and `recomp` on Windows, Linux and macOS, starts the program with `--help` and runs `sound-check` and `pads-check`, and on Windows and Linux `lift_test.py`. A warning in our own code is an error there (`HT_WARNINGS_AS_ERRORS`); the toolkit's headers do not count |
 | `check.yml` | every push, pull requests | `check.py` |
 
 Neither sees the game, and nothing they make is kept or published.

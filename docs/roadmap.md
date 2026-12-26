@@ -68,7 +68,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The CI builds the program and the translator on Linux (no game there)
 - [x] The same on Windows
 - [x] The same on macOS, with an Apple chip
-- [ ] The CI runs the tests that need no disc. `sound-check`, `pads-check` and `check.py` do, `lift_test.py` is missing
+- [x] The CI runs the tests that need no disc: `sound-check`, `pads-check`, `check.py` and `lift_test.py`
 - [ ] The game runs on Linux
 - [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse, and by script on every level
 - [ ] On a Mac: the sound by ear, a controller, and F11, which macOS keeps for the desktop. Alt+Enter does the same

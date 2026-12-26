@@ -112,6 +112,8 @@ jobs:
           build/release/bin/heros-tail-recompiled --help
           build/release/bin/sound-check
           build/release/bin/pads-check
+          # asks the processor itself, which has to be an x86-64
+          if [[ $RUNNER_ARCH == X64 ]]; then $PY tools/lift_test.py; fi
       - name: Package
         run: |
           if [[ $RUNNER_OS == Linux ]]; then
