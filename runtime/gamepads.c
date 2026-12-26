@@ -229,6 +229,9 @@ static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
     out->sThumbLX = axis_of(gamepad, SDL_GAMEPAD_AXIS_LEFTX);
     out->sThumbLY = upward(gamepad, SDL_GAMEPAD_AXIS_LEFTY);
     out->sThumbRX = axis_of(gamepad, SDL_GAMEPAD_AXIS_RIGHTX);
+    /* To the left and right this stick only ever turns cameras. */
+    if (setting(SETTING_STICK_INVERT))
+        out->sThumbRX = (SHORT)SDL_min(-out->sThumbRX, 32767);
     out->sThumbRY = upward(gamepad, SDL_GAMEPAD_AXIS_RIGHTY);
 }
 

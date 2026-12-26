@@ -107,6 +107,26 @@ static void check_given(void)
     need(seen(SDL_GAMEPAD_BUTTON_NORTH + 1) == ANALOG(XBOX_BUTTON_Y), "the game sees nothing after the answer");
 }
 
+/* Only the camera's left and right change places, and the stick's far end stays a far end. */
+static void check_reversed(void)
+{
+    const struct { Sint16 pushed, normal, reversed; } ways[] = { { 32767, 32767, -32767 }, { -32768, -32768, 32767 }, { 12000, 12000, -12000 }, { 0, 0, 0 } };
+    XBOX_INPUT_STATE state;
+
+    for (int reversed = 0; reversed < 2; reversed++) {
+        setting_override(SETTING_STICK_INVERT, reversed);
+        for (size_t i = 0; i < SDL_arraysize(ways); i++) {
+            for (int axis = SDL_GAMEPAD_AXIS_LEFTX; axis <= SDL_GAMEPAD_AXIS_RIGHTY; axis++)
+                SDL_SetJoystickVirtualAxis(joystick, axis, ways[i].pushed);
+            xbox_InputGetState(0, &state);
+            need(state.Gamepad.sThumbRX == (reversed ? ways[i].reversed : ways[i].normal), "the camera's stick turns the wrong way");
+            need(state.Gamepad.sThumbLX == ways[i].normal, "the stick that moves was reversed too");
+            need((state.Gamepad.sThumbRY > 0) == (ways[i].pushed < 0) && (state.Gamepad.sThumbLY > 0) == (ways[i].pushed < 0), "up and down were reversed too");
+        }
+    }
+    setting_override(SETTING_STICK_INVERT, 0);
+}
+
 int main(void)
 {
     SDL_VirtualJoystickDesc about;
@@ -143,6 +163,7 @@ int main(void)
     check_usual(1);
     check_usual(0);
     check_given();
+    check_reversed();
     printf(faults ? "%d faults\n" : "every button does what it should\n", faults);
     SDL_CloseJoystick(joystick);
     SDL_Quit();

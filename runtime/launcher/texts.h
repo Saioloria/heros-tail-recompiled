@@ -213,6 +213,12 @@
       "Normal: el ratón hacia delante mira arriba. Invertido: abajo.", \
       "Normale: il mouse in avanti guarda in alto. Invertito: in basso.", \
       "Normaal: de muis naar voren kijkt omhoog. Omgekeerd: omlaag.") \
+    X(ABOUT_STICK_X, "Which way the right stick turns the camera. Normal is as in the original.", \
+      "In welche Richtung der rechte Stick die Kamera dreht. Normal ist wie im Original.", \
+      "Dans quel sens le stick droit tourne la caméra. Normal est comme dans l'original.", \
+      "Hacia qué lado gira la cámara el stick derecho. Normal es como en el original.", \
+      "In che verso la levetta destra gira la telecamera. Normale è come nell'originale.", \
+      "Welke kant de rechterstick de camera op draait. Normaal is zoals in het origineel.") \
     X(ABOUT_RETURN, "How long after the last move of the mouse the game turns the camera by itself again.", \
       "Wie lange nach der letzten Mausbewegung das Spiel die Kamera wieder selbst dreht.", \
       "Combien de temps après le dernier mouvement de la souris le jeu reprend la caméra.", \

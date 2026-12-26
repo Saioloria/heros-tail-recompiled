@@ -50,6 +50,7 @@ give the picture of the Xbox.
 | `--mouse-camera N` | 1 | 0 leaves the camera to the game and the mouse free |
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
+| `--stick-invert N` | 0 | 1 turns the camera the other way with the right stick of a controller |
 | `--own-pointer N` | 1 | the paw as the mouse pointer, in the launcher and in menus; 0 is the system's |
 | `--camera-return N` | 3 | seconds without the mouse until the game turns the camera again; 0 is never |
 | `--charge-camera N` | 1 | 0 keeps the camera behind Spyro during a charge, as in the original; with 1 the mouse turns it then too |

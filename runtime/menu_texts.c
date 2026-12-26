@@ -106,6 +106,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
                         "Velocità del mouse", "Muissnelheid" },
     [T_MOUSE_Y] = { "Mouse Y-Axis", "Maus Y-Achse", "Axe Y de la souris", "Eje Y del ratón", "Asse Y del mouse",
                     "Y-as van de muis" },
+    [T_STICK_X] = { "Controller X-Axis", "Controller X-Achse", "Axe X de la manette", "Eje X del mando", "Asse X del controller",
+                    "X-as van de controller" },
     [T_CAMERA_RETURN] = { "Camera returns after", "Kamera kehrt zurück nach", "Retour de la caméra après",
                           "La cámara vuelve tras", "La telecamera torna dopo", "Camera keert terug na" },
     [T_SHOULDERS] = { "L and R on", "L und R auf", "L et R sur", "L y R en", "L e R su", "L en R op" },

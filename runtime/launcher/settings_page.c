@@ -42,6 +42,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_MOUSE_CAMERA:     return L_ABOUT_MOUSE_CAMERA;
     case SETTING_MOUSE_SPEED:      return L_ABOUT_MOUSE_SPEED;
     case SETTING_MOUSE_INVERT:     return L_ABOUT_MOUSE_Y;
+    case SETTING_STICK_INVERT:     return L_ABOUT_STICK_X;
     case SETTING_CAMERA_RETURN:    return L_ABOUT_RETURN;
     case SETTING_OWN_POINTER:      return L_ABOUT_POINTER;
     case SETTING_SHOULDER_BUTTONS: return L_ABOUT_SHOULDERS;

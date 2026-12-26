@@ -84,6 +84,7 @@ static void usage(const char *program)
            "  --mouse-camera N 0 leaves the camera to the game\n"
            "  --mouse-speed N  percent, 10 to 400\n"
            "  --mouse-invert N 1 looks down when the mouse moves away\n"
+           "  --stick-invert N 1 turns the camera the other way with the right stick\n"
            "  --camera-return N  seconds until the game turns the camera again, 0 is never\n"
            "  --charge-camera N  0 keeps the mouse from turning the camera during a charge\n"
            "  --skip-intro N   1 goes straight to the title, without logos and legal text\n"
