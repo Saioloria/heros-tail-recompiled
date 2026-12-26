@@ -26,5 +26,6 @@ Nothing moves by itself then, so that two pictures of the same page are the same
 | `pad a` | a button of a controller that only SDL knows, by SDL's name; `pad none` only connects it |
 | `answer FILE` | what the file dialog answers from now on, without opening |
 | `shot FILE.bmp` | saves the next picture |
+| `valley 12.5 0` | from now on only the valley without anything in front, with the life this far from the gate: 0 is withered, 40 awake. With 1 as the second number it is dark and out of focus, as behind a page |
 | `motion` | lets everything move from now on |
 | `quit` | ends the launcher |

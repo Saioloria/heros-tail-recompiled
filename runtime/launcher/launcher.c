@@ -556,6 +556,20 @@ static void draw_volume(void)
     ui_text(FONT_SMALL, X + W - 24, MIDDLE, ALIGN_RIGHT, INK_WHITE, text);
 }
 
+/* For the pictures of tools/package_art.py: only the valley, with the life this far from the gate; negative for never. */
+static float valley_alone = -1, valley_dark;
+
+static void draw_valley_alone(void)
+{
+    const bool awake = valley_alone >= SCENE_AWAKE;
+    SceneState state = {
+        .front = valley_alone, .light = awake ? 1.0f : 0.0f, .tint = disc_look(0)->tint, .locked = awake ? 0.0f : 1.0f,
+        .heat = awake || valley_alone <= 0 ? 1.0f : 2.6f, .away = valley_dark
+    };
+
+    ui_scene(&state);
+}
+
 static void draw(void)
 {
     char image[2048];
@@ -563,6 +577,10 @@ static void draw(void)
     boxes_begin();
     turn_page();
     ui_begin();
+    if (valley_alone >= 0) {
+        draw_valley_alone();
+        return;
+    }
     draw_valley();
     if (diving) {
         ui_end();
@@ -708,6 +726,8 @@ static bool run_script(void)
         press_pad(rest);
     else if (!SDL_strcmp(word, "answer"))
         SDL_strlcpy(script_answer, rest, sizeof script_answer);
+    else if (!SDL_strcmp(word, "valley") && sscanf(rest, "%f %f", &valley_alone, &valley_dark) >= 1)
+        ;
     else if (!SDL_strcmp(word, "shot"))
         ui_shot(rest);
     else if (!SDL_strcmp(word, "quit"))
