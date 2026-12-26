@@ -58,9 +58,10 @@ What comes next, and what is planned after that, is on the [roadmap](docs/roadma
 
 ## Quick start
 
-There is no release yet. Every change makes a nightly for Windows, Linux and Macs with Apple silicon: open the newest
-[run](https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml?query=branch%3Amain), signed in to GitHub, and take the packages for your system under
-"Artifacts". It may break things that worked. The launcher asks for the image of your disc and does the rest.
+There is no release yet, but every change makes a
+[nightly](https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly) for Windows,
+Linux and Macs with Apple silicon. It may break things that worked. The launcher asks for the
+image of your disc and does the rest.
 
 ## Something went wrong?
 

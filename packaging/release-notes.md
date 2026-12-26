@@ -7,7 +7,7 @@ project, not affiliated with or endorsed by Activision, Eurocom or Microsoft.
 | System | Take |
 |---|---|
 | Windows 10 and 11 | `-windows-x86_64-setup.exe`, or the zip, which runs from any folder |
-| Linux on a PC | `-linux-x86_64.AppImage`, made executable (`chmod +x`), or the `.tar.gz` |
+| Linux on a PC | `-linux-x86_64.tar.gz`, unpacked anywhere |
 | Mac with Apple silicon (M1 or newer) | `-macos-arm64.dmg` |
 
 The programs are not signed. Windows: "More info", then "Run anyway". macOS: open it once, then allow it under System

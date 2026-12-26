@@ -1,5 +1,5 @@
-# Builds, tests and packs the program on every system (docs/development/packages.md). Every push to main makes a
-# nightly, whose packages are kept with the run. Only a tag v* publishes a release. No game is needed for any of it.
+# Builds, tests and packs the program on every system (docs/development/packages.md). Every push to main replaces the
+# pre-release nightly, only a tag v* makes a release. No game is needed for any of it.
 name: Build
 
 on:
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 
-# Every push keeps its nightly; only a pull request gives up the run before.
+# Every push is built to its end; only a pull request gives up the run before.
 concurrency:
   group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
@@ -189,3 +189,40 @@ jobs:
           [[ $VERSION == *-* ]] && pre=(--prerelease)
           python3 tools/release_notes.py "$VERSION" > notes.md
           gh release create "$VERSION" dist/* --verify-tag --title "Hero's Tail Recompiled $VERSION" --notes-file notes.md "${pre[@]}"
+
+  # one pre-release, replaced by every push to main; never the latest
+  nightly:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # one after the other, and of those that wait only the last
+    concurrency:
+      group: nightly
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: packages *
+          path: dist
+          merge-multiple: true
+      - name: Nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # an older push can take longer than the one after it
+          there=$(git rev-parse --verify --quiet 'refs/tags/nightly^{commit}' || true)
+          if [[ -n $there && $there != "$GITHUB_SHA" ]] && git merge-base --is-ancestor "$GITHUB_SHA" "$there"; then
+            echo "The nightly is newer already: $there"
+            exit 0
+          fi
+          python3 tools/release_notes.py --nightly "$VERSION" > notes.md
+          gh release delete nightly --yes --cleanup-tag || true
+          gh release create nightly dist/* --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Hero's Tail Recompiled nightly" --notes-file notes.md

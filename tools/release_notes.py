@@ -4,6 +4,7 @@
     python tools/release_notes.py v1.0.0 github.md     with GitHub's own notes below
     python tools/release_notes.py --previous v1.0.1    the version before it, if there is one
     python tools/release_notes.py --check              whether CHANGELOG.md can be read
+    python tools/release_notes.py --nightly NAME       what stands under a nightly
 
 A version without a section is an error, so that the CI stops before it builds. Only a
 pre-release, with a hyphen in its name such as v1.1.0-rc1, needs none.
@@ -61,6 +62,10 @@ def main():
     known = sections()
     if arguments == ["--check"]:
         print(f"CHANGELOG.md: {len(known)} versions" + (f", the newest {next(iter(known))}" if known else ""))
+        return
+    if len(arguments) == 2 and arguments[0] == "--nightly":
+        print(f"The newest build of main, {arguments[1]}, made by the CI for every push. It may break things that worked.\n")
+        print(absolute(unwrap((ROOT / "packaging" / "release-notes.md").read_text(encoding="utf-8")), "main").strip())
         return
     if len(arguments) == 2 and arguments[0] == "--previous":
         names = list(known)

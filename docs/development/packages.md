@@ -14,9 +14,10 @@ archives leave out.
 
 ## Nightly
 
-Every push to `main` makes one, `nightly-<date>-<commit>`. Its packages are kept for 30 days with the
-[run](https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml), under "Artifacts", where GitHub shows them
-to whoever is signed in. Nothing is published as a release.
+Every push to `main` replaces the pre-release
+[nightly](https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly), once every system is built and its packages
+are tried. A push that is overtaken by a later one leaves the later one's in place. The packages of each run are kept with it
+for 30 days as well.
 
 ## Release
 
