@@ -277,12 +277,59 @@ static void choose_first(void)
     }
 }
 
+/* HT_STICK=31000:0:1,32500:0:1,32540:0:0 for tests: where the left stick is at these milliseconds since the game asked
+ * first, and on a straight way in between, as a real one goes back when it is let go. Right and up are 1. */
+static bool scripted_stick(XBOX_GAMEPAD *out)
+{
+    static struct { float at, x, y; } places[256];
+    static int count = -1;
+    static Uint64 first;
+    const Uint64 now = SDL_GetTicksNS();
+    float at;
+    int i = 0;
+
+    if (count < 0) {
+        const char *script = getenv("HT_STICK");
+
+        count = 0;
+        first = now;
+        while (script && count < (int)SDL_arraysize(places)
+               && sscanf(script, "%f:%f:%f", &places[count].at, &places[count].x, &places[count].y) == 3) {
+            count++;
+            script = strchr(script, ',');
+            script = script ? script + 1 : NULL;
+        }
+    }
+    if (!count)
+        return false;
+    at = (float)((double)(now - first) / SDL_NS_PER_MS);
+    while (i < count && places[i].at <= at)
+        i++;
+    if (i > 0 && i < count) {
+        const float t = (at - places[i - 1].at) / (places[i].at - places[i - 1].at);
+
+        out->sThumbLX = (SHORT)(32767 * (places[i - 1].x + t * (places[i].x - places[i - 1].x)));
+        out->sThumbLY = (SHORT)(32767 * (places[i - 1].y + t * (places[i].y - places[i - 1].y)));
+    }
+    return true;
+}
+
 DWORD xbox_InputGetState(DWORD port, XBOX_INPUT_STATE *state)
 {
     SDL_Gamepad *gamepad;
 
     if (port >= XBOX_MAX_CONTROLLERS || !state)
         return ERROR_DEVICE_NOT_CONNECTED;
+    if (port == 0) {
+        XBOX_GAMEPAD stick = { 0 };
+
+        if (scripted_stick(&stick)) {
+            memset(state, 0, sizeof *state);
+            state->dwPacketNumber = ++packets[port];
+            state->Gamepad = stick;
+            return ERROR_SUCCESS;
+        }
+    }
     /* The window's thread can be a picture behind, waiting for the screen. */
     if (port == 0)
         SDL_UpdateGamepads();

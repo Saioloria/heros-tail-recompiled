@@ -78,6 +78,8 @@ Among them:
 | Where | What it does in every frame |
 |---|---|
 | 0x0007E1D0, 0x0009C2F0, 0x00200E80 | bring a value closer to another one: by one part in so many or by a part, and not by more than a step. The callers give both for one frame; some multiply them by its length, some only one of the two |
+| 0x000DDA80, 0x000DDC10, 0x00102DD0, 0x0010EBC0, 0x00120970, 0x00129FD0, 0x0012D510 | bring the speed of a figure, +0x6B0, closer to how far the stick is out. They multiply the length of the frame into the divisor, which is upside down: at 240 frames a second Spyro would be as fast as the stick says at once, where he takes a third of a second at 60. 0x00104100, 0x00104550 and 0x00126CBE do it with +0x6D4 and +0x6D8 |
+| 0x000C5240 | remembers [where the stick was](controls.md#where-the-stick-was) |
 | 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom |
 | 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
 | 0x00022CD0 | counts an object's age at +0x70, by which texts blink |

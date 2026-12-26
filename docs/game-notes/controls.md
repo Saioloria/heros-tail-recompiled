@@ -28,6 +28,29 @@ was used, +0x7A4 what does not count until it is pressed again (0x000C5200).
 0x000C5240 takes the direction from the left stick; it runs in every frame in which a figure can be moved, and the bits
 0x90 at +0x54C hold it still.
 
+## Where the stick was
+
+0x000C5240 also puts the stick into a ring of the last 32 frames in the figure. +0xD04 has the number of the newest, and
+each takes 0x1C bytes from +0x984 on:
+
+| Offset | What |
+|---|---|
+| +0x00 to +0x0C | left stick x and y, right stick x and y |
+| +0x10 | the direction of the left stick in radians, 0 while it rests |
+| +0x14 | how far it is out, 1 at most |
+| +0x18 | the buttons that are down |
+
+0x000C1F90 answers with the one of so many frames ago. A figure follows the stick of two frames ago: 0x000C3440 puts its
+direction at +0x6A8 and how far it is out at +0x6AC. +0x6B0 is how fast the figure wants to go, from 0 to 1, and goes a part
+of the way to +0x6AC in every frame, 0.3 for Spyro on foot. 0x000C2400 changes the state at +0x7EC, by what became of the
+stick:
+
+| Function | When | State |
+|---|---|---|
+| 0x000F5270 | the last three frames are below 0.025 and +0x6B0 is still above 0.95: it was let go at once | 0x16, he skids to a stop |
+| | it took longer to come back, so that +0x6B0 went down with it | stays 0x10, he slows down within a quarter of a second |
+| 0x000F5320, for others 0x0012B020 and 0x001346A0 | he is to go more than 120 degrees another way than he faces and runs, and in the last 23 frames the stick went there straight through the middle | 0x17, he turns round skidding |
+
 ## Who looks at the controller
 
 Everything else that reads the object itself. Most other functions that touch it only make it rumble (0x001C1620).

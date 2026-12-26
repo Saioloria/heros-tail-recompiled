@@ -356,6 +356,8 @@ static struct { uint32_t held, begun; } actions;
 static struct { uint32_t held, pressed, released; } wish;
 static float walk_x, walk_y;
 static const ControlAddresses *known;
+/* Who is played, only for the log. */
+static uint32_t played;
 
 /* What the figure is gets asked here, while the game uses it: a level that ends takes it away at any time. */
 static const Meaning *meaning = on_foot;
@@ -368,6 +370,7 @@ void controls_figure(void)
     if (MEM32(figure + FIGURE_FLAGS) & FIGURE_HELD_STILL)
         return;
     figure_frame = frame_number;
+    played = figure;
     has_breaths = engine_is(figure, "XSEItemHandler_Spyro");
     meaning = engine_is(figure, "XSEItemHandler_BallGadget") ? in_the_ball : engine_is(figure, "XSEItemHandler_SgtBird") ? flying_byrd
             : engine_is(figure, "XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
@@ -803,17 +806,21 @@ void controls_follow(uint32_t original)
 /* HT_MOVES=1 writes down where the figure and the camera are in every frame, for tools/pace.py. */
 static void print_moves(const ControlAddresses *game, uint32_t camera)
 {
-    enum { CAMERA_PLACE = 0x2A4, CAMERA_FIGURE = 0x384, PLACE = 0xC8 };
+    enum { CAMERA_PLACE = 0x2A4, CAMERA_FIGURE = 0x384, PLACE = 0xC8, FACING = 0xDC, MOVEMENT = 0x178 };
+    enum { SPEED = 0x6B0, STATE = 0x7EC, STICKS = 0x984, STICK = 0xD04, STICK_SIZE = 0x1C, FAR_OUT = 0x14 };
     static int wanted = -1;
     const uint32_t figure = MEM32(camera + CAMERA_FIGURE);
 
     if (wanted < 0)
         wanted = getenv("HT_MOVES") != NULL;
     if (wanted)
-        fprintf(stderr, "[MOVE] %.3f figure %.3f %.3f %.3f camera %.3f %.3f %.3f played %.3f length %.4f\n",
+        fprintf(stderr, "[MOVE] %.3f figure %.3f %.3f %.3f camera %.3f %.3f %.3f played %.3f length %.4f "
+                "state %X speed %.3f stick %.3f movement %08X facing %.3f\n",
                 (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEMF(figure + PLACE), MEMF(figure + PLACE + 4), MEMF(figure + PLACE + 8),
                 MEMF(camera + CAMERA_PLACE), MEMF(camera + CAMERA_PLACE + 4), MEMF(camera + CAMERA_PLACE + 8),
-                MEMF(game->played), MEMF(game->frame_time));
+                MEMF(game->played), MEMF(game->frame_time), played ? MEM32(played + STATE) : 0, played ? MEMF(played + SPEED) : 0,
+                played ? MEMF(played + STICKS + (MEM32(played + STICK) & 31) * STICK_SIZE + FAR_OUT) : 0, MEM32(figure + MOVEMENT),
+                MEMF(figure + FACING));
 }
 
 /* The figure sets these bits once and clears them when the charge ends, so they have to be back before its next frame. */

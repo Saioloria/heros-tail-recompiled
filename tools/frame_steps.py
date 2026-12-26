@@ -6,9 +6,9 @@
 
 Above 60 frames a second these places go too fast. recomp translates the ones in the list so that they go by the length of
 the frame (docs/architecture/runtime.md#frame-rates). A place is a step that is added to a value, a part of the way to
-another one, the divisor or the part that a helper gets, a factor that makes a value smaller, or a counter. float_flow.py
-finds them. A part of the way goes into the list when the code shows that the value starts from its own last one. The
-others do when the value was seen to go on from one frame to the next where it had stopped, and when the step is as large
+another one, the divisor or the part that a helper gets, a divisor that the game multiplies by the length of the frame, a
+factor that makes a value smaller, or a counter. float_flow.py finds them. A part of the way goes into the list when the code
+shows that the value starts from its own last one. The others do when the value was seen to go on from one frame to the next where it had stopped, and when the step is as large
 at 120 frames a second as at 60: else the game goes by the length of the frame itself there.
 
 --watch translates the European disc with every place watched. --write puts the lists in place; translate both discs again
@@ -36,6 +36,8 @@ SEEN = FOLDER / "seen.json"
 # The game's own code ends here, the engine and the XDK follow. The engine's particles go in steps of a fixed time.
 END = {"europe": 0x001D0000, "usa": 0x001CF000}
 LENGTH = {"europe": range(0x0034FBD4, 0x0034FC04), "usa": range(0x0034EC4C, 0x0034EC7C)}
+# Which of them get larger with the frame, counted from the first; the others are upside down
+LONGER = 0x10, 0x18, 0x24, 0x2C
 CONSTANTS = {"europe": (0x002EF020, 0x002DE000, 365008), "usa": (0x002EE180, 0x002DD000, 364880)}
 # Functions of the European disc that bring a value closer to another one, and their arguments that are for one frame
 HELPERS = {0x0007E1D0: {2: "divisor", 3: "step"}, 0x0009C2F0: {2: "part", 3: "step"}, 0x00200E80: {2: "part"}}
@@ -50,6 +52,8 @@ READ = {
     0x00149C3E: "part", 0x00149C54: "part", 0x0014A009: "part", 0x0014A01F: "part", 0x0014A035: "part", 0x0014A04B: "part",
     # What Spyro gathers for a jump while the button is down, and the time of the legal text
     0x000F10AA: "step", 0x0001305D: "count",
+    # Where the stick was in the last 32 frames, by which the game sees it let go or turned round
+    0x000C5252: "count",
     # Ways that belong to a speed whose change is in the list: a push that gets weaker, and falls
     0x000C7BAC: "onto", 0x000C7BC4: "onto", 0x000C7BDC: "onto", 0x000C7BF8: "onto",
     0x000F1BB3: "onto", 0x0010420C: "step", 0x00126BFC: "step",
@@ -77,6 +81,7 @@ class Game:
                 self.functions[name].append((int(line[2:12], 16), re.sub(r" +", " ", line[36:].split(";")[0].strip())))
         self.functions = {f: code for f, code in self.functions.items() if f < END[version]}
         self.length = LENGTH[version]
+        self.longer = {self.length.start + offset for offset in LONGER}
         self.flow, self.sums = flow(self, SAME_ANGLE)
 
     def constant(self, address):
@@ -92,7 +97,7 @@ def stores(lines, field):
 
 
 def in_the_code(game):
-    """address: step, onto, part, decay or count. The patterns see some values that float_flow.py loses at a jump."""
+    """address: step, onto, part, inverse, decay or count. The patterns see some values that float_flow.py loses at a jump."""
     found = {at: "part" if kind == "limited" else kind for at, kind in game.flow.items() if kind not in ("hidden", "mixed")}
     for code in game.functions.values():
         text = [line for _, line in code]
@@ -189,7 +194,7 @@ def play(run):
 
 
 def watch():
-    write_list("europe", candidates(Game("europe")), watch=True)
+    write_list("europe", {at: kind for at, kind in candidates(Game("europe")).items() if kind != "inverse"}, watch=True)
     for tool in (["recompile.py", "europe"], ["build.py", "--no-test"]):
         subprocess.run([sys.executable, ROOT / "tools" / tool[0], *tool[1:]], check=True, stdout=subprocess.DEVNULL)
     places = [(number, place) for number, place, _ in levels()]
@@ -241,7 +246,7 @@ def by_frame(game):
         if at in handed:
             if at in at_60 and not by_length(at):
                 chosen[at] = kind
-        elif kind == "part" or limit or kind == "step" and constant(at) and abs(constant(at)) <= SMALL or proven(at, kind):
+        elif kind in ("part", "inverse") or limit or kind == "step" and constant(at) and abs(constant(at)) <= SMALL or proven(at, kind):
             chosen[at] = kind
         elif at_60.get(at, (0,))[0]:
             on, off, _ = at_60[at]

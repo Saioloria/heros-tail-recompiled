@@ -83,7 +83,7 @@ class Flow:
             return self.fresh()
         if place[0] == "at":
             if place[1] in self.game.length:
-                return Value("length")
+                return Value("length", place[1])
             value = self.game.constant(place[1])
             if value is not None:
                 return Value("const", value, None, at)
@@ -150,8 +150,16 @@ class Flow:
             return "step", other.at
         return "onto" if other is v.on_top else "step" if other is v.read else "hidden", v.at
 
+    def upside_down(self, v):
+        """(y - x) / (n * length): one part in n of the way, but the shorter the frame, the larger."""
+        for c, way in ((v.a, v.b), (v.b, v.a)):
+            if v.kind == "*" and way.kind == "-" and c.kind == "/" and c.a.kind == "const" and c.a.a == 1 and c.b.kind == "*" \
+                    and any(x.kind == "length" and x.a in self.game.longer for x in (c.b.a, c.b.b)):
+                self.found.setdefault(c.b.at, "inverse")
+
     def mix(self, v):
         """Every x + (y - x) * c that is made, also when nobody can tell where it goes."""
+        self.upside_down(v)
         for own, other in ((v.a, v.b), (v.b, v.a)):
             if own.kind in ("old", "?") and other.kind == "*":
                 for c, way in ((other.a, other.b), (other.b, other.a)):
@@ -275,8 +283,8 @@ class Flow:
 
 
 def flow(game, same_value=()):
-    """address: step, onto, part, decay, limited (a part whose largest step is no constant), hidden (cannot be named) or mixed
-    (a part of the way whose end is not seen), for all functions of a game (frame_steps.Game). And of the mixed ones the
+    """address: step, onto, part, inverse, decay, limited (a part whose largest step is no constant), hidden (cannot be named)
+    or mixed (a part of the way whose end is not seen), for all functions of a game (frame_steps.Game). And of the mixed ones the
     share, and how the instruction that adds it up is named."""
     found, sums = {}, {}
     for code in game.functions.values():

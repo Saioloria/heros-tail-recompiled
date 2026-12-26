@@ -84,6 +84,12 @@ Functions and variables of the program, for both versions.
 | 0x00470F68 | 0x0046FF98 | points to what they said |
 | 0x0044DC60 | 0x0044CC90 | which one plays |
 | 0x000C5240 | 0x000C4A20 | takes a figure's direction from the left stick |
+| 0x000C1F90 | 0x000C1780 | where the stick was so many frames ago |
+| 0x000C3440 | 0x000C2C20 | the stick a figure follows, of two frames ago |
+| 0x000DDC10 | 0x000DD3B0 | turns Spyro and brings his speed closer to what the stick says |
+| 0x000F5270 | 0x000F49A0 | whether he skids to a stop |
+| 0x000F5320, 0x0012B020, 0x001346A0 | 0x000F4A50, 0x0010D4B0, 0x00133D80 | whether a figure turns round skidding |
+| 0x000C2400 | 0x000C1BE0 | changes a figure's state |
 | 0x000C51C0 | 0x000C49A0 | whether an action is held |
 | 0x000C81D0 | 0x000C79B0 | whether it was just pressed |
 | 0x000C5200 | 0x000C49E0 | what was let go and pressed again since an action was used |

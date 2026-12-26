@@ -144,6 +144,7 @@ where every one of them does what the disc does:
 | `onto` | adds what is on the stack of the x87 to what the instruction reads | times the length |
 | `part` | goes this part of the way to another value | 1 - (1 - part) ^ length |
 | `divisor` | goes one part in so many of the way | the same |
+| `inverse` | goes one part in so many of the way, but multiplies that number by the length: the shorter the frame, the larger the part | as with `divisor` |
 | `decay` | keeps this much of the value | value ^ length |
 | `count` | adds or takes 1 | once in every sixtieth of a second |
 

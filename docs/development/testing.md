@@ -90,7 +90,8 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
 | `HT_OBJECT_KINDS=1` | writes the kinds of objects and their bits in saved games into the log when a new game begins, for `save_layout.py` |
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
-| `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py` |
+| `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back |
+| `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py`, with the figure's [state, its speed and the stick](../game-notes/controls.md#where-the-stick-was) |
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas |
 | `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
