@@ -38,7 +38,7 @@ be seen is found with the same matrices, so that nothing is missing at the sides
 The width over the height of the picture is that of the words at +0xA and +0xC of `[0x004713C0]`. With the console's
 [wide screen](discs.md#tv-standard-and-picture) the byte at 0x004714EC is set, and the width counts 0.75 once more: 16:9, with
 more of the world to the left and right. Menus and the display would come out too wide: of them
-only 0x001B6B90, the lines of the atlas, asks for that byte.
+only 0x001B6B90, which places the eggs and power-ups in the atlas, asks for that byte and moves them 1.34 times as far apart.
 
 0x001C2710 answers with the pixel at which a place of the world is. Only the display asks, for numbers beside a thing.
 

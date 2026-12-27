@@ -104,6 +104,7 @@ decided.
       next on a [ROG Ally](test/test-ally.md)
 - [ ] A sharper way to enlarge pictures that are smaller than the window
 - [x] [Widescreen](architecture/runtime.md#widescreen) without stretching, for any shape of the window, the display at its edges
+- [ ] Later, perhaps: the atlas, the shop and the other pages laid out for 16:9. So far they keep their 4:3 in the middle
 - [x] Frame rates of 60, 120, 144, 240 and without a limit on both discs, changed in the menu while the game runs
 - [x] Above 60 the same speed for what the game does by a fixed amount in every frame
       ([how](architecture/runtime.md#frame-rates))
