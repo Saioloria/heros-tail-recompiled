@@ -9,6 +9,7 @@
 #include "../packs.h"
 #include "../settings.h"
 #include "remaster.h"
+#include "update.h"
 #include "work.h"
 
 /* The pages of the menu in the game (more_options.c) with all their rows, so that both say the same, and what only the
@@ -251,6 +252,21 @@ static void draw_own(float y, LauncherText caption, LauncherText help, SettingId
         box_about(tr(help));
 }
 
+/* Only a package can be replaced by a newer one. */
+static void draw_updates(float y)
+{
+    const char *const names[] = { text_of(T_OFF), tr(L_STABLE), tr(L_NIGHTLY) };
+    const int now = update_channel() - UPDATES_OFF;
+    const BoxChange change = box_value(y, tr(L_UPDATES), names[now], now, SDL_arraysize(names), false);
+
+    if (change.step) {
+        setting_change(SETTING_UPDATES, UPDATES_OFF + moved(now, change.step, SDL_arraysize(names)));
+        update_look(work_user_folder());
+    }
+    if (change.hot)
+        box_about(tr(L_ABOUT_UPDATES));
+}
+
 static void draw_system(void)
 {
     /* Each in its own words, for somebody who ended up in the wrong one. */
@@ -259,12 +275,14 @@ static void draw_system(void)
     const char *const logs[] = { tr(L_LOG_ERRORS), tr(L_LOG_WARNINGS), text_of(T_NORMAL), tr(L_LOG_DETAILED), tr(L_LOG_ALL) };
     int line = 0;
 
-    box_list_open(3, 0);
+    box_list_open(3 + update_packaged(), 0);
     draw_own(box_list_line(line++), L_LANGUAGE, L_ABOUT_LANGUAGE, SETTING_LANGUAGE, language_values, languages, LANGUAGES);
     /* What stands beside the pages in the game's own menu */
     for (int row = 0; row < page_rows(PAGE_ROOT); row++)
         if (row_kind(PAGE_ROOT, row) == ROW_CHOICE)
             draw_choice(box_list_line(line++), PAGE_ROOT, row);
+    if (update_packaged())
+        draw_updates(box_list_line(line++));
     draw_own(box_list_line(line), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
     box_list_close();
 }

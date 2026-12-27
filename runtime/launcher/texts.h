@@ -16,6 +16,35 @@
     X(CHANGE, "Change", "Ändern", "Modifier", "Cambiar", "Cambia", "Wijzigen") \
     X(CLOSE, "Close", "Schließen", "Fermer", "Cerrar", "Chiudi", "Sluiten") \
     X(CANCEL, "Cancel", "Abbrechen", "Annuler", "Cancelar", "Annulla", "Annuleren") \
+    X(UPDATE, "New version", "Neue Version", "Nouvelle version", "Nueva versión", "Nuova versione", "Nieuwe versie") \
+    X(INSTALL, "Install", "Installieren", "Installer", "Instalar", "Installa", "Installeren") \
+    X(LATER, "Later", "Später", "Plus tard", "Más tarde", "Più tardi", "Later") \
+    X(OPEN_PAGE, "Open the page", "Seite öffnen", "Ouvrir la page", "Abrir la página", "Apri la pagina", "Pagina openen") \
+    X(INSTALLING, "Installing", "Wird installiert", "Installation", "Instalando", "Installazione", "Wordt geïnstalleerd") \
+    X(ABOUT_UPDATE, "It is downloaded from GitHub and put in the place of this one. Then the launcher starts again. Discs, saved " \
+      "games and settings stay.", \
+      "Sie wird von GitHub geladen und ersetzt diese hier. Danach startet der Launcher neu. Discs, Spielstände und " \
+      "Einstellungen bleiben.", \
+      "Elle est téléchargée depuis GitHub et remplace celle-ci. Le lanceur redémarre ensuite. Disques, sauvegardes et " \
+      "réglages restent.", \
+      "Se descarga de GitHub y sustituye a esta. Después el lanzador se reinicia. Los discos, las partidas y los " \
+      "ajustes se conservan.", \
+      "Viene scaricata da GitHub e prende il posto di questa. Poi il launcher si riavvia. Dischi, salvataggi e " \
+      "impostazioni restano.", \
+      "Ze wordt van GitHub gehaald en komt in de plaats van deze. Daarna start de launcher opnieuw. Discs, opgeslagen " \
+      "spellen en instellingen blijven.") \
+    X(UPDATE_BY_HAND, "This one cannot replace itself where it is. The page on GitHub has the new one to download.", \
+      "An diesem Ort kann sich das Programm nicht selbst ersetzen. Auf der Seite bei GitHub gibt es die neue Version.", \
+      "À cet endroit, le programme ne peut pas se remplacer lui-même. La nouvelle version est sur la page GitHub.", \
+      "En este lugar el programa no puede sustituirse a sí mismo. La nueva versión está en la página de GitHub.", \
+      "In questa posizione il programma non può sostituirsi da solo. La nuova versione è sulla pagina di GitHub.", \
+      "Op deze plek kan het programma zichzelf niet vervangen. De nieuwe versie staat op de pagina bij GitHub.") \
+    X(NOT_UPDATED, "The update failed. Your version is unchanged.", \
+      "Das Update hat nicht geklappt. Deine Version ist unverändert.", \
+      "La mise à jour a échoué. Votre version est inchangée.", \
+      "La actualización ha fallado. Tu versión no ha cambiado.", \
+      "L'aggiornamento non è riuscito. La tua versione è invariata.", \
+      "De update is mislukt. Je versie is niet veranderd.") \
     X(CHOOSE_IMAGE, "Choose a disc image", "Disc-Image auswählen", "Choisir une image disque", \
       "Elegir una imagen de disco", "Scegli un'immagine disco", "Disc-image kiezen") \
     X(PROGRESS, "Show progress", "Fortschritt zeigen", "Voir la progression", "Ver el progreso", "Mostra i progressi", \
@@ -124,6 +153,15 @@
     X(DELETE_KEY, "Del", "Entf", "Suppr", "Supr", "Canc", "Del") \
     X(SYSTEM, "System", "System", "Système", "Sistema", "Sistema", "Systeem") \
     X(LANGUAGE, "Language", "Sprache", "Langue", "Idioma", "Lingua", "Taal") \
+    X(UPDATES, "Updates", "Updates", "Mises à jour", "Actualizaciones", "Aggiornamenti", "Updates") \
+    X(STABLE, "Stable", "Stabil", "Stable", "Estable", "Stabile", "Stabiel") \
+    X(NIGHTLY, "Nightly", "Nightly", "Nightly", "Nightly", "Nightly", "Nightly") \
+    X(ABOUT_UPDATES, "Asks GitHub for a newer version at every start. Nightly gets every change at once and may break things.", \
+      "Fragt bei jedem Start bei GitHub nach einer neueren Version. Nightly bekommt jede Änderung sofort und kann Fehler haben.", \
+      "Demande à GitHub une version plus récente à chaque démarrage. Nightly reçoit tout de suite chaque changement, erreurs comprises.", \
+      "Pregunta a GitHub por una versión nueva en cada inicio. Nightly recibe cada cambio al momento y puede tener fallos.", \
+      "Chiede a GitHub una versione più recente a ogni avvio. Nightly riceve subito ogni modifica e può avere errori.", \
+      "Vraagt bij elke start aan GitHub om een nieuwere versie. Nightly krijgt elke wijziging meteen en kan fouten hebben.") \
     X(LOG, "Log", "Log", "Journal", "Registro", "Registro", "Logboek") \
     X(LOG_ERRORS, "Errors only", "Nur Fehler", "Erreurs seules", "Solo errores", "Solo errori", "Alleen fouten") \
     X(LOG_WARNINGS, "And warnings", "Und Warnungen", "Et avertissements", "Y avisos", "E avvisi", "En waarschuwingen") \

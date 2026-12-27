@@ -33,6 +33,12 @@ bool measure_box_is_open(void);
 void measure_box_ended(void);
 void draw_measure_box(void);
 
+/* The box in front of every page with a newer version of the program, and whether there is one to be had now. */
+bool update_box_offers(void);
+void update_box_open(void);
+bool update_box_is_open(void);
+void draw_update_box(void);
+
 /* The pages in files of their own; what is to be done when one of them comes. */
 void settings_page_open(void);
 void draw_settings(void);

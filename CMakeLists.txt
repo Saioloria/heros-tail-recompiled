@@ -114,6 +114,8 @@ set(RUNTIME_SOURCES
     runtime/launcher/texts.c
     runtime/launcher/textures_page.c
     runtime/launcher/ui.c
+    runtime/launcher/update.c
+    runtime/launcher/update_box.c
     runtime/launcher/upscale.c
     runtime/launcher/work.c
     runtime/gpu/commands.c

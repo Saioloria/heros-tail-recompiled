@@ -16,6 +16,7 @@
 #include "discs.h"
 #include "remaster.h"
 #include "screens.h"
+#include "update.h"
 #include "work.h"
 
 #define GITHUB "https://github.com/fthomys/heros-tail-recompiled"
@@ -293,7 +294,7 @@ static void measure_first(void)
 {
     static bool tried;
 
-    if (tried || !may_measure || failed || plays_on || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
+    if (tried || !may_measure || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
         || work_is_preparing() || work_is_playing() || remaster_working() || (ui_moves() && valley.front < SCENE_AWAKE)
         || profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
         return;
@@ -414,19 +415,21 @@ static void draw_gate(void)
 
 static void draw_main(void)
 {
-    enum { X = 92, W = 520, ROW = 62, END = 1004 };
-    const int chosen = work_chosen();
+    enum { X = 92, W = 520, ROW = 62, TOP = 448 };
+    /* The last one is only there with a newer version. The others stay where they are, also when it comes later. */
     const struct { LauncherText text; Screen leads; } rows[] = {
         { go_text(), SCREEN_MAIN }, { L_DISCS, SCREEN_DISCS }, { L_SAVES, SCREEN_SAVES },
-        { L_SETTINGS, SCREEN_SETTINGS }, { L_TEXTURES, SCREEN_TEXTURES }, { L_TOOLS, SCREEN_TOOLS }, { L_QUIT, SCREENS }
+        { L_SETTINGS, SCREEN_SETTINGS }, { L_TEXTURES, SCREEN_TEXTURES }, { L_TOOLS, SCREEN_TOOLS }, { L_QUIT, SCREENS },
+        { L_UPDATE, SCREENS }
     };
-    const float h = 122 + ROW * SDL_arraysize(rows), top = END - h;
+    const size_t count = SDL_arraysize(rows) - !update_box_offers();
+    const float h = 122 + ROW * count;
     const BoxHint hint = { DOES_SELECT, tr(L_SELECT) };
     char build[160], line[200];
 
-    ui_box(X, top, W, h, EDGE_WHITE, 3);
-    for (size_t i = 0; i < SDL_arraysize(rows); i++) {
-        const float y = top + 58 + i * ROW, x = X + W / 2;
+    ui_box(X, TOP, W, h, EDGE_WHITE, 3);
+    for (size_t i = 0; i < count; i++) {
+        const float y = TOP + 58 + i * ROW, x = X + W / 2;
         const UiTouch touch = ui_touch(X + 20, y - ROW / 2.0f, W - 40, ROW, tr(rows[i].text), false);
 
         if (touch.hot) {
@@ -434,7 +437,8 @@ static void draw_main(void)
             box_gem(x - W / 2.0f + 44, y, 0.74f);
         }
         ui_push(x, y, touch.hot ? 1.06f : 1, 0, 1);
-        ui_text_in(FONT_ROW, 0, 0, W - 180, ALIGN_MIDDLE, i == 0 ? INK_GOLD : INK_WHITE, tr(rows[i].text));
+        ui_text_in(FONT_ROW, 0, 0, W - 180, ALIGN_MIDDLE,
+                   i == 0 ? INK_GOLD : rows[i].text == L_UPDATE ? INK_GREEN : INK_WHITE, tr(rows[i].text));
         ui_pop();
         if (rows[i].leads == SCREEN_TEXTURES && textures_progress() >= 0) {
             SDL_snprintf(line, sizeof line, "%d%%", textures_progress());
@@ -442,17 +446,19 @@ static void draw_main(void)
         }
         if (!touch.chosen)
             continue;
-        if (rows[i].leads == SCREENS)
+        if (rows[i].text == L_UPDATE)
+            update_box_open();
+        else if (rows[i].leads == SCREENS)
             quit = true;
         else if (rows[i].leads != SCREEN_MAIN)
             screen_open(rows[i].leads);
         else
             go();
     }
-    box_hints(X + W / 2, END - 48, ALIGN_MIDDLE, &hint, 1);
+    box_hints(X + W / 2, TOP + h - 48, ALIGN_MIDDLE, &hint, 1);
     draw_gate();
     draw_stones();
-    ui_push(X + W / 2 + 10, top - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
+    ui_push(X + W / 2 + 10, TOP - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
     ui_part(KIT_EMBLEM, 0, 0, 1);
     ui_pop();
     version_build_line(build, sizeof build);
@@ -606,7 +612,7 @@ static void draw(void)
     }
     if (screen == SCREEN_MAIN)
         draw_board();
-    ui_disabled(failed || measure_box_is_open());
+    ui_disabled(failed || measure_box_is_open() || update_box_is_open());
     switch (screen) {
     case SCREEN_DISCS:
         draw_discs();
@@ -631,6 +637,8 @@ static void draw(void)
         draw_fault();
     else if (measure_box_is_open())
         draw_measure_box();
+    else if (update_box_is_open())
+        draw_update_box();
     draw_volume();
     if (screen != SCREEN_MAIN && ui_take_back())
         screen_open(SCREEN_MAIN);
@@ -708,6 +716,12 @@ static bool until(const char *what)
         return !work_is_measuring();
     if (!SDL_strcmp(what, "rested"))
         return !remaster_working();
+    if (!SDL_strcmp(what, "looked"))
+        return update_state() != UPDATE_LOOKING;
+    if (!SDL_strcmp(what, "update"))
+        return update_box_is_open();
+    if (!SDL_strcmp(what, "stopped"))
+        return update_state() == UPDATE_FAILED;
     return screen < SCREENS && !failed && !SDL_strcmp(names[screen], what);
 }
 
@@ -800,10 +814,14 @@ int launcher_run(const char *home, const char *user)
     controls_learn_keys();
     sounds_open();
     load_script();
+    update_tidy(work_user_folder());
+    update_look(work_user_folder());
     while (!quit) {
+        const UpdateState update = update_state();
+        const bool busy = work_is_preparing() || work_is_playing() || script.next || update == UPDATE_LOOKING || update_box_is_open();
         SDL_Event event;
 
-        if (SDL_WaitEventTimeout(&event, pause_after(again, work_is_preparing() || work_is_playing() || script.next))) {
+        if (SDL_WaitEventTimeout(&event, pause_after(again, busy))) {
             do {
                 if ((event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) && !work_is_playing())
                     quit = true;
@@ -815,6 +833,8 @@ int launcher_run(const char *home, const char *user)
         follow_work();
         play_on();
         measure_first();
+        /* Make room for the new version. */
+        quit |= update == UPDATE_RESTART;
         again = run_script();
         hide_for_game();
         /* A mouse that moves would otherwise ask for a picture each time. */
@@ -824,6 +844,7 @@ int launcher_run(const char *home, const char *user)
         draw();
         again |= ui_end();
     }
+    update_close();
     work_close();
     textures_page_close();
     sounds_close();

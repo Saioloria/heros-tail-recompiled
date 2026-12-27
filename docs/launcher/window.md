@@ -5,10 +5,10 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 
 | Page | What it holds |
 |---|---|
-| Main | playing, or choosing a disc image while there is no disc; the ways to the other pages; the build |
+| Main | playing, or choosing a disc image while there is no disc; the ways to the other pages; a [newer version](updates.md) when there is one; the build |
 | Discs | a tab for each disc somebody has: playing it, translating it again, how far it is while it is translated, cancelling. The last tab adds one |
 | Saved games | a tab for each of the three places: level, playing time and dates, importing a game, and what was saved over there, to be brought back. What it takes the place of goes to the backups ([saved-games.md](../architecture/saved-games.md)) |
-| Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language and what the log keeps |
+| Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language, the updates and what the log keeps |
 | Textures | the texture packs with their size, choosing and deleting one; the [remaster](remaster.md); writing out the game's own textures |
 | Tools | the log, the user folder, the project's page |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
@@ -64,6 +64,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `saves_page.c` | the saved games |
 | `settings_page.c` | the settings, and asking for a key or a button |
 | `measure_box.c` | the box in which the computer is [measured](#measuring) |
+| `update.c`, `update_box.c` | finds, loads and installs a [newer version](updates.md); the box about it |
 | `textures_page.c` | the texture packs, the remaster, writing out |
 | `pack_list.c` | counts the texture packs, compares them with the disc, deletes them |
 | `remaster.c`, `upscale.c`, `checkpoint.c` | the remaster: the way through it, a texture before and after the upscaler, a model from PyTorch |

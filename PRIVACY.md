@@ -1,9 +1,13 @@
 # Privacy
 
-Hero's Tail Recompiled collects nothing. It goes online only when you ask for the
-[remaster of the textures](docs/launcher/remaster.md): "Download and test" fetches an upscaler and a model from GitHub and
-Hugging Face with `curl`. They see your address and which file it is, as with every download. Your textures stay on your
-computer.
+Hero's Tail Recompiled collects nothing. It goes online for two things, both with `curl`. Whoever is asked sees your address
+and what is asked for, as with every download:
+
+- The launcher of a package asks GitHub at every start whether there is a [newer version](docs/launcher/updates.md), and fetches
+  it when you choose "Install". Nothing about you or your computer is sent along. "Updates" in the settings under System
+  switches it off. A program you built yourself never asks.
+- "Download and test" for the [remaster of the textures](docs/launcher/remaster.md) fetches an upscaler and a model from GitHub
+  and Hugging Face. Your textures stay on your computer.
 
 Building it downloads four libraries from GitHub the first time: SDL3, glslang, SPIRV-Cross and Capstone.
 

@@ -118,8 +118,15 @@ Name: "{autodesktop}\{#Title}"; Filename: "{app}\{#Program}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#Program}"; Description: "{cm:Start}"; Flags: nowait postinstall skipifsilent
+; The launcher puts a new version over itself silently and comes back with it.
+Filename: "{app}\{#Program}"; Flags: nowait runasoriginaluser; Check: ComesBack
 
 [Code]
+function ComesBack: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
 // Also when the program moved to another folder, as the old one would lead nowhere.
 function NeedsDesktopIcon: Boolean;
 begin

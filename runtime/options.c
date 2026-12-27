@@ -102,6 +102,8 @@ static void usage(const char *program)
            "                   disc's 50 or 60\n"
            "  --language N     1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch, for\n"
            "                   the European disc; 0 is the computer's\n"
+           "  --updates N      where the launcher of a package looks for new versions: 1 nowhere, 2 stable,\n"
+           "                   3 nightly; 0 is where the package came from\n"
            "  --log-level N    what the launcher's log keeps: 1 trace, 2 debug, 3 info, 4 warn,\n"
            "                   5 error\n",
            program);
@@ -270,6 +272,11 @@ int options_parse(Options *o, int argc, char **argv)
         }
         pass_on(o, argv + first, i - first + 1);
     }
+    /* An update starts the new version with the folders of the old one. */
+    if (!o->user_dir[0] && getenv("HT_USER_DIR"))
+        snprintf(o->user_dir, sizeof o->user_dir, "%s", getenv("HT_USER_DIR"));
+    if (!o->home_dir[0] && getenv("HT_LAUNCHER_HOME"))
+        snprintf(o->home_dir, sizeof o->home_dir, "%s", getenv("HT_LAUNCHER_HOME"));
     if (!o->user_dir[0])
         use_default_user_dir(o);
     if (!o->home_dir[0])

@@ -154,6 +154,18 @@ jobs:
       # as a player would: installed or unpacked, started, and removed again
       - name: Try the package
         run: $PY tools/package_test.py dist
+      # with a stand-in for GitHub: the old version fetches the new one and comes back as it
+      - name: Update
+        run: $PY tools/update_test.py --packages dist
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: update ${{ matrix.system }}
+          path: |
+            build/update-test/*/*/*.bmp
+            build/update-test/*/*/output.txt
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: packages ${{ matrix.system }}
@@ -190,6 +202,8 @@ jobs:
           pre=()
           [[ $VERSION == *-* ]] && pre=(--prerelease)
           python3 tools/release_notes.py "$VERSION" > notes.md
+          # the line a launcher that looks for updates reads
+          echo -e "\n<!-- build sha=${GITHUB_SHA::7} time=$(git log -1 --format=%ct) version=$VERSION -->" >> notes.md
           gh release create "$VERSION" dist/* --verify-tag --title "Hero's Tail Recompiled $VERSION" --notes-file notes.md "${pre[@]}"
 
   # one pre-release, replaced by every push to main; never the latest
@@ -225,6 +239,8 @@ jobs:
             exit 0
           fi
           python3 tools/release_notes.py --nightly "$VERSION" > notes.md
+          # the line a launcher that looks for updates reads
+          echo -e "\n<!-- build sha=${GITHUB_SHA::7} time=$(git log -1 --format=%ct) version=$VERSION -->" >> notes.md
           gh release delete nightly --yes --cleanup-tag || true
           gh release create nightly dist/* --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "Hero's Tail Recompiled nightly" --notes-file notes.md

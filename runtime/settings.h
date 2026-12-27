@@ -22,6 +22,7 @@ typedef enum {
     SETTING_LAUNCHER_VOLUME,    /* percent, for the launcher alone */
     SETTING_LANGUAGE,           /* Language, of the launcher and the game */
     SETTING_DISC,               /* played last. 0: none yet, then as in discs[] */
+    SETTING_UPDATES,            /* UpdateChannel in launcher/update.h */
     SETTING_LOG_LEVEL,          /* LogLevel in log.h: what the launcher's log keeps */
     SETTING_BUTTON_PICTURES,    /* 0: those of the controller in use, else a ButtonKind and 1 */
     SETTING_SHOULDER_BUTTONS,   /* the game's L and R are LB and RB, and not the triggers as on the Xbox */

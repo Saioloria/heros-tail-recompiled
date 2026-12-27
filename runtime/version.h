@@ -10,5 +10,7 @@ extern const char version_project[];
 void version_build_line(char *out, size_t size);
 /* The commit, with a + when it was changed since. */
 const char *version_revision(void);
+/* When that commit was made, in seconds since 1970; 0 when git was not there to ask. */
+long long version_committed(void);
 
 #endif

@@ -89,6 +89,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] Setting a disc up and playing it without a window (`--prepare`, `--play`)
 - [x] One log for the launcher, the preparing and the game
 - [x] Saved games in the launcher: importing, and bringing back what was saved over
+- [x] [Updates](launcher/updates.md) in the launcher, stable or nightly. Tried by the CI on every system, not yet by a player
 - [x] The sound of a click in the launcher, and a mouse pointer of ours there and in the menus of the game
 - [x] An icon of our own
 

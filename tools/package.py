@@ -126,6 +126,8 @@ def stage(folder, build, version, clang):
     folder.mkdir(parents=True)
     shutil.copy2(program, folder / program.name)
     (folder / "README.txt").write_text(filled("README.txt", VERSION=version), encoding="utf-8")
+    # By it the launcher knows that it can look for updates, and where.
+    (folder / "version.txt").write_text(version + "\n", encoding="utf-8")
     translator.build(folder / "translator", clang, recomp)
     write_licenses(folder / "licenses", build, folder / "translator")
     translator.check(folder / "translator", folder / program.name)

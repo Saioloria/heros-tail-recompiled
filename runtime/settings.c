@@ -45,6 +45,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_LAUNCHER_VOLUME] = { "launcher-volume", 0, 100, 20, { 20 } },
     [SETTING_LANGUAGE] = { "language", 0, LANGUAGES - 1, 0, { 0 } },
     [SETTING_DISC] = { "disc", 0, DISCS, 0, { 0 } },
+    [SETTING_UPDATES] = { "updates", 0, 3, 0, { 0 } },
     [SETTING_LOG_LEVEL] = { "log-level", 1, 5, 3, { 3 } },
     [SETTING_BUTTON_PICTURES] = { "button-pictures", 0, BUTTON_KINDS, 0, { 0 } },
     [SETTING_SHOULDER_BUTTONS] = { "shoulder-buttons", 0, 1, 1, { 1 } },

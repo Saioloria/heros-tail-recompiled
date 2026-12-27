@@ -33,6 +33,7 @@ no section stops the CI before it builds; only a pre-release, with a hyphen such
 - The folder `translator` with everything that prepares a disc, so that nothing has to be installed. `tools/translator.py`
   puts it together: `recomp`, the toolkit's headers, `config/`, `runtime/library/`, the hooks in `runtime/manual_*.c`, and
   clang with lld from llvm-mingw, by address and checksum in that file. Nothing is written into it later.
+- `version.txt`, by which the launcher knows that it can look for [updates](../launcher/updates.md).
 - `README.txt`, and `licenses/` with the text of everything built in. `package.py` stops when `packaging/licenses.txt` and
   the texts it copies differ.
 - For Linux the desktop entry and the description in `packaging/linux/`. Their name, the id in them and the one

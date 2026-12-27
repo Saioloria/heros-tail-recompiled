@@ -25,3 +25,8 @@ const char *version_revision(void)
 {
     return HT_SHOWN;
 }
+
+long long version_committed(void)
+{
+    return HT_COMMITTED;
+}
