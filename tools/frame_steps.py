@@ -7,7 +7,7 @@
 Above 60 frames a second these places go too fast. recomp translates the ones in the list so that they go by the length of
 the frame (docs/architecture/runtime.md#frame-rates). A place is a step that is added to a value, a part of the way to
 another one, the divisor or the part that a helper gets, a part or a way that the instruction works out, a divisor that the
-game multiplies by the length of the frame, something that is as old as the frame is long, a factor that makes a value smaller,
+game multiplies by the length of the frame, something that is as old as the frame is long, a speed made of the way in one frame, a factor that makes a value smaller,
 or a counter. float_flow.py finds them. A part of the way goes into the list when the code
 shows that the value starts from its own last one. The others do when the value was seen to go on from one frame to the next where it had stopped, and when the step is as large
 at 120 frames a second as at 60: else the game goes by the length of the frame itself there.
@@ -41,7 +41,7 @@ LENGTH = {"europe": range(0x0034FBD4, 0x0034FC04), "usa": range(0x0034EC4C, 0x00
 LONGER = 0x10, 0x18, 0x24, 0x2C
 CONSTANTS = {"europe": (0x002EF020, 0x002DE000, 365008), "usa": (0x002EE180, 0x002DD000, 364880)}
 # Functions of the European disc that bring a value closer to another one, and their arguments that are for one frame
-HELPERS = {0x0007E1D0: {2: "divisor", 3: "step"}, 0x0009C2F0: {2: "part", 3: "step"}, 0x00200E80: {2: "part"}}
+HELPERS = {0x0007E1D0: {2: "divisor", 3: "step"}, 0x0009C2F0: {2: "part", 3: "step"}, 0x00200E80: {2: "part"}, 0x0007E180: {2: "step"}}
 # Brings an angle between -pi and pi
 SAME_ANGLE = {"0x35fe0"}
 READ = {
@@ -90,6 +90,21 @@ READ = {
     0x000F40F6: "decay", 0x000F410A: "decay", 0x000F411E: "decay", 0x000F4132: "decay",
     0x000F4677: "way", 0x000F4685: "way", 0x000F4691: "way", 0x000F469D: "way",
     0x000F4C4E: "step", 0x000F4C6A: "count", 0x000F4DE6: "step",
+    # How far a figure goes on while it falls: Spyro, and two others. The first frame of those takes its fall from the way before
+    0x000EC3EB: "step", 0x0010A1F7: "way", 0x00123823: "way", 0x0010A16F: "speed", 0x001237ED: "speed",
+    # How much of the way to the speed it wants a figure gets
+    0x000C7A7D: "share",
+    # A speed that a figure keeps a part of: in water and on its surface, in rising air, under a glider, sliding, turning. What
+    # lifts it is added in every frame, what it wants is mixed in
+    **dict.fromkeys((0x000C59A8, 0x000F27B4, 0x000FAFFC, 0x000FB7A5, 0x000FB82F, 0x000FBE7D, 0x000FEF3C, 0x000FF28A, 0x000FF294,
+                     0x000FF29E, 0x000FFA75, 0x000FFA7F, 0x000FFA8E, 0x00103CF3, 0x0010A941, 0x0010A993, 0x0010A9AC, 0x0010A9BA,
+                     0x0010D9A4, 0x00124292, 0x001242E4, 0x001242FD, 0x0012430B, 0x00124F55, 0x00129D1B), "decay"),
+    **dict.fromkeys((0x000FB010, 0x000FB7AF, 0x000FBE19, 0x000FEED8, 0x000FF31E, 0x000FF328, 0x000FF336, 0x0010A937, 0x00124288), "step"),
+    **dict.fromkeys((0x000FF254, 0x000FF26A, 0x000FF27C, 0x000DF6AA, 0x00103796, 0x001037B2, 0x001231C4, 0x001231E0), "part"),
+    # Whether a charge ends at a wall: what went against it in one frame, beside the speed of the charge
+    0x000EAF98: "way", 0x00103A7F: "step",
+    # The zoom of the camera, past the jump that hides it from for_helpers
+    0x0014472F: "step",
     # A figure that appears and vanishes, and the way flowing water takes one
     0x000EEBF4: "onto", 0x000EEDB0: "step", 0x000E1282: "way", 0x000E128A: "way", 0x000E1292: "way", 0x000E12A1: "way",
     # The camera behind the figure and another one, on the way that float_flow.py does not take

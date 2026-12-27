@@ -101,9 +101,16 @@ Functions and variables of the program, for both versions.
 | 0x00145240 | 0x00144940 | a frame of the follow camera |
 | 0x000EB290 | 0x000EA9E0 | Spyro's charge |
 | 0x000FC970 | 0x000FC080 | probably his charge under water |
+| 0x00052DA0 | 0x000527A0 | how far a figure went in the last frame |
+| 0x000C7730 | 0x000C6F10 | moves a figure on |
+| 0x000EADC0 | 0x000EA510 | whether a charge ends at a wall |
+| 0x000EC310 | 0x000EBA40 | a frame of Spyro's fall |
+| 0x000FEB20, 0x000FF5E0 | 0x000FE230, 0x000FECF0 | a frame of his on the water, and below it |
+| 0x000F0010, 0x000EF5B0 | 0x000EF740, 0x000EECC0 | whether there is a ledge to hold on to, a frame of pulling himself up |
 | 0x0013A0F0 | 0x001397B0 | the same for the camera behind the ball |
 | 0x0013EDA0 | 0x0013E3E0 | a frame of the camera in a figure's eyes |
 | 0x0007E1D0 | 0x0007DAF0 | brings a value closer to another one |
+| 0x0007E180 | 0x0007DAA0 | the same by a step |
 | 0x000F9570 | 0x000F8C80 | a frame of Spyro at a gun |
 | 0x000A9AE0 | 0x000A93A0 | where a part of the gun points |
 | 0x000F7490 | 0x000F6BA0 | a frame of Spyro in a cannon |

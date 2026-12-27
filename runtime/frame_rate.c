@@ -1,5 +1,7 @@
 #include "frame_rate.h"
 
+#include <float.h>
+#include <math.h>
 #include <stdio.h>
 
 #include <SDL3/SDL_atomic.h>
@@ -158,6 +160,22 @@ void frame_rate_fall(uint32_t original)
         && MEMF(body + SPEED) - length * gravity > -fastest)
         MEMF(body + WAY) -= gravity * (1 - length) / 2 * length / 60;
     library_original(original);
+}
+
+/* From this way the game makes the speed that a figure keeps. In a short frame the way is so small that rounding the place takes
+ * more of it than the water does, and a figure would drift for good. What was added to the place is still known. */
+void frame_rate_way(uint32_t original)
+{
+    enum { BODY = 0x4, PLACE = 0xC8, ADDED = 0x854 };
+    const uint32_t figure = g_ecx, way = ARGUMENT(0);
+
+    library_original(original);
+    for (uint32_t i = 0; frame_share.length < 1 && i < 3; i++) {
+        const float place = MEMF(MEM32(figure + BODY) + PLACE + 4 * i), added = MEMF(figure + ADDED + 4 * i);
+
+        if (fabsf(MEMF(way + 4 * i) - added) <= FLT_EPSILON * fabsf(place))
+            MEMF(way + 4 * i) = added;
+    }
 }
 
 void frame_rate_field_status(uint32_t original)

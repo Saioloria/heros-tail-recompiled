@@ -59,6 +59,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 |---|---|
 | `crash.c` | passes trapped sound and USB registers on; names the guest function and call chain of a crash |
 | `screenshots.c`, `threads.c` | pictures and call stacks for testing |
+| `seek.c` | puts the figure anywhere in a level and says what it does ([testing.md](../development/testing.md#environment)) |
 
 ## Hardware
 
@@ -137,6 +138,7 @@ looks ([program.md](../game-notes/program.md#the-length-of-a-frame)), also where
 | the length of a frame | in place of the game's average in whole frames a second: a whole number of blanks, or without a limit the time it took |
 | films | their clock are the blanks, which are counted down to the disc's rate |
 | jumps and falls | the game makes a body faster first and then lets it go the whole frame at that speed, so a jump is lower the longer the frame is. `frame_rate_fall()` takes from the way what a sixtieth would have |
+| slow figures | the game makes a figure's speed out of how far its place changed. In a short frame that is so little that the rounding of the place keeps a figure drifting. `frame_rate_way()` answers with what was added to the place |
 | the stick's past | `stick_history.c` puts into the game's ring what was there so many sixtieths of a second ago |
 | what goes by a fixed amount in every frame | the instructions in `config/<version>.frames.json`, which `recomp lift` translates so that they go by the length of the frame |
 
@@ -153,6 +155,7 @@ where every one of them does what the disc does:
 | `inverse` | goes one part in so many of the way, but multiplies that number by the length: the shorter the frame, the larger the part | as with `divisor` |
 | `way` | works out how far something goes in this frame | times the length |
 | `late` | works out something of the frame before, which is a sixtieth of a second old at 60 | what it was that long ago |
+| `speed` | makes a speed of the way something went in one frame | divided by the length |
 | `decay` | keeps this much of the value | value ^ length |
 | `count` | adds or takes 1 | once in every sixtieth of a second |
 
@@ -160,7 +163,7 @@ where every one of them does what the disc does:
 running game. What the states of the figures do was read by hand where no run came by. The same instructions of the US disc are found
 by those around them. A place no run has reached, whose code alone does not prove it and nobody has read is not in the list and goes
 faster above 60. `tools/pace.py` shows how Spyro jumps, runs and comes to a stop at each rate, and how far he and the camera are from
-where they are at 60 at the same time.
+where they are at 60 at the same time, `tools/compare_moves.py` what he does at a pole, in water and against a wall.
 
 ## Threads
 

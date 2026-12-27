@@ -14,10 +14,11 @@ Map not_lifted;
 
 /* What an instruction does in every frame: a step it reads, one that is on the stack already, a part of the way, a divisor
  * that makes one, what is left of a value that gets smaller, a counter. From FRAME_SHARE on it is about what the instruction
- * works out: a part of the way, a way, a divisor times the length of the frame, something of the frame before. */
+ * works out: a part of the way, a way, a divisor times the length of the frame, something of the frame before, a speed made
+ * of the way in one frame. */
 typedef enum {
     FRAME_NONE, FRAME_STEP, FRAME_ONTO, FRAME_PART, FRAME_DIVISOR, FRAME_DECAY, FRAME_COUNT,
-    FRAME_SHARE, FRAME_WAY, FRAME_INVERSE, FRAME_LATE
+    FRAME_SHARE, FRAME_WAY, FRAME_INVERSE, FRAME_LATE, FRAME_SPEED, FRAME_KINDS
 } FrameKind;
 typedef struct { uint32_t address; FrameKind kind; bool watch; } FrameUse;
 static FrameUse *frame_uses;
@@ -33,7 +34,7 @@ static int by_use(const void *a, const void *b)
 void frames_read(const char *path)
 {
     static const char *const kinds[] = {
-        "", "step", "onto", "part", "divisor", "decay", "count", "share", "way", "inverse", "late"
+        "", "step", "onto", "part", "divisor", "decay", "count", "share", "way", "inverse", "late", "speed"
     };
     Json *json = json_read(path);
 
@@ -42,9 +43,9 @@ void frames_read(const char *path)
         const Json *watch = json_find(item, "watch");
         int kind = FRAME_STEP;
 
-        while (kind <= FRAME_LATE && (!as || strcmp(as, kinds[kind])))
+        while (kind < FRAME_KINDS && (!as || strcmp(as, kinds[kind])))
             kind++;
-        if (kind > FRAME_LATE)
+        if (kind == FRAME_KINDS)
             fail("%s: %08X is nothing that goes by the frame.", path, json_number(item, "at"));
         frame_uses = must(realloc(frame_uses, (frame_use_count + 1) * sizeof *frame_uses));
         frame_uses[frame_use_count++] = (FrameUse){ json_number(item, "at"), (FrameKind)kind,
@@ -66,7 +67,7 @@ static const FrameUse *frame_use(const Code *code)
 /* A float the instruction reads, by the length of the frame. `before` is what it goes to. */
 static const char *by_frame(Lines *out, const Code *code, const char *value, const char *before)
 {
-    static const char *const macros[] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY", "", "", "", "", "" };
+    static const char *const macros[FRAME_KINDS] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY", "", "", "", "", "", "" };
     const FrameUse *use = frame_use(code);
 
     if (use->watch)
@@ -92,6 +93,7 @@ static const char *result_by_frame(const Code *code, const char *result)
     case FRAME_SHARE: return text("FRAME_PART(%s)", result);
     case FRAME_WAY: return text("FRAME_STEP(%s)", result);
     case FRAME_INVERSE: return text("FRAME_INVERSE(%s)", result);
+    case FRAME_SPEED: return text("FRAME_SPEED(%s)", result);
     default: return text("FRAME_LATE(0x%08Xu, %s)", code->address, result);
     }
 }

@@ -84,6 +84,14 @@ Among them:
 | 0x000EF5B0, 0x00101540, 0x00108B90, 0x00109690, 0x0010BAC0, 0x0012C7E0, 0x00126740, 0x001280A0 | draw a figure to its place by a tenth of what is left |
 | 0x000F3B70 | Spyro at a pole: turns by +0x6D8, then flies off for so many frames as +0x770 says, with his own fall at +0x938 |
 | 0x000E0B50 | flowing water, which takes a figure along |
+| 0x0007E180 | brings a value closer to another one by a step. Most callers multiply the step by the length of the frame, some do not |
+| 0x000C7730 | moves a figure on: what it wants to go in this frame is at +0x824 to +0x850, and what became of it goes to +0x854. +0x6B4 is how much of the way to a new speed it gets in a frame |
+| 0x000EC310 | Spyro falls, and goes on by a tenth of +0x6B0 in every frame |
+| 0x000FEB20, 0x000FF5E0, 0x000FAE10 | water: he keeps 0.8 to 0.95 of his speed, and is lifted by 0.03 of how deep he is |
+
+A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the
+functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
+out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second.
 | 0x000EC7C0, 0x0010A530, 0x00123B50, 0x001315B0 | count at +0x770 100 frames, the last one 200, until a figure that died comes back |
 | 0x0003F190, 0x0004B3E0 | waits of enemies. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
 | 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom. 0x00143F10 brings the camera behind the figure closer to its place by 1 / +0x2F4, 4 by itself, and what it looks at by 1 / +0x2F8 |

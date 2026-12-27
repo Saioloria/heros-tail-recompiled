@@ -46,7 +46,8 @@ typedef struct FrameShare {
 extern const FrameShare *const library_frame LOCAL;
 
 /* The instructions in config/<version>.frames.json: a step that is added, a part of the way that is gone, a divisor that
- * makes one, what is left of a value that gets smaller, a divisor times the length, something of the frame before, a counter. */
+ * makes one, what is left of a value that gets smaller, a divisor times the length, something of the frame before, a speed made
+ * of the way in one frame, a counter. */
 #define FRAME_STEP(value) ((value) * library_frame->length)
 #define FRAME_PART(value) (library_frame->length == 1.0f ? (value) : library_frame->part(value))
 #define FRAME_DIVISOR(value) (library_frame->length == 1.0f ? (value) : 1.0f / library_frame->part(1.0f / (value)))
@@ -54,6 +55,7 @@ extern const FrameShare *const library_frame LOCAL;
     : 1.0 / library_frame->part((float)(library_frame->length / (product))))
 #define FRAME_LATE(at, value) (library_frame->length == 1.0f ? (value) : library_frame->late(at, (float)(value)))
 #define FRAME_DECAY(value) (library_frame->length == 1.0f ? (value) : 1.0f - library_frame->part(1.0f - (value)))
+#define FRAME_SPEED(way) ((way) / library_frame->length)
 #define FRAME_COUNT library_frame->count
 #define FRAME_WATCH(at, before, change) library_frame->watch(at, esi ^ edi << 1 ^ ebx << 2 ^ esp << 4, before, change)
 #define FRAME_FLOAT(bits) ((union { uint32_t u; float f; }){ .u = (bits) }).f
