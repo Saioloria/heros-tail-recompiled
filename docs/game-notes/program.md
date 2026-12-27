@@ -88,7 +88,7 @@ Among them:
 | 0x00155360, 0x00155A10 | bring a value and an angle closer to another one by one part in so many, which nearly every caller gives for one frame |
 | 0x00150F80 | moves on along a path by a way. Platforms, birds, boulders and what swings on a rope give a fixed one, those who walk the way of their animation (0x00077C40) |
 | 0x00155A80 | moves a place towards another one by a way, given in the same two manners |
-| 0x00021010 | counts the frames at 0x0042BDCC and 0x0043B9B0. Platforms nod and turn by that, sparks appear in every second, fourth or eighth |
+| 0x00021010 | counts the frames at 0x0042BDCC and 0x0043B9B0. Platforms nod and turn by that, bubbles and sparks appear in every fourth or eighth. 0x000379F0 starts such an effect |
 | 0x000F3B70 | Spyro at a pole: turns by +0x6D8, then flies off for so many frames as +0x770 says, with his own fall at +0x938 |
 | 0x000E0B50 | flowing water, which takes a figure along |
 | 0x0007E180 | brings a value closer to another one by a step. Most callers multiply the step by the length of the frame, some do not |
@@ -101,6 +101,7 @@ Among them:
 | 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
 | 0x00022CD0 | counts the frames of a loop at +0x70, by which texts blink. The game's own is at 0x0043BA28: small animals and gems do some things in every second frame of it |
 | 0x001746F0 | a butterfly, the ones that come out of small animals too: it flies round a point, 5 degrees further in every second frame, at +0x4A8 or +0x4B0, and goes there by +0x4BC. The one that is there from the beginning (`OneOffButterfly`, started by 0x00174D80) never gets a first value for +0x4BC: it takes what is in memory, which the game fills with 0x51 when it sets up its pools, which as a speed is 56 billion |
+| 0x000B7260, 0x000B7610 | `Ineptune` counts the frames at +0x594: waits until there are 180, and throws in the one in which it is 180 |
 | 0x0001305D | takes one from the time of the legal text |
 
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the

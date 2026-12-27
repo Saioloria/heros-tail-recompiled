@@ -9,7 +9,7 @@ Above 60 frames a second these places go too fast. recomp translates the ones in
 the frame (docs/architecture/runtime.md#frame-rates). A place is a step that is added to a value, a part of the way to
 another one, the divisor or the part that a helper gets, a part or a way that the instruction works out, a divisor that the
 game multiplies by the length of the frame, something that is as old as the frame is long, a speed made of the way in one frame, a factor that makes a value smaller,
-or a counter. float_flow.py finds them. A part of the way goes into the list when the code
+a counter, or what happens once while a counter is at a number. float_flow.py finds them. A part of the way goes into the list when the code
 shows that the value starts from its own last one. The others do when the value was seen to go on from one frame to the next where it had stopped, and when the step is as large
 at 120 frames a second as at 60: else the game goes by the length of the frame itself there.
 
@@ -120,6 +120,11 @@ READ = {
     0x0004AA19: "step", 0x0004AA59: "way", 0x0004AE20: "step", 0x0004D4F1: "step", 0x0004D4F5: "step", 0x0004D5DE: "onto",
     0x0004D5E4: "step", 0x000554D7: "onto", 0x0004E632: "way",
     **dict.fromkeys((0x000ABDFC, 0x000ABE08, 0x000ABE14, 0x000ABE20, 0x000ABE44), "decay"),
+    # A boss that waits, and throws at one number of its counter
+    **dict.fromkeys((0x000B7273, 0x000B76FB, 0x000B7DAB), "count"), 0x000B7760: "once",
+    # Bubbles, sparks and flames that are made in every fourth or eighth frame, or by chance in one of three, and in every one
+    # while Sgt. Byrd lies on the ground or his rocket has no target to mark yet
+    **dict.fromkeys((0x000B0956, 0x000DDEF0, 0x000FBF32, 0x000FF029, 0x0010E222, 0x000C9E34, 0x00132EA0, 0x001308C6), "once"),
     # The display: a number that grows and shrinks by a part of what is left and one more, a mark that turns, what slides off the screen
     0x001A21E5: "step", 0x001A2216: "part", 0x001A221C: "step", 0x001A1F38: "divisor",
     **dict.fromkeys((0x001A16E8, 0x001A1716, 0x001A1748, 0x001A1772, 0x001A18DE, 0x001A1909, 0x001A1934, 0x001A194D), "step"),

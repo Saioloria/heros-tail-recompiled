@@ -208,10 +208,11 @@ where every one of them does what the disc does:
 | `speed` | makes a speed of the way something went in one frame | divided by the length |
 | `decay` | keeps this much of the value | value ^ length |
 | `count` | adds or takes 1 | once in every sixtieth of a second |
+| `once` | does something when a counter is at one number, such as in every eighth frame, or adds a step that is counted | only in the frame in which the counter goes on. At 240 it stays at a number for four |
 
 `tools/frame_steps.py` makes the list from the code of the European disc and from what goes on from one frame to the next in the
 running game, with the figures and beside an object of each class in every level. What the states of the figures and the functions of the
-objects do was read by hand where no run came by. The same instructions of the US disc are found
+objects do was read by hand where no run came by, and so was what hangs on the number of a counter. The same instructions of the US disc are found
 by those around them. A place no run has reached, whose code alone does not prove it and nobody has read is not in the list and goes
 faster above 60. `tools/pace.py` shows how Spyro jumps, runs and comes to a stop at each rate, and how far he and the camera are from
 where they are at 60 at the same time, `tools/compare_moves.py` what he does at a pole, in water and against a wall,

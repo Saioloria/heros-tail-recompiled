@@ -13,11 +13,11 @@ int seh_prolog_count;
 Map not_lifted;
 
 /* What an instruction does in every frame: a step it reads, one that is on the stack already, a part of the way, a divisor
- * that makes one, what is left of a value that gets smaller, a counter. From FRAME_SHARE on it is about what the instruction
- * works out: a part of the way, a way, a divisor times the length of the frame, something of the frame before, a speed made
- * of the way in one frame. */
+ * that makes one, what is left of a value that gets smaller, a counter, and what happens only when that counts: a step, a
+ * jump at one number, a call. From FRAME_SHARE on it is about what the instruction works out: a part of the way, a way, a
+ * divisor times the length of the frame, something of the frame before, a speed made of the way in one frame. */
 typedef enum {
-    FRAME_NONE, FRAME_STEP, FRAME_ONTO, FRAME_PART, FRAME_DIVISOR, FRAME_DECAY, FRAME_COUNT,
+    FRAME_NONE, FRAME_STEP, FRAME_ONTO, FRAME_PART, FRAME_DIVISOR, FRAME_DECAY, FRAME_COUNT, FRAME_ONCE,
     FRAME_SHARE, FRAME_WAY, FRAME_INVERSE, FRAME_LATE, FRAME_SPEED, FRAME_KINDS
 } FrameKind;
 typedef struct { uint32_t address; FrameKind kind; bool watch; } FrameUse;
@@ -34,7 +34,7 @@ static int by_use(const void *a, const void *b)
 void frames_read(const char *path)
 {
     static const char *const kinds[] = {
-        "", "step", "onto", "part", "divisor", "decay", "count", "share", "way", "inverse", "late", "speed"
+        "", "step", "onto", "part", "divisor", "decay", "count", "once", "share", "way", "inverse", "late", "speed"
     };
     Json *json = json_read(path);
 
@@ -67,7 +67,8 @@ static const FrameUse *frame_use(const Code *code)
 /* A float the instruction reads, by the length of the frame. `before` is what it goes to. */
 static const char *by_frame(Lines *out, const Code *code, const char *value, const char *before)
 {
-    static const char *const macros[FRAME_KINDS] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY", "", "", "", "", "", "" };
+    static const char *const macros[FRAME_KINDS] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY",
+                                                      "", "FRAME_ONCE", "", "", "", "", "" };
     const FrameUse *use = frame_use(code);
 
     if (use->watch)
@@ -1087,6 +1088,9 @@ static void lift_call(Lines *out, const Code *code)
         else if (code->target == longjmp_function)
             put(out, text("if (!recomp_guest_longjmp(MEM32(esp), MEM32(esp + 4)))"
                           " { PUSH32(esp, 0x%08Xu); %s(); } /* longjmp 0x%08X */", back, name, code->target));
+        else if (frame_use(code)->kind == FRAME_ONCE)
+            put(out, text("if (!FRAME_COUNT) eax = 0; else { PUSH32(esp, 0x%08Xu); RECOMP_ABI_CALL(0x%08Xu, %s); }"
+                          " /* call 0x%08X */", back, code->target, name, code->target));
         else
             put(out, text("PUSH32(esp, 0x%08Xu); RECOMP_ABI_CALL(0x%08Xu, %s); /* call 0x%08X */", back, code->target,
                           name, code->target));
@@ -1221,10 +1225,21 @@ static void lift_jump(Lines *out, const Code *code)
     put(out, text("g_seh_ebp = ebp; RECOMP_ITAIL(%s); return; /* indirect tail jmp */", read_op(&code->ops[0])));
 }
 
+/* A counter stays at a number for several frames above 60. Only the one that counts is taken for it. */
+static const char *in_the_frame_that_counts(const Code *code, const char *condition)
+{
+    if (frame_use(code)->kind != FRAME_ONCE)
+        return condition;
+    if (code->name->condition != CC_E && code->name->condition != CC_NE)
+        fail("%08X: %s does not ask for one number.", code->address, code->name->text);
+    return text(code->name->condition == CC_E ? "%s && FRAME_COUNT" : "%s || !FRAME_COUNT", condition);
+}
+
 static const char *conditional_jump(const Code *code, const char *condition)
 {
     const char *name = code->name->text, *meaning = meanings[code->name->condition];
 
+    condition = in_the_frame_that_counts(code, condition);
     if (is_outside(code->target))
         return text("if (%s) { g_seh_ebp = ebp; %s(); return; } /* %s: %s */", condition, call_name(code->target), name,
                     meaning);
@@ -1247,6 +1262,7 @@ static void lift_branch(Lines *out, const Code *code)
     }
     condition = !current.needs_carry ? "_flags" : code->name->condition == CC_B ? "_cf"
                 : code->name->condition == CC_AE ? "!_cf" : "_flags";
+    condition = in_the_frame_that_counts(code, condition);
     condition = text("%s /* %s: %s */", condition, name, meanings[code->name->condition]);
     put(out, is_outside(code->target) ? text("if (%s) { g_seh_ebp = ebp; %s(); return; }", condition,
                                              call_name(code->target))

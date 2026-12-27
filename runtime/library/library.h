@@ -47,7 +47,7 @@ extern const FrameShare *const library_frame LOCAL;
 
 /* The instructions in config/<version>.frames.json: a step that is added, a part of the way that is gone, a divisor that
  * makes one, what is left of a value that gets smaller, a divisor times the length, something of the frame before, a speed made
- * of the way in one frame, a counter. */
+ * of the way in one frame, a counter, a step that is added only when that counts. */
 #define FRAME_STEP(value) ((value) * library_frame->length)
 #define FRAME_PART(value) (library_frame->length == 1.0f ? (value) : library_frame->part(value))
 #define FRAME_DIVISOR(value) (library_frame->length == 1.0f ? (value) : 1.0f / library_frame->part(1.0f / (value)))
@@ -57,6 +57,7 @@ extern const FrameShare *const library_frame LOCAL;
 #define FRAME_DECAY(value) (library_frame->length == 1.0f ? (value) : 1.0f - library_frame->part(1.0f - (value)))
 #define FRAME_SPEED(way) ((way) / library_frame->length)
 #define FRAME_COUNT library_frame->count
+#define FRAME_ONCE(value) ((value) * (float)library_frame->count)
 #define FRAME_WATCH(at, before, change) library_frame->watch(at, esi ^ edi << 1 ^ ebx << 2 ^ esp << 4, before, change)
 #define FRAME_FLOAT(bits) ((union { uint32_t u; float f; }){ .u = (bits) }).f
 #define FRAME_BITS(value) ((union { float f; uint32_t u; }){ .f = (value) }).u
