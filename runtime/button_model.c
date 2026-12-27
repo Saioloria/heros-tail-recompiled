@@ -65,7 +65,7 @@ static bool write_model(const Model *model, uint32_t coin)
     const uint32_t count = (uint32_t)model->corner_count, index_count = (uint32_t)model->strip_count + 1;
     const uint32_t corners = (indices + 2 * index_count + 31) & ~31u, colors = corners + ((CORNER * count + 15) & ~15u);
     const uint32_t flags = colors + 4 * count, textures = (flags + 2 * index_count + 3) & ~3u;
-    float low[3] = { 1e9f, 1e9f, 1e9f }, high[3] = { -1e9f, -1e9f, -1e9f }, far = 0;
+    float low[3] = { 1e9f, 1e9f, 1e9f }, high[3] = { -1e9f, -1e9f, -1e9f }, reach = 0;
 
     if (model->full || textures + 8 > room + ROOM)
         return false;
@@ -103,9 +103,9 @@ static bool write_model(const Model *model, uint32_t coin)
         MEMF(room + LOW + 4 * (uint32_t)k) = low[k];
         MEMF(room + HIGH + 4 * (uint32_t)k) = high[k];
         MEMF(room + BALL + 4 * (uint32_t)k) = low[k] + half;
-        far += half * half;
+        reach += half * half;
     }
-    MEMF(room + BALL + 12) = sqrtf(far);
+    MEMF(room + BALL + 12) = sqrtf(reach);
     MEM32(room + CORNER_COUNT) = count;
     MEM32(room + TRIANGLE_COUNT) = (uint32_t)model->triangles;
     MEM32(room + INDEX_COUNT) = index_count;
