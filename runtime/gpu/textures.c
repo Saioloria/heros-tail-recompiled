@@ -724,9 +724,9 @@ void textures_set_anisotropy(uint32_t most)
 
 SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, const TextureUse *use)
 {
-    enum { REPEATED = 1, EDGE = 3 };
+    enum { REPEATED = 1, EDGE = 3, SMOOTH = 0x02060000 };
     const uint32_t at = 0x40u * (uint32_t)stage;
-    uint32_t filter = REG(SET_TEXTURE_FILTER + at) & 0x0FFF1FFF;
+    uint32_t filter = (REG(SET_TEXTURE_FILTER + at) & (use->smooth ? 0x1FFF : 0x0FFF1FFF)) | (use->smooth ? SMOOTH : 0);
     uint32_t address = REG(SET_TEXTURE_ADDRESS + at) & 0x000F0F0F;
     uint32_t lod = REG(SET_TEXTURE_CONTROL0 + at) & 0x3FFFFFF0;
     uint32_t smaller = filter >> 16 & 0xFF, larger = filter >> 24 & 0xF;

@@ -94,6 +94,8 @@ static void usage(const char *program)
            "  --stick-invert N 1 turns the camera the other way with the right stick\n"
            "  --camera-return N  seconds until the game turns the camera again, 0 is never\n"
            "  --charge-camera N  0 keeps the mouse from turning the camera during a charge\n"
+           "  --smooth-menus N 0 leaves the edges of small pictures and letters as blocks when they\n"
+           "                   are drawn larger\n"
            "  --repair-textures N  0 draws the textures scrambled that the original does\n"
            "  --skip-intro N   1 goes straight to the title, without logos and legal text\n"
            "  --frame-rate N   60 to 1000 frames a second, 1000 is without a limit; 0 is the\n"

@@ -254,16 +254,24 @@ typedef struct {
     int holes;                  /* something in them is transparent */
 } Sampled;
 
-/* What lies flat goes over one texture, and says where it begins and ends on it. In a larger
- * picture pixels lie on the very edge. */
-static void use_flat(const Nv2aRawBatch *batch, TextureUse *use)
+/* Asked for by the player. */
+static int smooth_menus;
+
+/* What lies flat goes over one texture, and says where it begins and ends on it. Most of it is drawn hard, as a texel was
+ * a pixel. In a larger picture pixels lie on the very edge too. */
+static void use_flat(const Nv2aRawBatch *batch, const uint32_t *reg, PixelState *state, TextureUse *use)
 {
-    enum { COORDINATES = 3 };
+    enum { COORDINATES = 3, HARD = 1 };
     const float near = 0.01f;
     float low, high;
 
     for (int axis = 0; axis < 2; axis++)
         use->once[axis] = vertices_span(batch, COORDINATES, axis, &low, &high) && low > -near && high < 1 + near;
+    use->smooth = smooth_menus && surfaces_scale() > 1 && (REG(SET_TEXTURE_FILTER) >> 24 & 0xF) == HARD;
+    if (use->smooth && !use->from_pack) {
+        use->smooth = 0;
+        state->texture[0].border |= SMOOTHED;
+    }
 }
 
 static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target, int flat, PixelState *state,
@@ -316,7 +324,7 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
         }
         use.from_pack = look.from_pack;
         if (flat && !i && picture && !surface && state->texture[i].kind == TEXTURE_PLAIN)
-            use_flat(batch, &use);
+            use_flat(batch, reg, state, &use);
         bindings[count].texture = picture ? picture : blank();
         bindings[count++].sampler = texture_sampler(reg, i, &use);
         sampled->holes |= picture && !look.solid && !texture_is_opaque(texture.format);
@@ -977,6 +985,7 @@ static void change_picture(void)
     wide_set_squeeze(wanted.squeeze);
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
     textures_set_repair(wanted.repair_textures);
+    smooth_menus = wanted.smooth_menus;
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
 }
 

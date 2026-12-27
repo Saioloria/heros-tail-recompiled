@@ -51,6 +51,13 @@ frame.
 A texture that is laid over a rectangle once is not repeated there, whatever the game says. Its edge would take the
 colour of the one opposite, which was a thin line beside every menu.
 
+## Small pictures and letters
+
+Icons and letters were made for 640 by 480, where a texel is a pixel, and the game asks for no filter. With `smooth-menus`
+and a larger picture `pixel_shader.c` takes them from 16 texels instead of one: a wide filter takes the steps out of their
+edges, and where they end the alpha gets a steep curve that makes the edge firm again. Pictures of a
+[pack](texture-packs.md) are large enough and only get the usual filter.
+
 ## Widescreen
 
 The surfaces keep the game's 640 by 480 pixels and are stretched to the window. The game draws the world for that

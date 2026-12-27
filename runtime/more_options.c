@@ -86,6 +86,12 @@ static bool mouse_is_free(void)
     return !setting(SETTING_MOUSE_CAMERA);
 }
 
+/* Then a texel is a pixel, and nothing has to be made larger. */
+static bool original_size(void)
+{
+    return setting(SETTING_RENDER_SCALE) == 1;
+}
+
 static const Row root[] = {
     { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
     { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
@@ -124,6 +130,7 @@ static const Row root[] = {
 }, enhancements[] = {
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
     CHOICE(T_FRAME_RATE, SETTING_FRAME_RATE, rates, NULL),
+    CHOICE(T_SMOOTH_MENUS, SETTING_SMOOTH_MENUS, on_off, original_size),
     CHOICE(T_REPAIR_TEXTURES, SETTING_REPAIR_TEXTURES, on_off, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {

@@ -35,6 +35,9 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
 enum { TEXTURE_PLAIN, TEXTURE_CUBE, TEXTURE_VOLUME };
 enum { BORDER_U = 1, BORDER_V = 2, BORDER_W = 4 };
 
+/* The texture is made larger with smooth edges. */
+enum { SMOOTHED = 8 };
+
 /* What a pixel shader depends on. Compared with memcmp: unused parts stay 0. */
 typedef struct {
     uint32_t color_icw[8], alpha_icw[8], color_ocw[8], alpha_ocw[8];
@@ -46,7 +49,7 @@ typedef struct {
         uint8_t kind;           /* TEXTURE_PLAIN, TEXTURE_CUBE or TEXTURE_VOLUME */
         uint8_t opaque;         /* alpha reads 1 */
         uint8_t alpha_kill;
-        uint8_t border;         /* BORDER_U, BORDER_V and BORDER_W */
+        uint8_t border;         /* BORDER_U, BORDER_V and BORDER_W, and SMOOTHED */
     } texture[4];
 } PixelState;
 

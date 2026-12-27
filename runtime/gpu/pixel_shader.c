@@ -201,7 +201,7 @@ static void write_texture(Text *out, const PixelState *state, int i)
         } else {
             text_add(out, "    vec2 uv%d = coord%d.xy / (coord%d.w != 0.0 ? coord%d.w : 1.0)"
                           " * texture_scale[%d].xy;\n", i, i, i, i, i);
-            text_add(out, "    vec4 t%d = texture(texture%d, uv%d);\n", i, i, i);
+            text_add(out, "    vec4 t%d = %s(texture%d, uv%d);\n", i, state->texture[i].border & SMOOTHED ? "smoothed" : "texture", i, i);
         }
         if (state->texture[i].opaque)
             text_add(out, "    t%d.a = 1.0;\n", i);
@@ -228,6 +228,34 @@ static void write_texture(Text *out, const PixelState *state, int i)
     }
 }
 
+/* For small pictures and letters. A wide filter takes the steps out of their edges and a steep curve makes the edges firm
+ * again, but only where something ends: what fades softly goes on doing so. */
+static void write_smoothed(Text *out)
+{
+    text_add(out, "vec4 smoothed(sampler2D picture, vec2 at) {\n"
+                  "    vec2 size = vec2(textureSize(picture, 0)), place = at * size - 0.5, f = fract(place), g = 1.0 - f;\n"
+                  "    vec2 wide[4] = vec2[4](g * g * g / 6.0, (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0,\n"
+                  "                           (4.0 - 6.0 * g * g + 3.0 * g * g * g) / 6.0, f * f * f / 6.0);\n"
+                  "    vec2 firm[4] = vec2[4](-0.5 * f * g * g, 1.0 + f * f * (1.5 * f - 2.5),\n"
+                  "                           1.0 + g * g * (1.5 * g - 2.5), -0.5 * g * f * f);\n"
+                  "    vec4 color = vec4(0.0);\n"
+                  "    float alpha = 0.0, low = 1.0, high = 0.0;\n"
+                  "    for (int y = 0; y < 4; y++)\n"
+                  "        for (int x = 0; x < 4; x++) {\n"
+                  "            vec4 texel = textureLod(picture, (floor(place) + vec2(x, y) - 0.5) / size, 0.0);\n"
+                  "            color += vec4(texel.rgb * texel.a, texel.a)\n"
+                  "                     * mix(wide[x].x, firm[x].x, 0.7) * mix(wide[y].y, firm[y].y, 0.7);\n"
+                  "            alpha += texel.a * wide[x].x * wide[y].y;\n"
+                  "            low = min(low, texel.a);\n"
+                  "            high = max(high, texel.a);\n"
+                  "        }\n"
+                  "    float range = high - low, steep = mix(1.0, 4.0, smoothstep(0.3, 0.8, range));\n"
+                  "    if (range > 0.004)\n"
+                  "        alpha = low + range * clamp(((alpha - low) / range - 0.5) * steep + 0.5, 0.0, 1.0);\n"
+                  "    return vec4(clamp(color.rgb / max(color.a, 0.004), 0.0, 1.0), alpha);\n"
+                  "}\n");
+}
+
 void pixel_shader_write(Text *out, const PixelState *state)
 {
     static const char *const tests[8] = {
@@ -235,7 +263,7 @@ void pixel_shader_write(Text *out, const PixelState *state)
         "alpha > ref", "alpha != ref", "alpha >= ref", "true"
     };
     uint32_t stages = state->control & 0xFF;
-    int samplers = 0;
+    int samplers = 0, smoothed = 0;
 
     text_add(out, "#version 450\n"
                   "layout(std140, set = 3, binding = 0) uniform Draw {\n"
@@ -254,6 +282,10 @@ void pixel_shader_write(Text *out, const PixelState *state)
                      state->texture[i].kind == TEXTURE_CUBE     ? "samplerCube"
                      : state->texture[i].kind == TEXTURE_VOLUME ? "sampler3D"
                                                                 : "sampler2D", i);
+    for (int i = 0; i < 4; i++)
+        smoothed |= state->texture[i].border & SMOOTHED;
+    if (smoothed)
+        write_smoothed(out);
     text_add(out, "void main() {\n"
                   "    vec4 zero = vec4(0.0), c0, c1, sum, product, r1 = vec4(0.0);\n"
                   "    vec4 v0 = color0, v1 = color1, fog = vec4(fog_color.rgb, fog_amount);\n");

@@ -54,6 +54,7 @@ void textures_show(uint32_t address, uint32_t side, const uint32_t *pixels);
 typedef struct {
     int from_pack;              /* a pack's picture is larger than the game's and has all smaller levels */
     int once[2];                /* across, down: it is not repeated, so its edge takes nothing from the one opposite */
+    int smooth;                 /* never hard pixels */
 } TextureUse;
 
 /* Filter and edges of a stage. */

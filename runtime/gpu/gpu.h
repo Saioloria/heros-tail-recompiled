@@ -25,6 +25,7 @@ typedef struct {
     int texture_packs;          /* whose pictures are drawn, as in texture_packs_set() */
     int write_textures;
     float squeeze;              /* the width of 4:3 over the picture's, 1 when it has that shape */
+    int smooth_menus;           /* small pictures and letters that lie flat get smooth edges when they are drawn larger */
     int repair_textures;        /* the pictures that the game draws scrambled are put right */
 } GpuPicture;
 

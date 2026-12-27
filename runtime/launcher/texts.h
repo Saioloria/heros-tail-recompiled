@@ -284,6 +284,12 @@
       "El ratón gira la cámara también al embestir, algo que el original no permite.", \
       "Il mouse gira la telecamera anche durante la carica, cosa che l'originale non permette.", \
       "De muis draait de camera ook tijdens het rammen, wat het origineel niet toestaat.") \
+    X(ABOUT_SMOOTH, "The game's icons and letters were made for 640x480. This way they grow with smooth edges, not as blocks.", \
+      "Symbole und Schrift des Spiels sind für 640x480 gemacht. So werden sie glatt größer, nicht als Klötzchen.", \
+      "Les icônes et les lettres du jeu sont faites pour 640x480. Elles grandissent ainsi avec des bords lisses, sans blocs.", \
+      "Los iconos y las letras del juego son para 640x480. Así crecen con bordes suaves, no a bloques.", \
+      "Icone e lettere del gioco sono fatte per 640x480. Così crescono con bordi lisci, non a blocchi.", \
+      "Iconen en letters van het spel zijn gemaakt voor 640x480. Zo groeien ze met gladde randen, niet als blokjes.") \
     X(ABOUT_REPAIR, "The original draws six textures of the disc scrambled. This way they look as they were meant.", \
       "Das Original zeigt sechs Texturen der Disc verwürfelt. So sehen sie aus, wie sie gedacht waren.", \
       "L'original affiche six textures du disque brouillées. Elles apparaissent ainsi comme prévu.", \
