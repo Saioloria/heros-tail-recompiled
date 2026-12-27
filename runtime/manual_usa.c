@@ -64,6 +64,12 @@ static void object_move(void)
     frame_rate_move(callers, 3);
 }
 
+/* The butterfly that stays gets no speed from the game, and would begin with what was in memory, often far off the map. */
+static void butterfly_start(void)
+{
+    MEMF(g_ecx + 0x4BC) = 0;
+}
+
 static void way(void)
 {
     frame_rate_way(0x000527A0);
@@ -219,6 +225,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),
     HOOK_ENTER(0x0002D810, seek_object),
+    HOOK_ENTER(0x00174390, butterfly_start),
     HOOK_ENTER(0x00013040, startup_sequence),
     HOOK_ENTER(0x00012F70, startup_notice),
     HOOK_REPLACE(0x001D2200, read_pads),

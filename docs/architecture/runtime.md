@@ -237,6 +237,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
 | `direction` | in place of the game's, which runs inside | the keys move the stick, and a figure looks back at it by time |
 | `frame_length`, `field_status`, `fall` | in place of the game's, which run inside | [frame rates](#frame-rates) |
+| `butterfly_start` | before a butterfly begins | the game forgets to give it a [speed](../game-notes/program.md#the-length-of-a-frame), it gets 0 |
 | `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |

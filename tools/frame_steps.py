@@ -114,6 +114,8 @@ READ = {
     # what Sparx has to fly round, and whatever falls
     **dict.fromkeys((0x0005D3FB, 0x0005D418, 0x0005D425, 0x0005D431, 0x0001BAD9), "way"),
     **dict.fromkeys((0x00065C7B, 0x00162720, 0x0019065C, 0x001906EC, 0x0005929D, 0x0006758C), "step"),
+    # Butterflies: a step round a point in every second frame
+    **dict.fromkeys((0x00174976, 0x00174AAD), "step"),
     # Falling icicles, a crusher on its rope, a mine that hops, fireballs that slow down, and the kick of a cannon
     0x0004AA19: "step", 0x0004AA59: "way", 0x0004AE20: "step", 0x0004D4F1: "step", 0x0004D4F5: "step", 0x0004D5DE: "onto",
     0x0004D5E4: "step", 0x000554D7: "onto", 0x0004E632: "way",

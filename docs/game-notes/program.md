@@ -99,7 +99,8 @@ Among them:
 | 0x0003F190, 0x0004B3E0 | waits of enemies. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
 | 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom. 0x00143F10 brings the camera behind the figure closer to its place by 1 / +0x2F4, 4 by itself, and what it looks at by 1 / +0x2F8 |
 | 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
-| 0x00022CD0 | counts an object's age at +0x70, by which texts blink |
+| 0x00022CD0 | counts the frames of a loop at +0x70, by which texts blink. The game's own is at 0x0043BA28: small animals and gems do some things in every second frame of it |
+| 0x001746F0 | a butterfly, the ones that come out of small animals too: it flies round a point, 5 degrees further in every second frame, at +0x4A8 or +0x4B0, and goes there by +0x4BC. The one that is there from the beginning (`OneOffButterfly`, started by 0x00174D80) never gets a first value for +0x4BC: it takes what is in memory, which the game fills with 0x51 when it sets up its pools, which as a speed is 56 billion |
 | 0x0001305D | takes one from the time of the legal text |
 
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the

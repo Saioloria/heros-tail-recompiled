@@ -43,6 +43,14 @@ Functions and variables of the program, for both versions.
 | 0x001D19C0 | 0x001D0C20 | makes the pictures anew for another rate |
 | 0x000F0D10, 0x0031CD04 | 0x000F0440, 0x0031BE3C | Spyro's jump, what it gathers in a frame |
 | 0x0043DCD8 | 0x0043CD08 | seconds played |
+| 0x0043BA28 | 0x0043AA58 | counts those of the game's loop, 0x00022CD0 and 0x00022950 do it |
+| 0x0002DB90 | 0x0002D810 | lets an object live for a frame |
+| 0x0001B8C0, 0x0001B950 | 0x0001B5D0, 0x0001B660 | add to an item's place, to its angles |
+| 0x0001B9E0 | 0x0001B6F0 | lets any other body fall for a frame |
+| 0x00155360, 0x00155A10 | 0x00154970, 0x00155070 | bring a value and an angle closer to another one |
+| 0x00155A80, 0x00150F80 | 0x001550E0, 0x001505D0 | go towards a place, along a path |
+| 0x0005D1D0 | 0x0005CBB0 | the pillars in Dragon Swamp |
+| 0x001746F0, 0x00174D80 | 0x00173D00, 0x00174390 | a butterfly, the start of the one that stays |
 
 ## Direct3D
 
