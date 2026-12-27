@@ -225,6 +225,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),
     HOOK_ENTER(0x0002D810, seek_object),
+    HOOK_ENTER(0x000376D0, seek_effect),
     HOOK_ENTER(0x00174390, butterfly_start),
     HOOK_ENTER(0x00013040, startup_sequence),
     HOOK_ENTER(0x00012F70, startup_notice),

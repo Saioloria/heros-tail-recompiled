@@ -8,15 +8,17 @@
 #include "engine.h"
 #include "recomp_types.h"
 
-/* The figure that is played, and its body, which has a place. */
-enum { BODY = 0x4, SPEED = 0x6B0, STATE = 0x7EC };
+/* The figure that is played, its body, which has a place, and where that was before, by which the game knows how fast it goes. */
+enum { BODY = 0x4, SPEED = 0x6B0, STATE = 0x7EC, PLACE_BEFORE = 0x874 };
 enum { PLACE = 0xC8, FACING = 0xDC };
+enum { MEMORY = 64 * 1024 * 1024, MIRRORED = 0x7FFFFFFF };
 
 void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
 {
     static const char *print, *places, *moves;
     static bool looked;
-    const uint32_t body = figure ? MEM32(figure + BODY) : 0;
+    /* While a level begins again, the figure that is known is already gone. */
+    const uint32_t kept = figure ? MEM32(figure + BODY) : 0, body = (kept & MIRRORED) < MEMORY - FACING ? kept : 0;
     char *end;
 
     if (!looked) {
@@ -29,7 +31,7 @@ void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
         MEM32(learned) |= (uint32_t)strtoul(moves, NULL, 0);
     if (places && body && SDL_GetTicks() >= strtoul(places, &end, 10)) {
         for (uint32_t i = 0; i < 3 && *end == ':'; i++)
-            MEMF(body + PLACE + 4 * i) = strtof(end + 1, &end);
+            MEMF(body + PLACE + 4 * i) = MEMF(figure + PLACE_BEFORE + 4 * i) = strtof(end + 1, &end);
         if (*end == ':')
             MEMF(body + FACING) = strtof(end + 1, &end);
         places = *end == ',' ? end + 1 : NULL;
@@ -40,20 +42,32 @@ void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
                 MEMF(body + FACING), MEM32(figure + STATE), MEMF(figure + SPEED), MEMF(frame_time));
 }
 
+static bool objects_wanted(void)
+{
+    static int wanted = -1;
+
+    if (wanted < 0)
+        wanted = getenv("HT_OBJECTS") != NULL;
+    return wanted;
+}
+
+void seek_effect(void)
+{
+    if (objects_wanted())
+        fprintf(stderr, "[EFFECT] %.1f %08X %08X\n", (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEM32(g_esp), MEM32(g_esp + 8));
+}
+
 void seek_object(void)
 {
     enum { ITEM = 0x4, VALUES = 7, ROOM = 1024, PAUSE = 8 /* ms */ };
     static struct { uint32_t object; double at; float values[VALUES]; } known[ROOM];
-    static int wanted = -1;
     const uint32_t object = g_ecx;
     const double now = (double)SDL_GetTicksNS() / SDL_NS_PER_MS;
     uint32_t item, slot = object / 16 % ROOM;
     float most = 0;
     char name[64];
 
-    if (wanted < 0)
-        wanted = getenv("HT_OBJECTS") != NULL;
-    if (!wanted || !(item = MEM32(object + ITEM)))
+    if (!objects_wanted() || !(item = MEM32(object + ITEM)))
         return;
     for (int i = 0; known[slot].object && known[slot].object != object; i++, slot = (slot + 1) % ROOM)
         if (i == ROOM)

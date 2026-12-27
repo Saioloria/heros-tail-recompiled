@@ -7,5 +7,7 @@
 void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned);
 /* On entry of the function that lets an object live for a frame: HT_OBJECTS writes where it is whenever that changes. */
 void seek_object(void);
+/* On entry of the function that starts an effect such as sparks or a splash: HT_OBJECTS writes which one, and from where in the code. */
+void seek_effect(void);
 
 #endif

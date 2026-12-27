@@ -98,7 +98,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back |
 | `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py`, with the figure's [state, its speed and the stick](../game-notes/controls.md#where-the-stick-was) |
 | `HT_FIGURE=1` | writes the figure's place, [state](../game-notes/controls.md#states) and speed in every frame, whatever camera there is |
-| `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, for `compare_objects.py` |
+| `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |
 | `HT_PLACE=33000:239.3:-18.1:482.1,...` | puts the figure there after so many milliseconds, with a fourth number facing that way. Far away the land comes only then, so do it twice, a second apart |
 | `HT_LEARNED=0x1C0F1` | what the figure has [learned](../game-notes/controls.md#what-the-buttons-do), here everything |
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas |
