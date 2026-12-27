@@ -2,6 +2,7 @@
 
     python tools/pace.py europe                     at 60 frames a second, then at 120, 144 and without a limit
     python tools/pace.py usa --hz 0 60 240          0 is the disc's own rate
+    python tools/pace.py europe --hz 60 60 240      the second run at 60 shows how much differs by itself
 
 At each rate Spyro jumps, jumps and glides, walks, runs until the stick is let go and springs back, and charges, and the
 camera is turned, each by the same presses. A number that changes with the rate shows what goes by the frame and not by its
@@ -34,8 +35,8 @@ PRESS = re.compile(r"PAD: t=\d+ ms step (\d+) ")
 MOVE = re.compile(r"\[MOVE\] (\S+) figure (\S+) (\S+) (\S+) camera (\S+) (\S+) (\S+) played (\S+) length (\S+) state \S+ speed (\S+) stick (\S+)")
 
 
-def play(version, rate, preset):
-    folder = FOLDER / f"{version}-{rate}"
+def play(version, number, rate, preset):
+    folder = FOLDER / f"{version}-{number}-{rate}"
     shutil.rmtree(folder, ignore_errors=True)
     (folder / "user").mkdir(parents=True)
     presses = ["4000:start", "5000:start"] + [f"{t}000:a" for t in range(7, 5 + STEPS_BEFORE)]
@@ -157,7 +158,7 @@ def main():
     print("  rate  frames  length  jump        glide         walk  charge  stop        camera  clock")
     played = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for rate, (act, frames) in zip(args.hz, pool.map(lambda hz: play(args.version, hz, args.preset), args.hz)):
+        for rate, (act, frames) in zip(args.hz, pool.map(lambda run: play(args.version, *run, args.preset), enumerate(args.hz))):
             print(f"{rate:6}  {describe(act, frames)}")
             played.append((rate, act))
     first, acts_there = played[0]
