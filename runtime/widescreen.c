@@ -1,5 +1,7 @@
 #include "widescreen.h"
 
+#include <math.h>
+
 #include <SDL3/SDL_atomic.h>
 
 #include "engine.h"
@@ -37,6 +39,35 @@ void widescreen_camera(uint32_t original, uint32_t display)
     library_original(original);
     MEM16(object + DISPLAY_WIDTH) = w;
     MEM16(object + DISPLAY_HEIGHT) = h;
+}
+
+void widescreen_sees(uint32_t original)
+{
+    enum { CAMERA = 0x22C, ANGLE = 0x18, EYE = 0x1C, AIM = 0x2C, ROOM = 640 };
+    const uint32_t camera = MEM32(g_ecx + CAMERA), place = ARGUMENT(0);
+    const float more = (float)SDL_GetAtomicInt(&beside), near = 1;
+    float ahead[3], there[3], length, level, forward, right, up, high, wide;
+
+    library_original(original);
+    if (!camera || more == 0 || g_eax & 0xFF)
+        return;
+    for (uint32_t i = 0; i < 3; i++) {
+        ahead[i] = MEMF(camera + AIM + 4 * i) - MEMF(camera + EYE + 4 * i);
+        there[i] = MEMF(place + 4 * i) - MEMF(camera + EYE + 4 * i);
+    }
+    length = sqrtf(ahead[0] * ahead[0] + ahead[1] * ahead[1] + ahead[2] * ahead[2]);
+    level = sqrtf(ahead[0] * ahead[0] + ahead[2] * ahead[2]);
+    if (length <= 0 || level <= 0)
+        return;
+    /* The camera never rolls to the side. */
+    forward = (there[0] * ahead[0] + there[1] * ahead[1] + there[2] * ahead[2]) / length;
+    right = (there[0] * ahead[2] - there[2] * ahead[0]) / level;
+    up = (there[1] * level * level - ahead[1] * (there[0] * ahead[0] + there[2] * ahead[2])) / (level * length);
+    high = tanf(MEMF(camera + ANGLE) / 2);
+    wide = high * 4 / 3 * (1 + more / ROOM);
+    /* A gem is drawn around its place, and so still seen a little outside. */
+    if (forward > 0 && fabsf(right) < forward * wide + near && fabsf(up) < forward * high + near)
+        g_eax = (g_eax & ~0xFFu) | 1;
 }
 
 /* The boxes of the display are places in a room 1280 wide, with 160 left free on each side. */

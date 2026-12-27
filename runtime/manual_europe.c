@@ -94,6 +94,11 @@ static void camera_shape(void)
     widescreen_camera(0x001E12D0, 0x004713C0);
 }
 
+static void sees(void)
+{
+    widescreen_sees(0x0014D000);
+}
+
 static void display_item(void)
 {
     widescreen_part(0x0019F3C0);
@@ -241,6 +246,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x0001B8C0, object_move),
     HOOK_REPLACE(0x00052DA0, way),
     HOOK_REPLACE(0x001E12D0, camera_shape),
+    HOOK_REPLACE(0x0014D000, sees),
     HOOK_REPLACE(0x0019F3C0, display_item),
     HOOK_REPLACE(0x001B3A30, screen_item),
     HOOK_REPLACE(0x001C2710, point_on_screen),

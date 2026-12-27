@@ -25,13 +25,18 @@ double the product with the texture. The alpha test for things with holes is "gr
 
 ## The camera
 
-0x001E12D0 makes all matrices of a camera, and it alone looks at the shape of the picture. What is left out because it cannot
-be seen is found with the same matrices, so that nothing is missing at the sides of a wider picture.
+0x001E12D0 makes all matrices of a camera, and it alone looks at the shape of the picture. Most of what is left out because it
+cannot be seen is found with the same matrices, and so is right in a wider picture too.
+
+Gems are not. 0x0014D000 answers for them whether a place can be seen, with this = the object at +0x4B8 of `[0x0042CAE8]`: closer
+than 4 units always, otherwise by four planes that 0x0014C990 makes from the camera's angle alone, for 4:3. Gems on the ground
+(0x001792B0) and two more lists of small things (0x001703F0 and 0x001707B0) ask it. The console's own wide screen has the same fault.
 
 | Camera | What |
 |---|---|
 | +0x4 to +0x10 | its part of the screen: x, y, width and height in pixels. The shop has two small ones |
 | +0x18 | the angle from top to bottom, in radians |
+| +0x1C, +0x2C | where it is, and the place it looks at |
 | +0x4C, +0x50 | the nearest and the farthest it sees |
 | +0x75 | 1 for one that shows the world. The width then counts 0.75, which with the 640 by 480 of the picture makes it 4:3 |
 

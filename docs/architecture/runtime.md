@@ -176,6 +176,7 @@ With `widescreen` the picture has the shape of the window, from 4:3 to 32:9, and
 | Part | How |
 |---|---|
 | the world | the game's own [wide mode](../game-notes/graphics.md#the-camera), but for any shape: `widescreen_camera()` lets the function that makes a camera's matrices see another size of the picture |
+| gems on the ground | the game leaves them out by a [test of their own](../game-notes/graphics.md#the-camera) that only knows 4:3. `widescreen_sees()` answers for the shape of the picture |
 | menus, films, texts, the shop | made for 4:3, and squeezed back to that shape in the middle by the [renderer](renderer.md#widescreen) |
 | [the display](../game-notes/menus.md#the-display) | what is at the sides goes to the edges: `widescreen_part()` moves its box while it is drawn, and with it what waits outside |
 | numbers beside a thing of the world | `widescreen_point()` moves their place away from the middle, as the renderer will squeeze them |
