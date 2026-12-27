@@ -76,6 +76,22 @@ The title menu has code that starts on a chosen map (0x00033100), and another pl
 `MapHashCode` from the section `StartOptions` of a settings file (0x00011EC0), both left over from the developers.
 Whether they can still be reached is not known.
 
+## Scenes
+
+`XSEItemHandler_CutScene` plays a scene from a script (0x000AEE20 starts it, 0x000AE330 is its frame, 0x000AE660 its end). It
+asks for no button.
+
+| Object | What |
+|---|---|
+| +0x408 | the script, 0 once it is over |
+| +0x44C | bits: 2 the world stands still for it, which those of the title and of the hints in a level do not have; 0x80000000 it waits before it begins, for as long as +0x454 says |
+| +0x450 | how long it runs, in sixtieths of a second |
+| +0x458, +0x460 | its voices, how many and which when. 0x000ADB00 has each loaded a second before |
+
+The word at 0x004474F8 counts the scenes for which the world stands still. The script does all that happens in a scene, such as
+going on to another level, by its time alone: with frames of a fifteenth of a second, the longest the engine takes,
+the first two end in the same place and state as at 60. A scene stops at its end what it still says.
+
 ## Classes
 
 The engine knows its classes by records of four words, such as `Map_DragonVillage` at 0x002F78FC:

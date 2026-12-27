@@ -133,6 +133,7 @@ decided.
   - [x] every page tried from the title and from the pause
 - [x] "Exit Game" in the title's menu, which ends the program after a question
 - [x] A quick start, straight to the title screen (`skip-intro`)
+- [x] Films and scenes [skipped](architecture/runtime.md#skipping) by holding a button, with a line that says so
 - [x] [Texture packs](user/texture-packs.md): every texture written out as PNG, packs drawn in their place, F9
       switches
 - [ ] The name of the chosen pack in the picture, in the game's font. So far the title bar of the window has it

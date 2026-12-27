@@ -13,5 +13,9 @@ whole numbers into the five buffers. They lie in the data of the program itself,
 memory made for sound. So the physical addresses of the program's own pages have to be its own, as they are on
 the console (`RECOMP_CONTIG_AVOID_IMAGE` in `runtime/options.c`).
 
+What is to be heard goes through one queue, 0x001CC8F0, in commands with a number: 5 starts a sound, 7 stops one, 0x11 loads a voice
+in advance. `[0x004713E0]` is the object for that. 0x001CDAC0 of it stops all sounds that were started and left alone, such as voices
+and steps, but not music and what belongs to an object.
+
 Memory the game manages itself is filled with the byte 0x51 when it is set up (0x001D8E50): a value of 0x5151 in a
 sound, a texture or a pointer comes from memory nobody has written to.

@@ -334,6 +334,12 @@
       "El original muestra revueltas seis texturas del disco. Así se ven como debían.", \
       "L'originale mostra sei texture del disco mescolate. Così appaiono come dovevano.", \
       "Het origineel toont zes texturen van de disc door elkaar. Zo zien ze eruit zoals bedoeld.") \
+    X(ABOUT_SCENES, "Holding A or Space skips films and cutscenes. A line at the bottom says so for a moment.", \
+      "A oder Leertaste halten überspringt Filme und Zwischenszenen. Unten steht das kurz.", \
+      "Maintenir A ou Espace passe les films et les scènes. Une ligne en bas le rappelle un instant.", \
+      "Mantener A o Espacio omite vídeos y escenas. Una línea abajo lo indica un momento.", \
+      "Tenere premuto A o Spazio salta filmati e scene. Una riga in basso lo dice per un attimo.", \
+      "A of spatie vasthouden slaat films en scènes over. Een regel onderaan zegt dat even.") \
     X(ABOUT_INTRO, "Straight to the title, without logos and legal text.", "Direkt zum Titel, ohne Logos und Rechtstext.", \
       "Directement au titre, sans logos ni mentions légales.", "Directo al título, sin logotipos ni texto legal.", \
       "Subito al titolo, senza loghi e testi legali.", "Meteen naar de titel, zonder logo's en juridische tekst.") \

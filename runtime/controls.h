@@ -77,6 +77,11 @@ void controls_direction(float *right, float *forward);
 
 /* Whether the keyboard or the mouse was used last. */
 bool controls_by_keys(void);
+/* Whether something that skips is down: A on the controller, Space, Return or the key for jumping. */
+bool controls_skip_held(void);
+/* Whether anything was pressed in this frame, and whether a menu is open. */
+bool controls_touched(void);
+bool controls_in_menu(void);
 /* The key that does now what a button does, by its letter in the game's texts. 0 when there is none. */
 int controls_key_for(char letter);
 

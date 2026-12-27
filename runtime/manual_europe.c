@@ -12,6 +12,7 @@
 #include "saves.h"
 #include "seek.h"
 #include "shop.h"
+#include "skip.h"
 #include "start_map.h"
 #include "startup.h"
 #include "widescreen.h"
@@ -119,11 +120,22 @@ static void field_status(void)
     frame_rate_field_status(0x00287C30);
 }
 
+static const SkipAddresses skipping = {
+    .scenes = 0x004474F8, .paint = 0x0001DD50, .style = 0x0001CDB0, .write = 0x0001CD20, .fonts = 0x0042BDD4,
+    .sound = 0x004713E0, .hush = 0x001CDAC0, .language = 0x0042BDA4
+};
+
 static void read_pads(void)
 {
     frame_rate_frame(&frame_rate);
     saves_from_console(&saves);
     controls_read(&controls);
+    skip_frame(&skipping);
+}
+
+static void paint(void)
+{
+    skip_paint(&skipping);
 }
 
 static void follow(void)
@@ -260,6 +272,8 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x00013130, startup_sequence),
     HOOK_ENTER(0x00013050, startup_notice),
     HOOK_REPLACE(0x001D2FA0, read_pads),
+    HOOK_REPLACE(0x0001DD50, paint),
+    HOOK_ENTER(0x00012300, skip_film),
     HOOK_REPLACE(0x001444E0, follow),
     HOOK_REPLACE(0x00145240, follow_frame),
     HOOK_REPLACE(0x0013A0F0, follow_ball),

@@ -30,6 +30,8 @@ typedef struct {
 } GpuPicture;
 
 void gpu_set_picture(const GpuPicture *picture);
+/* From the next frame on nothing is drawn and all is black, until it is 0 again. Any thread. */
+void gpu_set_dark(int dark);
 /* The scale that was asked for last. On any thread. */
 int gpu_picture_scale(void);
 

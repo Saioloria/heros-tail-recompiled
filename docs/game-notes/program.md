@@ -47,6 +47,17 @@ Before the title comes `BootupTitleSequence`, which shows a list of parts one af
 | +0x78 | 1 while a part runs, 2 while it changes to the next. After the last one the sequence ends |
 | +0x2D8 of `TitleScreen` | for how many frames it stays, 500 at first, counted by 0x00013050 |
 
+## Films
+
+A `MoviePlayer` shows one, and 0x00012300 is its frame:
+
+| Object | What |
+|---|---|
+| +0x78 | the engine, the object at `[0x0042CAE8]`. Its functions at +0xC4, +0xB4 and +0xBC open a film, show its next picture and stop it; the byte at +0x8E says that it is over |
+| +0x84 | the name of the film |
+| +0x8C | 1 waits, 2 plays, 3 ends |
+| +0x90 | 1 when any button ends it. Only the title does that, with its trailers; the two before it cannot be skipped |
+
 ## Traces of the developers
 
 | Found in the XBE | What it could be good for |

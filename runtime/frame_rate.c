@@ -14,6 +14,7 @@
 #include "library_host.h"
 #include "recomp_types.h"
 #include "settings.h"
+#include "skip.h"
 
 enum {
     DEVICE_REFRESH = 0x84, DEVICE_KNOWN = 0x980,
@@ -97,7 +98,7 @@ FrameShare frame_share = { 1, 1, part_of_the_way, watch, late };
 
 void frame_rate_frame(const FrameRateAddresses *game)
 {
-    const int wanted = setting(SETTING_FRAME_RATE), rate = wanted ? wanted : disc->refresh;
+    const int wanted = skip_running() ? FRAME_RATE_UNLIMITED : setting(SETTING_FRAME_RATE), rate = wanted ? wanted : disc->refresh;
     const uint32_t device = MEM32(game->device);
 
     if (wanted == SDL_GetAtomicInt(&pace) || !device)
@@ -132,7 +133,7 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
     /* The game measures in whole frames a second and lags behind. A paced frame takes a whole number of blanks. */
     if (rate < FRAME_RATE_UNLIMITED)
         took = SDL_max(SDL_roundf(took * (float)rate), 1) / (float)rate;
-    took = SDL_min(took, longest);
+    took = skip_running() ? longest : SDL_min(took, longest);
     frame_share.length = 60 * took;
     sixtieths += frame_share.length;
     part += frame_share.length;

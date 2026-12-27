@@ -17,6 +17,7 @@
 #include "recomp_types.h"
 #include "seek.h"
 #include "settings.h"
+#include "skip.h"
 #include "start_word.h"
 #include "stick_history.h"
 
@@ -57,7 +58,8 @@ static struct {
 } layout;
 
 /* The game's thread. */
-static bool keys[KEY_CODES], again[KEY_CODES];
+static bool keys[KEY_CODES], again[KEY_CODES], in_menu, touched;
+static uint32_t controller;
 /* Of the mouse, in counts, until a camera takes it. */
 static float turn_x, turn_y;
 static uint32_t frame_number, figure_frame, title_frame, turn_frame;
@@ -429,6 +431,21 @@ bool controls_by_keys(void)
     return SDL_GetAtomicInt(&by_keys);
 }
 
+bool controls_skip_held(void)
+{
+    return controller & A || keys[SDL_SCANCODE_SPACE] || keys[SDL_SCANCODE_RETURN] || act(KEY_JUMP);
+}
+
+bool controls_touched(void)
+{
+    return touched;
+}
+
+bool controls_in_menu(void)
+{
+    return in_menu;
+}
+
 int controls_key_for(char letter)
 {
     static const struct { char letter; uint32_t bit; } buttons[] = {
@@ -436,6 +453,8 @@ int controls_key_for(char letter)
     };
     uint32_t bit = 0;
 
+    if (letter == 'A' && skip_offered())
+        return SDL_SCANCODE_SPACE;
     /* START: the title takes what confirms, everything else Escape. */
     if (letter == 'T')
         return controls_at_title() ? SDL_SCANCODE_RETURN : SDL_SCANCODE_ESCAPE;
@@ -486,7 +505,7 @@ void controls_direction(float *right, float *forward)
 }
 
 /* A click on a row of a menu is for menu_pointer.c, everywhere else it goes on like Return. */
-static uint32_t menu_bits(uint32_t *pressed, bool in_menu)
+static uint32_t menu_bits(uint32_t *pressed)
 {
     uint32_t bits = 0;
 
@@ -705,12 +724,12 @@ static bool catches(uint32_t new_buttons)
 
 void controls_read(const ControlAddresses *game)
 {
-    static uint32_t controller, before;
+    static uint32_t before;
     uint32_t new_buttons, bits, pressed = 0;
     const uint32_t pads = g_ecx, port = MEM8(game->port);
     const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
     float stick;
-    bool playing, in_menu;
+    bool playing;
 
     known = game;
     /* All of what the controller said, so that the game finds the changes since then. */
@@ -736,6 +755,7 @@ void controls_read(const ControlAddresses *game)
             SDL_AddAtomicInt(&presses[code], count - 1);
     }
     keys[0] = again[0] = false;
+    touched = new_buttons || memchr(again, true, sizeof again);
     /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
     if (frame_number - turn_frame > 4)
         turn_x = turn_y = 0;
@@ -758,7 +778,7 @@ void controls_read(const ControlAddresses *game)
     in_menu = menu_pointer_next_frame(keys[MOUSE_LEFT] && !playing, again[MOUSE_LEFT] && !playing);
     actions.held = actions.begun = 0;
     walk_x = walk_y = 0;
-    bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed, in_menu);
+    bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed);
     if (walk_x != 0 || walk_y != 0)
         walks_by_keys = true;
     else if (fabsf(MEMF(axes + LEFT_X)) + fabsf(MEMF(axes + LEFT_Y)) > 0.1f)

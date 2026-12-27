@@ -100,6 +100,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_FIGURE=1` | writes the figure's place, [state](../game-notes/controls.md#states) and speed in every frame, whatever camera there is |
 | `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |
 | `HT_PLACE=33000:239.3:-18.1:482.1,...` | puts the figure there after so many milliseconds, with a fourth number facing that way. Far away the land comes only then, so do it twice, a second apart |
+| `HT_SKIP=1` | every film and scene is [skipped](../architecture/runtime.md#skipping) by itself |
 | `HT_LEARNED=0x1C0F1` | what the figure has [learned](../game-notes/controls.md#what-the-buttons-do), here everything |
 | `HT_GEMS=9000` | so many gems, to buy something |
 | `HT_EXTRAS=1` | everything under Extras is unlocked |

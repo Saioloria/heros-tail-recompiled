@@ -48,6 +48,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 |---|---|
 | `window.c` | the window, F11 for the full screen; shows the renderer's pictures, with VSync or without, in 4:3 or as wide as the window |
 | `widescreen.c` | [more of the world](#widescreen) in a wider picture |
+| `skip.c` | holding a button [skips](#skipping) films and scenes |
 | `icon.c` | gives the windows the program's [icon](../development/packages.md#pictures) on Linux, and on a Mac when it runs without its app. Elsewhere the system finds it by itself |
 | `gamepads.c` | controllers through SDL3, in place of the toolkit's XInput and SDL2; off without a window, so that tests do not follow someone else's controller. Of several, the one that is used goes to port 1. `pads.h` lists what the buttons do; which button that is follows from `pad-*` in the settings, else from the controller and from `shoulder-buttons`. The GameCube's Z is BACK, which it does not have |
 | `pointer.c` | the mouse pointer of ours for launcher and game, from `assets/launcher/pointer.png`; it sparkles where something can be clicked |
@@ -134,6 +135,18 @@ What the original cannot do at all, and what is put right in it, is switched on 
 belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
+
+## Skipping
+
+With `skip-scenes` holding A, Space, Return or the key for jumping for a second skips a film or a scene. `skip.c` says so at the bottom in the
+game's font for three seconds, and again after each press. A that was down before does not count.
+
+| | How |
+|---|---|
+| a film | is stopped as the game does it with the trailers, the [only ones](../game-notes/program.md#films) it lets one skip |
+| a scene | runs to its end, because its [script](../game-notes/levels.md#scenes) also does what comes after it. Every frame has the greatest length the engine takes and follows the last one at once. Nothing is drawn, so that a minute takes about a second. `sound_device.c` is silent meanwhile, and at the end the game stops the voices that were begun |
+
+A scene that is not over after 30 seconds of that is shown again, with a line in the log.
 
 ## Graphics profiles
 
@@ -239,6 +252,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 |---|---|---|
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `startup_sequence`, `startup_notice` | before the first of the logos is made, and in each frame of the legal text | `skip-intro` begins with the text, the last part, and ends it at once ([program.md](../game-notes/program.md#start-up)) |
+| `skip_film`, `paint` | before the frame of a film; in place of the game's, which runs inside | [skipping](#skipping) and the line for it |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
 | `direction` | in place of the game's, which runs inside | the keys move the stick, and a figure looks back at it by time |

@@ -8,6 +8,7 @@
 
 #include "apu_xaudio2.h"
 #include "settings.h"
+#include "skip.h"
 #include "sound_mix.h"
 #include "sound_spatial.h"
 
@@ -225,6 +226,25 @@ static int silent(const int16_t *samples, int count)
     return 1;
 }
 
+/* Nothing is heard while a scene is skipped. A cut in the middle of a wave would click. */
+static const int16_t *without_skipped(const int16_t *data)
+{
+    static int16_t faded[PERIOD * 6];
+    static bool was;
+    const bool now = skip_running(), before = was;
+
+    was = now;
+    if (!now && !before)
+        return data;
+    for (int i = 0; i < PERIOD; i++)
+        for (int c = 0; c < channels; c++) {
+            const int loud = (before ? 0 : PERIOD - i) + (now ? 0 : i);
+
+            faded[i * channels + c] = (int16_t)(now && before ? 0 : data[i * channels + c] * loud / PERIOD);
+        }
+    return faded;
+}
+
 int xa2_submit_samples(const int16_t *samples, int count)
 {
     static int16_t quiet[PERIOD * 6];
@@ -237,8 +257,7 @@ int xa2_submit_samples(const int16_t *samples, int count)
         data = sound_mix_period();
         wav_write(data);
         /* The toolkit's mutes clear the stereo it hands over, never our period. */
-        if (silent(samples, 2 * count))
-            data = quiet;
+        data = silent(samples, 2 * count) ? quiet : without_skipped(data);
     } else if (channels != 2) {
         return 0;
     }

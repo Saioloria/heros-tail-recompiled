@@ -62,6 +62,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--frame-rate N` | 0 | frames a second: 0 the disc's 50 or 60, else 60 to 1000, where 1000 is without a limit. The game keeps its speed; `tools/pace.py` measures it at each |
 | `--smooth-menus N` | 1 | small pictures and letters get [smooth edges](../architecture/renderer.md#small-pictures-and-letters) when the picture is larger than on the Xbox; 0 leaves them as blocks |
 | `--repair-textures N` | 1 | the [six textures](../game-notes/archives.md#pictures) that the original draws scrambled are put right; 0 leaves them |
+| `--skip-scenes N` | 1 | holding A or Space [skips](../architecture/runtime.md#skipping) films and scenes; 0 plays them to the end, as in the original |
 | `--skip-intro N` | 0 | 1 goes straight to the title, without the logos and the legal text |
 | `--disc N` | 0 | which disc `--play` takes, 1 Europe, 2 USA; the one played last |
 | `--updates N` | 0 | where the launcher of a package looks for [new versions](../launcher/updates.md): 1 nowhere, 2 stable, 3 nightly; 0 is where the package came from |

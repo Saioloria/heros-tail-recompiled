@@ -12,6 +12,7 @@ Functions and variables of the program, for both versions.
 | 0x001B94F0 | 0x001B8710 | runs the game object from start to end |
 | 0x00013130 | 0x00013040 | makes the first part of the logos and the legal text |
 | 0x00013050 | 0x00012F70 | counts how long the legal text stays |
+| 0x00012300 | 0x000122C0 | the frame of a [film](program.md#films) |
 | 0x00470F70 | 0x0046FFA0 | address of the game object |
 | 0x002EF020 | 0x002EE180 | table of the kernel imports |
 | 0x004B82AC | 0x004B72D4 | TLS index |
@@ -90,6 +91,9 @@ Functions and variables of the program, for both versions.
 | 0x002606F0 | 0x0025F880 | has the mixer write the next part into all five |
 | 0x0026AAD0 | 0x00269C70 | the game's mixer |
 | 0x0026A700 | 0x002698A0 | its reverb |
+| 0x004713E0 | 0x00470410 | address of the object that hands sounds to the mixer |
+| 0x001CC8F0 | 0x001CBB70 | its queue |
+| 0x001CDAC0 | 0x001CCD40 | stops all sounds that were left alone |
 
 ## Memory
 
@@ -186,6 +190,9 @@ Functions and variables of the program, for both versions.
 | 0x001AEF30 | 0x001AE260 | a frame of a row that is only confirmed |
 | 0x00017860 | 0x00017610 | finds a text by its number |
 | 0x0042BDA4 | 0x0042ADD4 | the language |
+| 0x0001DD50 | 0x0001DA30 | draws the [interface](menus.md#text-on-the-screen) |
+| 0x0001CDB0, 0x0001CD20 | 0x0001CAB0, 0x0001CA20 | how a line looks, writes one |
+| 0x0042BDD4 | 0x0042AE04 | address of the archive with the fonts |
 | 0x002F009C | 0x002EF1FC | table of functions of a row's description |
 | 0x000148D0 | 0x00014890 | makes the description of a title |
 | 0x00012680, 0x00014280 | 0x000125F0, 0x00014210 | make a menu in memory |
@@ -231,6 +238,8 @@ Functions and variables of the program, for both versions.
 | 0x004474A4, 0x004474A8 | 0x004464D4, 0x004464D8 | the table of the kinds, how many there are |
 | 0x0034EF68, 0x0034F578 | 0x0034DFE0, 0x0034E5F0 | the maps' edges and squares, how many rows |
 | 0x000162F0 | 0x00016110 | switches to the mode for playing |
+| 0x000AEE20, 0x000AE330 | 0x000AE6E0, 0x000ADBF0 | starts a [scene](levels.md#scenes), its frame |
+| 0x004474F8 | 0x00446528 | how many scenes hold the world still |
 
 ## Values
 

@@ -80,6 +80,7 @@ set(RUNTIME_SOURCES
     runtime/packs.c
     runtime/pointer.c
     runtime/sha256.c
+    runtime/skip.c
     runtime/sound_device.c
     runtime/sound_mix.c
     runtime/sound_spatial.c

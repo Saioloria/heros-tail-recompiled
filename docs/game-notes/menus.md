@@ -22,6 +22,19 @@ belong to it. 0x0019F3C0 draws the first, 0x001B3A30 the others. They keep 160 o
 shown waits outside the picture, above, below or at x 1274 and more. Its description, at +0x300, has the number of the part at
 +0x1C, and at +0x2 the side it comes from: 1 left, 2 right, 4 below, otherwise above.
 
+## Text on the screen
+
+0x0001DD50 draws the whole interface once a frame, also over a film. Its object is the painter, which everything that draws gets as
+its argument:
+
+| | |
+|---|---|
+| 0x0001CDB0 | how the next lines look: the archive 0x01000028, the font 0x07000001, the colour, the size, 4 for the middle. White is 0x80808080 |
+| +0x3DC to +0x3E8 | x, y, width and height of the box for them, on a screen of 640 by 480 |
+| 0x0001CD20 | writes a line in UTF-16 there, with [pictures of buttons](archives.md#button-pictures), and moves the box down |
+
+`[0x0042BDD4]` is the archive once it is loaded.
+
 ## A menu and its rows
 
 `GUI_Menu` has a list of rows, each a `GUI_MenuItem`:
