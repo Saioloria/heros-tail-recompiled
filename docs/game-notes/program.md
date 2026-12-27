@@ -94,7 +94,7 @@ Among them:
 | 0x0007E180 | brings a value closer to another one by a step. Most callers multiply the step by the length of the frame, some do not |
 | 0x000C7730 | moves a figure on: what it wants to go in this frame is at +0x824 to +0x850, and what became of it goes to +0x854. +0x6B4 is how much of the way to a new speed it gets in a frame |
 | 0x000EC310 | Spyro falls, and goes on by a tenth of +0x6B0 in every frame |
-| 0x000FEB20, 0x000FF5E0, 0x000FAE10 | water: he keeps 0.8 to 0.95 of his speed, and is lifted by 0.03 of how deep he is |
+| 0x000FEB20, 0x000FF5E0, 0x000FAE10 | water: he keeps 0.8 to 0.95 of his speed, and is lifted by 0.03 of how much deeper he is than 0.8. How fast he falls, +0x7C of the body, goes back to 0 in every frame |
 | 0x000EC7C0, 0x0010A530, 0x00123B50, 0x001315B0 | count at +0x770 100 frames, the last one 200, until a figure that died comes back |
 | 0x0003F190, 0x0004B3E0 | waits of enemies. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
 | 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom. 0x00143F10 brings the camera behind the figure closer to its place by 1 / +0x2F4, 4 by itself, its height by 1 / (+0x2F4 + +0x2FC), and what it looks at by 1 / +0x2F8. A camera that went less than 0.005 in a frame has arrived for them. When something is in the way, the first one comes closer by 0.04 times +0x240 |

@@ -106,6 +106,8 @@ decided.
 - [x] Above 60 the same speed for what the game does by a fixed amount in every frame
       ([how](architecture/runtime.md#frame-rates))
 - [x] The same for the objects of the levels, compared at 60 and 240 in all of them (`tools/compare_objects.py`)
+- [x] The same for what the code does at a number of a counter or makes of the way of a frame: effects, thieves, Sparx, cameras, rising
+      air and water, found by reading it
 - [ ] The same for what no run has reached so far, found by playing above 60
 - [ ] Frame rates above 60 played by hand, on a screen that shows them
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so

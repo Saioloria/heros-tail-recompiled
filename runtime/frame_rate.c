@@ -157,7 +157,8 @@ void frame_rate_fall(uint32_t original, float fastest)
 
     if (fastest == 0)
         fastest = MEMF(body + FASTEST) > 0 ? MEMF(body + FASTEST) : FLT_MAX;
-    if (length < 1 && !(flags & WEIGHTLESS) && (flags & TOUCHES_GROUND || !(MEM8(body + REST) & RESTS))
+    /* Water takes the speed back to 0 in every frame and makes the next way from the last one: the fall is a push like any other. */
+    if (length < 1 && MEMF(body + SPEED) != 0 && !(flags & WEIGHTLESS) && (flags & TOUCHES_GROUND || !(MEM8(body + REST) & RESTS))
         && MEMF(body + SPEED) - length * gravity > -fastest)
         MEMF(body + WAY) -= gravity * (1 - length) / 2 * length / 60;
     library_original(original);

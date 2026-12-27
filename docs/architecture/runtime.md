@@ -186,7 +186,7 @@ looks ([program.md](../game-notes/program.md#the-length-of-a-frame)), also where
 |---|---|
 | the length of a frame | in place of the game's average in whole frames a second: a whole number of blanks, or without a limit the time it took |
 | films | their clock are the blanks, which are counted down to the disc's rate |
-| jumps and falls | the game makes a body faster first and then lets it go the whole frame at that speed, so a jump is lower the longer the frame is. `frame_rate_fall()` takes from the way what a sixtieth would have, for figures and for all other objects |
+| jumps and falls | the game makes a body faster first and then lets it go the whole frame at that speed, so a jump is lower the longer the frame is. `frame_rate_fall()` takes from the way what a sixtieth would have, for figures and for all other objects. Not in water, where the game takes that speed back to 0 in every frame and makes the next way from the last one: Spyro would lie too deep |
 | pickups and eggs that jump out of something, what a boss throws | the game adds a way kept in the object. `frame_rate_move()` knows them by where the call comes from |
 | slow figures | the game makes a figure's speed out of how far its place changed. In a short frame that is so little that the rounding of the place keeps a figure drifting. `frame_rate_way()` answers with what was added to the place |
 | the stick's past | `stick_history.c` puts into the game's ring what was there so many sixtieths of a second ago |
