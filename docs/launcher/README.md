@@ -2,7 +2,7 @@
 
 Started without `--game`, the program opens its launcher. It takes the image of the player's disc, has it translated on
 their computer and starts the game. `make launcher` builds and opens it in a checkout, with the discs that are translated
-there.
+there. `make fresh-launcher` opens it as if it had never been used, in `build/fresh`, which is emptied each time.
 
 | In the program | Made on the player's computer |
 |---|---|
