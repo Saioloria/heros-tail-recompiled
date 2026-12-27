@@ -80,6 +80,10 @@ set(RUNTIME_SOURCES
     runtime/packs.c
     runtime/pointer.c
     runtime/sha256.c
+    runtime/letters.c
+    runtime/model_shape.c
+    runtime/button_shape.c
+    runtime/button_model.c
     runtime/skip.c
     runtime/sound_device.c
     runtime/sound_mix.c

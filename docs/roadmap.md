@@ -143,6 +143,8 @@ decided.
 - [x] Button pictures that match the controller in use: those of the PlayStation 2 and the GameCube are on
       the disc ([archives.md](game-notes/archives.md#button-pictures)). Not seen yet with such a controller,
       only with `--button-pictures`
+- [x] The button that floats over shop pads and over whoever can be talked to is the one in use, with
+      [models](architecture/runtime.md#floating-buttons) of the disc or ones made while the game runs. Not seen yet with a real controller
 - [x] Keys and mouse buttons in the hints for the keyboard, made of the disc's stone and in the game's font
 - [x] LB, RB, LT, RT and View in the hints for today's Xbox controllers, the Switch's buttons, and Select, Share or
       Create for the PlayStation. Not seen yet with such controllers either

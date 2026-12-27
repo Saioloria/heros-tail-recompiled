@@ -30,6 +30,9 @@ typedef struct {
     bool german;
 } KeyArtSource;
 
+/* What stands on a key, which is a word where key_art_make() has a sign for it too. */
+void key_art_word(int code, bool german, void (*key_name)(int code, char *name, size_t size), char *word, size_t size);
+
 /* `pixels` has KEY_ART_UNITS * times pixels in each direction. Says how much of the middle is filled, in units. */
 void key_art_make(uint32_t *pixels, int times, int code, const KeyArtSource *source, int *width, int *height);
 

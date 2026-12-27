@@ -65,6 +65,32 @@ of those are on the European disc too.
 A loaded archive is found through the list at `[0x0034FC2C]`, pairs of a hash and an object, their number before it. The
 object's word at +0x14 is where the file lies, as it is on the disc.
 
+## Floating buttons
+
+The coin that floats over shop pads and over whoever can be talked to is a `TalkIndicator`. It shows the script 0x04000294 of
+`panel.edb`, which turns one model round. The file has three of them, on both discs:
+
+| Model | What | Used |
+|---|---|---|
+| 0x020002C3 | a green triangle | no |
+| 0x020002C4 | a yellow coin with a Y | by 0x04000294 |
+| 0x020002C5 | a red coin with a B | by 0x04000295, which nothing names |
+
+The table of models has its number of rows at 0x64 (16 bits) and its place at 0x68. A row has 20 bytes: hash, a word of flags, the
+place in the file, and in memory at +0x0C where the model is; the game goes by that. Such a small model has one strip of triangles,
+and all places in it are counted from the word itself:
+
+| Model | What |
+|---|---|
+| 0x10, 0x20 | the lowest and the highest x, y, z |
+| 0x30 | middle and radius |
+| 0x54 | the list of pictures: how many, then their rows in the table, 16 bits each |
+| 0x58 | the strips, 20 bytes each: triangles, picture, corners at +0x0A |
+| 0x5C | the corners, 24 bytes each: x to the left, y, z, the normal packed in 11, 11 and 10 bits, two floats for the picture |
+| 0x60 | a colour for each corner, `0xAARRGGBB` |
+| 0x64, 0x6C | a word for each index that is not 0 where a triangle has no area, and the indices, 16 bits each |
+| 0x78, 0x7C, 0x80 | how many corners, triangles with an area, indices |
+
 ## Fonts
 
 The table at 0xB8 has rows of 16 bytes, whose third word is where a font lies in the file. `panel.edb` has the font of all

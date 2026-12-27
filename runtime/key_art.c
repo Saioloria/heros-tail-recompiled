@@ -298,11 +298,33 @@ static void draw_button(const Canvas *canvas, int code, int *width, int *height)
     *height = h + 1;
 }
 
+static const Label *label_of(int code)
+{
+    for (size_t i = 0; i < SDL_arraysize(labels); i++)
+        if (labels[i].code == code)
+            return &labels[i];
+    return NULL;
+}
+
+void key_art_word(int code, bool german, void (*key_name)(int code, char *name, size_t size), char *word, size_t size)
+{
+    const Label *label = label_of(code);
+
+    if (label && label->word)
+        SDL_strlcpy(word, german && label->german ? label->german : label->word, size);
+    else if (code >= SDL_SCANCODE_KP_1 && code <= SDL_SCANCODE_KP_0)
+        SDL_snprintf(word, size, "Num%d", (code - SDL_SCANCODE_KP_1 + 1) % 10);
+    else if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_0)
+        SDL_snprintf(word, size, "%d", (code - SDL_SCANCODE_1 + 1) % 10);
+    else
+        key_name(code, word, size);
+}
+
 void key_art_make(uint32_t *pixels, int times, int code, const KeyArtSource *source, int *width, int *height)
 {
     const Canvas canvas = { pixels, KEY_ART_UNITS * times, (float)times, source };
     const float unit = canvas.unit, middle = (float)canvas.side / 2;
-    const Label *label = NULL;
+    const Label *label = label_of(code);
     char name[32] = "?";
     float w;
 
@@ -317,17 +339,8 @@ void key_art_make(uint32_t *pixels, int times, int code, const KeyArtSource *sou
         *height = 24;
         return;
     }
-    for (size_t i = 0; i < SDL_arraysize(labels); i++)
-        if (labels[i].code == code)
-            label = &labels[i];
-    if (label && label->word)
-        SDL_strlcpy(name, source->german && label->german ? label->german : label->word, sizeof name);
-    else if (code >= SDL_SCANCODE_KP_1 && code <= SDL_SCANCODE_KP_0)
-        SDL_snprintf(name, sizeof name, "Num%d", (code - SDL_SCANCODE_KP_1 + 1) % 10);
-    else if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_0)
-        SDL_snprintf(name, sizeof name, "%d", (code - SDL_SCANCODE_1 + 1) % 10);
-    else if (!label)
-        source->key_name(code, name, sizeof name);
+    if (!label || label->word)
+        key_art_word(code, source->german, source->key_name, name, sizeof name);
 
     w = label && label->columns ? (float)SDL_max(label->columns + 11, 21) : SDL_utf8strlen(name) > 1 ? 31.0f : 21.0f;
     draw_body(&canvas, &(Body){ .x = middle, .y = middle, .w = w * unit, .h = 21 * unit, .round = 4 * unit });

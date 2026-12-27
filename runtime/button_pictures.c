@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL_stdinc.h>
 
+#include "button_model.h"
 #include "controls.h"
 #include "gamepads.h"
 #include "gpu/gpu.h"
@@ -237,6 +238,7 @@ void button_pictures_choose(const ButtonPictureAddresses *game)
     const int names = controls_key_names();
     const int changes = settings_revision();
 
+    button_model_choose(found, kind);
     now++;
     if (found != file || wanted != times || kind != shown || changes != shown_settings || names != shown_names) {
         file = found;

@@ -5,9 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define STB_TRUETYPE_IMPLEMENTATION
-#define STBTT_STATIC
-#include "stb_truetype.h"
+#include "../letters.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -266,9 +264,11 @@ static bool pack_fonts(void)
 {
     size_t size;
     const unsigned char *file = art_file(ART_MENU_TTF, &size);
+    const stbtt_fontinfo *letters = letters_font();
 
-    if (!file || !stbtt_InitFont(&face, file, stbtt_GetFontOffsetForIndex(file, 0)))
+    if (!letters)
         return false;
+    face = *letters;
     rim = SDL_clamp((int)(3.1f * scale + 0.5f), 2, 9);
     for (int side = 1024; side <= 4096; side *= 2) {
         unsigned char *alpha = calloc((size_t)side, (size_t)side), *pixels = malloc((size_t)8 * side * side), *dark = malloc((size_t)side * side);

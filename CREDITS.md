@@ -16,7 +16,7 @@ their own disc.
 | [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) 1.4.370 by the Khronos Group and contributors: translates shaders for Direct3D 12 and Metal | downloaded by the build | Apache-2.0 |
 | [Capstone](https://www.capstone-engine.org/) 5.0.9: the disassembler of the translator | downloaded by the build | BSD 3-clause |
 | [stb_image](https://github.com/nothings/stb) 2.34 and stb_truetype 1.28 by Sean Barrett and contributors: read the launcher's pictures and font | `third_party/stb/` | public domain or MIT |
-| [Galindo](https://fonts.google.com/specimen/Galindo) by Brian J. Bonislawsky (Astigmatic): the launcher's font | `third_party/fonts/menu.ttf` | OFL-1.1 |
+| [Galindo](https://fonts.google.com/specimen/Galindo) by Brian J. Bonislawsky (Astigmatic): the launcher's font, and the letters on buttons that float in the game | `third_party/fonts/menu.ttf` | OFL-1.1 |
 | [Titan One](https://fonts.google.com/specimen/Titan+One) by Rodrigo Fuenzalida: the letters of the logo in the launcher and the icon, only for making the pictures | `third_party/fonts/title.ttf` | OFL-1.1 |
 
 OpenSSL (Apache-2.0) is linked on Linux and macOS.

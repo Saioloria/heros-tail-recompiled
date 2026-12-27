@@ -48,6 +48,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 |---|---|
 | `window.c` | the window, F11 for the full screen; shows the renderer's pictures, with VSync or without, in 4:3 or as wide as the window |
 | `widescreen.c` | [more of the world](#widescreen) in a wider picture |
+| `button_model.c`, `button_shape.c`, `model_shape.c`, `letters.c` | the [buttons that float](#floating-buttons) in the world |
 | `skip.c` | holding a button [skips](#skipping) films and scenes |
 | `icon.c` | gives the windows the program's [icon](../development/packages.md#pictures) on Linux, and on a Mac when it runs without its app. Elsewhere the system finds it by itself |
 | `gamepads.c` | controllers through SDL3, in place of the toolkit's XInput and SDL2; off without a window, so that tests do not follow someone else's controller. Of several, the one that is used goes to port 1. `pads.h` lists what the buttons do; which button that is follows from `pad-*` in the settings, else from the controller and from `shoulder-buttons`. The GameCube's Z is BACK, which it does not have |
@@ -135,6 +136,19 @@ What the original cannot do at all, and what is put right in it, is switched on 
 belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
+
+## Floating buttons
+
+The [coin with the Y](../game-notes/archives.md#floating-buttons) becomes what does the same now, and changes while it floats. It goes by
+the same choice as the flat pictures: `button-pictures`, or else what was used last.
+
+| | From |
+|---|---|
+| Xbox: Y and B, PlayStation: the triangle | the disc |
+| keys, the mouse, the other buttons, after a change of keys or buttons too | `button_shape.c`, which says what is carved into what, with letters of the font that is built in for the launcher |
+
+`model_shape.c` makes triangles of that, in the plain colours and with the few corners the disc's have. `button_model.c` writes them, or a copy of
+the disc's, into a block of memory the graphics chip can read, and points the game's table to it.
 
 ## Skipping
 
