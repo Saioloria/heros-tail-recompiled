@@ -8,6 +8,6 @@
 
 /* On entry of the frame of the atlas, and of the function that moves its map. */
 void atlas_page(const MenuAddresses *game);
-void atlas_map(const MenuAddresses *game);
+void atlas_map(void);
 
 #endif

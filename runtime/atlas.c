@@ -15,7 +15,7 @@ enum {
     PART_FLAGS = 0x3C, PART_HIDDEN = 0x40, PART_TEXT = 0x28C, PART_STATE = 0x2D8, PART_STANDS = 4, PART_ABOUT = 0x300,
     PART_ROW = 0x330, PART_ABILITY = 0x33C,
     ABOUT_NUMBER = 0x14, ABOUT_KIND = 0x1C, KIND_ABILITIES = 0x61000054,
-    WORDS_BELOW = 0x61000013, SHOP_ARROW_LEFT = 0x61000046, SHOP_ARROW_RIGHT = 0x61000047,
+    WORDS_BELOW = 0x61000013, MAP = 0x61000051, SHOP_ARROW_LEFT = 0x61000046, SHOP_ARROW_RIGHT = 0x61000047,
     ROWS = 8, ABILITIES = 14, ABILITIES_WIDE = 5, ABILITY_SIZE = 24,
 
     SOUND_ROW = 0x1AF00010, SOUND_ABILITY = 0x1AF0001A,
@@ -36,6 +36,8 @@ static const struct { uint32_t text; MenuAct act; } labels[] = {
 
 static bool holds;
 static float held_x, held_y;
+/* Where the part with the map is. The map itself only knows its place in there. */
+static MenuBox map_box;
 
 static bool listing(void)
 {
@@ -122,6 +124,8 @@ void atlas_page(const MenuAddresses *game)
 
         if (number_of(part) == WORDS_BELOW)
             words = part;
+        else if (number_of(part) == MAP)
+            map_box = menu_pointer_box(game, part);
         else if (engine_is(part, "GUI_ShopList"))
             shop = part;
     }
@@ -145,7 +149,7 @@ void atlas_page(const MenuAddresses *game)
     }
 }
 
-void atlas_map(const MenuAddresses *game)
+void atlas_map(void)
 {
     /* What the stick does in a frame when it is pushed all the way. */
     const float step = 10;
@@ -159,7 +163,7 @@ void atlas_map(const MenuAddresses *game)
     MEMF(map + MAP_X) += right * step / zoom;
     MEMF(map + MAP_Z) += forward * step / zoom;
 
-    if (menu_pointer_clicks(menu_pointer_box(game, map))) {
+    if (menu_pointer_clicks(map_box)) {
         holds = true;
         menu_pointer_at(&held_x, &held_y);
     }

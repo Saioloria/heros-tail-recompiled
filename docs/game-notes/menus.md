@@ -153,6 +153,7 @@ Two parts have something to choose. Both say what it is in the part 0x61000013 b
 | +0x2DC, +0x2E4 | what is in the middle, x and z of the level. Up on the map is a growing z |
 | +0x2FC | with bit 4 at +0xB4 the chosen place. 0x001B0050 and 0x001B0100 go to the next and the one before, 0x001AFE70 finds what it is |
 
+The map lies in the part 0x61000051, and its own box begins at 0, 0 of that.
 0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture.
 
 ### The shop
