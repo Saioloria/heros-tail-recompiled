@@ -39,7 +39,7 @@ void surfaces_start(SDL_GPUDevice *gpu)
         fprintf(stderr, "[GPU] no depth buffer of floats on this card: surfaces close to each other will flicker\n");
 }
 
-static SDL_GPUSampleCount supported(uint32_t samples)
+SDL_GPUSampleCount surfaces_supported(uint32_t samples)
 {
     SDL_GPUSampleCount count = samples >= 8 ? SDL_GPU_SAMPLECOUNT_8
                              : samples >= 4 ? SDL_GPU_SAMPLECOUNT_4
@@ -263,7 +263,7 @@ static Surface *free_place(void)
 
 void surfaces_change(uint32_t new_scale, uint32_t samples)
 {
-    const SDL_GPUSampleCount new_count = supported(samples);
+    const SDL_GPUSampleCount new_count = surfaces_supported(samples);
     const uint32_t old_scale = scale;
 
     if (new_scale == scale && new_count == sample_count)

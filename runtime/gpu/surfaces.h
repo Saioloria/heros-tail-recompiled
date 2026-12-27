@@ -32,6 +32,8 @@ void surfaces_start(SDL_GPUDevice *device);
 void surfaces_change(uint32_t scale, uint32_t samples);
 uint32_t surfaces_scale(void);
 SDL_GPUSampleCount surfaces_samples(void);
+/* The most the card can do up to this many. */
+SDL_GPUSampleCount surfaces_supported(uint32_t samples);
 SDL_GPUTextureFormat surfaces_depth_format(void);
 
 /* The targets the registers name. NULL when there is none. */

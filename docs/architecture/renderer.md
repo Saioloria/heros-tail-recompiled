@@ -99,10 +99,14 @@ sends what there is so far.
 
 ## Shaders ahead of the game
 
-A new shader takes a while on a computer that has never seen it. `shaders.bin` in the user
-folder therefore remembers every shader and pipeline the game has needed. From the second
-start on they are made on threads of low priority while the game starts. What the game needs
-before its turn the renderer makes itself, as it does with what is new.
+A new shader takes 20 to 60 ms on a computer that has never seen it, in which the whole game would stand still. So threads of our
+own make them:
+
+| When | What |
+|---|---|
+| the game starts | everything that `shaders.bin` in the user folder remembers: each shader and pipeline the game has ever needed |
+| something of the world is new | it is left out until its shaders are there, mostly for one to three frames. What lies on top or is drawn into a texture is waited for |
+| the number of samples changes | every pipeline is needed anew. The picture stays as it is until all are there |
 
 The file holds the states of the graphics chip, not finished shaders, so it stays good when
 the driver changes. One from another layout of those states is started again. It comes from

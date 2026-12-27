@@ -13,25 +13,54 @@
 enum { VERTEX_PLACES = 1024, PIXEL_PLACES = 2048, PIPELINE_PLACES = 16384 };
 enum { MOST_THREADS = 4, STACK = 4 << 20, MOST_BYTES = 2 << 20 };
 
-/* A place in one of the tables; a hash of 0 is a free one. */
+typedef enum { NOT_MADE, BEING_MADE, MADE } Stage;
+
+/* A place in one of the tables begins with this; a hash of 0 is a free one. */
 typedef struct {
     uint64_t hash;
-    int ready;
-    union {
-        VertexShader vertex;
-        SDL_GPUShader *pixel;
-        SDL_GPUGraphicsPipeline *pipeline;
-    } made;
-} Known;
+    Stage stage;
+} Place;
 
-typedef struct { Known *places; uint32_t size, count; } Table;
+typedef struct {
+    Place place;
+    VertexShader about;
+    uint32_t length, flat, (*program)[4];
+    SDL_GPUShader *shader;
+} Vertex;
 
-static Known vertex_places[VERTEX_PLACES], pixel_places[PIXEL_PLACES], pipeline_places[PIPELINE_PLACES];
-static Table vertices = { vertex_places, VERTEX_PLACES, 0 }, pixels = { pixel_places, PIXEL_PLACES, 0 },
-             pipelines = { pipeline_places, PIPELINE_PLACES, 0 };
+typedef struct {
+    Place place;
+    PixelState state;
+    SDL_GPUShader *shader;
+} Pixel;
+
+typedef struct {
+    Place place;
+    uint64_t vertex, pixel;             /* 0 for one of the renderer's own */
+    PipelineState state;
+    SDL_GPUGraphicsPipeline *pipeline;
+    int asked;                          /* the threads were told */
+} Pipeline;
+
+typedef struct { void *places; uint32_t each, size, count; } Table;
+
+static Vertex vertex_places[VERTEX_PLACES];
+static Pixel pixel_places[PIXEL_PLACES];
+static Pipeline pipeline_places[PIPELINE_PLACES];
+static Table vertices = { vertex_places, sizeof(Vertex), VERTEX_PLACES, 0 }, pixels = { pixel_places, sizeof(Pixel), PIXEL_PLACES, 0 },
+             pipelines = { pipeline_places, sizeof(Pipeline), PIPELINE_PLACES, 0 };
 static SDL_GPUDevice *device;
 static SDL_Mutex *lock;
 static SDL_Condition *changed;
+
+/* What the threads are to make, as places of `pipelines`. The game's own wishes go before what is made ahead. */
+static uint32_t soon[PIPELINE_PLACES], later[PIPELINE_PLACES];
+static uint32_t soon_count, soon_done, later_count, later_done, working;
+
+/* The pipelines of the game, each once whatever its samples, for when those change. */
+static uint32_t games[PIPELINE_PLACES], games_count;
+static uint64_t ahead_since;
+static int ahead_told;
 
 typedef enum { RECORD_VERTEX, RECORD_PIXEL, RECORD_PIPELINE, RECORDS } RecordKind;
 
@@ -55,184 +84,365 @@ static void keep(RecordKind kind, const void *data, size_t bytes)
     fflush(file);
 }
 
-/* The place of a hash, which is free when it is not there. Called with the lock held. */
-static Known *place_of(const Table *table, uint64_t hash)
+/* The place of a hash, a free one when it is not there. Called with the lock held. */
+static Place *find(const Table *table, uint64_t hash)
 {
     uint32_t at = (uint32_t)(hash >> 8) % table->size;
 
-    while (table->places[at].hash && table->places[at].hash != hash)
+    for (;;) {
+        Place *place = (Place *)((uint8_t *)table->places + (size_t)at * table->each);
+
+        if (!place->hash || place->hash == hash)
+            return place;
         at = (at + 1) % table->size;
-    return &table->places[at];
+    }
 }
 
-/* 1 when the caller has to make it and say so with finish(); else it is there. */
-static int begin(Table *table, uint64_t hash, Known **known)
+/* The same, which takes the free one. */
+static void *place_of(Table *table, uint64_t hash, int *is_new)
 {
-    int mine;
+    Place *place = find(table, hash);
 
-    SDL_LockMutex(lock);
-    *known = place_of(table, hash);
-    mine = !(*known)->hash;
-    if (mine) {
+    *is_new = !place->hash;
+    if (*is_new) {
         if (++table->count >= table->size) {
             fprintf(stderr, "[GPU] more than %u different shaders or pipelines\n", table->size);
             abort();
         }
-        (*known)->hash = hash;
+        place->hash = hash;
     }
-    while (!mine && !(*known)->ready)
+    return place;
+}
+
+/* 1 when the caller has to make it and say so with made(); else it is there. */
+static int claim(Place *place)
+{
+    int mine;
+
+    SDL_LockMutex(lock);
+    mine = place->stage == NOT_MADE;
+    if (mine)
+        place->stage = BEING_MADE;
+    while (!mine && place->stage != MADE)
         SDL_WaitCondition(changed, lock);
     SDL_UnlockMutex(lock);
     return mine;
 }
 
-static void finish(Known *known, int keep_it, RecordKind kind, const void *data, size_t bytes)
+static void made(Place *place)
 {
     SDL_LockMutex(lock);
-    known->ready = 1;
-    if (keep_it)
-        keep(kind, data, bytes);
+    place->stage = MADE;
     SDL_BroadcastCondition(changed);
     SDL_UnlockMutex(lock);
 }
 
-static Known *make_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat, int keep_it)
+/* ---- names ---- */
+
+static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat, int keep_it)
 {
     const uint64_t hash = hash_bytes(program[start], 16ull * length, (uint64_t)flat) | 1;
-    Text source = { 0 };
+    const size_t bytes = 16ull * length;
+    Vertex *vertex;
     VertexRecord record;
-    Known *known;
+    int is_new;
 
-    if (!begin(&vertices, hash, &known))
-        return known;
-    vertex_shader_write(&source, program, start, flat);
-    known->made.vertex = (VertexShader){
-        shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, 2),
-        vertex_program_inputs(program, start), vertex_program_is_flat(program, start)
-    };
-    text_free(&source);
-    record.flat = (uint32_t)flat;
-    memcpy(record.program, program[start], 16ull * length);
-    finish(known, keep_it, RECORD_VERTEX, &record, sizeof record.flat + 16ull * length);
-    return known;
-}
-
-static Known *make_pixel(const PixelState *state, int keep_it)
-{
-    uint32_t samplers = 0;
-    Text source = { 0 };
-    Known *known;
-
-    if (!begin(&pixels, hash_bytes(state, sizeof *state, 0) | 1, &known))
-        return known;
-    for (int i = 0; i < 4; i++)
-        samplers += (uint32_t)pixel_stage_samples(state->stage_program, i);
-    pixel_shader_write(&source, state);
-    known->made.pixel = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, 1);
-    text_free(&source);
-    finish(known, keep_it, RECORD_PIXEL, state, sizeof *state);
-    return known;
-}
-
-/* The hash behind a shader of the tables, 0 for one of the renderer's own. */
-static uint64_t hash_of(const Table *table, const SDL_GPUShader *shader)
-{
-    for (uint32_t i = 0; i < table->size; i++) {
-        const Known *known = &table->places[i];
-
-        if (known->ready && (table == &vertices ? known->made.vertex.shader : known->made.pixel) == shader)
-            return known->hash;
+    SDL_LockMutex(lock);
+    vertex = place_of(&vertices, hash, &is_new);
+    if (is_new) {
+        vertex->program = SDL_malloc(bytes);
+        if (!vertex->program)
+            abort();
+        memcpy(vertex->program, program[start], bytes);
+        vertex->length = length;
+        vertex->flat = (uint32_t)flat;
+        vertex->about = (VertexShader){ vertex_program_inputs(program, start), vertex_program_is_flat(program, start), hash };
+        record.flat = (uint32_t)flat;
+        memcpy(record.program, program[start], bytes);
+        if (keep_it)
+            keep(RECORD_VERTEX, &record, sizeof record.flat + bytes);
     }
-    return 0;
+    SDL_UnlockMutex(lock);
+    return vertex;
 }
 
-static Known *make_pipeline(const PipelineState *state, int keep_it)
+const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat)
 {
-    PipelineRecord record;
-    Known *known;
+    return &vertex_of(program, start, length, flat, 1)->about;
+}
 
-    if (!begin(&pipelines, hash_bytes(state, sizeof *state, 0) | 1, &known))
-        return known;
-    known->made.pipeline = pipeline_create(device, state);
-    memset(&record, 0, sizeof record);
-    memcpy(&record.state, state, sizeof *state);
-    if (keep_it) {
-        SDL_LockMutex(lock);
-        record.vertex = hash_of(&vertices, state->vertex);
-        record.pixel = hash_of(&pixels, state->pixel);
+static uint64_t pixel_of(const PixelState *state, int keep_it)
+{
+    const uint64_t hash = hash_bytes(state, sizeof *state, 0) | 1;
+    Pixel *pixel;
+    int is_new;
+
+    SDL_LockMutex(lock);
+    pixel = place_of(&pixels, hash, &is_new);
+    if (is_new) {
+        pixel->state = *state;
+        if (keep_it)
+            keep(RECORD_PIXEL, state, sizeof *state);
+    }
+    SDL_UnlockMutex(lock);
+    return hash;
+}
+
+uint64_t known_pixel(const PixelState *state)
+{
+    return pixel_of(state, 1);
+}
+
+/* ---- making ---- */
+
+static SDL_GPUShader *make_vertex(uint64_t name)
+{
+    Vertex *vertex;
+
+    SDL_LockMutex(lock);
+    vertex = (Vertex *)find(&vertices, name);
+    SDL_UnlockMutex(lock);
+    if (vertex->place.hash != name)
+        return NULL;
+    if (claim(&vertex->place)) {
+        Text source = { 0 };
+
+        vertex_shader_write(&source, (const uint32_t (*)[4])vertex->program, 0, (int)vertex->flat);
+        vertex->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, 2);
+        text_free(&source);
+        made(&vertex->place);
+    }
+    return vertex->shader;
+}
+
+static SDL_GPUShader *make_pixel(uint64_t name)
+{
+    Pixel *pixel;
+
+    SDL_LockMutex(lock);
+    pixel = (Pixel *)find(&pixels, name);
+    SDL_UnlockMutex(lock);
+    if (pixel->place.hash != name)
+        return NULL;
+    if (claim(&pixel->place)) {
+        uint32_t samplers = 0;
+        Text source = { 0 };
+
+        for (int i = 0; i < 4; i++)
+            samplers += (uint32_t)pixel_stage_samples(pixel->state.stage_program, i);
+        pixel_shader_write(&source, &pixel->state);
+        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, 1);
+        text_free(&source);
+        made(&pixel->place);
+    }
+    return pixel->shader;
+}
+
+/* With one sample a pixel there is nothing to run for every one of them, and a shader that does is a little slower. */
+static uint64_t simple(uint64_t name)
+{
+    PixelState state;
+    int found;
+
+    SDL_LockMutex(lock);
+    found = find(&pixels, name)->hash == name;
+    if (found)
+        state = ((Pixel *)find(&pixels, name))->state;
+    SDL_UnlockMutex(lock);
+    if (!found || !state.every_sample)
+        return name;
+    state.every_sample = 0;
+    return pixel_of(&state, 0);
+}
+
+static void make(Pipeline *known)
+{
+    PipelineState state;
+
+    if (!claim(&known->place))
+        return;
+    state = known->state;
+    if (known->vertex) {
+        state.vertex = make_vertex(known->vertex);
+        state.pixel = make_pixel(state.samples == SDL_GPU_SAMPLECOUNT_1 ? simple(known->pixel) : known->pixel);
+    }
+    if (state.vertex && state.pixel)
+        known->pipeline = pipeline_create(device, &state);
+    made(&known->place);
+}
+
+/* One of the threads is as quick as the game, for what that waits for. */
+static int SDLCALL work(void *quick)
+{
+    if (!quick)
+        SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
+    SDL_LockMutex(lock);
+    for (;;) {
+        Pipeline *next = soon_done < soon_count ? &pipeline_places[soon[soon_done++]]
+                       : later_done < later_count ? &pipeline_places[later[later_done++]] : NULL;
+
+        if (!next) {
+            SDL_WaitCondition(changed, lock);
+            continue;
+        }
+        working++;
         SDL_UnlockMutex(lock);
+        make(next);
+        SDL_LockMutex(lock);
+        if (!--working && later_count && later_done == later_count && !ahead_told) {
+            ahead_told = 1;
+            fprintf(stderr, "[GPU] %u pipelines of %u shaders made ahead in %.0f ms\n", later_count, vertices.count + pixels.count,
+                    (double)(SDL_GetTicksNS() - ahead_since) / 1e6);
+        }
+        SDL_BroadcastCondition(changed);
     }
-    record.state.vertex = record.state.pixel = NULL;
-    finish(known, record.vertex && record.pixel, RECORD_PIPELINE, &record, sizeof record);
+}
+
+static void start_threads(void)
+{
+    const SDL_PropertiesID properties = SDL_CreateProperties();
+    const int threads = SDL_clamp(SDL_GetNumLogicalCPUCores() / 3, 1, MOST_THREADS);
+
+    SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)work);
+    SDL_SetStringProperty(properties, SDL_PROP_THREAD_CREATE_NAME_STRING, "shaders");
+    SDL_SetNumberProperty(properties, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, STACK);
+    for (int i = 0; i < threads; i++) {
+        SDL_Thread *thread;
+
+        SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_USERDATA_POINTER, i ? NULL : (void *)work);
+        thread = SDL_CreateThreadWithProperties(properties);
+
+        if (!thread)
+            fprintf(stderr, "[GPU] no thread to make shaders: %s\n", SDL_GetError());
+        SDL_DetachThread(thread);
+    }
+    SDL_DestroyProperties(properties);
+}
+
+/* ---- pipelines ---- */
+
+static uint64_t name_of(uint64_t vertex, uint64_t pixel, const PipelineState *state)
+{
+    const uint64_t both[2] = { vertex, pixel };
+
+    return hash_bytes(state, sizeof *state, hash_bytes(both, sizeof both, 0)) | 1;
+}
+
+/* One of the game is in `games` under its state with one sample. Called with the lock held. */
+static Pipeline *pipeline_of(uint64_t vertex, uint64_t pixel, const PipelineState *state, int keep_it)
+{
+    int is_new;
+    Pipeline *known = place_of(&pipelines, name_of(vertex, pixel, state), &is_new);
+
+    if (!is_new)
+        return known;
+    known->vertex = vertex;
+    known->pixel = pixel;
+    known->state = *state;
+    if (vertex) {
+        PipelineRecord record;
+
+        memset(&record, 0, sizeof record);
+        record.vertex = vertex;
+        record.pixel = pixel;
+        memcpy(&record.state, state, sizeof *state);
+        record.state.samples = SDL_GPU_SAMPLECOUNT_1;
+        if (state->samples != SDL_GPU_SAMPLECOUNT_1)
+            pipeline_of(vertex, pixel, &record.state, keep_it);
+        else {
+            games[games_count++] = (uint32_t)(known - pipeline_places);
+            if (keep_it)
+                keep(RECORD_PIPELINE, &record, sizeof record);
+        }
+    }
     return known;
 }
 
-/* Only what took time counts as made: most are there already. */
+/* Most of them are there already: only what took time counts. */
 static void count(TimeOf what, uint64_t start)
 {
     if (timing_start() - start > 50000)
         timing_end(what, start);
 }
 
-const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat)
+SDL_GPUGraphicsPipeline *known_draw(const VertexShader *vertex, uint64_t pixel, const PipelineState *state, int wait)
 {
+    /* Neighbours mostly have the same one. */
+    static struct { uint64_t vertex, pixel; PipelineState state; Pipeline *known; } last;
     const uint64_t since = timing_start();
-    const Known *known = make_vertex(program, start, length, flat, 1);
+    Pipeline *known = last.known;
+    int there;
 
-    count(TIME_SHADERS, since);
-    return &known->made.vertex;
-}
-
-SDL_GPUShader *known_pixel(const PixelState *state)
-{
-    const uint64_t since = timing_start();
-    const Known *known = make_pixel(state, 1);
-
-    count(TIME_SHADERS, since);
-    return known->made.pixel;
+    if (!known || last.vertex != vertex->name || last.pixel != pixel || memcmp(&last.state, state, sizeof *state)) {
+        SDL_LockMutex(lock);
+        known = pipeline_of(vertex->name, pixel, state, 1);
+        if (known->place.stage == NOT_MADE && !wait && !known->asked) {
+            if (soon_done == soon_count)
+                soon_done = soon_count = 0;
+            known->asked = 1;
+            soon[soon_count++] = (uint32_t)(known - pipeline_places);
+            SDL_BroadcastCondition(changed);
+        }
+        SDL_UnlockMutex(lock);
+        last.vertex = vertex->name;
+        last.pixel = pixel;
+        last.state = *state;
+        last.known = known;
+    }
+    if (wait) {
+        make(known);
+        count(TIME_PIPELINES, since);
+        return known->pipeline;
+    }
+    SDL_LockMutex(lock);
+    there = known->place.stage == MADE;
+    SDL_UnlockMutex(lock);
+    return there ? known->pipeline : NULL;
 }
 
 SDL_GPUGraphicsPipeline *known_pipeline(const PipelineState *state)
 {
-    const uint64_t since = timing_start();
-    const Known *known = make_pipeline(state, 1);
+    Pipeline *known;
 
-    count(TIME_PIPELINES, since);
-    return known->made.pipeline;
+    SDL_LockMutex(lock);
+    known = pipeline_of(0, 0, state, 0);
+    SDL_UnlockMutex(lock);
+    make(known);
+    return known->pipeline;
 }
 
-typedef struct {
-    RecordKind kind;
-    const uint8_t *data;
-    uint32_t length;            /* instructions of a vertex program */
-    uint32_t flat;
-} Job;
-
-/* Shaders come first, as the pipelines need them. */
-static struct {
-    Job *jobs;
-    int count, shaders;
-    SDL_AtomicInt next, shaders_done, done;
-    uint64_t start;
-} ahead;
-
-static void add_job(Job job)
+int known_ready(SDL_GPUSampleCount samples)
 {
-    static int room;
+    static SDL_GPUSampleCount asked = (SDL_GPUSampleCount)-1;
+    int ready;
 
-    if (ahead.count == room) {
-        room = room ? 2 * room : 256;
-        ahead.jobs = SDL_realloc(ahead.jobs, (size_t)room * sizeof *ahead.jobs);
-        if (!ahead.jobs) {
-            fprintf(stderr, "[GPU] out of memory for the known shaders\n");
-            abort();
+    SDL_LockMutex(lock);
+    if (asked != samples) {
+        asked = samples;
+        ahead_since = SDL_GetTicksNS();
+        ahead_told = 0;
+        later_count = later_done = 0;
+        for (uint32_t i = 0; i < games_count; i++) {
+            const Pipeline *game = &pipeline_places[games[i]];
+            PipelineState state = game->state;
+            Pipeline *known;
+
+            state.samples = samples;
+            known = pipeline_of(game->vertex, game->pixel, &state, 0);
+            if (known->place.stage == NOT_MADE)
+                later[later_count++] = (uint32_t)(known - pipeline_places);
         }
+        SDL_BroadcastCondition(changed);
     }
-    ahead.jobs[ahead.count++] = job;
+    ready = later_done == later_count && !working;
+    SDL_UnlockMutex(lock);
+    return ready;
 }
+
+/* ---- the file ---- */
 
 /* What an earlier start wrote, as far as it is whole. Returns how many bytes of it are. */
-static size_t read_records(const uint8_t *data, size_t size, int shaders)
+static size_t read_records(const uint8_t *data, size_t size)
 {
     size_t at = sizeof header;
 
@@ -247,10 +457,26 @@ static size_t read_records(const uint8_t *data, size_t size, int shaders)
             || (record.kind == RECORD_VERTEX && (record.bytes < 20 || record.bytes > sizeof(VertexRecord)
                                                  || record.bytes % 16 != 4)))
             break;
-        if (shaders && record.kind == RECORD_VERTEX)
-            add_job((Job){ RECORD_VERTEX, body + 4, record.bytes / 16, body[0] });
-        else if (shaders == (record.kind != RECORD_PIPELINE))
-            add_job((Job){ (RecordKind)record.kind, body, 0, 0 });
+        if (record.kind == RECORD_VERTEX) {
+            uint32_t program[VERTEX_PROGRAM_SLOTS][4] = { 0 };
+
+            memcpy(program, body + 4, record.bytes - 4);
+            if (vertex_program_length((const uint32_t (*)[4])program, 0) == record.bytes / 16)
+                vertex_of((const uint32_t (*)[4])program, 0, record.bytes / 16, body[0], 0);
+        } else if (record.kind == RECORD_PIXEL) {
+            PixelState state;
+
+            memcpy(&state, body, sizeof state);
+            pixel_of(&state, 0);
+        } else {
+            PipelineRecord pipeline;
+
+            memcpy(&pipeline, body, sizeof pipeline);
+            pipeline.state.samples = SDL_GPU_SAMPLECOUNT_1;
+            SDL_LockMutex(lock);
+            pipeline_of(pipeline.vertex, pipeline.pixel, &pipeline.state, 0);
+            SDL_UnlockMutex(lock);
+        }
         at += sizeof record + record.bytes;
     }
     return at;
@@ -260,15 +486,12 @@ static void open_file(const char *folder)
 {
     char path[1100];
     size_t size = 0, whole = 0;
-    uint8_t *data;              /* stays, the jobs point into it */
+    uint8_t *data;
 
     SDL_snprintf(path, sizeof path, "%s/shaders.bin", folder);
     data = SDL_LoadFile(path, &size);
-    if (data && size >= sizeof header && size <= MOST_BYTES && !memcmp(data, &header, sizeof header)) {
-        whole = read_records(data, size, 1);
-        ahead.shaders = ahead.count;
-        read_records(data, size, 0);
-    }
+    if (data && size >= sizeof header && size <= MOST_BYTES && !memcmp(data, &header, sizeof header))
+        whole = read_records(data, size);
     /* One that was cut off, or is from another version, starts again with what is good. */
     file = fopen(path, whole && whole == size ? "ab" : "wb");
     if (!file)
@@ -279,73 +502,7 @@ static void open_file(const char *folder)
         fwrite(data, whole, 1, file);
     if (file)
         fflush(file);
-}
-
-static const Known *ready_one(const Table *table, uint64_t hash)
-{
-    const Known *known;
-
-    SDL_LockMutex(lock);
-    known = place_of(table, hash);
-    if (!known->hash || !known->ready)
-        known = NULL;
-    SDL_UnlockMutex(lock);
-    return known;
-}
-
-static void work_on(const Job *job)
-{
-    if (job->kind == RECORD_VERTEX) {
-        uint32_t program[VERTEX_PROGRAM_SLOTS][4] = { 0 };
-
-        memcpy(program, job->data, 16ull * job->length);
-        if (vertex_program_length((const uint32_t (*)[4])program, 0) == job->length)
-            make_vertex((const uint32_t (*)[4])program, 0, job->length, (int)job->flat, 0);
-    } else if (job->kind == RECORD_PIXEL) {
-        PixelState state;
-
-        memcpy(&state, job->data, sizeof state);
-        make_pixel(&state, 0);
-    } else {
-        const Known *vertex, *pixel;
-        PipelineRecord record;
-
-        memcpy(&record, job->data, sizeof record);
-        vertex = ready_one(&vertices, record.vertex);
-        pixel = ready_one(&pixels, record.pixel);
-        if (!vertex || !pixel || !vertex->made.vertex.shader || !pixel->made.pixel)
-            return;
-        record.state.vertex = vertex->made.vertex.shader;
-        record.state.pixel = pixel->made.pixel;
-        make_pipeline(&record.state, 0);
-    }
-}
-
-static int SDLCALL worker(void *unused)
-{
-    int number;
-
-    (void)unused;
-    SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
-    while ((number = SDL_AddAtomicInt(&ahead.next, 1)) < ahead.count) {
-        if (number >= ahead.shaders) {
-            SDL_LockMutex(lock);
-            while (SDL_GetAtomicInt(&ahead.shaders_done) < ahead.shaders)
-                SDL_WaitCondition(changed, lock);
-            SDL_UnlockMutex(lock);
-        }
-        work_on(&ahead.jobs[number]);
-        if (number < ahead.shaders) {
-            SDL_LockMutex(lock);
-            SDL_AddAtomicInt(&ahead.shaders_done, 1);
-            SDL_BroadcastCondition(changed);
-            SDL_UnlockMutex(lock);
-        }
-        if (SDL_AddAtomicInt(&ahead.done, 1) == ahead.count - 1)
-            fprintf(stderr, "[GPU] %d shaders and %d pipelines made ahead in %.0f ms\n", ahead.shaders,
-                    ahead.count - ahead.shaders, (double)(SDL_GetTicksNS() - ahead.start) / 1e6);
-    }
-    return 0;
+    SDL_free(data);
 }
 
 void known_start(SDL_GPUDevice *gpu)
@@ -354,24 +511,11 @@ void known_start(SDL_GPUDevice *gpu)
     lock = SDL_CreateMutex();
     changed = SDL_CreateCondition();
     shader_compiler_start();
+    start_threads();
 }
 
-void known_prepare(const char *folder)
+void known_prepare(const char *folder, SDL_GPUSampleCount samples)
 {
-    const SDL_PropertiesID properties = SDL_CreateProperties();
-    const int threads = SDL_clamp(SDL_GetNumLogicalCPUCores() / 4, 1, MOST_THREADS);
-
-    ahead.start = SDL_GetTicksNS();
     open_file(folder);
-    SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)worker);
-    SDL_SetStringProperty(properties, SDL_PROP_THREAD_CREATE_NAME_STRING, "shaders");
-    SDL_SetNumberProperty(properties, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, STACK);
-    for (int i = 0; i < threads && i < ahead.count; i++) {
-        SDL_Thread *thread = SDL_CreateThreadWithProperties(properties);
-
-        if (!thread)
-            fprintf(stderr, "[GPU] no thread to make shaders: %s\n", SDL_GetError());
-        SDL_DetachThread(thread);
-    }
-    SDL_DestroyProperties(properties);
+    known_ready(samples);
 }

@@ -74,16 +74,23 @@ static const VertexShader *vertex_shader(const Nv2aRawBatch *batch, int flat)
     return current;
 }
 
-static SDL_GPUShader *pixel_shader(const PixelState *state)
+static uint64_t pixel_shader(const PixelState *state)
 {
     static PixelState last;
-    static SDL_GPUShader *shader;
+    static uint64_t name;
 
-    if (!shader || memcmp(&last, state, sizeof last)) {
+    if (!name || memcmp(&last, state, sizeof last)) {
         last = *state;
-        shader = known_pixel(state);
+        name = known_pixel(state);
     }
-    return shader;
+    return name;
+}
+
+/* A thing of the world whose shaders are new is left out for the few frames until they are made, where the whole game would
+ * stop otherwise. Whatever lies on top or is drawn into a texture has to be there at once. */
+static int can_be_late(const Surface *target, const VertexShader *vertex)
+{
+    return !vertex->on_screen && target->width == 640 && target->height == 480 && !target->swizzled;
 }
 
 /* The W buffer keeps the distance itself: with a near plane as close as this game's, z would be too coarse to
@@ -309,7 +316,7 @@ static uint32_t has_holes(const uint32_t *reg, const PixelState *state, const Sa
     enum { HARD_EDGE = 0x20, ONE = 1 };
     const uint32_t blends = REG(SET_BLEND_ENABLE), limit = REG(SET_ALPHA_REF) & 0xFF;
 
-    return surfaces_samples() != SDL_GPU_SAMPLECOUNT_1 && state->alpha_func && sampled->holes
+    return state->alpha_func && sampled->holes
            && (!blends || (limit >= HARD_EDGE && REG(SET_BLEND_FUNC_DFACTOR) != ONE));
 }
 
@@ -464,7 +471,7 @@ static void draw(const Nv2aRawBatch *batch)
     memset(&pixel_uniforms, 0, sizeof pixel_uniforms);
     pixel_state_read(&pixel_state, reg);
     vertex = vertex_shader(batch, (int)pixel_state.flat);
-    if (!vertex || !vertex->shader)
+    if (!vertex)
         return;
     surface_refresh(color);
     texture_count = read_textures(reg, color, &pixel_state, &pixel_uniforms, textures, &sampled);
@@ -475,17 +482,15 @@ static void draw(const Nv2aRawBatch *batch)
     vertex_uniforms.wide[1] = change.offset;
     read_pixel_uniforms(&pixel_uniforms, reg);
     read_pipeline(&state, reg, depth != NULL);
-    state.vertex = vertex->shader;
-    state.pixel = pixel_shader(&pixel_state);
     /* After the textures: they can flush, and the vertices have to stay in the
      * buffers that are bound. */
-    if (!state.pixel || !vertices_write(batch, vertex->inputs, &state, &range))
+    if (!vertices_write(batch, vertex->inputs, &state, &range))
+        return;
+    pipeline = known_draw(vertex, pixel_shader(&pixel_state), &state, !can_be_late(color, vertex));
+    if (!pipeline)
         return;
     targets.color = surface_target(color, 1);
     targets.depth = depth ? surface_target(depth, 1) : NULL;
-    pipeline = known_pipeline(&state);
-    if (!pipeline)
-        return;
 
     begin_pass(&targets, color);
     for (uint32_t i = 0; i < sampled.drawn_count; i++)
@@ -924,11 +929,16 @@ int gpu_picture_scale(void)
 static void change_picture(void)
 {
     GpuPicture wanted;
+    SDL_GPUSampleCount samples;
 
     SDL_LockMutex(picture.lock);
     wanted = picture.wanted;
     SDL_UnlockMutex(picture.lock);
-    surfaces_change((uint32_t)wanted.scale, (uint32_t)wanted.samples);
+    /* Another number of samples needs all pipelines anew. Until they are there it goes on with the old one. */
+    samples = surfaces_supported((uint32_t)wanted.samples);
+    if (samples != surfaces_samples() && !known_ready(samples))
+        samples = surfaces_samples();
+    surfaces_change((uint32_t)wanted.scale, 1u << samples);
     wide_set_squeeze(wanted.squeeze);
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
@@ -1010,6 +1020,11 @@ int gpu_start(const char *driver)
 
 void gpu_prepare(const char *game_folder, const char *user_folder)
 {
+    uint32_t samples;
+
     texture_packs_start(device, game_folder, user_folder);
-    known_prepare(user_folder);
+    SDL_LockMutex(picture.lock);
+    samples = (uint32_t)picture.wanted.samples;
+    SDL_UnlockMutex(picture.lock);
+    known_prepare(user_folder, surfaces_supported(samples));
 }

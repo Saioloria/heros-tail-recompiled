@@ -7,22 +7,28 @@
 #include "pipelines.h"
 #include "shaders.h"
 
-/* Every shader and pipeline that was made, each only once. What an earlier start needed, from
- * shaders.bin in the user folder, is made ahead of the game on threads of our own. */
+/* Every shader and pipeline that was needed, each made only once and on threads of our own. What an earlier start needed, from
+ * shaders.bin in the user folder, is made ahead of the game. */
 
 typedef struct {
-    SDL_GPUShader *shader;      /* NULL when it does not compile */
     uint32_t inputs;
     int on_screen;              /* takes positions on the screen */
+    uint64_t name;              /* for known_draw() */
 } VertexShader;
 
 void known_start(SDL_GPUDevice *device);
-/* Begins to make what is known. */
-void known_prepare(const char *folder);
+/* Begins to make what is known, for this many samples a pixel. */
+void known_prepare(const char *folder, SDL_GPUSampleCount samples);
+/* 1 when everything that is known is there for this many samples, else it is being made. */
+int known_ready(SDL_GPUSampleCount samples);
 
-/* For the renderer's thread. They make what is missing and wait for what is being made. */
+/* For the renderer's thread. Nothing is made yet: these only give the two names. */
 const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat);
-SDL_GPUShader *known_pixel(const PixelState *state);
+uint64_t known_pixel(const PixelState *state);
+/* The pipeline of the two with this state, whose own shaders stay NULL. One that is new takes a while: with `wait` it is
+ * made now, else this is NULL until it is there. Also NULL when the card refuses it. */
+SDL_GPUGraphicsPipeline *known_draw(const VertexShader *vertex, uint64_t pixel, const PipelineState *state, int wait);
+/* One of the renderer's own, with its shaders in the state. */
 SDL_GPUGraphicsPipeline *known_pipeline(const PipelineState *state);
 
 #endif
