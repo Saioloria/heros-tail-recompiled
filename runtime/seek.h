@@ -10,4 +10,7 @@ void seek_object(void);
 /* On entry of the function that starts an effect such as sparks or a splash: HT_OBJECTS writes which one, and from where in the code. */
 void seek_effect(void);
 
+/* While the title is there. HT_EXTRAS=1 unlocks everything that is found under Extras. */
+void seek_extras(uint32_t unlocked);
+
 #endif

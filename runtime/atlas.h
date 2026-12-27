@@ -8,6 +8,8 @@
 
 /* On entry of the frame of the atlas, and of the function that moves its map. */
 void atlas_page(const MenuAddresses *game);
+/* The same for the frame that all pages have, of which only those of the extras are meant. */
+void atlas_extras(const MenuAddresses *game);
 void atlas_map(void);
 
 #endif

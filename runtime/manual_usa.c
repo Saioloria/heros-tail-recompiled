@@ -165,6 +165,11 @@ static void shop(void)
     controls_reads(0x001A6D50);
 }
 
+static void extras_frame(void)
+{
+    atlas_extras(&menus);
+}
+
 static const GameMenuAddresses more_options = {
     .text = 0x00017610, .language = 0x0042ADD4, .row_table = 0x002EF1FC, .row_class = 0x0033627C,
     .row_frame = 0x001AE260, .lay_out = 0x001AB240,
@@ -216,6 +221,7 @@ static void game_loop(void)
 
 static void title(void)
 {
+    seek_extras(0x00445FF0);
     controls_title(0x00033190);
 }
 
@@ -259,6 +265,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x001AE640, menu_frame),
     HOOK_ENTER(0x001B5200, atlas_frame),
     HOOK_ENTER(0x001A4D10, atlas_frame),
+    HOOK_ENTER(0x001B41F0, extras_frame),
     HOOK_ENTER(0x001B0010, atlas_map),
     HOOK_ENTER(0x001AECC0, menu_rows),
     HOOK_REPLACE(0x00033000, game_menu_title_confirm),

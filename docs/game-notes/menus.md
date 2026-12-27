@@ -107,8 +107,8 @@ what was down when it was asked last, so that a press counts once, for the first
 | `GUI_StatusItem`, the abilities in the atlas | 0x001B5490 | 0x11, 0x22, 0x44 and 0x88: up, down, left, right |
 | `GUI_EggSelector`, the rows of its status | 0x001B6FC0 | the same words of the controller, without asking |
 | `GUI_ShopList`, the shop | 0x001A7AB0 | A, and B or BACK. For left and right it looks at the controller itself |
-| `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`, what was unlocked | 0x001B7A40, 0x001B7E00, 0x001B80B0 | not looked at closely |
-| `GUI_ModelViewer` | 0x001B8780 | the right stick, which turns what it shows |
+| `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`, [what was unlocked](#what-was-unlocked) | 0x001B7A40, 0x001B7E00, 0x001B80B0 | left and right, B or BACK; the last one up, down, L, R and A too |
+| `GUI_ModelViewer` | 0x001B8780 | the right stick: right and left turn what it shows, up and down change how far away it is |
 
 ### The atlas
 
@@ -177,3 +177,17 @@ seen at x = 320 + 69 sin a / (1.08 - cos a), with a = 2 pi k / count, measured i
 |---|---|---|
 | 0x28000033, 0x28000039 | "Buy", "Exit" | A, B |
 | 0x28000208, 0x28000209 | "Yes", "No" | A, B |
+
+### What was unlocked
+
+`GUI_ModelView`, `GUI_ArtView` and `GUI_MiniGames` have the frame that all pages share, 0x001B5050. Their parts never say that they
+stand still. The word at 0x00446FC0 has a bit for each extra, and the byte after it, 0x00446FC2, unlocks every model
+and picture. 0x00032D90 sets them all.
+
+| Part | What |
+|---|---|
+| `GUI_ModelList`, `GUI_ArtList` | +0x330 how many, +0x334 the one shown. The arrows 0x06000057 beside them have no number |
+| `GUI_ModelViewer` | +0x330 the angle, +0x334 how far away, from 2 to +0x338 |
+| `GUI_MGList` | +0x330 whose games, 0 to 3, by the table 0x0034FAC0 with 12 bytes each: the name, the bits that unlock them, their list. +0x332 the row, 0 to 3, +0x333 1 for hard. Rows are 40 apart; the columns of the times are 110 wide and end at its right edge |
+
+"Select" and "Exit" below the minigames are one text, 0x280005BE.

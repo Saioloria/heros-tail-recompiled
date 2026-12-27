@@ -474,6 +474,11 @@ void controls_menu_act(MenuAct act)
     controls_menu_press(question[act]);
 }
 
+float controls_wheel(void)
+{
+    return (float)keys[MOUSE_WHEEL_UP] - (float)keys[MOUSE_WHEEL_DOWN];
+}
+
 void controls_direction(float *right, float *forward)
 {
     *right = (float)(act(KEY_RIGHT) || keys[SDL_SCANCODE_RIGHT]) - (float)(act(KEY_LEFT) || keys[SDL_SCANCODE_LEFT]);

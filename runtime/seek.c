@@ -49,6 +49,16 @@ void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
                 MEMF(body + FACING), MEM32(figure + STATE), MEMF(figure + SPEED), MEMF(frame_time));
 }
 
+void seek_extras(uint32_t unlocked)
+{
+    enum { ALL = 0xFF, LISTS = 2 };
+
+    if (!getenv("HT_EXTRAS"))
+        return;
+    MEM16(unlocked) = ALL;
+    MEM8(unlocked + LISTS) = 1;
+}
+
 static bool objects_wanted(void)
 {
     static int wanted = -1;

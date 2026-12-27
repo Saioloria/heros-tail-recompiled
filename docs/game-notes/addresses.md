@@ -171,6 +171,8 @@ Functions and variables of the program, for both versions.
 | 0x001A5A70, 0x001A7AB0 | 0x001A4D10, 0x001A6D50 | a frame of the shop, and of its wares |
 | 0x001B7A40, 0x001B7E00, 0x001B80B0 | 0x001B6BF0, 0x001B6FB0, 0x001B7260 | `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`: what was unlocked |
 | 0x001B8780 | 0x001B79A0 | `GUI_ModelViewer`, turns what it shows |
+| 0x001B5050 | 0x001B41F0 | a frame of any page |
+| 0x00446FC0 | 0x00445FF0 | what was unlocked, a bit for each |
 | 0x00154C40 | 0x001542E0 | plays a sound: 0x1AF00010 for another row, 0x1AF00017 for a change |
 | 0x00014D60 | 0x00014C60 | a frame of a row with one of several values |
 | 0x00015980 | 0x000157A0 | a frame of a row with a bar |

@@ -6,6 +6,7 @@
 
 #include "controls.h"
 #include "engine.h"
+#include "frame_rate.h"
 #include "recomp_types.h"
 #include "shop.h"
 
@@ -15,12 +16,18 @@ enum {
     PART_FLAGS = 0x3C, PART_HIDDEN = 0x40, PART_TEXT = 0x28C, PART_STATE = 0x2D8, PART_STANDS = 4, PART_ABOUT = 0x300,
     PART_ROW = 0x330, PART_ABILITY = 0x33C,
     ABOUT_NUMBER = 0x14, ABOUT_KIND = 0x1C, KIND_ABILITIES = 0x61000054,
-    WORDS_BELOW = 0x61000013, MAP = 0x61000051, SHOP_ARROW_LEFT = 0x61000046, SHOP_ARROW_RIGHT = 0x61000047,
+    WORDS_BELOW = 0x61000013, MAP = 0x61000051, ARROW = 0x06000057, SELECT_AND_EXIT = 0x280005BE,
     ROWS = 8, ABILITIES = 14, ABILITIES_WIDE = 5, ABILITY_SIZE = 24,
 
     SOUND_ROW = 0x1AF00010, SOUND_ABILITY = 0x1AF0001A,
 
-    MAP_FLAGS = 0xB4, MAP_FOLLOWS_POINTS = 4, MAP_ZOOM = 0x2D8, MAP_X = 0x2DC, MAP_Z = 0x2E4
+    MAP_FLAGS = 0xB4, MAP_FOLLOWS_POINTS = 4, MAP_ZOOM = 0x2D8, MAP_X = 0x2DC, MAP_Z = 0x2E4,
+
+    GAMES = 4, GAME_ROW = 0x332, GAME_HARD = 0x333, GAME_HEIGHT = 40, GAME_ABOVE = 9, GAME_WIDTH = 110,
+
+    MODEL_ANGLE = 0x330, MODEL_DISTANCE = 0x334, MODEL_FARTHEST = 0x338,
+
+    LEFT = 0x4, RIGHT = 0x8, MIDDLE = 320
 };
 
 /* What the game's own texts say about themselves. */
@@ -34,8 +41,6 @@ static const struct { uint32_t text; MenuAct act; } labels[] = {
     { 0x28000033, MENU_CONFIRM }, { 0x28000039, MENU_BACK }, { 0x28000208, MENU_CONFIRM }, { 0x28000209, MENU_BACK }
 };
 
-static bool holds;
-static float held_x, held_y;
 /* Where the part with the map is. The map itself only knows its place in there. */
 static MenuBox map_box;
 
@@ -109,9 +114,101 @@ static void choose_ability(const MenuAddresses *game, uint32_t part, uint32_t wo
     }
 }
 
+/* How far the hand that holds this place went since the frame before. */
+static bool drags(MenuBox box, float *right, float *down)
+{
+    static bool holds;
+    static float held_x, held_y;
+    float x, y;
+
+    if (menu_pointer_clicks(box)) {
+        holds = true;
+        menu_pointer_at(&held_x, &held_y);
+    }
+    if (!menu_pointer_at(&x, &y))
+        holds = false;
+    if (!holds)
+        return false;
+    *right = x - held_x;
+    *down = y - held_y;
+    held_x = x;
+    held_y = y;
+    return true;
+}
+
+/* Four minigames, each easy and hard. Its name is as good as the one of the two that is chosen. */
+static void choose_game(const MenuAddresses *game, uint32_t part)
+{
+    const MenuBox box = menu_pointer_box(game, part);
+    const int32_t names = box.w - 2 * GAME_WIDTH;
+
+    for (int32_t i = 0; i < 3 * GAMES; i++) {
+        const uint8_t row = (uint8_t)(i / 3), hard = i % 3 ? (uint8_t)(i % 3 - 1) : MEM8(part + GAME_HARD);
+        const MenuBox cell = { box.x + (i % 3 ? names + (i % 3 - 1) * GAME_WIDTH : 0), box.y - GAME_ABOVE + row * GAME_HEIGHT,
+                               i % 3 ? GAME_WIDTH : names, GAME_HEIGHT };
+        const uint32_t sound = SOUND_ROW;
+
+        if (!menu_pointer_comes(cell))
+            continue;
+        if (row != MEM8(part + GAME_ROW) || hard != MEM8(part + GAME_HARD)) {
+            MEM8(part + GAME_ROW) = row;
+            MEM8(part + GAME_HARD) = hard;
+            engine_call(game->sound, 0, 1, &sound);
+        }
+        if (menu_pointer_clicks(cell))
+            controls_menu_act(MENU_CONFIRM);
+        return;
+    }
+}
+
+/* The game has the right stick for this and nothing else. */
+static void turn_model(const MenuAddresses *game, uint32_t part)
+{
+    const float whole = 6.2831853f, for_a_pixel = 0.01f, for_a_notch = 0.1f, for_a_frame = 1.0f / 6;
+    const float farthest = MEMF(part + MODEL_FARTHEST), distance = MEMF(part + MODEL_DISTANCE);
+    float right, down, forward;
+
+    if (drags(menu_pointer_box(game, part), &right, &down))
+        MEMF(part + MODEL_ANGLE) = fmodf(MEMF(part + MODEL_ANGLE) + right * for_a_pixel + whole, whole);
+    controls_direction(&right, &forward);
+    forward = distance * for_a_notch * controls_wheel() + for_a_frame * frame_share.length * (controls_wheel() == 0 ? forward : 0);
+    if (forward != 0 && farthest > 2)
+        MEMF(part + MODEL_DISTANCE) = fminf(fmaxf(distance - forward, 2), farthest);
+    if (listing() && (forward != 0 || menu_pointer_at(&right, &down)))
+        fprintf(stderr, "[MODEL] angle %.3f, distance %.3f of %.3f\n", MEMF(part + MODEL_ANGLE), MEMF(part + MODEL_DISTANCE), farthest);
+}
+
+/* The pages of the extras stand at once and never say so. */
+static bool is_extras(uint32_t page)
+{
+    return engine_is(page, "GUI_ArtView") || engine_is(page, "GUI_ModelView") || engine_is(page, "GUI_MiniGames");
+}
+
+/* "Select" and "Exit" are one text in the middle of its line. */
+static void click_words(MenuBox box)
+{
+    enum { REACH = 110 };
+
+    if (menu_pointer_clicks((MenuBox){ MIDDLE - REACH, box.y, REACH, box.h }))
+        controls_menu_act(MENU_CONFIRM);
+    else if (menu_pointer_clicks((MenuBox){ MIDDLE, box.y, REACH, box.h }))
+        controls_menu_act(MENU_BACK);
+}
+
+static void click_arrow(uint32_t shop, MenuBox box)
+{
+    const bool right = box.x + box.w / 2 > MIDDLE;
+
+    if (shop && menu_pointer_holds(box))
+        shop_arrow(shop, right);
+    else if (!shop && menu_pointer_clicks(box))
+        controls_menu_press(right ? RIGHT : LEFT);
+}
+
 void atlas_page(const MenuAddresses *game)
 {
     const uint32_t page = g_ecx, parts = MEM32(page + PAGE_PARTS), count = parts ? MEM32(page + PAGE_COUNT) : 0;
+    const bool extras = is_extras(page);
     uint32_t words = 0, shop = 0;
 
     if (!count)
@@ -132,15 +229,20 @@ void atlas_page(const MenuAddresses *game)
     for (uint32_t i = 0; i < count; i++) {
         const uint32_t part = MEM32(parts + 4 * i), number = number_of(part);
 
-        if (MEM32(part + PART_FLAGS) & PART_HIDDEN || MEM32(part + PART_STATE) != PART_STANDS)
+        if (MEM32(part + PART_FLAGS) & PART_HIDDEN || (!extras && MEM32(part + PART_STATE) != PART_STANDS))
             continue;
         if (engine_is(part, "GUI_EggSelector"))
             choose_row(game, part);
         else if (number && MEM32(MEM32(part + PART_ABOUT) + ABOUT_KIND) == KIND_ABILITIES)
             choose_ability(game, part, words);
-        else if (shop && (number == SHOP_ARROW_LEFT || number == SHOP_ARROW_RIGHT)
-                 && menu_pointer_holds(menu_pointer_box(game, part)))
-            shop_arrow(shop, number == SHOP_ARROW_RIGHT);
+        else if (MEM32(part + PART_TEXT) == ARROW)
+            click_arrow(shop, menu_pointer_box(game, part));
+        else if (engine_is(part, "GUI_MGList"))
+            choose_game(game, part);
+        else if (engine_is(part, "GUI_ModelViewer"))
+            turn_model(game, part);
+        else if (extras && MEM32(part + PART_TEXT) == SELECT_AND_EXIT)
+            click_words(menu_pointer_box(game, part));
         for (size_t k = 0; k < sizeof labels / sizeof *labels; k++)
             if (MEM32(part + PART_TEXT) == labels[k].text && menu_pointer_clicks(menu_pointer_box(game, part))) {
                 controls_menu_act(labels[k].act);
@@ -149,13 +251,19 @@ void atlas_page(const MenuAddresses *game)
     }
 }
 
+void atlas_extras(const MenuAddresses *game)
+{
+    if (is_extras(g_ecx))
+        atlas_page(game);
+}
+
 void atlas_map(void)
 {
     /* What the stick does in a frame when it is pushed all the way. */
     const float step = 10;
     const uint32_t map = g_ecx;
     const float zoom = MEMF(map + MAP_ZOOM);
-    float x, y, right, forward;
+    float right, forward, down;
 
     if (!(zoom > 0) || MEM32(map + MAP_FLAGS) & MAP_FOLLOWS_POINTS)
         return;
@@ -163,18 +271,10 @@ void atlas_map(void)
     MEMF(map + MAP_X) += right * step / zoom;
     MEMF(map + MAP_Z) += forward * step / zoom;
 
-    if (menu_pointer_clicks(map_box)) {
-        holds = true;
-        menu_pointer_at(&held_x, &held_y);
-    }
-    if (!menu_pointer_at(&x, &y))
-        holds = false;
-    if (!holds)
+    if (!drags(map_box, &right, &down))
         return;
-    MEMF(map + MAP_X) -= (x - held_x) / zoom;
-    MEMF(map + MAP_Z) += (y - held_y) / zoom;
-    held_x = x;
-    held_y = y;
+    MEMF(map + MAP_X) -= right / zoom;
+    MEMF(map + MAP_Z) += down / zoom;
     if (listing())
-        fprintf(stderr, "[MAP] pointer %.1f %.1f, zoom %.4f, to %.2f %.2f\n", x, y, zoom, MEMF(map + MAP_X), MEMF(map + MAP_Z));
+        fprintf(stderr, "[MAP] by %.1f %.1f, zoom %.4f, to %.2f %.2f\n", right, down, zoom, MEMF(map + MAP_X), MEMF(map + MAP_Z));
 }

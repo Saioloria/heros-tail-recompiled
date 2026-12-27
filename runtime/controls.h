@@ -70,6 +70,8 @@ typedef enum {
 void controls_menu_act(MenuAct act);
 /* The same for a row that is known by its button. */
 void controls_menu_press(uint32_t buttons);
+/* 1 in a frame in which the wheel went one notch up, -1 for down. */
+float controls_wheel(void);
 /* Where the keys for walking and the arrows point to, each from -1 to 1. */
 void controls_direction(float *right, float *forward);
 
