@@ -117,6 +117,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_KEYBOARD] = { "Keyboard", "Tastatur", "Clavier", "Teclado", "Tastiera", "Toetsenbord" },
     [T_CHARGE_CAMERA] = { "Mouse camera while charging", "Mauskamera beim Rammen", "Caméra souris en charge",
                           "Cámara con ratón al embestir", "Telecamera mouse in carica", "Muiscamera bij rammen" },
+    [T_REPAIR_TEXTURES] = { "Repaired textures", "Reparierte Texturen", "Textures réparées", "Texturas reparadas", "Texture riparate",
+                            "Herstelde texturen" },
     [T_SKIP_INTRO] = { "Skip intro", "Intro überspringen", "Passer l'intro", "Omitir intro", "Salta intro", "Intro overslaan" },
     [T_FRAME_RATE] = { "Frame rate", "Bildrate", "Images par seconde", "Imágenes por segundo", "Fotogrammi al secondo",
                        "Beeldsnelheid" },

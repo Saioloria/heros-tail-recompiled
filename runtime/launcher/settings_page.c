@@ -52,6 +52,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_SHOULDER_BUTTONS: return L_ABOUT_SHOULDERS;
     case SETTING_BUTTON_PICTURES:  return L_ABOUT_PICTURES;
     case SETTING_CHARGE_CAMERA:    return L_ABOUT_CHARGE;
+    case SETTING_REPAIR_TEXTURES:  return L_ABOUT_REPAIR;
     case SETTING_SKIP_INTRO:       return L_ABOUT_INTRO;
     case SETTING_FRAME_RATE:       return L_ABOUT_RATE;
     default:                       return LAUNCHER_TEXT_COUNT;

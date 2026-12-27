@@ -55,6 +55,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_OWN_POINTER] = { "own-pointer", 0, 1, 1, { 1 } },
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
+    [SETTING_REPAIR_TEXTURES] = { "repair-textures", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
     [SETTING_PROFILE] = { "profile", 0, PROFILES - 1, PROFILE_AUTOMATIC, { PROFILE_AUTOMATIC } },
     [SETTING_STEADY] = { "steady", 0, 1, 1, { 1 } },

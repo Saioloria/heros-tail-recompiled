@@ -976,6 +976,7 @@ static void change_picture(void)
     SDL_SetAtomicInt(&drawn_samples, (int)samples);
     wide_set_squeeze(wanted.squeeze);
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
+    textures_set_repair(wanted.repair_textures);
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
 }
 

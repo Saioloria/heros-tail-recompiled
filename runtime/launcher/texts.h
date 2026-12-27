@@ -284,6 +284,12 @@
       "El ratón gira la cámara también al embestir, algo que el original no permite.", \
       "Il mouse gira la telecamera anche durante la carica, cosa che l'originale non permette.", \
       "De muis draait de camera ook tijdens het rammen, wat het origineel niet toestaat.") \
+    X(ABOUT_REPAIR, "The original draws six textures of the disc scrambled. This way they look as they were meant.", \
+      "Das Original zeigt sechs Texturen der Disc verwürfelt. So sehen sie aus, wie sie gedacht waren.", \
+      "L'original affiche six textures du disque brouillées. Elles apparaissent ainsi comme prévu.", \
+      "El original muestra revueltas seis texturas del disco. Así se ven como debían.", \
+      "L'originale mostra sei texture del disco mescolate. Così appaiono come dovevano.", \
+      "Het origineel toont zes texturen van de disc door elkaar. Zo zien ze eruit zoals bedoeld.") \
     X(ABOUT_INTRO, "Straight to the title, without logos and legal text.", "Direkt zum Titel, ohne Logos und Rechtstext.", \
       "Directement au titre, sans logos ni mentions légales.", "Directo al título, sin logotipos ni texto legal.", \
       "Subito al titolo, senza loghi e testi legali.", "Meteen naar de titel, zonder logo's en juridische tekst.") \

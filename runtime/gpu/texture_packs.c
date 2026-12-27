@@ -77,8 +77,7 @@ static uint64_t key_of(const Texture *texture, const void *first_level, size_t b
     return hash_bytes(first_level, bytes, (uint64_t)texture->width << 16 | texture->height) | 1;
 }
 
-/* CRC-32 as in PNG and zip, of width and height in 16 bits each and then the first level. */
-static uint32_t id_of(const Texture *texture, const uint8_t *first_level, size_t bytes)
+uint32_t texture_id(const Texture *texture, const uint8_t *first_level, size_t bytes)
 {
     static uint32_t table[256];
     const uint8_t size[4] = { (uint8_t)texture->width, (uint8_t)(texture->width >> 8),
@@ -134,7 +133,7 @@ static int take_name(void *data, const DiscTexture *disc)
     if (!slot)
         return 0;
     if (!slot->key) {
-        slot->id = id_of(&disc->texture, disc->pixels, disc->bytes);
+        slot->id = texture_id(&disc->texture, disc->pixels, disc->bytes);
         name_of(slot->name, disc->archive, slot->id);
         slot->key = key;
         ++*count;
@@ -344,7 +343,7 @@ static int take_one(void *data, const DiscTexture *disc)
     if (!pixels)
         return 0;
     texture_decode_first(&disc->texture, disc->pixels, NULL, pixels);
-    name_of(name, disc->archive, id_of(&disc->texture, disc->pixels, disc->bytes));
+    name_of(name, disc->archive, texture_id(&disc->texture, disc->pixels, disc->bytes));
     walk->count++;
     more = walk->take(walk->data, name, disc->texture.width, disc->texture.height, pixels);
     free(pixels);

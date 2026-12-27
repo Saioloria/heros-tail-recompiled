@@ -135,7 +135,7 @@ decided.
       switches
 - [ ] The name of the chosen pack in the picture, in the game's font. So far the title bar of the window has it
 - [x] A [remaster of the textures](launcher/remaster.md) from the player's own disc. Tried on a Mac only
-- [ ] The seven textures the original draws scrambled, put right
+- [x] The textures the original draws scrambled, put right
       ([archives.md](game-notes/archives.md#pictures))
 - [x] Button pictures that match the controller in use: those of the PlayStation 2 and the GameCube are on
       the disc ([archives.md](game-notes/archives.md#button-pictures)). Not seen yet with such a controller,

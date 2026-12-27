@@ -124,6 +124,7 @@ static const Row root[] = {
 }, enhancements[] = {
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
     CHOICE(T_FRAME_RATE, SETTING_FRAME_RATE, rates, NULL),
+    CHOICE(T_REPAIR_TEXTURES, SETTING_REPAIR_TEXTURES, on_off, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },

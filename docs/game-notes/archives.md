@@ -45,7 +45,8 @@ The smaller levels follow each first one. The table at 0x00426648 turns the form
 
 Formats 0 and 1 lie in the file row by row, but these formats of the chip are swizzled. The original therefore draws these
 seven pictures scrambled: `realm1a` 0x86000039, `realm2a` 0x86000002, 0x8600004D and 0x860000AD, `realm2b` 0x86000002 and
-0x86000015, `realm3a` 0x86000093.
+0x86000015, `realm3a` 0x86000093. Two of them are the same, so there are six: sand, stars, a red and white stripe, a dark green
+ground, a petal and a leaf. With `repair-textures` they are drawn as they lie in the file.
 
 Most pictures are in several archives: the 5741 rows of the US disc have 2282 different ones, 2390 with all frames, and 2382
 of those are on the European disc too.

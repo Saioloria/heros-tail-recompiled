@@ -25,6 +25,8 @@ enum {
 void textures_start(SDL_GPUDevice *device);
 /* 1 filters as the game asks for it. */
 void textures_set_anisotropy(uint32_t most);
+/* Whether the pictures the game draws scrambled are put right (docs/game-notes/archives.md). */
+void textures_set_repair(int on);
 void texture_read(Texture *texture, const uint32_t *reg, int stage);
 /* Linear formats take coordinates in texels, all others from 0 to 1. */
 int texture_is_linear(uint32_t format);

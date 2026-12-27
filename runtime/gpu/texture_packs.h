@@ -24,6 +24,9 @@ enum { TEXTURE_PACKS_ALL = 1 };
 int texture_pack_key(const char *folder);
 void texture_packs_set(int pack, int write_out);
 
+/* The number in a texture's name in a pack: CRC-32, as in PNG and zip, of width and height in 16 bits each and then the
+ * first level. */
+uint32_t texture_id(const Texture *texture, const uint8_t *first_level, size_t bytes);
 /* The number of a texture by its first level as it is in memory, TEXTURE_UNKNOWN for one that is not on the disc,
  * or TEXTURE_ASK_AGAIN while nobody wants to know or the disc is still being read. */
 int texture_find(const Texture *texture, const void *first_level, size_t bytes);

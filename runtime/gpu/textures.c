@@ -70,6 +70,7 @@ typedef struct {
     uint32_t drawn;             /* the commands it was last used in */
     int known;                  /* its number for texture_packs.c, or TEXTURE_UNKNOWN, TEXTURE_ASK_AGAIN */
     int solid;
+    int scrambled;              /* one of those that textures_set_repair() is about */
 } Entry;
 
 enum { ENTRIES = 2048, KEEP_FRAMES = 600, LEVELS = 12 };
@@ -90,6 +91,7 @@ static SDL_AtomicInt shown_count;
 static Entry entries[ENTRIES];
 static uint32_t frame = 1;
 static uint32_t anisotropy = 1;
+static int repair;
 
 static const Format *format_of(uint32_t format)
 {
@@ -383,6 +385,22 @@ static uint32_t face_bytes(const Texture *texture)
     return texture->cube ? (bytes + 127) & ~127u : bytes;
 }
 
+/* These lie in the archives row by row, but the game says they are swizzled. */
+static int is_scrambled(const Texture *texture, const uint8_t *data)
+{
+    static const uint32_t all[] = { 0x70A89C2E, 0xDAEFE9EE, 0x6C3BDFB1, 0x8D953BC2, 0xC302B1A0, 0xAFE8F576 };
+    uint32_t id;
+
+    if ((texture->format != TEXTURE_FORMAT_X1R5G5B5 && texture->format != TEXTURE_FORMAT_R5G6B5) || texture->cube
+        || depth_of(texture) > 1)
+        return 0;
+    id = texture_id(texture, data, level_bytes(texture, 0));
+    for (size_t i = 0; i < SDL_arraysize(all); i++)
+        if (id == all[i])
+            return 1;
+    return 0;
+}
+
 static void upload_all(const Entry *entry, const uint8_t *data, const uint32_t *palette)
 {
     const Texture *texture = &entry->key;
@@ -413,6 +431,10 @@ static void upload_all(const Entry *entry, const uint8_t *data, const uint32_t *
                 one.width = width;
                 one.height = height;
                 decode_blocks(&one, at, room);
+            } else if (repair && entry->scrambled) {
+                const Texture rows = { .format = format_of(texture->format)->twin, .pitch = 2 * width };
+
+                decode(&rows, at, width, height, 1, NULL, room);
             } else {
                 decode(texture, at, width, height, depth, palette, room);
             }
@@ -634,6 +656,10 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
             commands_flush();
         if (!entry->picture)
             return NULL;
+        entry->scrambled = is_scrambled(&texture, data);
+        if (entry->scrambled)
+            fprintf(stderr, "[GPU] a texture of %ux%u that the game draws scrambled%s\n", texture.width, texture.height,
+                    repair ? ", put right" : "");
         upload(entry, data, palette);
         entry->solid = is_solid(&texture, data);
         entry->hash = hash;
@@ -676,6 +702,17 @@ static void forget_samplers(void)
     for (int i = 0; i < known_count; i++)
         SDL_ReleaseGPUSampler(device, known[i].sampler);
     known_count = 0;
+}
+
+void textures_set_repair(int on)
+{
+    /* Those that are on the card come again with the next draw. */
+    for (int i = 0; i < ENTRIES && on != repair; i++)
+        if (entries[i].picture && entries[i].scrambled) {
+            entries[i].hash = 0;
+            entries[i].checked = 0;
+        }
+    repair = on;
 }
 
 void textures_set_anisotropy(uint32_t most)
