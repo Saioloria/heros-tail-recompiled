@@ -200,7 +200,7 @@ static void read_vertex_uniforms(VertexUniforms *out, const uint32_t *reg, const
     /* From the middle of the chip's pixel to that of the first smaller one. With several samples an edge there would
      * give half a pixel to each of two rectangles, and one of them reads its texture behind its end: between the
      * pixels it covers the same ones as a whole. */
-    out->screen[3] = surfaces_samples() == SDL_GPU_SAMPLECOUNT_1 ? 0.5f / (float)surfaces_scale() - 0.5f : -0.5f;
+    out->screen[3] = surfaces_samples() == SDL_GPU_SAMPLECOUNT_1 ? 0.5f / (float)surface_scale(surface) - 0.5f : -0.5f;
     if (REG(SET_FOG_ENABLE)) {
         out->fog[0] = bits_to_float(REG(SET_FOG_PARAMS));
         out->fog[1] = bits_to_float(REG(SET_FOG_PARAMS + 4));
@@ -208,7 +208,7 @@ static void read_vertex_uniforms(VertexUniforms *out, const uint32_t *reg, const
         out->fog[3] = 1.0f;
     }
     out->point[0] = (float)REG(SET_POINT_SIZE) / 8.0f;
-    out->point[1] = (float)surfaces_scale();
+    out->point[1] = (float)surface_scale(surface);
     out->point[2] = has_w_buffer(reg) ? 1.0f : 0.0f;
     out->point[3] = REG(SET_POLY_OFFSET_FILL_ENABLE) ? bits_to_float(REG(SET_POLYGON_OFFSET_BIAS)) : 0.0f;
 }
@@ -259,7 +259,7 @@ static int smooth_menus;
 
 /* What lies flat goes over one texture, and says where it begins and ends on it. Most of it is drawn hard, as a texel was
  * a pixel. In a larger picture pixels lie on the very edge too. */
-static void use_flat(const Nv2aRawBatch *batch, const uint32_t *reg, PixelState *state, TextureUse *use)
+static void use_flat(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target, PixelState *state, TextureUse *use)
 {
     enum { COORDINATES = 3, HARD = 1 };
     const float near = 0.01f;
@@ -267,7 +267,7 @@ static void use_flat(const Nv2aRawBatch *batch, const uint32_t *reg, PixelState 
 
     for (int axis = 0; axis < 2; axis++)
         use->once[axis] = vertices_span(batch, COORDINATES, axis, &low, &high) && low > -near && high < 1 + near;
-    use->smooth = smooth_menus && surfaces_scale() > 1 && (REG(SET_TEXTURE_FILTER) >> 24 & 0xF) == HARD;
+    use->smooth = smooth_menus && surface_scale(target) > 1 && (REG(SET_TEXTURE_FILTER) >> 24 & 0xF) == HARD;
     if (use->smooth && !use->from_pack) {
         use->smooth = 0;
         state->texture[0].border |= SMOOTHED;
@@ -296,7 +296,8 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
         if (surface) {
             surface_refresh(surface);
             surface->used = target->used;
-            picture = surface == target ? surface_copy(surface) : surface_picture(surface);
+            picture = surface == target ? surface_copy(surface)
+                    : surface_scale(surface) > surface_scale(target) ? surface_average(surface) : surface_picture(surface);
             if (surface != target)
                 sampled->drawn[sampled->drawn_count++] = picture;
             texture.width = surface->width;
@@ -324,7 +325,7 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
         }
         use.from_pack = look.from_pack;
         if (flat && !i && picture && !surface && state->texture[i].kind == TEXTURE_PLAIN)
-            use_flat(batch, reg, state, &use);
+            use_flat(batch, reg, target, state, &use);
         bindings[count].texture = picture ? picture : blank();
         bindings[count++].sampler = texture_sampler(reg, i, &use);
         sampled->holes |= picture && !look.solid && !texture_is_opaque(texture.format);
@@ -349,7 +350,7 @@ static void begin_pass(const Targets *targets, const Surface *surface)
     passes_target(targets);
     if (passes_number() == bound.pass)
         return;
-    pass_viewport((float)(surface->width * surfaces_scale()), (float)(surface->height * surfaces_scale()));
+    pass_viewport((float)(surface->width * surface_scale(surface)), (float)(surface->height * surface_scale(surface)));
     pass_stencil(0);
     bound.pipeline = NULL;
     bound.scissor.w = -1;
@@ -360,9 +361,9 @@ static void begin_pass(const Targets *targets, const Surface *surface)
     bound.pass = passes_number();
 }
 
-static void set_scissor(SDL_Rect area)
+static void set_scissor(const Surface *surface, SDL_Rect area)
 {
-    int scale = (int)surfaces_scale();
+    int scale = (int)surface_scale(surface);
 
     area = (SDL_Rect){ area.x * scale, area.y * scale, area.w * scale, area.h * scale };
     if (!SDL_RectsEqual(&area, &bound.scissor))
@@ -519,7 +520,7 @@ static void draw(const Nv2aRawBatch *batch)
     begin_pass(&targets, color);
     for (uint32_t i = 0; i < sampled.drawn_count; i++)
         passes_reads(sampled.drawn[i]);
-    set_scissor(clip);
+    set_scissor(color, clip);
     if (pipeline != bound.pipeline)
         pass_pipeline(pipeline, state.depth_test || state.stencil_test);
     bound.pipeline = pipeline;
@@ -613,7 +614,7 @@ static void clear_part(const Targets *targets, const Surface *surface, SDL_Rect 
         state.stencil_read = state.stencil_write = 0xFF;
     }
     begin_pass(&keep, surface);
-    set_scissor(area);
+    set_scissor(surface, area);
     pass_pipeline(known_pipeline(&state), targets->clear_depth || targets->clear_stencil);
     pass_stencil(targets->stencil_value);
     pass_vertex_data(0, depth, sizeof depth);
@@ -703,7 +704,7 @@ static void clear(uint32_t flags)
 static SDL_GPUBlitRegion region_of(const Surface *surface, SDL_GPUTexture *picture,
                                    uint32_t address, const Nv2aCopy *copy)
 {
-    uint32_t scale = surfaces_scale(), from = address - surface->address;
+    uint32_t scale = surface_scale(surface), from = address - surface->address;
 
     return (SDL_GPUBlitRegion){
         .texture = picture,
@@ -800,7 +801,7 @@ static void write_bmp(const char *path, const uint32_t *pixels, uint32_t width, 
  * as it was drawn. */
 static void save_surface(Surface *surface, const char *path)
 {
-    const uint32_t times = getenv("HT_GPU_FULL_SHOTS") ? surfaces_scale() : 1;
+    const uint32_t times = getenv("HT_GPU_FULL_SHOTS") ? surface_scale(surface) : 1;
     uint32_t *pixels = surface_read(surface, times);
 
     if (pixels)
@@ -898,13 +899,13 @@ static uint32_t halvings(uint32_t size)
 
 static void publish(Surface *surface)
 {
-    const uint32_t width = surface->width * surfaces_scale();
-    const uint32_t height = surface->height * surfaces_scale();
+    const uint32_t width = surface->width * surface_scale(surface);
+    const uint32_t height = surface->height * surface_scale(surface);
     const SDL_GPUTextureCreateInfo info = {
         .type = SDL_GPU_TEXTURETYPE_2D, .format = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM,
         .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET,
         .width = width, .height = height, .layer_count_or_depth = 1,
-        .num_levels = 1 + halvings(surfaces_scale())
+        .num_levels = 1 + halvings(surface_scale(surface))
     };
     const SDL_GPUTextureLocation source = { .texture = surface_picture(surface) };
     SDL_GPUTextureLocation target = { 0 };

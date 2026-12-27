@@ -1,8 +1,8 @@
 #ifndef HT_GPU_SURFACES_H
 #define HT_GPU_SURFACES_H
 
-/* Frame buffers, depth buffers and textures the game renders itself. They live on the card, `scale`
- * times larger; the game's memory only sees what was drawn when the game copies it there. */
+/* Frame buffers, depth buffers and textures the game renders itself. They live on the card, most of them
+ * `scale` times larger; the game's memory only sees what was drawn when the game copies it there. */
 
 #include <SDL3/SDL_gpu.h>
 
@@ -14,9 +14,11 @@ typedef struct {
     uint32_t address, pitch, bytes;     /* bytes of one pixel */
     uint32_t width, height;             /* in the game's pixels */
     int depth, swizzled;
+    int fixed;                          /* in the game's size on the card too */
     /* The picture has one sample per pixel, or for a depth buffer as many as are
      * drawn. With anti-aliasing, colours are drawn into `samples` instead. */
     SDL_GPUTexture *picture, *samples;
+    SDL_GPUTexture *average;            /* the picture in the game's size */
     enum { SAME, SAMPLES_NEWER, PICTURE_NEWER } state;
     int drawn;                          /* holds more than the game's memory does */
     DepthKind holds;                    /* since the last clear */
@@ -30,7 +32,6 @@ typedef struct {
 void surfaces_start(SDL_GPUDevice *device);
 /* Between two frames: colours stay, depth starts anew. */
 void surfaces_change(uint32_t scale, uint32_t samples);
-uint32_t surfaces_scale(void);
 SDL_GPUSampleCount surfaces_samples(void);
 /* The most the card can do up to this many. */
 SDL_GPUSampleCount surfaces_supported(uint32_t samples);
@@ -46,11 +47,16 @@ Surface *surface_at(uint32_t address, uint32_t pitch, uint32_t height);
 /* The surface behind a texture the game has drawn itself, else NULL. */
 Surface *surface_behind(const Texture *texture);
 
+/* How many pixels on the card one of the game has in each direction. */
+uint32_t surface_scale(const Surface *surface);
+
 /* What to draw into. Without `keep` its contents are about to be cleared. */
 SDL_GPUTexture *surface_target(Surface *surface, int keep);
 /* What to read from, with everything drawn so far. */
 SDL_GPUTexture *surface_picture(Surface *surface);
-/* The same, for writing to it directly. */
+/* The same in the game's size, each pixel the middle of all that it was drawn with. */
+SDL_GPUTexture *surface_average(Surface *surface);
+/* The picture, for writing to it directly. */
 SDL_GPUTexture *surface_picture_to_change(Surface *surface);
 
 /* Takes over what the game itself wrote to the surface's memory. */

@@ -52,9 +52,9 @@ SDL_GPUSampleCount surfaces_supported(uint32_t samples)
     return count;
 }
 
-uint32_t surfaces_scale(void)
+uint32_t surface_scale(const Surface *surface)
 {
-    return scale;
+    return surface->fixed ? 1 : scale;
 }
 
 SDL_GPUSampleCount surfaces_samples(void)
@@ -142,22 +142,31 @@ static void draw_nothing(void)
 }
 #endif
 
-/* Every sample gets the colour its pixel has in the picture. */
-static void fill_samples(Surface *surface)
+/* Fills a target of this size with a picture that is `times` as large, every sample with the colour of its pixel. */
+static void fill(SDL_GPUTexture *filled, uint32_t width, uint32_t height, SDL_GPUSampleCount samples,
+                 SDL_GPUTexture *picture, int32_t times)
 {
     static SDL_GPUShader *pixel;
     static SDL_GPUSampler *sampler;
     const SDL_GPUSamplerCreateInfo nearest = { .min_filter = SDL_GPU_FILTER_NEAREST };
     /* All of it is written: a clear is cheaper than what was there. */
-    const Targets target = { .color = surface->samples, .clear_color = 1 };
+    const Targets target = { .color = filled, .clear_color = 1 };
+    const int32_t size[4] = { times };
     PipelineState state;
 
     if (!pixel) {
         pixel = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT,
             "#version 450\n"
             "layout(set = 2, binding = 0) uniform sampler2D picture;\n"
+            "layout(std140, set = 3, binding = 0) uniform Size { ivec4 size; };\n"
             "layout(location = 0) out vec4 result;\n"
-            "void main() { result = texelFetch(picture, ivec2(gl_FragCoord.xy), 0); }\n", 1, 0);
+            "void main() {\n"
+            "    vec4 sum = vec4(0.0);\n"
+            "    for (int y = 0; y < size.x; y++)\n"
+            "        for (int x = 0; x < size.x; x++)\n"
+            "            sum += texelFetch(picture, ivec2(gl_FragCoord.xy) * size.x + ivec2(x, y), 0);\n"
+            "    result = sum / float(size.x * size.x);\n"
+            "}\n", 1, 1);
         sampler = SDL_CreateGPUSampler(device, &nearest);
     }
     if (!all_of_it() || !pixel)
@@ -167,22 +176,25 @@ static void fill_samples(Surface *surface)
     state.pixel = pixel;
     state.primitive = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     state.color_mask = 0xF;
-    state.samples = sample_count;
+    state.samples = samples;
     passes_target(&target);
-    passes_reads(surface->picture);
-    pass_viewport((float)(surface->width * scale), (float)(surface->height * scale));
-    pass_scissor((SDL_Rect){ 0, 0, (int)(surface->width * scale), (int)(surface->height * scale) });
+    passes_reads(picture);
+    pass_viewport((float)width, (float)height);
+    pass_scissor((SDL_Rect){ 0, 0, (int)width, (int)height });
     pass_pipeline(known_pipeline(&state), 0);
-    pass_textures(&(SDL_GPUTextureSamplerBinding){ surface->picture, sampler }, 1);
+    pass_pixel_data(size, sizeof size);
+    pass_textures(&(SDL_GPUTextureSamplerBinding){ picture, sampler }, 1);
     pass_draw(3);
 }
 
 SDL_GPUTexture *surface_target(Surface *surface, int keep)
 {
+    const uint32_t width = surface->width * surface_scale(surface), height = surface->height * surface_scale(surface);
+
     if (surface->depth || sample_count == SDL_GPU_SAMPLECOUNT_1)
         return surface->picture;
     if (!surface->samples) {
-        surface->samples = create(surface->width * scale, surface->height * scale, SAMPLES);
+        surface->samples = create(width, height, SAMPLES);
         surface->state = PICTURE_NEWER;
     }
     if (surface->state == SAME && keep && passes_dropped(surface->samples)) {
@@ -190,7 +202,7 @@ SDL_GPUTexture *surface_target(Surface *surface, int keep)
         surface->state = PICTURE_NEWER;
     }
     if (surface->state == PICTURE_NEWER && keep)
-        fill_samples(surface);
+        fill(surface->samples, width, height, sample_count, surface->picture, 1);
     surface->state = SAMPLES_NEWER;
     return surface->samples;
 }
@@ -206,6 +218,18 @@ SDL_GPUTexture *surface_picture(Surface *surface)
         surface->state = SAME;
     }
     return surface->picture;
+}
+
+SDL_GPUTexture *surface_average(Surface *surface)
+{
+    SDL_GPUTexture *picture = surface_picture(surface);
+
+    if (surface_scale(surface) == 1)
+        return picture;
+    if (!surface->average)
+        surface->average = create(surface->width, surface->height, PICTURE);
+    fill(surface->average, surface->width, surface->height, SDL_GPU_SAMPLECOUNT_1, picture, (int32_t)scale);
+    return surface->average;
 }
 
 SDL_GPUTexture *surface_picture_to_change(Surface *surface)
@@ -244,6 +268,7 @@ static void release(Surface *surface)
     release_upload(surface);
     commands_release(surface->picture);
     commands_release(surface->samples);
+    commands_release(surface->average);
     memset(surface, 0, sizeof *surface);
 }
 
@@ -261,6 +286,21 @@ static Surface *free_place(void)
     return oldest;
 }
 
+/* Colours stay, depth starts anew. */
+static void change_scale(Surface *surface, uint32_t from, uint32_t to)
+{
+    const uint32_t width = surface->width, height = surface->height;
+    SDL_GPUTexture *old = surface->picture;
+
+    surface->picture = create(width * to, height * to, surface->depth ? DEPTH : PICTURE);
+    if (surface->depth)
+        clear_new_depth(surface);
+    else
+        blit(old, (SDL_GPUBlitRegion){ .w = width * from, .h = height * from },
+             surface->picture, (SDL_GPUBlitRegion){ .w = width * to, .h = height * to });
+    commands_release(old);
+}
+
 void surfaces_change(uint32_t new_scale, uint32_t samples)
 {
     const SDL_GPUSampleCount new_count = surfaces_supported(samples);
@@ -275,28 +315,22 @@ void surfaces_change(uint32_t new_scale, uint32_t samples)
     sample_count = new_count;
     for (int i = 0; i < SURFACES; i++) {
         Surface *surface = &surfaces[i];
-        const uint32_t width = surface->width, height = surface->height;
-        SDL_GPUTexture *old = surface->picture;
 
-        if (!old || (scale == old_scale && !surface->depth))
-            continue;
-        surface->picture = create(width * scale, height * scale, surface->depth ? DEPTH : PICTURE);
-        if (surface->depth)
-            clear_new_depth(surface);
-        else
-            blit(old, (SDL_GPUBlitRegion){ .w = width * old_scale, .h = height * old_scale },
-                 surface->picture, (SDL_GPUBlitRegion){ .w = width * scale, .h = height * scale });
-        commands_release(old);
+        if (surface->picture && (surface->depth || (scale != old_scale && !surface->fixed)))
+            change_scale(surface, old_scale, scale);
     }
 }
 
 static void grow(Surface *surface, uint32_t height)
 {
     SDL_GPUTexture *old = surface_picture(surface);
-    const SDL_GPUBlitRegion all = { .w = surface->width * scale, .h = surface->height * scale };
+    const uint32_t times = surface_scale(surface);
+    const SDL_GPUBlitRegion all = { .w = surface->width * times, .h = surface->height * times };
 
     release_samples(surface);
-    surface->picture = create(surface->width * scale, height * scale,
+    commands_release(surface->average);
+    surface->average = NULL;
+    surface->picture = create(surface->width * times, height * times,
                               surface->depth ? DEPTH : PICTURE);
     surface->height = height;
     if (surface->depth) {
@@ -325,12 +359,17 @@ static Surface *find_or_create(const Surface *wanted)
         }
         if (surface->height < wanted->height)
             grow(surface, wanted->height);
+        if (surface->fixed && !wanted->fixed) {
+            release_samples(surface);
+            surface->fixed = 0;
+            change_scale(surface, 1, scale);
+        }
         surface->used = frame;
         return surface;
     }
     surface = free_place();
     *surface = *wanted;
-    surface->picture = create(surface->width * scale, surface->height * scale,
+    surface->picture = create(surface->width * surface_scale(surface), surface->height * surface_scale(surface),
                               surface->depth ? DEPTH : PICTURE);
     surface->used = frame;
     if (surface->depth)
@@ -363,6 +402,7 @@ static int read_shape(Surface *wanted, const uint32_t *reg)
 
 Surface *surface_color(const uint32_t *reg)
 {
+    enum { SCREEN = 640 };
     static const uint8_t bytes[16] = { 0, 2, 2, 2, 4, 4, 4, 4, 4, 1, 2 };
     Surface wanted = {
         .address = nv2a_resolve(REG(SET_SURFACE_COLOR_OFFSET)),
@@ -372,6 +412,9 @@ Surface *surface_color(const uint32_t *reg)
 
     if (!REG(SET_SURFACE_COLOR_OFFSET) || !read_shape(&wanted, reg))
         return NULL;
+    /* The glow is blurred by laying a picture over itself a pixel and a half apart. Many times larger, one would see
+     * the single pictures. */
+    wanted.fixed = !wanted.swizzled && wanted.width < SCREEN && !REG(SET_SURFACE_ZETA_OFFSET);
     return find_or_create(&wanted);
 }
 
@@ -445,9 +488,9 @@ static const uint8_t *memory_behind(const Surface *surface, uint32_t *size)
 }
 
 /* Where what the game wrote itself goes on the card. */
-static SDL_GPUBlitRegion written_area(uint32_t x, uint32_t y, uint32_t width, uint32_t height)
+static SDL_GPUBlitRegion written_area(uint32_t times, uint32_t x, uint32_t y, uint32_t width, uint32_t height)
 {
-    return (SDL_GPUBlitRegion){ .x = x * scale, .y = y * scale, .w = width * scale, .h = height * scale };
+    return (SDL_GPUBlitRegion){ .x = x * times, .y = y * times, .w = width * times, .h = height * times };
 }
 
 void surface_written(Surface *surface, uint32_t x, uint32_t y, uint32_t width, uint32_t height)
@@ -478,7 +521,7 @@ void surface_written(Surface *surface, uint32_t x, uint32_t y, uint32_t width, u
     texture_decode(&texture, data + y * surface->pitch + x * surface->bytes, room);
     surface->uploaded = commands_number();
     blit(surface->upload, source, surface_picture_to_change(surface),
-         written_area(x, y, width, height));
+         written_area(surface_scale(surface), x, y, width, height));
     hash = hash_bytes(data, size, 0);
     if (hash != surface->hash)
         timing_moment(MOMENT_FILM, timing_start());
@@ -505,17 +548,18 @@ SDL_GPUTexture *surface_copy(Surface *surface)
 {
     static SDL_GPUTexture *copy;
     static uint32_t width, height;      /* on the card */
+    const uint32_t times = surface_scale(surface);
     const SDL_GPUTextureLocation source = { .texture = surface->picture };
     SDL_GPUTextureLocation target = { 0 };
     SDL_GPUCopyPass *pass;
 
     if (sample_count != SDL_GPU_SAMPLECOUNT_1)
         return surface_picture(surface);
-    if (!copy || width != surface->width * scale || height != surface->height * scale) {
+    if (!copy || width != surface->width * times || height != surface->height * times) {
         if (copy)
             commands_release(copy);
-        width = surface->width * scale;
-        height = surface->height * scale;
+        width = surface->width * times;
+        height = surface->height * times;
         copy = create(width, height, PICTURE);
     }
     target.texture = copy;
@@ -534,7 +578,7 @@ uint32_t *surface_read(Surface *surface, uint32_t times)
     };
     SDL_GPUTransferBuffer *transfer = SDL_CreateGPUTransferBuffer(device, &info);
     SDL_GPUTexture *copy = create(width, height, PICTURE);
-    const SDL_GPUBlitRegion source = { .w = surface->width * scale, .h = surface->height * scale };
+    const SDL_GPUBlitRegion source = written_area(surface_scale(surface), 0, 0, surface->width, surface->height);
     const SDL_GPUBlitRegion target = { .w = width, .h = height };
     const SDL_GPUTextureRegion region = { .texture = copy, .w = width, .h = height, .d = 1 };
     const SDL_GPUTextureTransferInfo to = { .transfer_buffer = transfer };

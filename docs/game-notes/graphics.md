@@ -12,7 +12,7 @@ corner. That is copied to a texture and the corner cleared; a board above the pa
 | 1 | the picture, 640x480 | colour cleared, then a rectangle that only writes alpha, then depth and stencil cleared |
 | 2 | shadow texture, 1024x1024, 16 bits (R5G6B5), swizzled, no depth buffer | cleared to white, 0xFFFF; the characters drawn dark |
 | 3 | the picture | the world with fog. Where a shadow can fall, the shadow texture is the second texture |
-| 4 | 160x120, 160x120, 80x60, 40x30, 20x15, 10x7 | the glow: bright parts of the picture, then nine draws for each smaller size |
+| 4 | 160x120, 160x120, 80x60, 40x30, 20x15, 10x7 | the [glow](#glow): bright parts of the picture, then nine draws for each size |
 | 5 | 320x240, then the picture | the five sizes added up, then added to the picture |
 | 6 | the picture | display, menus and text, with the depth test on at a depth of 17.8 of 16777215 |
 | 7 | the picture | when the screen fades: one rectangle in the fade's colour over everything |
@@ -22,6 +22,17 @@ tenth of it on the US one. Whether the discs differ or the moment did is not kno
 
 Colours and alpha count to 0x80, not 0xFF: vertices have 0x80 for full brightness, and the register combiners
 double the product with the texture. The alpha test for things with holes is "greater than 0x96".
+
+## Glow
+
+The same on both discs. None of these targets has a depth buffer, and none is swizzled:
+
+| Target | From | Draws |
+|---|---|---|
+| 160x120 | the picture | one, only the bright parts |
+| 160x120, 80x60, 40x30, 20x15, 10x7 | each from the one before | nine, moved by -1.5, 0 and 1.5 pixels to the side and down, each 0x12 of 0x80 bright. The one in the middle comes first and replaces what was there, the others are added |
+| 320x240 | those five | five, each stretched over all of it: the first replaces, the others are added |
+| the picture | 320x240 | one, added with 0x3C of 0x80 |
 
 ## The camera
 

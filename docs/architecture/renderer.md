@@ -51,6 +51,16 @@ frame.
 A texture that is laid over a rectangle once is not repeated there, whatever the game says. Its edge would take the
 colour of the one opposite, which was a thin line beside every menu.
 
+## Glow
+
+The game blurs its [glow](../game-notes/graphics.md#glow) by laying a small picture over itself nine times, a pixel and a half
+apart. Drawn six times larger, those are nine pixels, the picture is sharp, and one sees nine of them instead of a soft light. So
+what the game draws into keeps its own size, whatever `--render-scale` says, when it is narrower than the screen, not swizzled and
+without a depth buffer. In the title and the levels looked at, that is the glow alone.
+
+What such a target takes from the large picture is made small first, each pixel the middle of all it was drawn with. One of them
+alone would let the glow flicker.
+
 ## Small pictures and letters
 
 Icons and letters were made for 640 by 480, where a texel is a pixel, and the game asks for no filter. With `smooth-menus`
