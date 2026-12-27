@@ -173,7 +173,7 @@
     X(MEASURING, "Testing the graphics", "Grafik wird getestet", "Test des graphismes", "Probando los gráficos", \
       "Prova della grafica", "Beeld wordt getest") \
     X(NOT_MEASURED, "This computer could not be tested. The log says why.", \
-      "Dieser Computer ließ sich nicht testen. Im Protokoll steht, warum.", \
+      "Dieser Computer ließ sich nicht testen. Im Log steht, warum.", \
       "Cet ordinateur n'a pas pu être testé. Le journal dit pourquoi.", \
       "No se pudo probar este ordenador. El registro dice por qué.", \
       "Non è stato possibile provare questo computer. Il registro dice perché.", \
