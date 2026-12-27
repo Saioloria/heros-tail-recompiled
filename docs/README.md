@@ -12,4 +12,5 @@
 | [launcher/](launcher/README.md) | setting a disc up and playing it, the window and its valley, the log |
 | [architecture/](architecture/README.md) | how translator, runtime and toolkit fit together |
 | [game-notes/](game-notes/README.md) | what is known about the game: discs, program, addresses |
+| [test/](test/README.md) | what has to be tried by hand on a certain computer, and the results |
 | [coverage.md](coverage.md) | how much of the game is translated, and what is not |
