@@ -22,8 +22,10 @@ extern FrameShare frame_share;
 void frame_rate_frame(const FrameRateAddresses *game);
 /* In place of the function that works out the length of a frame. */
 void frame_rate_length(const FrameRateAddresses *game, uint32_t original);
-/* In place of the function that lets a body fall for a frame. */
-void frame_rate_fall(uint32_t original);
+/* In place of a function that lets a body fall for a frame. `fastest` is its speed in the end, 0 for what the body says. */
+void frame_rate_fall(uint32_t original, float fastest);
+/* On entry of the function that moves an object on: these callers do it in every frame by the way of a sixtieth of a second. */
+void frame_rate_move(const uint32_t *callers, int count);
 /* In place of the function that says how far a figure went in the last frame. */
 void frame_rate_way(uint32_t original);
 /* In place of Direct3D's GetDisplayFieldStatus. Only the film decoder asks for it: the count of blanks is its clock. */

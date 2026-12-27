@@ -81,6 +81,14 @@ Among them:
 | 0x000C5240 | remembers [where the stick was](controls.md#where-the-stick-was) |
 | 0x000CD160 | lets a body fall: +0x7C is its speed in units a second, 20 at most, +0x80 what gravity takes from that, +0x94 how far it goes in this frame. +0x150 counts the frames since it touched the ground; after ten of them a figure falls |
 | 0x000EF5B0, 0x00101540, 0x00108B90, 0x00109690, 0x0010BAC0, 0x0012C7E0, 0x00126740, 0x001280A0 | draw a figure to its place by a tenth of what is left |
+| 0x0002DB90 | lets an object live for a frame, by the function at +0x40 of its table. The item it moves is at +0x4: its place at +0xC8 of that, its angles at +0xD8 |
+| 0x0001B8C0, 0x0001B950 | add a way to an item's place and angles to its angles. Many who call them in every frame give the way of a sixtieth of a second |
+| 0x0001B9E0 | is to every other object what 0x000CD160 is to figures. How fast it falls in the end is at +0x88, 0 for no limit |
+| 0x0005D1D0 | the pillars that come out of a wall in Dragon Swamp (`LavaFlamers`): +0x434 is their speed, +0x430 how far out they are, +0x42C where they stop, +0x41C the direction |
+| 0x00155360, 0x00155A10 | bring a value and an angle closer to another one by one part in so many, which nearly every caller gives for one frame |
+| 0x00150F80 | moves on along a path by a way. Platforms, birds, boulders and what swings on a rope give a fixed one, those who walk the way of their animation (0x00077C40) |
+| 0x00155A80 | moves a place towards another one by a way, given in the same two manners |
+| 0x00021010 | counts the frames at 0x0042BDCC and 0x0043B9B0. Platforms nod and turn by that, sparks appear in every second, fourth or eighth |
 | 0x000F3B70 | Spyro at a pole: turns by +0x6D8, then flies off for so many frames as +0x770 says, with his own fall at +0x938 |
 | 0x000E0B50 | flowing water, which takes a figure along |
 | 0x0007E180 | brings a value closer to another one by a step. Most callers multiply the step by the length of the frame, some do not |

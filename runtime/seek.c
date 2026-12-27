@@ -5,6 +5,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "engine.h"
 #include "recomp_types.h"
 
 /* The figure that is played, and its body, which has a place. */
@@ -37,4 +38,36 @@ void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
         fprintf(stderr, "[FIGURE] %.3f at %.4f %.4f %.4f facing %.4f state %X speed %.4f length %.4f\n",
                 (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEMF(body + PLACE), MEMF(body + PLACE + 4), MEMF(body + PLACE + 8),
                 MEMF(body + FACING), MEM32(figure + STATE), MEMF(figure + SPEED), MEMF(frame_time));
+}
+
+void seek_object(void)
+{
+    enum { ITEM = 0x4, VALUES = 7, ROOM = 1024, PAUSE = 8 /* ms */ };
+    static struct { uint32_t object; double at; float values[VALUES]; } known[ROOM];
+    static int wanted = -1;
+    const uint32_t object = g_ecx;
+    const double now = (double)SDL_GetTicksNS() / SDL_NS_PER_MS;
+    uint32_t item, slot = object / 16 % ROOM;
+    float most = 0;
+    char name[64];
+
+    if (wanted < 0)
+        wanted = getenv("HT_OBJECTS") != NULL;
+    if (!wanted || !(item = MEM32(object + ITEM)))
+        return;
+    for (int i = 0; known[slot].object && known[slot].object != object; i++, slot = (slot + 1) % ROOM)
+        if (i == ROOM)
+            return;
+    /* The place with its fourth number, and the three angles after it. */
+    for (uint32_t i = 0; i < VALUES; i++)
+        most = SDL_max(most, SDL_fabsf(MEMF(item + PLACE + 4 * i) - known[slot].values[i]));
+    if (known[slot].object && (most < 0.0005f || now - known[slot].at < PAUSE))
+        return;
+    known[slot].object = object;
+    known[slot].at = now;
+    for (uint32_t i = 0; i < VALUES; i++)
+        known[slot].values[i] = MEMF(item + PLACE + 4 * i);
+    engine_name(object, name, sizeof name);
+    fprintf(stderr, "[OBJECT] %.1f %08X %s at %.4f %.4f %.4f turned %.4f %.4f %.4f\n", now, object, name, MEMF(item + PLACE),
+            MEMF(item + PLACE + 4), MEMF(item + PLACE + 8), MEMF(item + PLACE + 16), MEMF(item + PLACE + 20), MEMF(item + PLACE + 24));
 }

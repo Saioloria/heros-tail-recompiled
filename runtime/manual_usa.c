@@ -8,6 +8,7 @@
 #include "menu_pointer.h"
 #include "recomp_types.h"
 #include "saves.h"
+#include "seek.h"
 #include "start_map.h"
 #include "startup.h"
 #include "widescreen.h"
@@ -47,7 +48,20 @@ static void frame_length(void)
 
 static void fall(void)
 {
-    frame_rate_fall(0x000CC920);
+    frame_rate_fall(0x000CC920, 20);
+}
+
+static void object_fall(void)
+{
+    frame_rate_fall(0x0001B6F0, 0);
+}
+
+/* What a boss throws, and pickups and eggs that jump out of something */
+static void object_move(void)
+{
+    static const uint32_t callers[] = { 0x00030217, 0x0009258A, 0x0016CEAA };
+
+    frame_rate_move(callers, 3);
 }
 
 static void way(void)
@@ -194,6 +208,8 @@ static void title(void)
 static const DiscHook hooks[] = {
     HOOK_REPLACE(0x001C0EC0, frame_length),
     HOOK_REPLACE(0x000CC920, fall),
+    HOOK_REPLACE(0x0001B6F0, object_fall),
+    HOOK_ENTER(0x0001B5D0, object_move),
     HOOK_REPLACE(0x000527A0, way),
     HOOK_REPLACE(0x001E0460, camera_shape),
     HOOK_REPLACE(0x0019E730, display_item),
@@ -202,6 +218,7 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x00286D90, field_status),
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),
+    HOOK_ENTER(0x0002D810, seek_object),
     HOOK_ENTER(0x00013040, startup_sequence),
     HOOK_ENTER(0x00012F70, startup_notice),
     HOOK_REPLACE(0x001D2200, read_pads),

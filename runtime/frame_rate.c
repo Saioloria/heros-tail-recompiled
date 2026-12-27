@@ -149,17 +149,28 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
 
 /* A body gets faster first and then falls for the whole frame at that speed, which makes jumps lower the longer the frame is.
  * What a frame of a sixtieth would add to its way is added here, so that they are as high as at 60. */
-void frame_rate_fall(uint32_t original)
+void frame_rate_fall(uint32_t original, float fastest)
 {
-    enum { FLAGS = 0x8, WEIGHTLESS = 1, TOUCHES_GROUND = 2, REST = 0xA, RESTS = 1, SPEED = 0x7C, GRAVITY = 0x80, WAY = 0x94 };
-    static const float fastest = 20;
+    enum { FLAGS = 0x8, WEIGHTLESS = 1, TOUCHES_GROUND = 2, REST = 0xA, RESTS = 1, SPEED = 0x7C, GRAVITY = 0x80, FASTEST = 0x88, WAY = 0x94 };
     const uint32_t body = g_ecx, flags = MEM16(body + FLAGS);
     const float length = frame_share.length, gravity = MEMF(body + GRAVITY);
 
+    if (fastest == 0)
+        fastest = MEMF(body + FASTEST) > 0 ? MEMF(body + FASTEST) : FLT_MAX;
     if (length < 1 && !(flags & WEIGHTLESS) && (flags & TOUCHES_GROUND || !(MEM8(body + REST) & RESTS))
         && MEMF(body + SPEED) - length * gravity > -fastest)
         MEMF(body + WAY) -= gravity * (1 - length) / 2 * length / 60;
     library_original(original);
+}
+
+void frame_rate_move(const uint32_t *callers, int count)
+{
+    enum { PLACE = 0xC8, NUMBERS = 4 };
+    const uint32_t item = g_ecx, way = ARGUMENT(0), back = MEM32(g_esp);
+
+    for (int i = 0; i < count; i++)
+        for (uint32_t k = 0; callers[i] == back && k < NUMBERS; k++)
+            MEMF(item + PLACE + 4 * k) -= (1 - frame_share.length) * MEMF(way + 4 * k);
 }
 
 /* From this way the game makes the speed that a figure keeps. In a short frame the way is so small that rounding the place takes

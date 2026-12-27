@@ -2,6 +2,7 @@
 
     python tools/frame_steps.py                 count the places in the code that could
     python tools/frame_steps.py --watch         see in the running game which of them do, about fourteen minutes
+    python tools/frame_steps.py --watch --near  the same beside the objects of every level, about half an hour
     python tools/frame_steps.py --write         write the lists of both discs from that
 
 Above 60 frames a second these places go too fast. recomp translates the ones in the list so that they go by the length of
@@ -12,7 +13,8 @@ or a counter. float_flow.py finds them. A part of the way goes into the list whe
 shows that the value starts from its own last one. The others do when the value was seen to go on from one frame to the next where it had stopped, and when the step is as large
 at 120 frames a second as at 60: else the game goes by the length of the frame itself there.
 
---watch translates the European disc with every place watched. --write puts the lists in place; translate both discs again
+--watch plays with the figures, --near holds one beside an object of each class in a level (compare_objects.py); what either saw counts.
+Both translate the European disc with every place watched. --write puts the lists in place; translate both discs again
 after it. Nothing else may use gen/europe in the meantime.
 """
 
@@ -27,13 +29,14 @@ import sys
 import threading
 from collections import Counter, defaultdict
 
+from compare_objects import visit, ways
 from float_flow import flow
 from levels import levels
 from program import VERSIONS
 from run import ROOT, start
 
 FOLDER = ROOT / "build" / "runs" / "frames"
-SEEN = FOLDER / "seen.json"
+SEEN, NEAR = FOLDER / "seen.json", FOLDER / "near.json"
 # The game's own code ends here, the engine and the XDK follow. The engine's particles go in steps of a fixed time.
 END = {"europe": 0x001D0000, "usa": 0x001CF000}
 LENGTH = {"europe": range(0x0034FBD4, 0x0034FC04), "usa": range(0x0034EC4C, 0x0034EC7C)}
@@ -107,11 +110,58 @@ READ = {
     0x0014472F: "step",
     # A figure that appears and vanishes, and the way flowing water takes one
     0x000EEBF4: "onto", 0x000EEDB0: "step", 0x000E1282: "way", 0x000E128A: "way", 0x000E1292: "way", 0x000E12A1: "way",
+    # Things that go on by so much in every frame: the pillars that come out of a wall, hornets, sentries, a gnorc on a conveyor belt,
+    # what Sparx has to fly round, and whatever falls
+    **dict.fromkeys((0x0005D3FB, 0x0005D418, 0x0005D425, 0x0005D431, 0x0001BAD9), "way"),
+    **dict.fromkeys((0x00065C7B, 0x00162720, 0x0019065C, 0x001906EC, 0x0005929D, 0x0006758C), "step"),
+    # Falling icicles, a crusher on its rope, a mine that hops, fireballs that slow down, and the kick of a cannon
+    0x0004AA19: "step", 0x0004AA59: "way", 0x0004AE20: "step", 0x0004D4F1: "step", 0x0004D4F5: "step", 0x0004D5DE: "onto",
+    0x0004D5E4: "step", 0x000554D7: "onto", 0x0004E632: "way",
+    **dict.fromkeys((0x000ABDFC, 0x000ABE08, 0x000ABE14, 0x000ABE20, 0x000ABE44), "decay"),
+    # The display: a number that grows and shrinks by a part of what is left and one more, a mark that turns, what slides off the screen
+    0x001A21E5: "step", 0x001A2216: "part", 0x001A221C: "step", 0x001A1F38: "divisor",
+    **dict.fromkeys((0x001A16E8, 0x001A1716, 0x001A1748, 0x001A1772, 0x001A18DE, 0x001A1909, 0x001A1934, 0x001A194D), "step"),
+    # Platforms: one that throws Spyro up, those that sink or tip under him, that turn when a switch is hit or a wheel does, that rise
+    **dict.fromkeys((0x00031415, 0x00031655, 0x000365FF, 0x00095237, 0x0009515C, 0x000953DB, 0x00095512, 0x0005A5D5, 0x001998B7), "onto"),
+    **dict.fromkeys((0x000365BE, 0x0003B216, 0x0018BEC6, 0x0018CA55, 0x000528EC), "step"), 0x0019989F: "way", 0x001998C7: "way",
+    **dict.fromkeys((0x00049E5F, 0x00049E77), "onto"),
+    # An axe that comes to rest, poles that rise and sink, weights on switches, the doors of a puzzle, boilers
+    0x000367F1: "onto", 0x000367FF: "step", 0x00036811: "onto", 0x0003769C: "onto", 0x000376DA: "step", 0x00198714: "onto",
+    0x0005A8A4: "onto", 0x00163763: "onto",
+    **dict.fromkeys((0x00097013, 0x00097044, 0x00041A60, 0x00041A91, 0x0005A919, 0x00163619, 0x001637A0), "step"),
+    # What is thrown and shot: how it spins, grows and rises, and how long something jumps out of a chest
+    **dict.fromkeys((0x000D69E2, 0x000D81DA, 0x000DB1AA, 0x000DB1BC, 0x000DB270, 0x000D8E3F, 0x000D8E62, 0x000FE70F, 0x000FE719,
+                     0x0008D738, 0x0008D765, 0x0015ADA4, 0x001622F9, 0x0016C7CF, 0x001862AC, 0x001862E0, 0x00092CC2, 0x0016D8C5,
+                     0x0016DA36, 0x000544C4), "step"),
+    0x00055693: "onto", 0x0018D77B: "onto",
+    # Things that fade in and out, turn or rise by so much a frame
+    **dict.fromkeys((0x0003928A, 0x000664E0, 0x00066DB1, 0x0007E85E, 0x0007FC4A, 0x000917A3, 0x00182B41, 0x00193C89, 0x00193CC7,
+                     0x00195476, 0x00198E84), "step"),
+    0x000ACF1C: "part", 0x0017D3BC: "decay",
+    # The camera's way over to another one, how it shakes in a fight with a boss, and looking around
+    0x0014C345: "step", 0x0014C363: "step", 0x0013BCCB: "step", 0x0013BCDD: "onto", 0x0014BC48: "onto",
+    # The game counts its frames, and platforms nod by that, so much in every one
+    0x000212E5: "count", 0x000212E6: "count",
+    # What brings a value and an angle closer to another one by one part in so many, for whoever calls it
+    0x00155380: "divisor", 0x00155A5D: "divisor",
+    # Ways towards a place that 0x00155A80 gets. The others who call it take theirs from an animation
+    **dict.fromkeys((0x000495A9, 0x00092F57, 0x000B70CE, 0x000B751E, 0x000B837D, 0x000C1360, 0x00156E6D, 0x0017B474, 0x0017B4B1), "step"),
+    0x000B5BA3: "way",
+    # Ways along a path that 0x00150F80 gets: platforms, balls on a rope, snowballs, hazards, poles, boulders, nuts, birds, hornets
+    **dict.fromkeys((0x0003C47C, 0x0009433C, 0x00043998, 0x00195D85, 0x0003E2DC, 0x00040004, 0x00040C94, 0x000418DD, 0x0005F74F,
+                     0x00057EC6, 0x0015B5D4, 0x00183FE4, 0x001666C2, 0x00065C0F, 0x00066487), "step"),
+    # Gates and turnstiles that turn, and the way of a bird that no animation gives
+    **dict.fromkeys((0x0012DABF, 0x00199222, 0x001992D9), "way"), **dict.fromkeys((0x00199406, 0x0019940E, 0x0007187D), "step"),
+    # How a ball rolls on it
+    0x00043A41: "step", 0x00195EF2: "step", 0x00045183: "onto", 0x001965D3: "onto", 0x0004A53A: "way", 0x0004A54C: "way",
+    **dict.fromkeys((0x00031506, 0x00031518, 0x0003C42D, 0x0003C437, 0x0003D2CE, 0x0004A115, 0x0004A127, 0x0004A508, 0x0004A51E,
+                     0x0018AC3F, 0x0018AC49), "way"),
     # The camera behind the figure and another one, on the way that float_flow.py does not take
     0x001443DC: "share", 0x00139FFE: "share",
 }
-# Asked for 0 by 0x0002E1D0, as if it had not begun yet
-NOT = {0x0002DC98}
+# Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the function that moves any object, by whatever its caller
+# says, and in one that pushes a figure, which only goes on while it is held in the air
+NOT = {0x0002DC98, 0x0001B8CD, 0x0001B8D8, 0x0001B8ED, 0x0001B8FA, 0x000CB948, 0x000CB970, 0x000CB988}
 # Nobody adds so little only once
 SMALL = 0.02
 # A step of nothing goes on wherever it stops
@@ -238,38 +288,66 @@ def play(run):
     log = process.stdout.read()
     timer.cancel()
     shutil.rmtree(folder)
+    return watched(log)
+
+
+def beside(run):
+    """The same with the figure held beside objects."""
+    number, part, place, places, rate, preset = run
+    folder = FOLDER / f"{number:02}-{part}-{rate}"
+    log = visit(folder, "europe", place, places, rate, preset)
+    shutil.rmtree(folder)
+    return watched(log)
+
+
+def watched(log):
     seen = {}
     for m in re.finditer(r"\[WATCH\] (\w{8}) goes on (\d+), not (\d+), twice (\d+), by (\S+)$", log, re.M):
         seen[m[1]] = [int(m[2]), int(m[3]) + int(m[4]), float(m[5])]
     return seen
 
 
-def watch():
+def watch(near, preset, jobs):
     write_list("europe", {at: kind for at, kind in candidates(Game("europe")).items()
                           if kind not in ("share", "inverse")}, watch=True)
     for tool in (["recompile.py", "europe"], ["build.py", "--no-test"]):
         subprocess.run([sys.executable, ROOT / "tools" / tool[0], *tool[1:]], check=True, stdout=subprocess.DEVNULL)
-    places = [(number, place) for number, place, _ in levels()]
-    # Every level at 60, and at 120 the first of them and one of each figure
-    runs = [(*level, 60) for level in places] + [(*level, 120) for level in places[:12] + places[-12:]]
+    if near:
+        runs = [(number, part, place, places, rate, preset) for number, place, _, parts in ways("europe", preset, 1) for part, places in parts
+                for rate in (60, 120)]
+    else:
+        places = [(number, place) for number, place, _ in levels()]
+        # Every level at 60, and at 120 the first of them and one of each figure
+        runs = [(*level, 60) for level in places] + [(*level, 120) for level in places[:12] + places[-12:]]
     seen = {60: defaultdict(lambda: [0, 0, 0.0]), 120: defaultdict(lambda: [0, 0, 0.0])}
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        for run, found in zip(runs, pool.map(play, runs)):
-            print(f"level {run[0]} at {run[2]}: {len(found)} places", flush=True)
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        for run, found in zip(runs, pool.map(beside if near else play, runs)):
+            rate = run[4] if near else run[2]
+            print(f"level {run[0]} at {rate}: {len(found)} places", flush=True)
             for at, (on, off, size) in found.items():
-                total = seen[run[2]][at]
+                total = seen[rate][at]
                 total[2] = (total[2] * (total[0] + total[1]) + size * (on + off)) / max(total[0] + total[1] + on + off, 1)
                 total[0] += on
                 total[1] += off
-    SEEN.write_text(json.dumps(seen), encoding="utf-8")
+    (NEAR if near else SEEN).write_text(json.dumps(seen), encoding="utf-8")
 
 
 def by_frame(game):
     """The places that belong into the list, and why others that went on do not."""
-    seen = json.loads(SEEN.read_text(encoding="utf-8"))
+    chosen, left = {}, {}
+    for path in (SEEN, NEAR):
+        if path.exists():
+            more, others = by_frame_in(game, json.loads(path.read_text(encoding="utf-8")))
+            chosen, left = {**more, **chosen}, {**left, **others}
+    return chosen, {at: why for at, why in left.items() if at not in chosen}
+
+
+def by_frame_in(game, seen):
     at_60, at_120 = ({int(at, 16): v for at, v in seen[rate].items()} for rate in ("60", "120"))
     code, (fixed, handed) = in_the_code(game), for_helpers(game)
     lines = {at: line for function in game.functions.values() for at, line in function}
+    around = {at: [line for _, line in function[max(0, i - 7):i + 3]] for function in game.functions.values() for i, (at, _) in enumerate(function)
+              if at in handed}
     chosen, left = {**fixed, **READ}, {}
 
     def constant(at):
@@ -296,7 +374,7 @@ def by_frame(game):
     for at, kind in {**code, **handed}.items():
         limit = game.flow.get(at) == "step" and lines[at].startswith(("fld", "fcomp"))
         if at in handed:
-            if at in at_60 and not by_length(at):
+            if at in at_60 and not by_length(at) and not game.by_length(*around[at]):
                 chosen[at] = kind
         elif kind in ("part", "share", "inverse") or limit or kind == "step" and constant(at) and abs(constant(at)) <= SMALL or proven(at, kind):
             chosen[at] = kind
@@ -310,6 +388,7 @@ def by_frame(game):
         if at not in chosen and goes_on(end) and at_60[end][2] <= NOTHING and any(
                 abs(other - at) < 0x40 and chosen[other] == kind and other not in READ for other in list(chosen)):
             chosen[at] = kind
+    chosen.update(READ)
     for at in NOT:
         chosen.pop(at, None)
     return chosen, left
@@ -359,11 +438,14 @@ def same_on(game, other, places):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--watch", action="store_true")
+    parser.add_argument("--near", action="store_true")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--preset", default="release", help="which build of the program")
+    parser.add_argument("--jobs", type=int, default=3, help="games at once")
     args = parser.parse_args()
     if args.watch:
         FOLDER.mkdir(parents=True, exist_ok=True)
-        watch()
+        watch(args.near, args.preset, args.jobs)
         return
     game = Game("europe")
     print("could:", dict(Counter(candidates(game).values())))

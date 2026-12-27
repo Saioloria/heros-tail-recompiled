@@ -105,6 +105,7 @@ decided.
 - [x] Frame rates of 60, 120, 144, 240 and without a limit on both discs, changed in the menu while the game runs
 - [x] Above 60 the same speed for what the game does by a fixed amount in every frame
       ([how](architecture/runtime.md#frame-rates))
+- [x] The same for the objects of the levels, compared at 60 and 240 in all of them (`tools/compare_objects.py`)
 - [ ] The same for what no run has reached so far, found by playing above 60
 - [ ] Frame rates above 60 played by hand, on a screen that shows them
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
