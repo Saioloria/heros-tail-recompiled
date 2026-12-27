@@ -10,7 +10,8 @@ The program is the same with and without a disc, and nothing of the game goes in
 | macOS arm64 | the app in a DMG and in a zip, for macOS 11 or newer, signed only ad hoc. `dmgbuild` makes the DMG |
 
 Beside them lies the source of the build in one file, `-source.tar.xz`, with the toolkit, which GitHub's own source
-archives leave out.
+archives leave out, and `checksums.txt` with the SHA-256 of every file, for whoever downloads by hand. The
+[launcher](../launcher/updates.md) takes the one GitHub names for each file.
 
 ## Nightly
 

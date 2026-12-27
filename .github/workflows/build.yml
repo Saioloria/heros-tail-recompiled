@@ -204,6 +204,7 @@ jobs:
           python3 tools/release_notes.py "$VERSION" > notes.md
           # the line a launcher that looks for updates reads
           echo -e "\n<!-- build sha=${GITHUB_SHA::7} time=$(git log -1 --format=%ct) version=$VERSION -->" >> notes.md
+          (cd dist && sha256sum -- *) > checksums.txt && mv checksums.txt dist/
           gh release create "$VERSION" dist/* --verify-tag --title "Hero's Tail Recompiled $VERSION" --notes-file notes.md "${pre[@]}"
 
   # one pre-release, replaced by every push to main; never the latest
@@ -241,6 +242,7 @@ jobs:
           python3 tools/release_notes.py --nightly "$VERSION" > notes.md
           # the line a launcher that looks for updates reads
           echo -e "\n<!-- build sha=${GITHUB_SHA::7} time=$(git log -1 --format=%ct) version=$VERSION -->" >> notes.md
+          (cd dist && sha256sum -- *) > checksums.txt && mv checksums.txt dist/
           gh release delete nightly --yes --cleanup-tag || true
           gh release create nightly dist/* --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "Hero's Tail Recompiled nightly" --notes-file notes.md
