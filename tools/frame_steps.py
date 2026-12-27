@@ -184,8 +184,12 @@ READ = {
     0x00043A41: "step", 0x00195EF2: "step", 0x00045183: "onto", 0x001965D3: "onto", 0x0004A53A: "way", 0x0004A54C: "way",
     **dict.fromkeys((0x00031506, 0x00031518, 0x0003C42D, 0x0003C437, 0x0003D2CE, 0x0004A115, 0x0004A127, 0x0004A508, 0x0004A51E,
                      0x0018AC3F, 0x0018AC49), "way"),
-    # The camera behind the figure and another one, on the way that float_flow.py does not take
-    0x001443DC: "share", 0x00139FFE: "share",
+    # The camera behind the figure and another one, on the way that float_flow.py does not take, and their height, which has a part of its own
+    0x001443DC: "share", 0x00139FFE: "share", 0x001443F2: "share", 0x0014442C: "share", 0x0013A03E: "share",
+    # Both take less than so much in a frame for standing still, and end what they were doing
+    **dict.fromkeys((0x001466F1, 0x00146719, 0x0014673E, 0x00146D0D, 0x0013A67B, 0x0013A6A3, 0x0013A6C8, 0x0013A9FE), "step"),
+    # How fast the first one comes closer when something is in its way
+    0x00146F80: "step",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA
