@@ -116,6 +116,8 @@ READ = {
     **dict.fromkeys((0x00065C7B, 0x00162720, 0x0019065C, 0x001906EC, 0x0005929D, 0x0006758C), "step"),
     # Butterflies: a step round a point in every second frame
     **dict.fromkeys((0x00174976, 0x00174AAD), "step"),
+    # Enemies that turn round in twelve steps, as many as they count
+    0x0017D4DA: "once", 0x0017D4E0: "count",
     # Falling icicles, a crusher on its rope, a mine that hops, fireballs that slow down, and the kick of a cannon
     0x0004AA19: "step", 0x0004AA59: "way", 0x0004AE20: "step", 0x0004D4F1: "step", 0x0004D4F5: "step", 0x0004D5DE: "onto",
     0x0004D5E4: "step", 0x000554D7: "onto", 0x0004E632: "way",
@@ -166,9 +168,10 @@ READ = {
     # The camera behind the figure and another one, on the way that float_flow.py does not take
     0x001443DC: "share", 0x00139FFE: "share",
 }
-# Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the function that moves any object, by whatever its caller
-# says, and in one that pushes a figure, which only goes on while it is held in the air
-NOT = {0x0002DC98, 0x0001B8CD, 0x0001B8D8, 0x0001B8ED, 0x0001B8FA, 0x000CB948, 0x000CB970, 0x000CB988}
+# Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
+# their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA
+NOT = {0x0002DC98, 0x0001B8CD, 0x0001B8D8, 0x0001B8ED, 0x0001B8FA, 0x0001B95D, 0x0001B968, 0x0001B97D, 0x0001B98A,
+       0x000CB948, 0x000CB970, 0x000CB988, 0x0017D4EB}
 # Nobody adds so little only once
 SMALL = 0.02
 # A step of nothing goes on wherever it stops

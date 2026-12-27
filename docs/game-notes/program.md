@@ -101,6 +101,7 @@ Among them:
 | 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
 | 0x00022CD0 | counts the frames of a loop at +0x70, by which texts blink. The game's own is at 0x0043BA28: small animals and gems do some things in every second frame of it |
 | 0x001746F0 | a butterfly, the ones that come out of small animals too: it flies round a point, 5 degrees further in every second frame, at +0x4A8 or +0x4B0, and goes there by +0x4BC. The one that is there from the beginning (`OneOffButterfly`, started by 0x00174D80) never gets a first value for +0x4BC: it takes what is in memory, which the game fills with 0x51 when it sets up its pools, which as a speed is 56 billion |
+| 0x0017D340 | thieves and others that chase or flee (`ChaseEnemyBase`): turn round in 12 frames, which +0x4E2 counts, by +0x4CC in each |
 | 0x000B7260, 0x000B7610 | `Ineptune` counts the frames at +0x594: waits until there are 180, and throws in the one in which it is 180 |
 | 0x0001305D | takes one from the time of the legal text |
 
