@@ -760,6 +760,9 @@ static bool run_script(void)
 
 /* ---- */
 
+/* Between two pictures while the computer is measured, in milliseconds */
+enum { STILL = 100 };
+
 /* How long to wait for something to happen before the next picture, in milliseconds. With a picture that moves, the
  * screen's own pace is the pause. */
 static int pause_after(bool again, bool busy)
@@ -770,7 +773,7 @@ static int pause_after(bool again, bool busy)
         return 60;
     /* The graphics card is needed elsewhere. */
     if (work_is_measuring())
-        return 100;
+        return STILL;
     if (flags & SDL_WINDOW_HIDDEN)
         return again ? 5 : 15;
     if (flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED))
@@ -783,6 +786,7 @@ static int pause_after(bool again, bool busy)
 int launcher_run(const char *home, const char *user)
 {
     bool again = true;
+    Uint64 drawn = 0;
     const char *driver;
 
     work_open(home, user);
@@ -813,8 +817,10 @@ int launcher_run(const char *home, const char *user)
         measure_first();
         again = run_script();
         hide_for_game();
-        if (away)
+        /* A mouse that moves would otherwise ask for a picture each time. */
+        if (away || (work_is_measuring() && SDL_GetTicks() - drawn < STILL))
             continue;
+        drawn = SDL_GetTicks();
         draw();
         again |= ui_end();
     }

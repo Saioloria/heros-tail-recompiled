@@ -23,7 +23,7 @@ static struct {
     int steps[32], count;       /* those that are of use on the screen */
     int low, high, at;          /* of them: the best that was fast enough, the worst that was not, the one on trial */
     int tried, trials;
-    bool counting;
+    bool counting, again;       /* it was too slow once, which can have been somebody else's work */
     Uint64 since, began;
     uint32_t frames;
     float times[32];            /* ms a frame of each step, 0 for not tried */
@@ -34,8 +34,9 @@ static Step step_of(int number)
     return profile_steps[measure.steps[number]];
 }
 
-static void try_step(int number)
+static void try_step(int number, bool again)
 {
+    measure.again = again;
     measure.at = number;
     setting_override(SETTING_RENDER_SCALE, step_of(number).scale);
     setting_override(SETTING_ANTI_ALIASING, step_of(number).samples);
@@ -130,13 +131,19 @@ bool measure_step(void)
         for (int span = measure.high; span > 1; span = (span + 1) / 2)
             measure.trials++;
         measure.trials++;
-        try_step(0);
+        try_step(0, false);
         return false;
     }
     time = time_of_step();
     if (time == 0)
         return false;
+    if (measure.again)
+        time = SDL_min(time, measure.times[measure.at]);
     measure.times[measure.at] = time;
+    if (time > SHARE * 1000 / 60 && !measure.again) {
+        try_step(measure.at, true);
+        return false;
+    }
     measure.tried++;
     fprintf(stderr, "[MEASURE] step %d %d %d %d %.2f %d\n", measure.tried, measure.trials, step_of(measure.at).scale,
             step_of(measure.at).samples, (double)time, time <= SHARE * 1000 / 60);
@@ -146,7 +153,7 @@ bool measure_step(void)
         measure.high = measure.at;
     if (measure.high - measure.low <= 1)
         return finish();
-    try_step((measure.low + measure.high) / 2);
+    try_step((measure.low + measure.high) / 2, false);
     return false;
 }
 

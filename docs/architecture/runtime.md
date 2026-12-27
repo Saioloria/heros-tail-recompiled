@@ -147,7 +147,8 @@ profile "Custom" until the three fit a profile again.
 | Epic | 8x | 8x | 16x | |
 
 For Automatic the game draws its own title without a window, as fast as it can (`--measure`). The title is about as much work as
-a level. Each step waits until its shaders are made and then counts frames for half a second.
+a level. Each step waits until its shaders are made and then counts frames for half a second. One that is too slow is measured
+once more, because something else may have used the card.
 
 | What | How it is chosen |
 |---|---|

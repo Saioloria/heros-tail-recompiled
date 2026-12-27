@@ -8,7 +8,7 @@ static const struct { int scale, samples, anisotropy; } looks[PROFILES] = {
 };
 
 const Step profile_steps[] = {
-    { 1, 1 }, { 2, 1 }, { 2, 2 }, { 2, 4 }, { 3, 2 }, { 3, 4 }, { 4, 2 }, { 4, 4 }, { 5, 2 }, { 6, 2 }, { 5, 4 }, { 6, 4 }, { 8, 2 }, { 8, 4 }
+    { 1, 1 }, { 2, 1 }, { 2, 2 }, { 2, 4 }, { 3, 2 }, { 3, 4 }, { 4, 2 }, { 4, 4 }, { 5, 2 }, { 5, 4 }, { 6, 2 }, { 6, 4 }, { 8, 2 }, { 8, 4 }
 };
 const int profile_step_count = SDL_arraysize(profile_steps);
 
