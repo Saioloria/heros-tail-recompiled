@@ -58,7 +58,7 @@ needs none has none. In a new game each object has 1, whatever its kind.
 | 0x84 | the maps in it: how many, then where they are. 16 bytes each, with the hash at 0x0 and the place of the map at 0x8 |
 | +0x58 of a map | its objects: how many, where their list is, and at 0xC where the kinds are |
 | an object | the number of its kind in 2 bytes, at 0xC its place |
-| a kind | two words, looked up by 0x00028750 in the table at `[0x004474A4]` |
+| a kind | two words, looked up by 0x00028750 in the table at `[0x004474A4]`. An entry there has 40 bytes, with the record of its class at 0x10 and its bits at 0x18 |
 
 The discs have the same maps and kinds. They differ in 33 places of 11 levels, where the US disc has 34 objects the
 other one lacks and the European one 23, and in the squares of one map (row 8 of the table), 16 instead of 20 units wide on the European disc. That is 280 bits, and also

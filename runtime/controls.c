@@ -15,6 +15,7 @@
 #include "menu_pointer.h"
 #include "pointer.h"
 #include "recomp_types.h"
+#include "seek.h"
 #include "settings.h"
 #include "stick_history.h"
 
@@ -685,6 +686,7 @@ void controls_read(const ControlAddresses *game)
 
     frame_number++;
     run_test();
+    seek_frame(played, game->frame_time, game->breaths);
     for (int code = 1; code < KEY_CODES; code++) {
         const bool wheel = code >= MOUSE_WHEEL_UP, rests = wheel && keys[code];
         const int count = rests ? 0 : SDL_SetAtomicInt(&presses[code], 0);

@@ -26,18 +26,19 @@ HEADER = ROOT / "runtime" / "save_layout.h"
 ANY = (0xFFFFFFFF, 0x42000001, 0x41000001)
 
 
-def run(version):
+def run(version, preset="release"):
     """The maps in the order of the game's list, and the bits of each kind of object."""
     folder = FOLDER / version
     shutil.rmtree(folder, ignore_errors=True)
     (folder / "user").mkdir(parents=True)
     presses = ",".join(["4000:start", "5000:start"] + [f"{t}000:a" for t in range(7, 20)])
-    process = start(version, folder, ["--skip-intro", "1"], shots=False, env={
+    process = start(version, folder, ["--skip-intro", "1"], preset=preset, shots=False, env={
         "HT_START_MAP": "0x01FFFFFF", "HT_OBJECT_KINDS": 1, "RECOMP_PAD_SCRIPT": presses})
     timer = threading.Timer(24, process.kill)
     timer.start()
     log = process.stdout.read()
     timer.cancel()
+    (folder / "run.log").write_text(log, encoding="utf-8")
     maps = {int(n): (int(a, 16), int(b, 16)) for n, a, b in
             re.findall(r"^\[MAP\] +(\d+) (0x\w+), second hash (0x\w+)", log, re.M)}
     kinds = {(int(a, 16), int(b, 16)): int(n) for a, b, n in re.findall(r"^\[KIND\] (\w+) (\w+) (\d+)", log, re.M)}

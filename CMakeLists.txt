@@ -54,6 +54,7 @@ set(RUNTIME_SOURCES
     runtime/console.c
     runtime/atlas.c
     runtime/controls.c
+    runtime/seek.c
     runtime/crash.c
     runtime/d3d.c
     runtime/disc.c

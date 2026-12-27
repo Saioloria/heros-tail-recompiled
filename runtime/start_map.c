@@ -34,12 +34,15 @@ void start_map_choose(const MapList *list)
 
 void start_map_print_kinds(const MapList *list)
 {
-    enum { KIND_SIZE = 0x28, KIND_BITS = 0x18 };
+    enum { KIND_SIZE = 0x28, KIND_CLASS = 0x10, KIND_BITS = 0x18, CLASS_NAME = 0x4 };
 
     if (!getenv("HT_OBJECT_KINDS"))
         return;
     for (uint32_t i = 0; i < MEM32(list->kind_count); i++) {
         const uint32_t kind = MEM32(list->kinds) + KIND_SIZE * i;
-        fprintf(stderr, "[KIND] %08X %08X %u\n", MEM32(kind), MEM32(kind + 4), MEM32(kind + KIND_BITS));
+        fprintf(stderr, "[KIND] %08X %08X %u ", MEM32(kind), MEM32(kind + 4), MEM32(kind + KIND_BITS));
+        for (uint32_t name = MEM32(MEM32(kind + KIND_CLASS) + CLASS_NAME); MEM8(name); name++)
+            fputc(MEM8(name), stderr);
+        fputc('\n', stderr);
     }
 }

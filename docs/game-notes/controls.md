@@ -51,6 +51,28 @@ stick:
 | | it took longer to come back, so that +0x6B0 went down with it | stays 0x10, he slows down within a quarter of a second |
 | 0x000F5320, for others 0x0012B020 and 0x001346A0 | he is to go more than 120 degrees another way than he faces and runs, and in the last 23 frames the stick went there straight through the middle | 0x17, he turns round skidding |
 
+## States
+
+A figure's state is at +0x7EC. 0x000DE7A0 calls Spyro's function for it once a frame, found through the bytes at 0x000DEDA4 and the
+table at 0x000DEC94. Seen in the game:
+
+| State | Function | What he does |
+|---|---|---|
+| 0x1, 0x10 | 0x000EDB50, 0x000F6060 | stands, walks and runs |
+| 0x5, 0x6 | 0x000EC310, 0x000EC1E0 | falls, lands |
+| 0x8, 0xB | 0x000F0D10, 0x000F1420 | jumps, jumps again in the air |
+| 0x11, 0x18 | 0x000EB290, 0x000F5D00 | charges, staggers back from a wall |
+| 0x13 | 0x000ED1C0 | glides |
+| 0x16, 0x17 | 0x000F6460, 0x000F5980 | skids to a stop, turns round skidding |
+| 0x1E | 0x000F3B70 | is at a pole, and flies off it |
+| 0x30, 0x31 | 0x000FEB20, 0x000FF5E0 | swims on the water, dives and charges below it |
+| 0x19 | 0x000FB9F0 | staggers back from a wall under water |
+
+Not reached by a script yet: 0xC (0x000EF5B0), pulling himself up at a ledge. 0x000F0010 asks for one while he jumps or glides:
+the ground has to be 2 below him, and the ledge within 0.5 of the height of a bone in his front.
+
+A pole counts only for somebody who learned it, 0x10 at 0x0043DD08.
+
 ## Who looks at the controller
 
 Everything else that reads the object itself. Most other functions that touch it only make it rumble (0x001C1620).
