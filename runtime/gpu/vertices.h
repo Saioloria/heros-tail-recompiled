@@ -19,7 +19,7 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, PipelineState *st
                    VertexRange *range);
 
 /* From where to where the positions of a batch go along an axis, 0 when they are no plain numbers. */
-int vertices_span(const Nv2aRawBatch *batch, int axis, float *low, float *high);
+int vertices_span(const Nv2aRawBatch *batch, int attribute, int axis, float *low, float *high);
 
 /* The first four vertices of a batch as lines of text, with the attributes in `inputs`: colours as the four
  * bytes the program sees, everything else as numbers. */

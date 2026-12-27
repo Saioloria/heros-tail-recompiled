@@ -40,7 +40,7 @@ WideChange wide_change(const Nv2aRawBatch *batch, const Surface *target, int fla
     }
     /* Fades, the glow and whatever else covers the whole screen goes on doing so. A plain colour is a small white
      * texture. */
-    if (picture < REAL_PICTURE && vertices_span(batch, 0, &low, &high) && low < 1.0f && high >= WIDTH)
+    if (picture < REAL_PICTURE && vertices_span(batch, 0, 0, &low, &high) && low < 1.0f && high >= WIDTH)
         return (WideChange){ 1.0f, 0.0f };
     return (WideChange){ squeeze, 0.0f };
 }

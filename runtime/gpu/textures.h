@@ -48,8 +48,14 @@ SDL_GPUTexture *texture_picture(const Texture *texture, TextureLook *look);
 /* A picture of ours, `side` pixels wide and high as 0xAARRGGBB, in place of the texture at an address. Without pixels
  * the game's own are shown again, and with address 0 everywhere. On any thread. */
 void textures_show(uint32_t address, uint32_t side, const uint32_t *pixels);
-/* Filter and edges of a stage. A pack's picture is larger than the game's and has all smaller levels. */
-SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, int from_pack);
+/* What is different from how the game asks for a texture. */
+typedef struct {
+    int from_pack;              /* a pack's picture is larger than the game's and has all smaller levels */
+    int once[2];                /* across, down: it is not repeated, so its edge takes nothing from the one opposite */
+} TextureUse;
+
+/* Filter and edges of a stage. */
+SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, const TextureUse *use);
 /* Call once a frame: lets go of what was not used for a while. */
 void textures_next_frame(void);
 

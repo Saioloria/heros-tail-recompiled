@@ -59,5 +59,5 @@ Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testi
 | Program | Draws |
 |---|---|
 | `6C207AB0` | the world and characters: constants 0 to 3 are the columns of the matrix from the model to the screen, 13 the fog |
-| `B9F392BB` | everything flat: positions are pixels, and the depth is the third number. |
+| `B9F392BB` | everything flat: positions are pixels, and the depth is the third number. Input 2 is the colour, 3 the place on the texture |
 | `EC13D694` | characters into the shadow texture |

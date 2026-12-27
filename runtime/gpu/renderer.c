@@ -254,7 +254,19 @@ typedef struct {
     int holes;                  /* something in them is transparent */
 } Sampled;
 
-static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelState *state,
+/* What lies flat goes over one texture, and says where it begins and ends on it. In a larger
+ * picture pixels lie on the very edge. */
+static void use_flat(const Nv2aRawBatch *batch, TextureUse *use)
+{
+    enum { COORDINATES = 3 };
+    const float near = 0.01f;
+    float low, high;
+
+    for (int axis = 0; axis < 2; axis++)
+        use->once[axis] = vertices_span(batch, COORDINATES, axis, &low, &high) && low > -near && high < 1 + near;
+}
+
+static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target, int flat, PixelState *state,
                               PixelUniforms *uniforms, SDL_GPUTextureSamplerBinding *bindings,
                               Sampled *sampled)
 {
@@ -266,6 +278,7 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
         Texture texture;
         Surface *surface;
         TextureLook look = { 0 };
+        TextureUse use = { 0 };
 
         if (!pixel_stage_samples(state->stage_program, i))
             continue;
@@ -301,8 +314,11 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
                                                  | ((address >> 16 & 0xF) == 4 ? BORDER_W : 0));
             unpack_color(REG(SET_TEXTURE_BORDER_COLOR + at), uniforms->border_color[i]);
         }
+        use.from_pack = look.from_pack;
+        if (flat && !i && picture && !surface && state->texture[i].kind == TEXTURE_PLAIN)
+            use_flat(batch, &use);
         bindings[count].texture = picture ? picture : blank();
-        bindings[count++].sampler = texture_sampler(reg, i, look.from_pack);
+        bindings[count++].sampler = texture_sampler(reg, i, &use);
         sampled->holes |= picture && !look.solid && !texture_is_opaque(texture.format);
     }
     return count;
@@ -474,7 +490,7 @@ static void draw(const Nv2aRawBatch *batch)
     if (!vertex)
         return;
     surface_refresh(color);
-    texture_count = read_textures(reg, color, &pixel_state, &pixel_uniforms, textures, &sampled);
+    texture_count = read_textures(batch, reg, color, vertex->on_screen, &pixel_state, &pixel_uniforms, textures, &sampled);
     pixel_state.every_sample = has_holes(reg, &pixel_state, &sampled);
     read_vertex_uniforms(&vertex_uniforms, reg, color);
     change = wide_change(batch, color, vertex->on_screen, sampled.width, &clip);

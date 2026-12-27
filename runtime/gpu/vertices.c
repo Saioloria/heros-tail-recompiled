@@ -248,14 +248,14 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, PipelineState *st
     return 1;
 }
 
-int vertices_span(const Nv2aRawBatch *batch, int axis, float *low, float *high)
+int vertices_span(const Nv2aRawBatch *batch, int attribute, int axis, float *low, float *high)
 {
     uint32_t last = 0;
     Source source;
 
     for (uint32_t i = 0; i < batch->count; i++)
         last = batch->indices[i] > last ? batch->indices[i] : last;
-    if (!batch->count || !find_source(batch, 0, last, &source) || source.type != TYPE_FLOAT)
+    if (!batch->count || !find_source(batch, attribute, last, &source) || source.type != TYPE_FLOAT)
         return 0;
     for (uint32_t i = 0; i < batch->count; i++) {
         float x;

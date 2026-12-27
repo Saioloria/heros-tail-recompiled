@@ -685,8 +685,9 @@ void textures_set_anisotropy(uint32_t most)
     anisotropy = most;
 }
 
-SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, int from_pack)
+SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, const TextureUse *use)
 {
+    enum { REPEATED = 1, EDGE = 3 };
     const uint32_t at = 0x40u * (uint32_t)stage;
     uint32_t filter = REG(SET_TEXTURE_FILTER + at) & 0x0FFF1FFF;
     uint32_t address = REG(SET_TEXTURE_ADDRESS + at) & 0x000F0F0F;
@@ -699,21 +700,24 @@ SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, int from_pack)
         .mag_filter = larger == 1 ? SDL_GPU_FILTER_NEAREST : SDL_GPU_FILTER_LINEAR,
         .mipmap_mode = smaller == 5 || smaller == 6 ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR
                                                     : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST,
-        .address_mode_u = address_mode(address & 0xF),
-        .address_mode_v = address_mode(address >> 8 & 0xF),
         .address_mode_w = address_mode(address >> 16 & 0xF),
         .mip_lod_bias = (float)bias / 256.0f,
         .min_lod = (float)(lod >> 18 & 0xFFF) / 256.0f,
         .max_lod = (float)(lod >> 6 & 0xFFF) / 256.0f
     };
 
+    for (int axis = 0; axis < 2; axis++)
+        if (use->once[axis] && (address >> 8 * axis & 0xF) == REPEATED)
+            address ^= (uint32_t)(REPEATED ^ EDGE) << 8 * axis;
+    info.address_mode_u = address_mode(address & 0xF);
+    info.address_mode_v = address_mode(address >> 8 & 0xF);
     for (int i = 0; i < known_count; i++)
         if (known[i].filter == filter && known[i].address == address && known[i].lod == lod
-            && known[i].all_levels == from_pack)
+            && known[i].all_levels == use->from_pack)
             return known[i].sampler;
     if (smaller == 1 || smaller == 2 || smaller == 7)   /* the first level only */
         info.min_lod = info.max_lod = 0.0f;
-    if (from_pack) {
+    if (use->from_pack) {
         info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_LINEAR;
         info.min_lod = 0.0f;
         info.max_lod = 1000.0f;
@@ -728,7 +732,7 @@ SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, int from_pack)
     known[known_count].filter = filter;
     known[known_count].address = address;
     known[known_count].lod = lod;
-    known[known_count].all_levels = from_pack;
+    known[known_count].all_levels = use->from_pack;
     known[known_count].sampler = SDL_CreateGPUSampler(device, &info);
     return known[known_count++].sampler;
 }

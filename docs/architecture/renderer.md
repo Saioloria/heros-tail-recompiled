@@ -48,6 +48,9 @@ The rectangles of the glow are not moved. Their edges lie between two pixels and
 replaces the last picture would miss the last row, and the draws that add to it would make it brighter with every
 frame.
 
+A texture that is laid over a rectangle once is not repeated there, whatever the game says. Its edge would take the
+colour of the one opposite, which was a thin line beside every menu.
+
 ## Widescreen
 
 The surfaces keep the game's 640 by 480 pixels and are stretched to the window. The game draws the world for that
