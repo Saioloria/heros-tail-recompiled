@@ -95,7 +95,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
 | `HT_OBJECT_KINDS=1` | writes the kinds of objects and their bits in saved games into the log when a new game begins, with their classes, for `save_layout.py` and `places.py` |
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
-| `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back |
+| `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back. With `HT_STICK_RIGHT=1` it is the right one |
 | `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py`, with the figure's [state, its speed and the stick](../game-notes/controls.md#where-the-stick-was) |
 | `HT_FIGURE=1` | writes the figure's place, [state](../game-notes/controls.md#states) and speed in every frame, whatever camera there is |
 | `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |

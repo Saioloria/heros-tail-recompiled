@@ -281,11 +281,13 @@ static void choose_first(void)
 }
 
 /* HT_STICK=31000:0:1,32500:0:1,32540:0:0 for tests: where the left stick is at these milliseconds since the game asked
- * first, and on a straight way in between, as a real one goes back when it is let go. Right and up are 1. */
+ * first, and on a straight way in between, as a real one goes back when it is let go. Right and up are 1. With
+ * HT_STICK_RIGHT=1 it is the right one. */
 static bool scripted_stick(XBOX_GAMEPAD *out)
 {
     static struct { float at, x, y; } places[256];
     static int count = -1;
+    static bool right;
     static Uint64 first;
     const Uint64 now = SDL_GetTicksNS();
     float at;
@@ -295,6 +297,7 @@ static bool scripted_stick(XBOX_GAMEPAD *out)
         const char *script = getenv("HT_STICK");
 
         count = 0;
+        right = getenv("HT_STICK_RIGHT") != NULL;
         first = now;
         while (script && count < (int)SDL_arraysize(places)
                && sscanf(script, "%f:%f:%f", &places[count].at, &places[count].x, &places[count].y) == 3) {
@@ -311,8 +314,8 @@ static bool scripted_stick(XBOX_GAMEPAD *out)
     if (i > 0 && i < count) {
         const float t = (at - places[i - 1].at) / (places[i].at - places[i - 1].at);
 
-        out->sThumbLX = (SHORT)(32767 * (places[i - 1].x + t * (places[i].x - places[i - 1].x)));
-        out->sThumbLY = (SHORT)(32767 * (places[i - 1].y + t * (places[i].y - places[i - 1].y)));
+        *(right ? &out->sThumbRX : &out->sThumbLX) = (SHORT)(32767 * (places[i - 1].x + t * (places[i].x - places[i - 1].x)));
+        *(right ? &out->sThumbRY : &out->sThumbLY) = (SHORT)(32767 * (places[i - 1].y + t * (places[i].y - places[i - 1].y)));
     }
     return true;
 }

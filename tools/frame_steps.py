@@ -108,6 +108,8 @@ READ = {
     **dict.fromkeys((0x000FF254, 0x000FF26A, 0x000FF27C, 0x000DF6AA, 0x00103796, 0x001037B2, 0x001231C4, 0x001231E0), "part"),
     # Whether a charge ends at a wall: what went against it in one frame, beside the speed of the charge
     0x000EAF98: "way", 0x00103A7F: "step",
+    # The map of the atlas under the stick, and what the model viewer shows: turned, and nearer or farther
+    **dict.fromkeys((0x001B0CFF, 0x001B0D32, 0x001B87A8, 0x001B8814), "step"),
     # The zoom of the camera, past the jump that hides it from for_helpers
     0x0014472F: "step",
     # A figure that appears and vanishes, and the way flowing water takes one

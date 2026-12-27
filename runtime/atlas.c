@@ -313,8 +313,8 @@ void atlas_map(void)
     if (!(zoom > 0) || MEM32(map + MAP_FLAGS) & MAP_FOLLOWS_POINTS)
         return;
     controls_direction(&right, &forward);
-    MEMF(map + MAP_X) += right * step / zoom;
-    MEMF(map + MAP_Z) += forward * step / zoom;
+    MEMF(map + MAP_X) += right * step * frame_share.length / zoom;
+    MEMF(map + MAP_Z) += forward * step * frame_share.length / zoom;
 
     if (!drags(map_box, &right, &down))
         return;
