@@ -233,10 +233,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          # an older push can take longer than the one after it
-          there=$(git rev-parse --verify --quiet 'refs/tags/nightly^{commit}' || true)
-          if [[ -n $there && $there != "$GITHUB_SHA" ]] && git merge-base --is-ancestor "$GITHUB_SHA" "$there"; then
-            echo "The nightly is newer already: $there"
+          # The one after it makes the nightly then. Where that changed a workflow, GitHub would also refuse the new
+          # release for this one, with the old release gone already.
+          git fetch --quiet origin main
+          if [[ $(git rev-parse origin/main) != "$GITHUB_SHA" ]] && git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Overtaken by $(git rev-parse origin/main)"
             exit 0
           fi
           python3 tools/release_notes.py --nightly "$VERSION" > notes.md
