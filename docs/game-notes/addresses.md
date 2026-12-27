@@ -51,9 +51,12 @@ Functions and variables of the program, for both versions.
 | 0x00155360, 0x00155A10 | 0x00154970, 0x00155070 | bring a value and an angle closer to another one |
 | 0x00155A80, 0x00150F80 | 0x001550E0, 0x001505D0 | go towards a place, along a path |
 | 0x000379F0 | 0x000376D0 | starts an effect: sparks, bubbles, a splash |
+| 0x00144780, 0x0013DA20 | 0x00143E80, 0x0013B800 | shake the camera |
 | 0x0005D1D0 | 0x0005CBB0 | the pillars in Dragon Swamp |
 | 0x001746F0, 0x00174D80 | 0x00173D00, 0x00174390 | a butterfly, the start of the one that stays |
+| 0x00092B90 | 0x00092440 | what the player can pick up lives for a frame |
 | 0x0017D340 | 0x0017C950 | thieves and others that chase or flee |
+| 0x0017AC70, 0x001776A0 | 0x0017A280, 0x00176CB0 | a gem, and how it jumps out of something |
 | 0x000B7260, 0x000B7610 | 0x000B6A10, 0x000B6DC0 | `Ineptune` waits, throws |
 
 ## Direct3D

@@ -54,8 +54,8 @@ READ = {
     0x0013A60C: "part", 0x0013A658: "part", 0x0013F3AB: "part", 0x0013F3CF: "part", 0x0014590C: "part", 0x001466D2: "part",
     0x001477EA: "part", 0x00147800: "part", 0x00147816: "part", 0x0014782C: "part", 0x00149C12: "part", 0x00149C28: "part",
     0x00149C3E: "part", 0x00149C54: "part", 0x0014A009: "part", 0x0014A01F: "part", 0x0014A035: "part", 0x0014A04B: "part",
-    # What Spyro gathers for a jump while the button is down, and the time of the legal text
-    0x000F10AA: "step", 0x0001305D: "count",
+    # What Spyro and Hunter gather for a jump while the button is down, and the time of the legal text
+    0x000F10AA: "step", 0x0010CE8C: "step", 0x0001305D: "count",
     # Where the stick was in the last 32 frames, by which the game sees it let go or turned round
     0x000C5252: "count",
     # How fast a figure was in the frame before: how sharply it turns, and whether it is fast enough to turn round skidding
@@ -118,12 +118,19 @@ READ = {
     **dict.fromkeys((0x00174976, 0x00174AAD), "step"),
     # Enemies that turn round in twelve steps, as many as they count
     0x0017D4DA: "once", 0x0017D4E0: "count",
+    # Gems that wait and then jump out of something, for so many frames
+    0x0017AC9C: "count", 0x001776B7: "step", 0x001776C3: "onto", 0x001776CA: "onto", 0x001776D3: "step",
+    # Gems and pick-ups on their way to the figure, which hop first: a speed times a fixed time
+    **dict.fromkeys((0x0017B34E, 0x00092F0B), "step"),
     # Falling icicles, a crusher on its rope, a mine that hops, fireballs that slow down, and the kick of a cannon
     0x0004AA19: "step", 0x0004AA59: "way", 0x0004AE20: "step", 0x0004D4F1: "step", 0x0004D4F5: "step", 0x0004D5DE: "onto",
     0x0004D5E4: "step", 0x000554D7: "onto", 0x0004E632: "way",
-    **dict.fromkeys((0x000ABDFC, 0x000ABE08, 0x000ABE14, 0x000ABE20, 0x000ABE44), "decay"),
+    **dict.fromkeys((0x000ABDB4, 0x000ABDC0, 0x000ABDCC, 0x000ABDD8, 0x000ABDFC, 0x000ABE08, 0x000ABE14, 0x000ABE20, 0x000ABE44,
+                     0x000ABE56, 0x000ABE8A, 0x000ABE9C), "decay"),
     # A boss that waits, and throws at one number of its counter
     **dict.fromkeys((0x000B7273, 0x000B76FB, 0x000B7DAB), "count"), 0x000B7760: "once",
+    # How long Sparx is after something, a water bomb looks for Spyro, and a list on the screen waits to go on
+    **dict.fromkeys((0x0009FCF8, 0x0009FEF4, 0x000A05EB, 0x000A0713, 0x000A0B9C, 0x0004937E, 0x0019E840), "count"),
     # Bubbles, sparks and flames that are made in every fourth or eighth frame, or by chance in one of three, and in every one
     # while Sgt. Byrd lies on the ground or his rocket has no target to mark yet
     **dict.fromkeys((0x000B0956, 0x000DDEF0, 0x000FBF32, 0x000FF029, 0x0010E222, 0x000C9E34, 0x00132EA0, 0x001308C6), "once"),
@@ -145,14 +152,17 @@ READ = {
     0x00055693: "onto", 0x0018D77B: "onto",
     # Things that fade in and out, turn or rise by so much a frame
     **dict.fromkeys((0x0003928A, 0x000664E0, 0x00066DB1, 0x0007E85E, 0x0007FC4A, 0x000917A3, 0x00182B41, 0x00193C89, 0x00193CC7,
-                     0x00195476, 0x00198E84), "step"),
+                     0x00195476, 0x00198E84, 0x0007B32F, 0x00194DBC), "step"),
     0x000ACF1C: "part", 0x0017D3BC: "decay",
-    # The camera's way over to another one, how it shakes in a fight with a boss, and looking around
-    0x0014C345: "step", 0x0014C363: "step", 0x0013BCCB: "step", 0x0013BCDD: "onto", 0x0014BC48: "onto",
+    # The camera's way over to another one, how it shakes, also in a fight with a boss, and looking around
+    0x0014C345: "step", 0x0014C363: "step", 0x0013BC9E: "count", 0x0013BCCB: "step", 0x0013BCDD: "onto", 0x0014BC48: "onto",
+    0x0013DA50: "step", 0x001447B0: "step",
     # The game counts its frames, and platforms nod by that, so much in every one
     0x000212E5: "count", 0x000212E6: "count",
     # What brings a value and an angle closer to another one by one part in so many, for whoever calls it
     0x00155380: "divisor", 0x00155A5D: "divisor",
+    # Where a shark swims
+    0x00194E9D: "share",
     # Ways towards a place that 0x00155A80 gets. The others who call it take theirs from an animation
     **dict.fromkeys((0x000495A9, 0x00092F57, 0x000B70CE, 0x000B751E, 0x000B837D, 0x000C1360, 0x00156E6D, 0x0017B474, 0x0017B4B1), "step"),
     0x000B5BA3: "way",
