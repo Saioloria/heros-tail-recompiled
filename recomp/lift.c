@@ -68,7 +68,7 @@ static const FrameUse *frame_use(const Code *code)
 static const char *by_frame(Lines *out, const Code *code, const char *value, const char *before)
 {
     static const char *const macros[FRAME_KINDS] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY",
-                                                      "", "FRAME_ONCE", "", "", "", "", "" };
+                                                      "", "FRAME_ONCE", "", "", "", "", "FRAME_SPEED" };
     const FrameUse *use = frame_use(code);
 
     if (use->watch)

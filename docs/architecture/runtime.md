@@ -205,7 +205,7 @@ where every one of them does what the disc does:
 | `inverse` | goes one part in so many of the way, but multiplies that number by the length: the shorter the frame, the larger the part | as with `divisor` |
 | `way` | works out how far something goes in this frame | times the length |
 | `late` | works out something of the frame before, which is a sixtieth of a second old at 60 | what it was that long ago |
-| `speed` | makes a speed of the way something went in one frame | divided by the length |
+| `speed` | takes the way something went in one frame for its speed | divided by the length |
 | `decay` | keeps this much of the value | value ^ length |
 | `count` | adds or takes 1 | once in every sixtieth of a second |
 | `once` | does something when a counter is at one number, such as in every eighth frame, or adds a step that is counted | only in the frame in which the counter goes on. At 240 it stays at a number for four |

@@ -108,11 +108,13 @@ Among them:
 | 0x000DFC80 | tilts a figure with the ground: +0x8D4 goes towards +0x8C4 by 0x00060980, by 0.032 at most |
 | 0x000A2190 | Sparx flies round Spyro, a tenth of the way to where he should be, but not further than a limit. 0x000A4010 is what he does as long as nothing else is to be done |
 | 0x0010FE40, 0x00113FC0, 0x00115160 | the game that Sparx has for himself: his way back to the middle, the camera and what it looks at go by parts |
+| 0x000A85B0 | rising air carries a figure, in Spyro's state 0x3A (0x000ED520). It takes 0.95 of the way of the last frame, 0.15 at least, and adds 0.05 of where the air wants him. Only how far he rises, +0x6D0, is multiplied by the length of the frame |
 | 0x0001305D | takes one from the time of the legal text |
 
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the
 functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
-out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second.
+out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second. The same goes for 0x000EF2C0, whether Spyro
+is slow enough to stand, 0x000DF510, how sharply he turns while he glides, and 0x001782F0, from how far away he takes a gem.
 
 The engine's particles go in steps of a fixed time, as many as fit into the frame.
 

@@ -170,6 +170,14 @@ READ = {
     # Sparx beside Spyro: a tenth of the way round him in every frame, but no more than so much, and where he looks. Then Treena
     0x000A265C: "step",
     **dict.fromkeys((0x000A0A0C, 0x000A0BD0, 0x000A2A00, 0x000A2A2A, 0x000A5B63, 0x000A32E4, 0x000A32F9, 0x000A330B), "part"),
+    # Rising air that carries a figure: what it keeps of the way it went in the frame before, and what is added to that
+    **dict.fromkeys((0x000A8F78, 0x000A8F88, 0x000A8F99, 0x000A8FAA, 0x000A8871), "speed"),
+    **dict.fromkeys((0x000A8F7A, 0x000A8F8F, 0x000A8F9C, 0x000A8FB1), "decay"),
+    **dict.fromkeys((0x000A913D, 0x000A9153, 0x000A9169, 0x000A917F), "part"),
+    **dict.fromkeys((0x000A91F1, 0x000A9205, 0x000A9219, 0x000A9235), "way"), 0x000A8FE6: "step", 0x000ED8CC: "step",
+    # The way of one frame as a speed: whether a figure is slow enough to stand, how sharply it turns while it glides, and from how far
+    # it takes gems
+    **dict.fromkeys((0x000EF56A, 0x000EF56D, 0x000EF570, 0x000DF5BA, 0x0017834C, 0x0017834F, 0x00178351), "speed"),
     # Where a shark swims
     0x00194E9D: "share",
     # The game of Sparx: how he goes back to the middle, his camera and what it looks at

@@ -62,6 +62,9 @@ Functions and variables of the program, for both versions.
 | 0x000DFC80 | 0x000DF420 | tilts a figure with the ground |
 | 0x000A2190, 0x000A4010 | 0x000A1A60, 0x000A38E0 | Sparx round Spyro, and what he usually does |
 | 0x0010FE40, 0x00113FC0 | 0x0010F7C0, 0x00113910 | the game of Sparx: his way back, his camera |
+| 0x000A85B0, 0x000ED520 | 0x000A7E70, 0x000ECC50 | rising air carries a figure, a frame of Spyro in it |
+| 0x000EF2C0, 0x000DF510 | 0x000EE9D0, 0x000DECB0 | a frame of Spyro in state 0xA, his turning while he glides |
+| 0x001782F0 | 0x00177900 | from how far away gems are taken |
 | 0x00143F10, 0x00139CD0 | 0x00143610, 0x00139390 | bring the follow camera and the one behind the ball to their place |
 
 ## Direct3D

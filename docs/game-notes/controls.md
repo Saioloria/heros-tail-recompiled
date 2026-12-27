@@ -71,6 +71,7 @@ table at 0x000DEC94. Seen in the game:
 | 0x16, 0x17 | 0x000F6460, 0x000F5980 | skids to a stop, turns round skidding |
 | 0x1E | 0x000F3B70 | is at a pole, and flies off it |
 | 0x30, 0x31 | 0x000FEB20, 0x000FF5E0 | swims on the water, dives and charges below it |
+| 0x3A | 0x000ED520 | is carried by rising air |
 | 0x19 | 0x000FB9F0 | staggers back from a wall under water |
 
 Not reached by a script yet: 0xC (0x000EF5B0), pulling himself up at a ledge. 0x000F0010 asks for one while he jumps or glides:
