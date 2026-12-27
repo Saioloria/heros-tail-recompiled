@@ -27,6 +27,12 @@ bool file_answered(char *path, size_t size);
 void show_path(const char *path);
 void show_page(const char *address);
 
+/* The box in front of every page in which the computer is measured for the profile "automatic". */
+bool measure_box_open(void);
+bool measure_box_is_open(void);
+void measure_box_ended(void);
+void draw_measure_box(void);
+
 /* The pages in files of their own; what is to be done when one of them comes. */
 void settings_page_open(void);
 void draw_settings(void);

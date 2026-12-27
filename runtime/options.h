@@ -17,6 +17,7 @@ typedef struct {
     int dump_threads;
     int save_textures;
     int prepare, play;          /* the launcher's work without its window */
+    char measure[40];           /* the size and rate of the screen, for measure_begin() */
     const char *passed_on[PASSED_ON]; /* with --play: what the game gets */
     int passed_on_count;
 } Options;

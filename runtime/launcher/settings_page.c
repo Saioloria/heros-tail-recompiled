@@ -8,6 +8,7 @@
 #include "../more_options.h"
 #include "../packs.h"
 #include "../settings.h"
+#include "remaster.h"
 #include "work.h"
 
 /* The pages of the menu in the game (more_options.c) with all their rows, so that both say the same, and what only the
@@ -34,6 +35,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_WINDOW_SIZE:      return L_ABOUT_WINDOW_SIZE;
     case SETTING_WIDESCREEN:       return L_ABOUT_WIDESCREEN;
     case SETTING_VSYNC:            return L_ABOUT_VSYNC;
+    case SETTING_PROFILE:          return L_ABOUT_PROFILE;
     case SETTING_RENDER_SCALE:     return L_ABOUT_RESOLUTION;
     case SETTING_ANTI_ALIASING:    return L_ABOUT_EDGES;
     case SETTING_ANISOTROPY:       return L_ABOUT_SHARP;
@@ -287,9 +289,21 @@ static void draw_sound(void)
     box_list_close();
 }
 
+static void draw_measure(float y)
+{
+    /* It needs a game, and the graphics card for itself. */
+    const bool off = work_chosen() < 0 || work_is_preparing() || remaster_working();
+    const UiTouch touch = box_line(y, KIT_ICON_GRAPHICS, tr(L_MEASURE), NULL, INK_WHITE, off);
+
+    if (touch.hot)
+        box_about(tr(L_ABOUT_MEASURE));
+    if (touch.chosen && !off)
+        measure_box_open();
+}
+
 static void draw_rows(MenuPage page)
 {
-    box_list_open(page_rows(page), 0);
+    box_list_open(page_rows(page) + (page == PAGE_GRAPHICS), 0);
     for (int row = 0; row < page_rows(page); row++) {
         const float y = box_list_line(row);
 
@@ -298,6 +312,8 @@ static void draw_rows(MenuPage page)
         else
             draw_defaults(y, page);
     }
+    if (page == PAGE_GRAPHICS)
+        draw_measure(box_list_line(page_rows(page)));
     box_list_close();
 }
 

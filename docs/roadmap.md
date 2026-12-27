@@ -95,8 +95,10 @@ the order. A box counts for both discs unless it says otherwise.
 Nothing of this before the game can be played as it was. Order and defaults are still to be
 decided.
 
-- [ ] Higher render resolutions, smooth edges, sharper textures at an angle. The renderer and
-      the settings have them, untried with this game
+- [x] Higher render resolutions, smooth edges, sharper textures at an angle
+- [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
+- [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4
+- [ ] A sharper way to enlarge pictures that are smaller than the window
 - [x] [Widescreen](architecture/runtime.md#widescreen) without stretching, for any shape of the window, the display at its edges
 - [x] Frame rates of 60, 120, 144, 240 and without a limit on both discs, changed in the menu while the game runs
 - [x] Above 60 the same speed for what the game does by a fixed amount in every frame

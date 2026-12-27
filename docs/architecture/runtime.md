@@ -12,6 +12,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `options.c` | command line, the user folder, the toolkit's switches |
 | `settings.c` | what the player can change, kept in `settings.ini`; read and changed on any thread |
 | `disc.c` | what differs from disc to disc, and which one it is |
+| `profiles.c`, `measure.c` | [graphics profiles](#graphics-profiles), and finding out what this computer can draw |
 | `sha256.c` | the hash that recognises a disc, also used by `recomp` |
 | `xbe_form.c` | hashes a `default.xbe` without the places that tools which copy discs change; also used by `recomp`. Which places those are in this game is not known yet: no changed copy has been seen |
 | `library_host.c` | loads the game library, hands it our functions and sets the hooks |
@@ -129,6 +130,34 @@ What the original cannot do at all is switched on the page "Enhancements". The f
 belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
+
+## Graphics profiles
+
+A profile sets the resolution, smooth edges and sharp textures at once. Somebody who changes one of the three by hand has the
+profile "Custom" until the three fit a profile again.
+
+| Profile | Resolution | Smooth edges | Sharp textures | Also |
+|---|---|---|---|---|
+| Original | 640x480 | off | off | widescreen off, the disc's frame rate |
+| Automatic | as measured | as measured | 16x | widescreen on, the frame rate as measured |
+| Low | 2x | off | 4x | |
+| Medium | 3x | 2x | 8x | |
+| High | 4x | 4x | 16x | |
+| Ultra | 6x | 4x | 16x | |
+| Epic | 8x | 8x | 16x | |
+
+For Automatic the game draws its own title without a window, as fast as it can (`--measure`). The title is about as much work as
+a level. Each step waits until its shaders are made and then counts frames for half a second.
+
+| What | How it is chosen |
+|---|---|
+| the picture | the best step of `profile_steps[]` that needs at most 55 % of the time of a frame at 60 a second. The rest is for heavier places, for a computer that gets warm and for the system. The steps go from cheap to dear, so half of the rest falls away with each one tried |
+| its limit | one pixel of the picture for each of the screen, but at least twice the Xbox's |
+| the frame rate | 240, 144 or 120 when the screen has it and the chosen step stays below the same 55 % there, else 60 |
+
+The [launcher](../launcher/window.md#measuring) starts it and shows its lines: `[MEASURE] step` with number, how many at most, scale,
+samples, ms a frame and whether that is fast enough, then `[MEASURE] done` with scale, samples, frame rate and what was reached.
+A `settings.ini` from before there were profiles keeps its picture and is not measured by itself.
 
 ## Widescreen
 

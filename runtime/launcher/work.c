@@ -28,7 +28,8 @@ enum { PATIENCE = 3000 };
 static char home_dir[1024], user_dir[1024], translator[1100];
 static bool ready[DISCS];
 static int chosen = -1;
-static Child preparing, game;
+static Child preparing, game, measuring;
+static WorkMeasure measured;
 static WorkProgress progress;
 static bool finished, cancelled;
 /* The disc that is translated again, and whether that is because it was to be played. */
@@ -291,6 +292,27 @@ static void take_progress(const char *line)
     }
 }
 
+/* The game's lines while it is measured (measure.c). */
+static void take_measure(const char *line)
+{
+    const char *found = strstr(line, "[MEASURE] ");
+    WorkTrial trial;
+    int step, steps, good;
+    float time;
+
+    if (!found)
+        return;
+    if (sscanf(found, "[MEASURE] step %d %d %d %d %f %d", &step, &steps, &trial.scale, &trial.samples, &time, &good) == 6) {
+        trial.fps = (int)(1000 / SDL_max(time, 0.1f));
+        trial.good = good != 0;
+        measured.steps = steps;
+        if (measured.count < (int)SDL_arraysize(measured.trials))
+            measured.trials[measured.count++] = trial;
+    } else {
+        sscanf(found, "[MEASURE] done %d %d %d", &measured.scale, &measured.samples, &measured.rate);
+    }
+}
+
 /* The menu in the game changes the same settings. */
 static void take_game(const char *line)
 {
@@ -298,11 +320,26 @@ static void take_game(const char *line)
         settings_load(user_dir);
 }
 
+void work_measure_stop(void)
+{
+    int code;
+
+    if (!measuring.process)
+        return;
+    SDL_KillProcess(measuring.process, true);
+    SDL_WaitProcess(measuring.process, true, &code);
+    SDL_DestroyProcess(measuring.process);
+    SDL_zero(measuring);
+    log_line(LOG_INFO, "launcher", "measuring was ended");
+    settings_load(user_dir);
+}
+
 bool work_prepare(const char *image, int disc_number)
 {
     const char *arguments[12] = { translator, "prepare" };
     int count = 2;
 
+    work_measure_stop();
     SDL_zero(progress);
     finished = cancelled = false;
     progress.disc = image ? -1 : disc_number;
@@ -396,8 +433,33 @@ static bool start_game(void)
     return false;
 }
 
+bool work_measure(int width, int height, int rate)
+{
+    char folder[1200], library[1200], screen[40];
+    const char *const arguments[] = { own_program(), "--game", folder, "--library", library, "--user-dir", user_dir, "--measure", screen, NULL };
+
+    if (chosen < 0 || game.process || preparing.process || measuring.process)
+        return false;
+    SDL_strlcpy(folder, work_disc_folder(chosen), sizeof folder);
+    SDL_strlcpy(library, library_of(chosen), sizeof library);
+    SDL_snprintf(screen, sizeof screen, "%dx%d@%d", width, height, rate);
+    SDL_zero(measured);
+    return start(&measuring, arguments, "measure", true);
+}
+
+bool work_is_measuring(void)
+{
+    return measuring.process != NULL;
+}
+
+const WorkMeasure *work_measured(void)
+{
+    return &measured;
+}
+
 bool work_play(const char *const *more, int count)
 {
+    work_measure_stop();
     given_count = SDL_min(count, PASSED_ON);
     for (int i = 0; i < given_count; i++)
         given[i] = more[i];
@@ -449,6 +511,10 @@ WorkEvent work_follow(void)
             progress.fault = FAULT_PREPARE;
         return WORK_FAILED;
     }
+    if (ended(&measuring, take_measure, &code)) {
+        settings_load(user_dir);
+        return WORK_MEASURED;
+    }
     if (ended(&game, take_game, &code)) {
         const bool again_already = made_again;
 
@@ -472,6 +538,7 @@ void work_close(void)
 {
     int code;
 
+    work_measure_stop();
     work_cancel();
     for (int i = 0; i < 100 && preparing.process; i++) {
         ended(&preparing, take_progress, &code);

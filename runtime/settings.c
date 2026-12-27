@@ -13,6 +13,7 @@
 #include "disc.h"
 #include "frame_rate.h"
 #include "gamepads.h"
+#include "profiles.h"
 
 typedef struct {
     const char *name;
@@ -28,7 +29,7 @@ typedef struct {
     [SETTING_KEYS + 2 * KEY_##name + 1] = { "key-" text "-2", 0, KEY_CODES - 1, second, { second } },
 #define PAD_ROW(name, text, letter) [SETTING_PADS + PAD_##name] = { "pad-" text, 0, PAD_CODES - 1, PAD_USUAL, { PAD_USUAL } },
 
-/* As on the Xbox: whatever changes the picture is for the player to turn on. */
+/* As on the Xbox until the computer was measured for the profile (profiles.h). */
 static Setting settings[SETTINGS] = {
     [SETTING_WINDOW_SIZE] = { "window-size", 1, 8, 2, { 2 } },
     [SETTING_FULLSCREEN] = { "fullscreen", 0, 2, 0, { 0 } },
@@ -55,6 +56,10 @@ static Setting settings[SETTINGS] = {
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
+    [SETTING_PROFILE] = { "profile", 0, PROFILES - 1, PROFILE_AUTOMATIC, { PROFILE_AUTOMATIC } },
+    [SETTING_AUTO_SCALE] = { "auto-scale", 0, 8, 0, { 0 } },
+    [SETTING_AUTO_ANTI_ALIASING] = { "auto-anti-aliasing", 1, 8, 1, { 1 } },
+    [SETTING_AUTO_FRAME_RATE] = { "auto-frame-rate", 0, FRAME_RATE_UNLIMITED, 60, { 60 } },
     [SETTING_FRAME_RATE] = { "frame-rate", 0, FRAME_RATE_UNLIMITED, 0, { 0 } },
     KEY_ACTS(KEY_ROWS)
     PAD_ACTS(PAD_ROW)
@@ -63,6 +68,7 @@ static Setting settings[SETTINGS] = {
 static char path[1200];
 static SDL_Mutex *lock;
 static SDL_AtomicInt revision;
+static bool has_profile;
 
 int settings_find(const char *name)
 {
@@ -164,11 +170,22 @@ void setting_change(SettingId id, int value)
         fprintf(stderr, "[SETTINGS] %s = %d\n", settings[id].name, value);
 }
 
+/* A file from before there were profiles keeps the picture it has. */
+static void find_profile(void)
+{
+    if (has_profile)
+        return;
+    has_profile = true;
+    settings[SETTING_PROFILE].saved = PROFILE_ORIGINAL;
+    SDL_SetAtomicInt(&settings[SETTING_PROFILE].value, PROFILE_ORIGINAL);
+}
+
 void settings_load(const char *folder)
 {
     char line[256], name[64];
     int value;
     FILE *file;
+    const bool first = !lock;
 
     /* The launcher reads the file again after each game. */
     if (!lock) {
@@ -179,8 +196,10 @@ void settings_load(const char *folder)
     SDL_CreateDirectory(folder);
     snprintf(path, sizeof path, "%s/settings.ini", folder);
     file = fopen(path, "r");
-    if (!file)
+    if (!file) {
+        has_profile |= first;
         return;
+    }
     while (fgets(line, sizeof line, file)) {
         int id;
 
@@ -192,10 +211,12 @@ void settings_load(const char *folder)
             continue;
         }
         settings[id].saved = value;
+        has_profile |= id == SETTING_PROFILE;
         if (!settings[id].overridden)
             SDL_SetAtomicInt(&settings[id].value, value);
     }
     fclose(file);
+    find_profile();
 }
 
 const char *setting_graphics(void)

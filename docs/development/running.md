@@ -22,6 +22,7 @@ make run GAME=usa ARGS="--window-size 3"
 | `--gpu NAME` | `vulkan`, `direct3d12` (Windows) or `metal` (macOS); default Vulkan where there is one |
 | `--software` | draw on the CPU with the toolkit's renderer, slow (Windows) |
 | `--save-textures` | write every texture of the disc to `Textures of the game` in the user folder and end ([texture packs](../user/texture-packs.md)) |
+| `--measure SCREEN` | find out what this computer can draw for a screen such as `2560x1440@60`, for the profile "automatic", and end |
 | `--texture-pack NAME` | draw this folder of `Texture packs` for this run |
 | `--test-library FILE` | run the library that `tools/translator.py --check` makes |
 
@@ -30,16 +31,18 @@ make run GAME=usa ARGS="--window-size 3"
 They are in `settings.ini` in the user folder (`runtime/settings.c`) and take effect while
 the game runs. Most can be changed in the game, under Options and then More Options. Each is an option as well, which
 then counts for this run only. The defaults
-give the picture of the Xbox.
+give the picture of the Xbox until the launcher has [measured](../launcher/window.md#measuring) the computer.
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `--window-size N` | 2 | the window, 1 to 8 times 640x480, or as high and 16:9 with `--widescreen` |
 | `--widescreen N` | 0 | 1 fills a window wider than 4:3 and shows more of the world to the left and right. The display moves to the edges, menus and films keep their shape |
 | `--fullscreen N` | 0 | 1 for a borderless window as large as the screen, 2 for full screen; F11 or Alt+Enter switches between the window and the one used last |
+| `--profile N` | 1 | the next three at once ([which](../architecture/runtime.md#graphics-profiles)): 0 original, 1 automatic, 2 low, 3 medium, 4 high, 5 ultra, 6 epic, 7 what was chosen one by one |
 | `--render-scale N` | 1 | the picture is drawn 1 to 8 times larger than on the Xbox; 0 for as large as the window |
 | `--anti-aliasing N` | 1 | smooth edges with 2, 4 or 8 samples a pixel; 1 is off |
 | `--anisotropy N` | 1 | textures stay sharp at an angle, 2 to 16; 1 is off |
+| `--auto-scale N`, `--auto-anti-aliasing N`, `--auto-frame-rate N` | 0, 1, 60 | what was measured for the profile "automatic"; the first is 0 until then |
 | `--texture-packs N` | 0 | 1 draws all [texture packs](../user/texture-packs.md), any larger number a single one; F9 switches |
 | `--write-textures N` | 0 | 1 writes what the game draws to `Textures of the game` |
 | `--vsync N` | 1 | 0 shows each picture at once, which can tear |

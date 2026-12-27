@@ -10,6 +10,7 @@
 #include "gamepads.h"
 #include "menu_texts.h"
 #include "packs.h"
+#include "profiles.h"
 
 typedef struct { int value, text; } Value;
 
@@ -34,6 +35,9 @@ static const Value sizes[] = { { 1, T_SIZE_1 }, { 2, T_SIZE_2 }, { 3, T_SIZE_3 }
 static const Value scales[] = { { 0, T_AS_WINDOW }, { 1, T_SIZE_1 }, { 2, T_SIZE_2 }, { 3, T_SIZE_3 }, { 4, T_SIZE_4 },
                                 { 5, T_SIZE_5 }, { 6, T_SIZE_6 }, { 7, T_SIZE_7 }, { 8, T_SIZE_8 } };
 static const Value samples[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 } };
+static const Value profiles[] = { { PROFILE_ORIGINAL, T_ORIGINAL }, { PROFILE_AUTOMATIC, T_AUTOMATIC }, { PROFILE_LOW, T_LOW },
+                                  { PROFILE_MEDIUM, T_MEDIUM }, { PROFILE_HIGH, T_HIGH }, { PROFILE_ULTRA, T_ULTRA },
+                                  { PROFILE_EPIC, T_EPIC }, { PROFILE_CUSTOM, T_CUSTOM } };
 static const Value anisotropy[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 },
                                     { 16, T_TIMES_16 } };
 #ifdef _WIN32
@@ -89,6 +93,7 @@ static const Row root[] = {
     CHOICE(T_VSYNC, SETTING_VSYNC, on_off, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, graphics[] = {
+    CHOICE(T_PROFILE, SETTING_PROFILE, profiles, NULL),
     CHOICE(T_RESOLUTION, SETTING_RENDER_SCALE, scales, NULL),
     CHOICE(T_SMOOTH_EDGES, SETTING_ANTI_ALIASING, samples, NULL),
     CHOICE(T_SHARP_TEXTURES, SETTING_ANISOTROPY, anisotropy, NULL),
@@ -217,7 +222,7 @@ int row_value(MenuPage page, int row)
 
     if (found->kind == ROW_KEY || found->kind == ROW_PAD)
         return 0;
-    now = setting((SettingId)found->target);
+    now = found->target == SETTING_PROFILE ? (int)profile_now() : setting((SettingId)found->target);
     if (found->target == SETTING_TEXTURE_PACKS)
         return packs_choice();
     for (int i = 1; i < found->count; i++)
@@ -236,7 +241,9 @@ void row_choose(MenuPage page, int row, int value)
     if (found->target == SETTING_SHOULDER_BUTTONS && value != row_value(page, row))
         for (int act = PAD_AIM; act <= PAD_COUNTS; act++)
             setting_change((SettingId)(SETTING_PADS + act), PAD_USUAL);
-    if (found->target == SETTING_TEXTURE_PACKS)
+    if (found->target == SETTING_PROFILE)
+        profile_choose((Profile)found->values[value].value);
+    else if (found->target == SETTING_TEXTURE_PACKS)
         packs_choose(value);
     else
         setting_change((SettingId)found->target, found->values[value].value);
@@ -256,6 +263,9 @@ void page_defaults(MenuPage page)
         for (int k = 0; row->kind == ROW_KEY && k < 2; k++)
             setting_change(key_setting(row->target, k), setting_default(key_setting(row->target, k)));
     }
+    /* It has its own idea of the others. */
+    if (page == PAGE_GRAPHICS)
+        profile_choose((Profile)setting_default(SETTING_PROFILE));
 }
 
 void row_wait(MenuPage page, int row, bool waits)

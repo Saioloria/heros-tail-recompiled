@@ -31,6 +31,10 @@ void gpu_set_picture(const GpuPicture *picture);
 /* The scale that was asked for last. On any thread. */
 int gpu_picture_scale(void);
 
+/* How many frames were drawn since the start, and whether they are drawn like this by now. Any thread. */
+uint32_t gpu_frames(void);
+int gpu_draws_as(int scale, int samples);
+
 /* Writes the next finished frame to a BMP file. */
 void gpu_screenshot(const char *path);
 

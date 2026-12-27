@@ -10,6 +10,7 @@
 
 #include "../controls.h"
 #include "../log.h"
+#include "../profiles.h"
 #include "../settings.h"
 #include "../version.h"
 #include "discs.h"
@@ -284,11 +285,29 @@ static void come_back(void)
     SDL_RaiseWindow(ui_window());
 }
 
+/* What test scripts have to ask for. */
+static bool may_measure = true;
+
+/* A new player's computer is measured as soon as there is a game to do it with and the valley is awake. */
+static void measure_first(void)
+{
+    static bool tried;
+
+    if (tried || !may_measure || failed || plays_on || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
+        || work_is_preparing() || work_is_playing() || remaster_working() || (ui_moves() && valley.front < SCENE_AWAKE)
+        || profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
+        return;
+    tried = true;
+    measure_box_open();
+}
+
 static void follow_work(void)
 {
     const WorkEvent event = work_follow();
 
-    if (event == WORK_NOTHING)
+    if (event == WORK_MEASURED)
+        measure_box_ended();
+    if (event == WORK_NOTHING || event == WORK_MEASURED)
         return;
     if (event == WORK_MAKES_AGAIN || event == WORK_GAME_ENDED || event == WORK_FAILED)
         come_back();
@@ -587,7 +606,7 @@ static void draw(void)
     }
     if (screen == SCREEN_MAIN)
         draw_board();
-    ui_disabled(failed);
+    ui_disabled(failed || measure_box_is_open());
     switch (screen) {
     case SCREEN_DISCS:
         draw_discs();
@@ -610,6 +629,8 @@ static void draw(void)
     ui_disabled(false);
     if (failed)
         draw_fault();
+    else if (measure_box_is_open())
+        draw_measure_box();
     draw_volume();
     if (screen != SCREEN_MAIN && ui_take_back())
         screen_open(SCREEN_MAIN);
@@ -668,6 +689,7 @@ static void load_script(void)
     if (!script.text)
         return;
     ui_calm(true);
+    may_measure = false;
     /* The window is hidden then, and SDL would keep the controller for itself. */
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 }
@@ -682,6 +704,8 @@ static bool until(const char *what)
         return !work_is_preparing() && work_chosen() >= 0;
     if (!SDL_strcmp(what, "game"))
         return work_is_playing();
+    if (!SDL_strcmp(what, "measured"))
+        return !work_is_measuring();
     if (!SDL_strcmp(what, "rested"))
         return !remaster_working();
     return screen < SCREENS && !failed && !SDL_strcmp(names[screen], what);
@@ -705,6 +729,8 @@ static bool run_script(void)
     script.next += length + strspn(script.next + length, "\r\n");
     if (!SDL_strcmp(word, "wait"))
         script.wait_until = SDL_GetTicks() + (Uint64)SDL_atoi(rest);
+    else if (!SDL_strcmp(word, "measures"))
+        may_measure = true;
     else if (!SDL_strcmp(word, "motion"))
         ui_calm(false);
     else if (!SDL_strcmp(word, "choose"))
@@ -742,6 +768,9 @@ static int pause_after(bool again, bool busy)
 
     if (away)
         return 60;
+    /* The graphics card is needed elsewhere. */
+    if (work_is_measuring())
+        return 100;
     if (flags & SDL_WINDOW_HIDDEN)
         return again ? 5 : 15;
     if (flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED))
@@ -781,6 +810,7 @@ int launcher_run(const char *home, const char *user)
         }
         follow_work();
         play_on();
+        measure_first();
         again = run_script();
         hide_for_game();
         if (away)

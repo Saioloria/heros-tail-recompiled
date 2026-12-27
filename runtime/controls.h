@@ -35,6 +35,8 @@ void controls_follow(uint32_t original);
 void controls_follow_frame(const ControlAddresses *game, uint32_t original);
 /* On entry of the function that brings a value closer to another one. */
 void controls_ease(void);
+/* Whether the title of the game is shown. Any thread. */
+bool controls_at_title(void);
 /* On entry of the frame of the camera in a figure's eyes. */
 void controls_eyes(void);
 /* On entry of the frame of a figure at a gun: it can be moved now. */

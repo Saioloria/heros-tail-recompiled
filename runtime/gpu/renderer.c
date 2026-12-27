@@ -916,6 +916,18 @@ void gpu_set_picture(const GpuPicture *wanted)
     SDL_UnlockMutex(picture.lock);
 }
 
+static SDL_AtomicInt frames_drawn, drawn_scale, drawn_samples;
+
+uint32_t gpu_frames(void)
+{
+    return (uint32_t)SDL_GetAtomicInt(&frames_drawn);
+}
+
+int gpu_draws_as(int scale, int samples)
+{
+    return SDL_GetAtomicInt(&drawn_scale) == scale && SDL_GetAtomicInt(&drawn_samples) == (int)surfaces_supported((uint32_t)samples);
+}
+
 int gpu_picture_scale(void)
 {
     int scale;
@@ -939,6 +951,8 @@ static void change_picture(void)
     if (samples != surfaces_samples() && !known_ready(samples))
         samples = surfaces_samples();
     surfaces_change((uint32_t)wanted.scale, 1u << samples);
+    SDL_SetAtomicInt(&drawn_scale, wanted.scale);
+    SDL_SetAtomicInt(&drawn_samples, (int)samples);
     wide_set_squeeze(wanted.squeeze);
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
@@ -976,6 +990,7 @@ static void present(uint32_t address, uint32_t pitch)
     textures_next_frame();
     texture_packs_next_frame();
     surfaces_next_frame();
+    SDL_AddAtomicInt(&frames_drawn, 1);
     change_picture();
     timing_moment(MOMENT_DRAWN, start);
     timing_frame();

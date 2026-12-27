@@ -566,6 +566,11 @@ void controls_title(uint32_t original)
     look(original, START, false);
 }
 
+bool controls_at_title(void)
+{
+    return title_frame && lately(title_frame);
+}
+
 void controls_reads(uint32_t original)
 {
     look(original, ~0u, true);

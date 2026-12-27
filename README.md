@@ -43,8 +43,9 @@ and minigame of both discs loads and runs, but each was only tried for a moment.
 
 - Both discs are recognised, unpacked and translated to C, every code section included.
 - The graphics card draws the game through Vulkan, Direct3D 12 or Metal.
-- Widescreen in the shape of the window, and up to 240 frames a second or as many as there can be. Both are off until
-  they are chosen.
+- The launcher tries out what the computer can draw and sets the resolution, smooth edges and frame rate by it. Profiles
+  from Original to Epic are there to choose from.
+- Widescreen in the shape of the window, and up to 240 frames a second or as many as there can be.
 - The films play with the game's own decoder.
 - A keyboard and a mouse play every figure: the mouse turns the camera and aims
   ([keys](docs/development/running.md#keys)).

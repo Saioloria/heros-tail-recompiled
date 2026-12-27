@@ -55,6 +55,8 @@ set(RUNTIME_SOURCES
     runtime/atlas.c
     runtime/controls.c
     runtime/seek.c
+    runtime/measure.c
+    runtime/profiles.c
     runtime/widescreen.c
     runtime/crash.c
     runtime/d3d.c
@@ -103,6 +105,7 @@ set(RUNTIME_SOURCES
     runtime/launcher/remaster.c
     runtime/launcher/saves_page.c
     runtime/launcher/scene.c
+    runtime/launcher/measure_box.c
     runtime/launcher/settings_page.c
     runtime/launcher/sounds.c
     runtime/launcher/system_tools.c

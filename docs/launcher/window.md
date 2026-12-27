@@ -22,6 +22,16 @@ Playing closes whatever page is open. A disc that has to be translated again for
 it withers and wakes up as for a first disc, and then the way goes on through the gate into the game, unless somebody has gone
 to another page meanwhile.
 
+## Measuring
+
+Once a new player has a disc and the valley is awake, a box shows how the computer is tried out for the profile
+[Automatic](../architecture/runtime.md#graphics-profiles): each step with its resolution, smooth edges and pictures a second as it
+comes in, the chosen one in gold at the end. It takes a few seconds and can be cancelled; then it comes again with the next start.
+"Measure again" in the settings under Graphics does the same at any time and chooses that profile.
+
+The valley stands almost still meanwhile, because both use the same graphics card. While the remaster works, nothing can be
+measured.
+
 ## Choosing
 
 An entry is chosen with the mouse, with the arrow keys or Tab and Enter, or with a controller; the hints at the bottom
@@ -53,6 +63,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `discs.c` | the discs somebody has, how each looks, their page |
 | `saves_page.c` | the saved games |
 | `settings_page.c` | the settings, and asking for a key or a button |
+| `measure_box.c` | the box in which the computer is [measured](#measuring) |
 | `textures_page.c` | the texture packs, the remaster, writing out |
 | `pack_list.c` | counts the texture packs, compares them with the disc, deletes them |
 | `remaster.c`, `upscale.c`, `checkpoint.c` | the remaster: the way through it, a texture before and after the upscaler, a model from PyTorch |

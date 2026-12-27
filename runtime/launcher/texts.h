@@ -163,6 +163,29 @@
       "Llena una ventana ancha y muestra más del mundo a izquierda y derecha. Los vídeos siguen en 4:3.", \
       "Riempie una finestra larga e mostra più mondo a sinistra e a destra. I filmati restano in 4:3.", \
       "Vult een breed venster en toont links en rechts meer van de wereld. Filmpjes blijven 4:3.") \
+    X(MEASURE, "Measure again", "Neu messen", "Mesurer à nouveau", "Medir de nuevo", "Misura di nuovo", "Opnieuw meten") \
+    X(ABOUT_MEASURE, "Tries out for a few seconds what this computer can draw, with the game itself.", \
+      "Probiert ein paar Sekunden lang aus, was dieser Computer schafft, mit dem Spiel selbst.", \
+      "Essaie pendant quelques secondes ce que cet ordinateur peut dessiner, avec le jeu lui-même.", \
+      "Prueba durante unos segundos lo que puede dibujar este ordenador, con el propio juego.", \
+      "Prova per qualche secondo che cosa riesce a disegnare questo computer, con il gioco stesso.", \
+      "Probeert een paar seconden uit wat deze computer kan tekenen, met het spel zelf.") \
+    X(MEASURING, "Testing the graphics", "Grafik wird getestet", "Test des graphismes", "Probando los gráficos", \
+      "Prova della grafica", "Beeld wordt getest") \
+    X(NOT_MEASURED, "This computer could not be tested. The log says why.", \
+      "Dieser Computer ließ sich nicht testen. Im Protokoll steht, warum.", \
+      "Cet ordinateur n'a pas pu être testé. Le journal dit pourquoi.", \
+      "No se pudo probar este ordenador. El registro dice por qué.", \
+      "Non è stato possibile provare questo computer. Il registro dice perché.", \
+      "Deze computer kon niet worden getest. In het logboek staat waarom.") \
+    X(PICTURES, "%d pictures a second", "%d Bilder pro Sekunde", "%d images par seconde", "%d imágenes por segundo", \
+      "%d immagini al secondo", "%d beelden per seconde") \
+    X(ABOUT_PROFILE, "Resolution, smooth edges and sharp textures in one. Automatic is what was measured on this computer.", \
+      "Auflösung, glatte Kanten und scharfe Texturen in einem. Automatisch ist, was auf diesem Computer gemessen wurde.", \
+      "Résolution, bords lisses et textures nettes en un. Automatique suit ce qui a été mesuré sur cet ordinateur.", \
+      "Resolución, bordes suaves y texturas nítidas en uno. Automático es lo que se midió en este ordenador.", \
+      "Risoluzione, bordi morbidi e texture nitide in uno. Automatico è ciò che è stato misurato su questo computer.", \
+      "Resolutie, gladde randen en scherpe texturen in één. Automatisch is wat op deze computer is gemeten.") \
     X(ABOUT_VSYNC, "On: each picture waits for the screen. Off: less delay, but pictures may tear.", \
       "Ein: Jedes Bild wartet auf den Bildschirm. Aus: weniger Verzögerung, aber Bilder können zerreißen.", \
       "On : chaque image attend l'écran. Off : moins de délai, mais l'image peut se déchirer.", \

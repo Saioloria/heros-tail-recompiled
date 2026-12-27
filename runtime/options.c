@@ -7,6 +7,7 @@
 #include "disc.h"
 #include "gpu/texture_packs.h"
 #include "library_host.h"
+#include "profiles.h"
 #include "settings.h"
 
 static void set_default(const char *name, const char *value)
@@ -58,6 +59,8 @@ static void usage(const char *program)
            "  --dump-threads N print every thread's calls every N seconds\n"
            "  --save-textures  write every texture of the disc to \"Textures of the game\" in the\n"
            "                   user folder and end\n"
+           "  --measure SCREEN find out what graphics this computer can do for a screen such as\n"
+           "                   2560x1440@60, for the profile \"automatic\", and end\n"
            "  --texture-pack NAME  draw the pictures of this folder in \"Texture packs\"\n"
            "  --test-library FILE  run the library tools/translator.py makes to check a package\n"
            "  --help           this text\n\n"
@@ -66,6 +69,8 @@ static void usage(const char *program)
            "  --fullscreen N   1 for a borderless window as large as the screen, 2 for\n"
            "                   full screen; F11 switches\n"
            "  --widescreen N   1 fills a window wider than 4:3 and shows more of the world\n"
+           "  --profile N      0 original, 1 automatic, 2 low, 3 medium, 4 high, 5 ultra, 6 epic:\n"
+           "                   the next three together\n"
            "  --render-scale N pictures are drawn N times larger than on the Xbox, 1 to 8,\n"
            "                   0 for as large as the window\n"
            "  --anti-aliasing N  smooth edges with 2, 4 or 8 samples a pixel, 1 is off\n"
@@ -142,6 +147,8 @@ static int override(const char *arg, const char *value)
     if (end == value || *end || !setting_allows(id, (int)number))
         return 0;
     setting_override(id, (int)number);
+    if (id == SETTING_PROFILE)
+        profile_override((Profile)number);
     return 1;
 }
 
@@ -228,6 +235,10 @@ int options_parse(Options *o, int argc, char **argv)
             return -1;
         } else if (value && !strcmp(arg, "--user-dir")) {
             snprintf(o->user_dir, sizeof o->user_dir, "%s", value);
+            i++;
+        } else if (value && !strcmp(arg, "--measure")) {
+            snprintf(o->measure, sizeof o->measure, "%s", value);
+            o->headless = o->mute = 1;
             i++;
         } else if (value && !strcmp(arg, "--home")) {
             snprintf(o->home_dir, sizeof o->home_dir, "%s", value);

@@ -10,6 +10,7 @@
 #include "gpu/gpu.h"
 #include "gpu/timing.h"
 #include "icon.h"
+#include "measure.h"
 #include "menu_pointer.h"
 #include "packs.h"
 #include "recomp_exit_hook.h"
@@ -419,6 +420,8 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
         use_settings();
         if (window)
             controls_window(window);
+        if (measure_runs() && measure_step())
+            window_close_game();
         show_rate();
     }
     SDL_WaitThread(thread, &status);

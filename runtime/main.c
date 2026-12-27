@@ -16,6 +16,7 @@
 #include "launcher/launcher.h"
 #include "library_host.h"
 #include "ohci.h"
+#include "measure.h"
 #include "options.h"
 #include "saves.h"
 #include "screenshots.h"
@@ -198,10 +199,18 @@ static int run(int argc, char **argv)
     settings_load(options.user_dir);
     if (options.dump_threads > 0)
         threads_dump_every(options.dump_threads);
+    if (options.measure[0] && !measure_begin(options.measure, options.user_dir)) {
+        fprintf(stderr, "--measure takes a screen such as 2560x1440@60.\n");
+        return 2;
+    }
     if (start_gpu()) {
         if (options.shots_dir[0])
             screenshots_start(options.shots_dir, gpu_screenshot);
         return window_run(boot, !options.headless, options.user_dir);
+    }
+    if (measure_runs()) {
+        fprintf(stderr, "[MEASURE] there is no graphics card to measure\n");
+        return 1;
     }
 #ifdef _WIN32
     /* The toolkit opens its window itself. */

@@ -47,7 +47,8 @@ typedef struct {
 typedef enum {
     WORK_NOTHING, WORK_PREPARED, WORK_CANCELLED, WORK_FAILED, WORK_GAME_ENDED,
     WORK_MAKES_AGAIN,           /* the library did not fit the program any more */
-    WORK_MADE_AGAIN             /* now it does: work_play_on() goes on with the game */
+    WORK_MADE_AGAIN,            /* now it does: work_play_on() goes on with the game */
+    WORK_MEASURED               /* or it could not be, then the rate of work_measured() is 0 */
 } WorkEvent;
 
 /* From a disc image or a folder with a disc, or `disc` once more when `image` is NULL. */
@@ -64,6 +65,21 @@ const WorkProgress *work_progress(void);
 LauncherText work_step_text(WorkStep step);
 /* That of FAULT_GAME takes the code. */
 LauncherText work_fault_text(WorkFault fault);
+
+/* Finds out what graphics this computer can do for a screen, by starting the game out of sight. It writes the profile
+ * "automatic" itself. Playing or preparing ends it. */
+bool work_measure(int width, int height, int rate);
+bool work_is_measuring(void);
+
+void work_measure_stop(void);
+
+typedef struct { int scale, samples, fps; bool good; } WorkTrial;
+typedef struct {
+    int steps, count;           /* how many there will be at most, and those that ended */
+    WorkTrial trials[8];
+    int scale, samples, rate;   /* what was chosen; the rate is 0 until the end */
+} WorkMeasure;
+const WorkMeasure *work_measured(void);
 
 /* To be called often. Each end is told once. */
 WorkEvent work_follow(void);
