@@ -101,7 +101,8 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |
 | `HT_PLACE=33000:239.3:-18.1:482.1,...` | puts the figure there after so many milliseconds, with a fourth number facing that way. Far away the land comes only then, so do it twice, a second apart |
 | `HT_LEARNED=0x1C0F1` | what the figure has [learned](../game-notes/controls.md#what-the-buttons-do), here everything |
-| `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas |
+| `HT_GEMS=9000` | so many gems, to buy something |
+| `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas and the shop |
 | `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |

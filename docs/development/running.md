@@ -93,6 +93,7 @@ In menus these do not change:
 | back | Escape, Backspace | right button |
 | the map: move it | W, A, S, D, arrows | hold the left button and pull |
 | status, tasks, help from the map | E, F, Enter | their labels |
+| the shop | left, right, Enter, Escape | the wares, "Buy", "Exit", the arrows |
 | page before, next | Page Up, Page Down | their labels |
 
 ### Controller

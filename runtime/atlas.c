@@ -7,6 +7,7 @@
 #include "controls.h"
 #include "engine.h"
 #include "recomp_types.h"
+#include "shop.h"
 
 /* docs/game-notes/menus.md */
 enum {
@@ -14,7 +15,7 @@ enum {
     PART_FLAGS = 0x3C, PART_HIDDEN = 0x40, PART_TEXT = 0x28C, PART_STATE = 0x2D8, PART_STANDS = 4, PART_ABOUT = 0x300,
     PART_ROW = 0x330, PART_ABILITY = 0x33C,
     ABOUT_NUMBER = 0x14, ABOUT_KIND = 0x1C, KIND_ABILITIES = 0x61000054,
-    WORDS_BELOW = 0x61000013,
+    WORDS_BELOW = 0x61000013, SHOP_ARROW_LEFT = 0x61000046, SHOP_ARROW_RIGHT = 0x61000047,
     ROWS = 8, ABILITIES = 14, ABILITIES_WIDE = 5, ABILITY_SIZE = 24,
 
     SOUND_ROW = 0x1AF00010, SOUND_ABILITY = 0x1AF0001A,
@@ -28,7 +29,9 @@ static const struct { uint32_t text; MenuAct act; } labels[] = {
     { 0x2800085E, MENU_CONFIRM }, { 0x280001B5, MENU_CONFIRM }, { 0x280004CE, MENU_CONFIRM },
     { 0x2800085D, MENU_STATUS }, { 0x2800085C, MENU_TASKS },
     { 0x280005AA, MENU_PAGE_BEFORE }, { 0x280005AD, MENU_PAGE_BEFORE },
-    { 0x280005AB, MENU_PAGE_NEXT }, { 0x280005AC, MENU_PAGE_NEXT }
+    { 0x280005AB, MENU_PAGE_NEXT }, { 0x280005AC, MENU_PAGE_NEXT },
+    /* The shop: buy, leave, and the question whether one is sure. */
+    { 0x28000033, MENU_CONFIRM }, { 0x28000039, MENU_BACK }, { 0x28000208, MENU_CONFIRM }, { 0x28000209, MENU_BACK }
 };
 
 static bool holds;
@@ -107,7 +110,7 @@ static void choose_ability(const MenuAddresses *game, uint32_t part, uint32_t wo
 void atlas_page(const MenuAddresses *game)
 {
     const uint32_t page = g_ecx, parts = MEM32(page + PAGE_PARTS), count = parts ? MEM32(page + PAGE_COUNT) : 0;
-    uint32_t words = 0;
+    uint32_t words = 0, shop = 0;
 
     if (!count)
         return;
@@ -119,6 +122,8 @@ void atlas_page(const MenuAddresses *game)
 
         if (number_of(part) == WORDS_BELOW)
             words = part;
+        else if (engine_is(part, "GUI_ShopList"))
+            shop = part;
     }
     for (uint32_t i = 0; i < count; i++) {
         const uint32_t part = MEM32(parts + 4 * i), number = number_of(part);
@@ -129,6 +134,9 @@ void atlas_page(const MenuAddresses *game)
             choose_row(game, part);
         else if (number && MEM32(MEM32(part + PART_ABOUT) + ABOUT_KIND) == KIND_ABILITIES)
             choose_ability(game, part, words);
+        else if (shop && (number == SHOP_ARROW_LEFT || number == SHOP_ARROW_RIGHT)
+                 && menu_pointer_holds(menu_pointer_box(game, part)))
+            shop_arrow(shop, number == SHOP_ARROW_RIGHT);
         for (size_t k = 0; k < sizeof labels / sizeof *labels; k++)
             if (MEM32(part + PART_TEXT) == labels[k].text && menu_pointer_clicks(menu_pointer_box(game, part))) {
                 controls_menu_act(labels[k].act);

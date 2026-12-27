@@ -11,11 +11,13 @@
 /* The figure that is played, its body, which has a place, and where that was before, by which the game knows how fast it goes. */
 enum { BODY = 0x4, SPEED = 0x6B0, STATE = 0x7EC, PLACE_BEFORE = 0x874 };
 enum { PLACE = 0xC8, FACING = 0xDC };
+/* Before what a player has learned. */
+enum { GEMS = -0x20 };
 enum { MEMORY = 64 * 1024 * 1024, MIRRORED = 0x7FFFFFFF };
 
 void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
 {
-    static const char *print, *places, *moves;
+    static const char *print, *places, *moves, *gems;
     static bool looked;
     /* While a level begins again, the figure that is known is already gone. */
     const uint32_t kept = figure ? MEM32(figure + BODY) : 0, body = (kept & MIRRORED) < MEMORY - FACING ? kept : 0;
@@ -25,10 +27,15 @@ void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
         print = getenv("HT_FIGURE");
         places = getenv("HT_PLACE");
         moves = getenv("HT_LEARNED");
+        gems = getenv("HT_GEMS");
         looked = true;
     }
     if (moves && body)
         MEM32(learned) |= (uint32_t)strtoul(moves, NULL, 0);
+    if (gems && body) {
+        MEM32(learned + GEMS) = (uint32_t)strtoul(gems, NULL, 0);
+        gems = NULL;
+    }
     if (places && body && SDL_GetTicks() >= strtoul(places, &end, 10)) {
         for (uint32_t i = 0; i < 3 && *end == ':'; i++)
             MEMF(body + PLACE + 4 * i) = MEMF(figure + PLACE_BEFORE + 4 * i) = strtof(end + 1, &end);

@@ -106,7 +106,7 @@ what was down when it was asked last, so that a press counts once, for the first
 |---|---|---|
 | `GUI_StatusItem`, the abilities in the atlas | 0x001B5490 | 0x11, 0x22, 0x44 and 0x88: up, down, left, right |
 | `GUI_EggSelector`, the rows of its status | 0x001B6FC0 | the same words of the controller, without asking |
-| `GUI_ShopList`, the shop | 0x001A7AB0 | A, and B or BACK |
+| `GUI_ShopList`, the shop | 0x001A7AB0 | A, and B or BACK. For left and right it looks at the controller itself |
 | `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`, what was unlocked | 0x001B7A40, 0x001B7E00, 0x001B80B0 | not looked at closely |
 | `GUI_ModelViewer` | 0x001B8780 | the right stick, which turns what it shows |
 
@@ -154,3 +154,25 @@ Two parts have something to choose. Both say what it is in the part 0x61000013 b
 | +0x2FC | with bit 4 at +0xB4 the chosen place. 0x001B0050 and 0x001B0100 go to the next and the one before, 0x001AFE70 finds what it is |
 
 0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture.
+
+### The shop
+
+`PanelShop` is a page like the atlas, with the frame 0x001A5A70. `GUI_ShopList` is its part for the wares, which lie in a ring of
+radius 7. The one in front can be bought. The words and arrows round it are parts of their own.
+
+| List | What |
+|---|---|
+| +0x314 | the page. At +0x19C and +0x1A0 of that is how long nobody did anything |
+| +0x330, +0x334, +0x338 | the wares, 0x2C bytes each with how many are wanted at +0x4; how many there are; the one in front, -1 at first |
+| +0x340, +0x344 | wait until the next step while left or right is held |
+| +0x350, +0x354 | the angle between two wares, and that of the ring |
+| +0x358 | 1 while it asks "Are you sure?" |
+
+Left brings the next ware, which lies on the right, and right the one before. When it asks, they make it one less and one more.
+0x61000046 and 0x61000047 are the arrows on the left and right, beside the wares or beside the number. A ware k places further on is
+seen at x = 320 + 69 sin a / (1.08 - cos a), with a = 2 pi k / count, measured in a picture.
+
+| Text | What | Button |
+|---|---|---|
+| 0x28000033, 0x28000039 | "Buy", "Exit" | A, B |
+| 0x28000208, 0x28000209 | "Yes", "No" | A, B |

@@ -114,6 +114,18 @@ bool menu_pointer_comes(MenuBox box)
     return has_moved || clicked;
 }
 
+bool menu_pointer_holds(MenuBox box)
+{
+    static MenuBox holding;
+    float x, y;
+
+    if (!menu_pointer_at(&x, &y))
+        holding = (MenuBox){ 0 };
+    if (menu_pointer_clicks(box))
+        holding = box;
+    return holding.w && inside(box, x, y) && !SDL_memcmp(&holding, &box, sizeof box);
+}
+
 /* The three places for saved games, which their menu draws by numbers of its own. */
 static MenuBox place_box(uint32_t number)
 {

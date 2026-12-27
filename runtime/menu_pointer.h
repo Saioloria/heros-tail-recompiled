@@ -40,6 +40,8 @@ void menu_pointer_claim(void);
 bool menu_pointer_clicks(MenuBox box);
 /* Whether it came onto that place in this frame, or moved on it. */
 bool menu_pointer_comes(MenuBox box);
+/* Whether the button is still down where it went down on that place. */
+bool menu_pointer_holds(MenuBox box);
 /* Where the pointer is, and whether the button is down. */
 bool menu_pointer_at(float *x, float *y);
 

@@ -74,6 +74,7 @@ set(RUNTIME_SOURCES
     runtime/manual_europe.c
     runtime/manual_usa.c
     runtime/menu_pointer.c
+    runtime/shop.c
     runtime/menu_texts.c
     runtime/more_options.c
     runtime/packs.c
