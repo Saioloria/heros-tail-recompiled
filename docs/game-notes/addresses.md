@@ -60,6 +60,7 @@ Functions and variables of the program, for both versions.
 | 0x000B7260, 0x000B7610 | 0x000B6A10, 0x000B6DC0 | `Ineptune` waits, throws |
 | 0x00060980, 0x000EAD20 | 0x00060350, 0x000EA470 | bring a place and a value closer to another one |
 | 0x000DFC80 | 0x000DF420 | tilts a figure with the ground |
+| 0x000A2190, 0x000A4010 | 0x000A1A60, 0x000A38E0 | Sparx round Spyro, and what he usually does |
 
 ## Direct3D
 

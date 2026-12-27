@@ -167,6 +167,9 @@ READ = {
     # How a mine cart, the ball and a platform on springs tilt, a cannon turns, a crate falls, and a figure on the display grows
     **dict.fromkeys((0x000613CB, 0x000613E9, 0x00061407, 0x0011C29E, 0x0011C2BC, 0x0011C2DA, 0x000F7B38, 0x0019CC12, 0x0019F7DD), "part"),
     0x00094B97: "divisor", 0x00094BB6: "divisor", 0x0004E152: "way",
+    # Sparx beside Spyro: a tenth of the way round him in every frame, but no more than so much, and where he looks. Then Treena
+    0x000A265C: "step",
+    **dict.fromkeys((0x000A0A0C, 0x000A0BD0, 0x000A2A00, 0x000A2A2A, 0x000A5B63, 0x000A32E4, 0x000A32F9, 0x000A330B), "part"),
     # Where a shark swims
     0x00194E9D: "share",
     # Ways towards a place that 0x00155A80 gets. The others who call it take theirs from an animation
