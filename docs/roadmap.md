@@ -57,8 +57,8 @@ the order. A box counts for both discs unless it says otherwise.
   - [ ] seen at work: Hunter, swimming, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
 - [x] The mouse turns the camera while charging too, which the original does not allow. `charge-camera` switches it
-- [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return, and whether a key's picture in a
-      hint is ever empty again
+- [x] Keyboard and mouse played by hand, on Linux and on a Mac
+- [ ] Whether a key's picture in a hint is ever empty again
 - [x] "START" on the title and in the pause menu is the key, or the button of today's controllers
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)
@@ -71,7 +71,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The same on Windows
 - [x] The same on macOS, with an Apple chip
 - [x] The CI runs the tests that need no disc: `sound-check`, `pads-check`, `check.py` and `lift_test.py`
-- [ ] The game runs on Linux
+- [x] The game runs on Linux, played by the owner with keyboard and mouse
 - [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse, and by script on every level
 - [ ] On a Mac: the sound by ear, a controller, and F11, which macOS keeps for the desktop. Alt+Enter does the same
 - [ ] `--software` there: the toolkit's window for it is SDL2 and left out
