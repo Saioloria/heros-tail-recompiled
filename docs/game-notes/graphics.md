@@ -60,6 +60,18 @@ only 0x001B6B90, which places the eggs and power-ups in the atlas, asks for that
 
 0x001C2710 answers with the pixel at which a place of the world is. Only the display asks, for numbers beside a thing.
 
+## The light of figures
+
+A figure has the light of the ground it stands on. `XExtRenderInfo_MapLight` works it out in every frame (0x0002AC80):
+
+| Function | What |
+|---|---|
+| 0x0002B340 | every 31 frames the colour of the map where a line from 2 units above the figure to 20 below it meets the ground, times 0.7. Each part stays between 0.25 and 0.7, and is 0.5 where nothing is met |
+| 0x0002B540 | goes over to that colour, by 0.025 of the way in a frame and 0.05 more for each unit the figure has moved |
+| 0x0002B170 | makes the light all around of it: 0.3 + 0.875 * (mean of the parts - 0.2), and half of what each part differs from the mean |
+| 0x0002B050 | near healed land that light goes over to white: from 90 units on, wholly from 30. Healed is a `MorphEnvControl` with bit 0 at +0x3FC |
+| 0x0002AC80 | adds one lamp from the side of the camera and above, as bright as the mean + 0.1. A second and a third one are handed over without any light |
+
 ## Depth
 
 Everything that is tested against depth uses the W buffer (`SET_CONTROL0`, bit 16), 24 bits deep: it holds the
