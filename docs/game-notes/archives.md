@@ -112,3 +112,15 @@ picture, archive, width, height. Only the middle of the picture is shown, as muc
 
 No text of either disc has `~W`. START has no letter and is written out, on the title, in the pause menu and in the text about a
 controller that is gone, in every language; the American Spanish and Italian explain it, as in "START (inicio)".
+
+## Texts that name the console
+
+Four texts of the interface name the Xbox, with the same numbers on both discs. 0x00017860 finds them like all others. A new line in
+a text is a backslash and an n.
+
+| Number | When |
+|---|---|
+| 0x22020006 | there is no room for a saved game. The German one does not name the console |
+| 0x22020007 | while a game is saved |
+| 0x280005EE | the page about saving by itself, once a new game was saved |
+| 0x28000897 | another figure was chosen in the extras to play the game with |

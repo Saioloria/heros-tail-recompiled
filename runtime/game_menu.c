@@ -17,6 +17,7 @@
 #include "menu_texts.h"
 #include "more_options.h"
 #include "start_word.h"
+#include "xbox_words.h"
 #include "window.h"
 
 /* docs/game-notes/menus.md */
@@ -256,6 +257,7 @@ void game_menu_text(const GameMenuAddresses *addresses)
     if (!ours.menus || wanted < TEXTS || number >= TEXT_NUMBERS) {
         library_original(addresses->text);
         list_text(wanted, g_eax);
+        g_eax = xbox_words_text(wanted, g_eax, console_language_of(MEM8(addresses->language)));
         g_eax = start_word_text(wanted, g_eax);
         return;
     }

@@ -105,8 +105,8 @@ decided.
       next on a [ROG Ally](test/test-ally.md)
 - [ ] A sharper way to enlarge pictures that are smaller than the window
 - [x] [Widescreen](architecture/runtime.md#widescreen) without stretching, for any shape of the window, the display at its edges
-- [ ] To be agreed with the owner first: texts that speak of the Xbox, such as "Please don't turn off your Xbox console", say what fits a computer
-- [ ] To be agreed with the owner first: some things look darker than in the original
+- [x] Texts that spoke of the Xbox, such as the one while saving, [say what fits a computer](architecture/runtime.md#console)
+- [ ] Spyro, the fairies and perhaps other figures look darker than in the original
 - [ ] Later, perhaps: the atlas, the shop and the other pages laid out for 16:9. So far they keep their 4:3 in the middle
 - [x] Small pictures and letters with smooth edges in larger pictures
 - [x] Frame rates of 60, 120, 144, 240 and without a limit on both discs, changed in the menu while the game runs

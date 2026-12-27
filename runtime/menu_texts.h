@@ -29,6 +29,8 @@ typedef enum {
     /* On a PlayStation's controller. */
     T_CROSS, T_CIRCLE, T_SQUARE, T_TRIANGLE,
     T_OWN_POINTER,
+    /* In place of sentences of the game that name the Xbox. */
+    T_NO_FREE_BLOCKS, T_KEEP_OPEN, T_KEEP_OPEN_FOR_ICON, T_CHARACTER_STAYS,
     /* The same in every language. */
     T_SAME, T_SIZE_1 = T_SAME, T_SIZE_2, T_SIZE_3, T_SIZE_4, T_SIZE_5, T_SIZE_6, T_SIZE_7, T_SIZE_8,
     T_WIDE_1, T_WIDE_2, T_WIDE_3, T_WIDE_4, T_WIDE_5, T_WIDE_6, T_WIDE_7, T_WIDE_8,

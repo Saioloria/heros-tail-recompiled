@@ -34,6 +34,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `stick_history.c` | what a figure remembers of [the stick](../game-notes/controls.md#where-the-stick-was), by time instead of by frames |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
+| `xbox_words.c` | the four texts that [name the Xbox](../game-notes/archives.md#texts-that-name-the-console): one sentence of each becomes ours, such as "Please don't close the game." |
 | `start_word.c` | "START" in the texts as a picture too, where the button has another name or is a key. The white button's letter, which no text has, stands for it |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |

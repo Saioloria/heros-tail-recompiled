@@ -91,6 +91,7 @@ set(RUNTIME_SOURCES
     runtime/sound_spatial.c
     runtime/start_map.c
     runtime/start_word.c
+    runtime/xbox_words.c
     runtime/startup.c
     runtime/stick_history.c
     runtime/frame_rate.c
