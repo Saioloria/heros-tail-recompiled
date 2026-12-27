@@ -76,7 +76,7 @@ Among them:
 
 | Where | What it does in every frame |
 |---|---|
-| 0x0007E1D0, 0x0009C2F0, 0x00200E80 | bring a value closer to another one: by one part in so many or by a part, and not by more than a step. The callers give both for one frame; some multiply them by its length, some only one of the two |
+| 0x0007E1D0, 0x0009C2F0, 0x00200E80, 0x000EAD20, 0x00060980 | bring a value, the last one a place, closer to another one: by one part in so many or by a part, and not by more than a step. The callers give both for one frame; some multiply them by its length, some only one of the two |
 | 0x000DDA80, 0x000DDC10, 0x00102DD0, 0x0010EBC0, 0x00120970, 0x00129FD0, 0x0012D510 | bring the speed of a figure, +0x6B0, closer to how far the stick is out. They multiply the length of the frame into the divisor, which is upside down: at 240 frames a second Spyro would be as fast as the stick says at once, where he takes a third of a second at 60. 0x00104100, 0x00104550 and 0x00126CBE do it with +0x6D4 and +0x6D8 |
 | 0x000C5240 | remembers [where the stick was](controls.md#where-the-stick-was) |
 | 0x000CD160 | lets a body fall: +0x7C is its speed in units a second, 20 at most, +0x80 what gravity takes from that, +0x94 how far it goes in this frame. +0x150 counts the frames since it touched the ground; after ten of them a figure falls |
@@ -105,6 +105,7 @@ Among them:
 | 0x0017AC70, 0x001776A0 | gems that come out of something wait for +0x8C frames, then jump for +0x6C frames, by +0x70, +0x7C and +0x74 in each. +0x7C gets smaller by 0.003. Those that fly to the figure hop first: their height gets 0.04 times a speed in every frame, and so it is with the other things to pick up (0x00092B90, the speed is at +0x41C) |
 | 0x000B7260, 0x000B7610 | `Ineptune` counts the frames at +0x594: waits until there are 180, and throws in the one in which it is 180 |
 | 0x00144780, 0x0013DA20 | the camera shakes: +0x3A4 counts the frames, +0x3A0 is how long one swing takes, +0x3A8 how far it goes, +0x3AC how long it lasts |
+| 0x000DFC80 | tilts a figure with the ground: +0x8D4 goes towards +0x8C4 by 0x00060980, by 0.032 at most |
 | 0x0001305D | takes one from the time of the legal text |
 
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the

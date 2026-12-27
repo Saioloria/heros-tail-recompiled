@@ -44,7 +44,8 @@ LENGTH = {"europe": range(0x0034FBD4, 0x0034FC04), "usa": range(0x0034EC4C, 0x00
 LONGER = 0x10, 0x18, 0x24, 0x2C
 CONSTANTS = {"europe": (0x002EF020, 0x002DE000, 365008), "usa": (0x002EE180, 0x002DD000, 364880)}
 # Functions of the European disc that bring a value closer to another one, and their arguments that are for one frame
-HELPERS = {0x0007E1D0: {2: "divisor", 3: "step"}, 0x0009C2F0: {2: "part", 3: "step"}, 0x00200E80: {2: "part"}, 0x0007E180: {2: "step"}}
+HELPERS = {0x0007E1D0: {2: "divisor", 3: "step"}, 0x0009C2F0: {2: "part", 3: "step"}, 0x00200E80: {2: "part"}, 0x0007E180: {2: "step"},
+           0x00060980: {3: "divisor", 4: "step"}, 0x000EAD20: {2: "divisor", 3: "step"}}
 # Brings an angle between -pi and pi
 SAME_ANGLE = {"0x35fe0"}
 READ = {
@@ -161,6 +162,11 @@ READ = {
     0x000212E5: "count", 0x000212E6: "count",
     # What brings a value and an angle closer to another one by one part in so many, for whoever calls it
     0x00155380: "divisor", 0x00155A5D: "divisor",
+    # How a figure tilts with the ground, which 0x00060980 gets in registers, and how birds get higher and lower
+    0x000E015F: "step", 0x000E017E: "divisor", 0x00160B08: "step", 0x00160B28: "step",
+    # How a mine cart, the ball and a platform on springs tilt, a cannon turns, a crate falls, and a figure on the display grows
+    **dict.fromkeys((0x000613CB, 0x000613E9, 0x00061407, 0x0011C29E, 0x0011C2BC, 0x0011C2DA, 0x000F7B38, 0x0019CC12, 0x0019F7DD), "part"),
+    0x00094B97: "divisor", 0x00094BB6: "divisor", 0x0004E152: "way",
     # Where a shark swims
     0x00194E9D: "share",
     # Ways towards a place that 0x00155A80 gets. The others who call it take theirs from an animation
