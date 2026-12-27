@@ -128,7 +128,7 @@ void boxes_close(void)
     if (removes && !waits)
         hints[count++] = (BoxHint){ DOES_REMOVE, tr(L_REMOVE) };
     hints[count++] = (BoxHint){ DOES_BACK, tr(waits ? L_CANCEL : L_BACK) };
-    box_hints(STAGE_W - 92, 976, ALIGN_RIGHT, hints, count);
+    box_hints(STAGE_W - 84, 976, ALIGN_RIGHT, hints, count);
 }
 
 enum { LIST_TOP = LINES_Y + 36, LIST_LAST = LINES_END - 44 };
@@ -430,22 +430,53 @@ static float draw_key(float x, float y, BoxKey key)
     return 102;
 }
 
+enum { HINT_GAP = 12, BACK_SIDES = 34, BACK_HIGH = 68 };
+
+static float draw_hint(float x, float y, UiInk ink, const BoxHint *hint)
+{
+    const float w = draw_key(x, y, hint->key) + HINT_GAP;
+
+    return w + ui_text(FONT_TEXT, x + w, y, ALIGN_LEFT, ink, hint->text);
+}
+
+/* The way back is a wooden button. Whoever has the mouse in hand does not reach for Escape. */
+static void draw_back(float x, float y, float w, const BoxHint *hint)
+{
+    const float whole = w + 2 * BACK_SIDES;
+    bool down;
+    const bool hot = ui_back_area(x, y - BACK_HIGH / 2.0f, whole, BACK_HIGH, &down);
+
+    if (hot)
+        ui_glow(x + whole / 2, y, whole * 1.35f, BACK_HIGH + 44, 1);
+    ui_push(x + whole / 2, y + (down ? 3 : 0), down ? 0.97f : hot ? 1.04f : 1, 0, 1);
+    ui_wide_part(KIT_BUTTON, 0, 0, whole, 0.80f, plain);
+    draw_hint(-w / 2, -1, hot ? INK_GOLD : INK_WHITE, hint);
+    ui_pop();
+}
+
 void box_hints(float x, float y, UiAlign align, const BoxHint *hints, int count)
 {
-    enum { GAP = 12, BETWEEN = 36 };
+    enum { BETWEEN = 36 };
+    float wide[8];
 
-    if (align != ALIGN_LEFT) {
-        float whole = -BETWEEN;
+    float whole = -BETWEEN;
 
-        /* Measured where nobody sees it. */
-        ui_push(0, 0, 1, 0, 0);
-        for (int i = 0; i < count; i++)
-            whole += draw_key(0, 0, hints[i].key) + GAP + ui_text_width(FONT_TEXT, hints[i].text) + BETWEEN;
-        ui_pop();
-        x -= align == ALIGN_RIGHT ? whole : whole / 2;
-    }
+    count = SDL_min(count, (int)SDL_arraysize(wide));
+    /* Measured where nobody sees it. */
+    ui_push(0, 0, 1, 0, 0);
     for (int i = 0; i < count; i++) {
-        x += draw_key(x, y, hints[i].key) + GAP;
-        x += ui_text(FONT_TEXT, x, y, ALIGN_LEFT, INK_WHITE, hints[i].text) + BETWEEN;
+        wide[i] = draw_hint(0, 0, INK_WHITE, &hints[i]);
+        whole += wide[i] + (hints[i].key == DOES_BACK ? 2 * BACK_SIDES : 0) + BETWEEN;
+    }
+    ui_pop();
+    x -= align == ALIGN_LEFT ? 0 : align == ALIGN_RIGHT ? whole : whole / 2;
+    for (int i = 0; i < count; i++) {
+        if (hints[i].key == DOES_BACK) {
+            draw_back(x, y, wide[i], &hints[i]);
+            x += 2 * BACK_SIDES;
+        } else {
+            draw_hint(x, y, INK_WHITE, &hints[i]);
+        }
+        x += wide[i] + BETWEEN;
     }
 }

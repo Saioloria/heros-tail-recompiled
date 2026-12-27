@@ -73,6 +73,7 @@ static struct {
 static struct {
     float x, y, down_x, down_y, up_x, up_y, wheel;
     bool held, released, taken, back;
+    bool back_next;             /* from the next frame's beginning, for whoever asks early in it */
     bool pulling;               /* something else than an entry follows the pointer */
     SDL_Keycode keys[16];
     int key_count;
@@ -81,6 +82,7 @@ static struct {
     int caught;
     Uint64 repeat_at;           /* when a held stick moves on */
     int stick_x, stick_y;
+    float back_area[4];         /* of the last frame, on the stage */
 } input;
 
 static struct {
@@ -538,6 +540,14 @@ float ui_towards(float value, float goal, float speed)
     return next;
 }
 
+static bool inside(float px, float py, float x, float y, float w, float h)
+{
+    if ((px < 0 && py < 0) || (entries.band_bottom > entries.band_top && (py < entries.band_top || py > entries.band_bottom)))
+        return false;
+    through(surface->back, px, py, &px, &py);
+    return px >= x && px < x + w && py >= y && py < y + h;
+}
+
 static void to_stage(float x, float y, float *out_x, float *out_y)
 {
     const float density = SDL_GetWindowPixelDensity(window);
@@ -729,7 +739,11 @@ static bool catch_event(const SDL_Event *event)
         return true;
     }
     if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN || event->type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        if (input.catching_pad)
+        const float *area = input.back_area;
+        float px, py;
+
+        to_stage(event->button.x, event->button.y, &px, &py);
+        if (input.catching_pad || (event->button.button == SDL_BUTTON_LEFT && inside(px, py, area[0], area[1], area[2], area[3])))
             input.back |= event->type == SDL_EVENT_MOUSE_BUTTON_DOWN;
         else if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN && input.caught < 0)
             input.caught = mouse_code(event->button.button);
@@ -988,7 +1002,9 @@ bool ui_end(void)
     }
     SDL_RenderPresent(renderer);
     speak();
-    input.released = input.taken = input.back = false;
+    input.released = input.taken = false;
+    input.back = input.back_next;
+    input.back_next = false;
     input.wheel = 0;
     input.key_count = 0;
     pointer_show(input.held ? POINTER_DOWN : entries.pointed ? POINTER_OVER : POINTER_PLAIN);
@@ -1417,14 +1433,6 @@ void ui_line(float x0, float y0, float x1, float y1, float width, UiInk ink)
         quad(first + k, first + k + 1, first + 4 + k, first + 5 + k);
 }
 
-static bool inside(float px, float py, float x, float y, float w, float h)
-{
-    if ((px < 0 && py < 0) || (entries.band_bottom > entries.band_top && (py < entries.band_top || py > entries.band_bottom)))
-        return false;
-    through(surface->back, px, py, &px, &py);
-    return px >= x && px < x + w && py >= y && py < y + h;
-}
-
 void ui_band(float top, float bottom, bool moves)
 {
     float unused;
@@ -1444,6 +1452,23 @@ bool ui_pointed(float x, float y, float w, float h, bool *clicked)
     input.taken |= *clicked;
     entries.pointed |= over;
     return over;
+}
+
+bool ui_back_area(float x, float y, float w, float h, bool *down)
+{
+    bool clicked;
+    const bool over = ui_pointed(x, y, w, h, &clicked);
+    float end_x, end_y;
+
+    *down = over && input.held && inside(input.down_x, input.down_y, x, y, w, h);
+    input.back_next |= clicked;
+    if (!entries.disabled) {
+        through(surface->to, x, y, &input.back_area[0], &input.back_area[1]);
+        through(surface->to, x + w, y + h, &end_x, &end_y);
+        input.back_area[2] = end_x - input.back_area[0];
+        input.back_area[3] = end_y - input.back_area[1];
+    }
+    return over && !input.with_pad;
 }
 
 bool ui_pulled(float x, float y, float w, float h, float *at)

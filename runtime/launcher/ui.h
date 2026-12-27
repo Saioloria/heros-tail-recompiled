@@ -121,6 +121,8 @@ UiTouch ui_touch(float x, float y, float w, float h, const char *label, bool sid
 UiTouch ui_thing(SceneThing thing, const char *label);
 /* An area for the pointer only, which keys do not get to: whether it is there, and whether it was clicked. */
 bool ui_pointed(float x, float y, float w, float h, bool *clicked);
+/* An area for the pointer that does what Escape does, also while a key is asked for. `down` while it is pressed. */
+bool ui_back_area(float x, float y, float w, float h, bool *down);
 /* The same for one that is pulled: true while the button that went down in it is held and as it is let go, wherever the
  * pointer went since. `at` is how far from its left to its right side, 0 to 1. */
 bool ui_pulled(float x, float y, float w, float h, float *at);

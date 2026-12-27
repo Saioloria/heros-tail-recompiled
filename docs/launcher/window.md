@@ -35,7 +35,8 @@ measured.
 ## Choosing
 
 An entry is chosen with the mouse, with the arrow keys or Tab and Enter, or with a controller; the hints at the bottom
-show the keys or buttons of what was used last. Left and right change a value, Escape or the right mouse button go back.
+show the keys or buttons of what was used last. Left and right change a value. Escape, the right mouse button or a click
+on the wooden button at the bottom right go back.
 Lists that do not fit are moved by the wheel, and follow what is chosen.
 
 The settings are those of the menu in the game and lie in the same `settings.ini`, so a change in one shows in the
