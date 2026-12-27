@@ -231,6 +231,9 @@ void play_disc(int disc_number)
         failed = true;
         return;
     }
+    /* Whatever page was open is closed, so that the launcher is at its front after the game. */
+    if (screen != SCREEN_MAIN)
+        screen_open(SCREEN_MAIN);
     if (ui_moves())
         diving = SDL_GetTicks();
 }
