@@ -20,6 +20,7 @@ nothing then.
 | To check | Tool |
 |---|---|
 | a commit | `check.py`: dashes, links, files of the game |
+| the runtime's C, on a Mac or Linux | `windows_check.py`: whether it still compiles for Windows, whose headers take names such as `near` and `far` |
 | `recomp/` | `compare_stages.py`: our translator and the toolkit's stages have to write the same files for both discs, and unpack each image alike. It belongs to every change in `recomp/` and every update of the toolkit |
 | what the translated instructions do | `lift_test.py`: scalar SSE, comparisons and every condition after them, run by the real processor and by translated code. The code is assembled by the tool, so it needs no disc. It belongs to every change in `recomp/lift.c` |
 | the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |

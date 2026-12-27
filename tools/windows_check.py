@@ -1,0 +1,71 @@
+"""Check on a Mac or Linux that the runtime still compiles for Windows.
+
+    python tools/windows_check.py                          every file of the runtime
+    python tools/windows_check.py runtime/skip.c ...       only these
+    python tools/windows_check.py --preset release         with the settings of build/release
+
+Needs the compiler of MinGW (x86_64-w64-mingw32-gcc) and a build with its compile_commands.json. Nothing is written, only
+the syntax is looked at. Windows' own headers take names such as near, far and small, which only fail there.
+"""
+
+import argparse
+import concurrent.futures
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COMPILER = "x86_64-w64-mingw32-gcc"
+# What the other system's compiler was told that this one does not know, with how many words follow.
+DROPPED = {"-arch": 1, "-isysroot": 1, "-o": 1, "-MF": 1, "-MT": 1, "-MQ": 1, "-include": 1, "-Xclang": 1, "-MD": 0, "-c": 0}
+OTHER_SYSTEMS = (".m", "_mac.c", "_linux.c", "_android.c")
+
+
+def arguments(entry):
+    given = shlex.split(entry["command"]) if "command" in entry else entry["arguments"]
+    kept, skip = [], 0
+    for word in given[1:]:
+        if skip:
+            skip -= 1
+        elif word in DROPPED:
+            skip = DROPPED[word]
+        elif word.startswith(("-I", "-D", "-U", "-std", "-isystem")) or not word.startswith("-"):
+            kept.append(word)
+    return kept
+
+
+def check(entry):
+    command = [COMPILER, "-fsyntax-only", "-w", *arguments(entry)]
+    result = subprocess.run(command, cwd=entry["directory"], capture_output=True, text=True)
+    return entry["file"], result.returncode, result.stderr
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("files", nargs="*")
+    parser.add_argument("--preset", default="release")
+    args = parser.parse_args()
+    listing = ROOT / "build" / args.preset / "compile_commands.json"
+    if not shutil.which(COMPILER):
+        raise SystemExit(f"{COMPILER} is missing: brew install mingw-w64, or apt install gcc-mingw-w64")
+    if not listing.exists():
+        raise SystemExit(f"{listing} is missing: build once")
+    wanted = {str(Path(name).resolve()) for name in args.files}
+    entries = [entry for entry in json.loads(listing.read_text(encoding="utf-8"))
+               if entry["file"].startswith(str(ROOT / "runtime")) and not entry["file"].endswith(OTHER_SYSTEMS)
+               and (not wanted or entry["file"] in wanted)]
+    with concurrent.futures.ThreadPoolExecutor(max(1, (os.cpu_count() or 2) * 3 // 4)) as pool:
+        results = list(pool.map(check, entries))
+    failed = [result for result in results if result[1]]
+    for name, _, message in failed:
+        print(f"{Path(name).relative_to(ROOT)}\n{message}", file=sys.stderr)
+    print(f"{len(results)} files looked at, {len(failed)} do not compile for Windows")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
