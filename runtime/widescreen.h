@@ -16,6 +16,10 @@ void widescreen_camera(uint32_t original, uint32_t display);
 /* In place of the one that answers whether a place can be seen. Gems ask it, and it only knows 4:3. */
 void widescreen_sees(uint32_t original);
 
+/* In place of the one that answers whether a ball can be seen, by which things of the map are left out. It does so too
+ * early at the edges, and the earlier the wider the picture. */
+void widescreen_ball(uint32_t original);
+
 /* In place of the two functions that draw parts of the display, such as the gems: what is at the sides goes to the
  * edges. */
 void widescreen_part(uint32_t original);

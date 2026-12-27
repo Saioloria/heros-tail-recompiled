@@ -36,12 +36,14 @@ The same on both discs. None of these targets has a depth buffer, and none is sw
 
 ## The camera
 
-0x001E12D0 makes all matrices of a camera, and it alone looks at the shape of the picture. Most of what is left out because it
-cannot be seen is found with the same matrices, and so is right in a wider picture too.
+0x001E12D0 makes all matrices of a camera, and it alone looks at the shape of the picture. What cannot be seen is left out by
+three tests:
 
-Gems are not. 0x0014D000 answers for them whether a place can be seen, with this = the object at +0x4B8 of `[0x0042CAE8]`: closer
-than 4 units always, otherwise by four planes that 0x0014C990 makes from the camera's angle alone, for 4:3. Gems on the ground
-(0x001792B0) and two more lists of small things (0x001703F0 and 0x001707B0) ask it. The console's own wide screen has the same fault.
+| Test | Of what | How |
+|---|---|---|
+| 0x001D1DE0 | figures and objects (0x001D5910), pieces of the map (0x00237540), effects (0x002043A0) | the eight corners of a box, with these matrices. Right for any shape |
+| 0x001D1FF0 | what is placed in the map, such as plants and rocks (0x001EE930) | a ball, with these matrices. It counts as wide as its radius times the scale s of the matrix, but the side of what the camera sees runs at a slant, and that takes the root of 1 + s². So a thing goes while a part of it is still in the picture, and the earlier the wider that is: with 60 degrees from top to bottom the last 21 % of the radius in 4:3, 40 % in 21:9 |
+| 0x0014D000, with this = the object at +0x4B8 of `[0x0042CAE8]` | gems on the ground (0x001792B0) and two more lists of small things (0x001703F0, 0x001707B0) | a place: closer than 4 units always, otherwise by four planes that 0x0014C990 makes from the camera's angle alone, for 4:3: 0.6 of it up and down, 0.75 to the sides. The console's own wide screen has the same fault |
 
 | Camera | What |
 |---|---|

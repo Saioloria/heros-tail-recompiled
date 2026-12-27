@@ -164,6 +164,7 @@ Functions and variables of the program, for both versions.
 | 0x0019F3C0, 0x001B3A30 | 0x0019E730, 0x001B2BD0 | draw a part of the display, and what belongs to it |
 | 0x001C2710 | 0x001C1970 | the pixel at which a place of the world is |
 | 0x001E12D0 | 0x001E0460 | makes the matrices of a camera |
+| 0x0014D000, 0x001D1FF0, 0x001D1DE0 | 0x0014C680, 0x001D1250, 0x001D1040 | whether a place, a ball, a box can be seen |
 | 0x00158060 | 0x00157550 | whether something was pressed, asked by menus and pages |
 | 0x001B6060 | 0x001B5200 | a frame of the atlas |
 | 0x001B0CC0 | 0x001B0010 | moves the map in it |
