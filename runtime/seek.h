@@ -12,5 +12,7 @@ void seek_effect(void);
 
 /* While the title is there. HT_EXTRAS=1 unlocks everything that is found under Extras. */
 void seek_extras(uint32_t unlocked);
+/* While the shop or the atlas is there. HT_PADS=1 turns on every shop pad, for a teleport pass. */
+void seek_pads(uint32_t places);
 
 #endif

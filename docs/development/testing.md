@@ -103,6 +103,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_LEARNED=0x1C0F1` | what the figure has [learned](../game-notes/controls.md#what-the-buttons-do), here everything |
 | `HT_GEMS=9000` | so many gems, to buy something |
 | `HT_EXTRAS=1` | everything under Extras is unlocked |
+| `HT_PADS=1` | every shop pad counts as stepped on once the shop opens, for a teleport pass |
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas, the shop and the extras |
 | `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |

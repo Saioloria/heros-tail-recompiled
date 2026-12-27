@@ -165,6 +165,9 @@ Functions and variables of the program, for both versions.
 | 0x001B0CC0 | 0x001B0010 | moves the map in it |
 | 0x001B0050, 0x001B0100 | 0x001AF370, 0x001AF420 | the next place on the map, the one before |
 | 0x001AFE70 | 0x001AF190 | finds what a place is |
+| 0x001AFEB0 | 0x001AF1D0 | brings the map to the chosen place |
+| 0x00021F30, 0x001AFE10 | 0x00021BA0, 0x001AF130 | finds a place by its number, and says which count for a teleport pass |
+| 0x0043BCB8, 0x0034F598 | 0x0043ACE8, 0x0034E610 | the list of places, the level the map shows |
 | 0x001B5490 | 0x001B4640 | a frame of the abilities in the atlas |
 | 0x001B6FC0 | 0x001B6160 | the rows of its status |
 | 0x0034F89C | 0x0034E914 | the texts of the abilities |

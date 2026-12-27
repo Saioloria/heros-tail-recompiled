@@ -19,9 +19,10 @@ enum {
     WORDS_BELOW = 0x61000013, MAP = 0x61000051, ARROW = 0x06000057, SELECT_AND_EXIT = 0x280005BE,
     ROWS = 8, ABILITIES = 14, ABILITIES_WIDE = 5, ABILITY_SIZE = 24,
 
-    SOUND_ROW = 0x1AF00010, SOUND_ABILITY = 0x1AF0001A,
+    SOUND_ROW = 0x1AF00010, SOUND_PLACE = 0x1AF00015, SOUND_ABILITY = 0x1AF0001A,
 
-    MAP_FLAGS = 0xB4, MAP_FOLLOWS_POINTS = 4, MAP_ZOOM = 0x2D8, MAP_X = 0x2DC, MAP_Z = 0x2E4,
+    MAP_FLAGS = 0xB4, MAP_FOLLOWS_POINTS = 4, MAP_ZOOM = 0x2D8, MAP_X = 0x2DC, MAP_Z = 0x2E4, MAP_PLACE = 0x2FC,
+    PLACE_X = 0x4, PLACE_Z = 0xC, PLACE_KIND = 1, PLACE_REACH = 14,
 
     GAMES = 4, GAME_ROW = 0x332, GAME_HARD = 0x333, GAME_HEIGHT = 40, GAME_ABOVE = 9, GAME_WIDTH = 110,
 
@@ -41,6 +42,8 @@ static const struct { uint32_t text; MenuAct act; } labels[] = {
     { 0x28000033, MENU_CONFIRM }, { 0x28000039, MENU_BACK }, { 0x28000208, MENU_CONFIRM }, { 0x28000209, MENU_BACK }
 };
 
+/* The map that goes to the place chosen on it, from its own frame to the next one of the page. */
+static uint32_t followed;
 /* Where the part with the map is. The map itself only knows its place in there. */
 static MenuBox map_box;
 
@@ -134,6 +137,39 @@ static bool drags(MenuBox box, float *right, float *down)
     held_x = x;
     held_y = y;
     return true;
+}
+
+/* A click chooses a pad on the map, one on the pad that is chosen goes there. */
+static void choose_place(const MenuAddresses *game, uint32_t map, MenuBox box)
+{
+    enum { MOST = 64 };
+    const float zoom = MEMF(map + MAP_ZOOM);
+
+    for (uint32_t i = 0; i < MOST; i++) {
+        const uint32_t question[] = { i, PLACE_KIND, MEM32(game->places.level), MEM32(game->places.level + 4), game->places.counts, 0 };
+        const uint32_t place = engine_call(game->places.find, game->places.list, 6, question), sound = SOUND_PLACE;
+        float x, y, left, top;
+
+        if (!place)
+            return;
+        x = (float)(box.x + box.w / 2) + (MEMF(place + PLACE_X) - MEMF(map + MAP_X)) * zoom;
+        y = (float)(box.y + box.h / 2) - (MEMF(place + PLACE_Z) - MEMF(map + MAP_Z)) * zoom;
+        /* One at the edge can be clicked as far as it is on the map. */
+        left = fmaxf(x - PLACE_REACH, (float)box.x);
+        top = fmaxf(y - PLACE_REACH, (float)box.y);
+        if (!menu_pointer_clicks((MenuBox){ (int32_t)left, (int32_t)top,
+                                            (int32_t)(fminf(x + PLACE_REACH, (float)(box.x + box.w)) - left),
+                                            (int32_t)(fminf(y + PLACE_REACH, (float)(box.y + box.h)) - top) }))
+            continue;
+        if (i == MEM32(map + MAP_PLACE)) {
+            controls_menu_act(MENU_CONFIRM);
+            return;
+        }
+        MEM32(map + MAP_PLACE) = i - 1;
+        engine_call(game->places.next, map, 0, NULL);
+        engine_call(game->sound, 0, 1, &sound);
+        return;
+    }
 }
 
 /* Four minigames, each easy and hard. Its name is as good as the one of the two that is chosen. */
@@ -249,6 +285,15 @@ void atlas_page(const MenuAddresses *game)
                 return;
             }
     }
+    /* The words lie on the map, and so come before it. */
+    if (followed)
+        choose_place(game, followed, map_box);
+    followed = 0;
+}
+
+void atlas_places(void)
+{
+    followed = g_ecx;
 }
 
 void atlas_extras(const MenuAddresses *game)

@@ -146,7 +146,8 @@ static void sparx_flight(void)
 
 static const MenuAddresses menus = {
     .choose = 0x001AE780, .place = 0x001AB100, .sound = 0x001542E0, .bar_frame = 0x000157A0, .choice_frame = 0x00014C60,
-    .question = 0x0034E6C0, .saving = 0x00348578, .abilities = 0x0034E914
+    .question = 0x0034E6C0, .saving = 0x00348578, .abilities = 0x0034E914,
+    .places = { .list = 0x0043ACE8, .find = 0x00021BA0, .counts = 0x001AF130, .level = 0x0034E610, .next = 0x001AF370 }
 };
 
 static void menu_frame(void)
@@ -156,6 +157,7 @@ static void menu_frame(void)
 
 static void atlas_frame(void)
 {
+    seek_pads(menus.places.list);
     atlas_page(&menus);
 }
 
@@ -267,6 +269,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x001A4D10, atlas_frame),
     HOOK_ENTER(0x001B41F0, extras_frame),
     HOOK_ENTER(0x001B0010, atlas_map),
+    HOOK_ENTER(0x001AF1D0, atlas_places),
     HOOK_ENTER(0x001AECC0, menu_rows),
     HOOK_REPLACE(0x00033000, game_menu_title_confirm),
     HOOK_REPLACE(0x00013E90, game_menu_answer),

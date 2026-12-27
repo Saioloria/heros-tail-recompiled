@@ -16,6 +16,9 @@ typedef struct {
      * European disc has a table for saving more, in the order of the rows. */
     uint32_t question, saving, saving_in_order;
     uint32_t abilities;         /* the texts of what the atlas shows of them, 24 bytes each */
+    /* The places a teleport pass leads to: their list, the function that finds the one with a number, which of them count,
+     * the level the map shows, and the function that goes to the next. */
+    struct { uint32_t list, find, counts, level, next; } places;
 } MenuAddresses;
 
 /* The window's thread, in the 640x480 of the game's screen. */

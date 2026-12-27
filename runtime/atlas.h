@@ -11,5 +11,7 @@ void atlas_page(const MenuAddresses *game);
 /* The same for the frame that all pages have, of which only those of the extras are meant. */
 void atlas_extras(const MenuAddresses *game);
 void atlas_map(void);
+/* On entry of the function that lets the map follow the chosen place: for a teleport pass. */
+void atlas_places(void);
 
 #endif

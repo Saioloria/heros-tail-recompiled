@@ -120,7 +120,7 @@ buttons that lead to another page.
 | +0x16C, +0x198 | the page shown, the one asked for |
 | +0x178, +0x17C | its parts, and how many |
 | +0x1A0 | 0 comes, 1 stands, 2 goes |
-| +0x1A4 | 0 when the player opens the atlas. With 1 and 3 A does something else on the map, not looked at closely |
+| +0x1A4 | 0 when the player opens the atlas, 1 when a teleport pass asks for a shop pad, which A chooses. With 3 A goes to the level shown, not seen in the game |
 
 | Part | What |
 |---|---|
@@ -131,7 +131,7 @@ buttons that lead to another page.
 
 | Page | What | Its labels, by the text's number |
 |---|---|---|
-| 0x61000010 | the map | 0x2800085B close (B), 0x2800085E help (A), 0x2800085D status (Y), 0x2800085C tasks (X) |
+| 0x61000010 | the map | 0x280001B5 select (A) with a teleport pass, 0x2800085B close (B), 0x2800085E help (A), 0x2800085D status (Y), 0x2800085C tasks (X) |
 | 0x61000023 | status | 0x280001EE map (B), 0x280005AC power-ups (R) |
 | 0x61000043 | power-ups | 0x280001EE map (B), 0x280005AD status (L) |
 | 0x61000024 | tasks | 0x280001EE map (B) |
@@ -151,7 +151,21 @@ Two parts have something to choose. Both say what it is in the part 0x61000013 b
 | +0xB4 | bit 1 it can be moved, 2 and 0x10 L and R change the level, 4 left and right go through places and the map follows |
 | +0x2D8 | the zoom: pixels of the 640 by 480 for one unit of the level |
 | +0x2DC, +0x2E4 | what is in the middle, x and z of the level. Up on the map is a growing z |
-| +0x2FC | with bit 4 at +0xB4 the chosen place. 0x001B0050 and 0x001B0100 go to the next and the one before, 0x001AFE70 finds what it is |
+| +0x2FC | with bit 4 at +0xB4 the chosen place. 0x001B0050 and 0x001B0100 go to the next and the one before, 0x001AFE70 finds what it is, 0x001AFEB0 brings the map there |
+
+The places are 32 bytes each from 0x0043BCCC on, their count is at 0x0043BCC8:
+
+| Place | What |
+|---|---|
+| +0x0, +0x2 | where its map is in the list at 0x00446FD8, and its own number, two bytes each |
+| +0x4, +0xC | x and z |
+| +0x10 | 1 for what the map shows |
+| +0x14 | bit 1: a shop pad that was stepped on |
+| +0x18 | 0x4A000012 a shop pad |
+
+0x00021F30 finds the one with a number among those of a level that a function lets through. For a teleport pass that is
+0x001AFE10: pads that were stepped on, without the one Spyro stands on (0x0034F5A0). The level shown is at 0x0034F598.
+0x61000052 and 0x61000053 are the arrows beside the name of the pad.
 
 The map lies in the part 0x61000051, and its own box begins at 0, 0 of that.
 0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture.

@@ -49,7 +49,7 @@ the order. A box counts for both discs unless it says otherwise.
       other lists the wheel turns the pages
 - [x] The mouse points at the rows and abilities of the atlas, and clicks on the wares, words and arrows of the shop
 - [x] The same for what was unlocked: the models, which the hand turns and the wheel brings nearer, the art, the minigames
-- [ ] The same for the map on which a teleport pass asks where to
+- [x] The same for the map on which a teleport pass asks where to
 - [ ] No key becomes a button of the controller any more; the game's own questions are answered instead
   - [x] the atlas: the hand moves the map, its labels can be clicked
   - [x] the figures' actions and walking, the ball, the cameras

@@ -93,6 +93,7 @@ In menus these do not change:
 | back | Escape, Backspace | right button |
 | the map: move it | W, A, S, D, arrows | hold the left button and pull |
 | status, tasks, help from the map | E, F, Enter | their labels |
+| a teleport pass: which pad | left, right, Enter | the pad on the map or the arrows; the chosen pad or "Select Shop Pad" |
 | the shop | left, right, Enter, Escape | the wares, "Buy", "Exit", the arrows |
 | extras: another model or picture | left, right | the arrows |
 | a model: turn it, how near it is | up, down for how near | hold the left button and pull, the wheel |

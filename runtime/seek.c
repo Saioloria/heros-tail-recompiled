@@ -59,6 +59,19 @@ void seek_extras(uint32_t unlocked)
     MEM8(unlocked + LISTS) = 1;
 }
 
+void seek_pads(uint32_t places)
+{
+    enum { COUNT = 0x10, FIRST = 0x14, SIZE = 0x20, FLAGS = 0x14, KIND = 0x18, PAD = 0x4A000012, ON = 1 };
+    static bool done;
+
+    if (done || !getenv("HT_PADS"))
+        return;
+    done = true;
+    for (uint32_t i = 0, place = places + FIRST; i < MEM32(places + COUNT); i++, place += SIZE)
+        if (MEM32(place + KIND) == PAD)
+            MEM8(place + FLAGS) |= ON;
+}
+
 static bool objects_wanted(void)
 {
     static int wanted = -1;
