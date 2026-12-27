@@ -101,7 +101,7 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 | breath | the wheel goes to the next one that was learned |
 | the pointer | belongs to the game while a figure can be moved, and is free otherwise. It disappears when it rests for three seconds |
 | menus | ask whether a button was pressed, and keys and clicks answer. `menu_pointer.c` asks the game where the rows of a menu are ([menus.md](../game-notes/menus.md)), chooses the one under the pointer, and turns a click into what the row does: confirming, the next value, a bar that follows, or the answer a question's row stands for. A click beside the rows does nothing; where there are none it confirms |
-| the atlas | `atlas.c` moves the middle of the map by the way of the hand that holds it, or by the walking keys. A click on a label is the answer when the page asks whether its button was pressed. A click elsewhere does nothing |
+| the atlas | `atlas.c` moves the middle of the map by the way of the hand that holds it, or by the walking keys. A click on a label is the answer when the page asks whether its button was pressed. Pointing at a row of the status or at an ability chooses it. A click elsewhere does nothing |
 | a key held while a menu opens or closes | does nothing on the other side until it is let go, except for walking |
 
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's

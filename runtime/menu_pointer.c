@@ -103,6 +103,17 @@ bool menu_pointer_clicks(MenuBox box)
     return true;
 }
 
+bool menu_pointer_comes(MenuBox box)
+{
+    float x, y;
+
+    menu_pointer_at(&x, &y);
+    if (!inside(box, x, y))
+        return false;
+    note_over();
+    return has_moved || clicked;
+}
+
 /* The three places for saved games, which their menu draws by numbers of its own. */
 static MenuBox place_box(uint32_t number)
 {

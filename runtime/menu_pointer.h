@@ -15,6 +15,7 @@ typedef struct {
     /* Where the rows are buttons: pairs of a button and the number of its row, for questions and for saving. The
      * European disc has a table for saving more, in the order of the rows. */
     uint32_t question, saving, saving_in_order;
+    uint32_t abilities;         /* the texts of what the atlas shows of them, 24 bytes each */
 } MenuAddresses;
 
 /* The window's thread, in the 640x480 of the game's screen. */
@@ -37,6 +38,8 @@ MenuBox menu_pointer_box(const MenuAddresses *game, uint32_t object);
 void menu_pointer_claim(void);
 /* Whether the button went down on that place in this frame. A click is only for the first one that asks. */
 bool menu_pointer_clicks(MenuBox box);
+/* Whether it came onto that place in this frame, or moved on it. */
+bool menu_pointer_comes(MenuBox box);
 /* Where the pointer is, and whether the button is down. */
 bool menu_pointer_at(float *x, float *y);
 

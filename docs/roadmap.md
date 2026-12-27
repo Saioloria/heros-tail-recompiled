@@ -47,7 +47,8 @@ the order. A box counts for both discs unless it says otherwise.
       through a figure's eyes, the menus. Keys of one's own choice are in `settings.ini` so far
 - [x] The mouse points in menus: rows, values, bars, questions and places for saved games. In the atlas, the shop and
       other lists the wheel turns the pages
-- [ ] The mouse points at the lines of the atlas and the shop
+- [x] The mouse points at the rows and abilities of the atlas
+- [ ] The same in the shop, for the lists of what was unlocked, and for the map on which a teleport pass asks where to
 - [ ] No key becomes a button of the controller any more; the game's own questions are answered instead
   - [x] the atlas: the hand moves the map, its labels can be clicked
   - [x] the figures' actions and walking, the ball, the cameras

@@ -165,7 +165,9 @@ Functions and variables of the program, for both versions.
 | 0x001B0CC0 | 0x001B0010 | moves the map in it |
 | 0x001B0050, 0x001B0100 | 0x001AF370, 0x001AF420 | the next place on the map, the one before |
 | 0x001AFE70 | 0x001AF190 | finds what a place is |
-| 0x001B5490 | 0x001B4640 | a frame of a line of the atlas |
+| 0x001B5490 | 0x001B4640 | a frame of the abilities in the atlas |
+| 0x001B6FC0 | 0x001B6160 | the rows of its status |
+| 0x0034F89C | 0x0034E914 | the texts of the abilities |
 | 0x001A7AB0 | 0x001A6D50 | the shop |
 | 0x001B7A40, 0x001B7E00, 0x001B80B0 | 0x001B6BF0, 0x001B6FB0, 0x001B7260 | `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`: what was unlocked |
 | 0x001B8780 | 0x001B79A0 | `GUI_ModelViewer`, turns what it shows |

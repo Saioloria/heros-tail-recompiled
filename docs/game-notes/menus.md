@@ -104,7 +104,8 @@ what was down when it was asked last, so that a press counts once, for the first
 
 | Class | Function | What it asks for |
 |---|---|---|
-| `GUI_StatusItem`, the lines of the atlas | 0x001B5490 | 0x11, 0x22, 0x44 and 0x88: up, down, left, right |
+| `GUI_StatusItem`, the abilities in the atlas | 0x001B5490 | 0x11, 0x22, 0x44 and 0x88: up, down, left, right |
+| `GUI_EggSelector`, the rows of its status | 0x001B6FC0 | the same words of the controller, without asking |
 | `GUI_ShopList`, the shop | 0x001A7AB0 | A, and B or BACK |
 | `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`, what was unlocked | 0x001B7A40, 0x001B7E00, 0x001B80B0 | not looked at closely |
 | `GUI_ModelViewer` | 0x001B8780 | the right stick, which turns what it shows |
@@ -135,6 +136,13 @@ buttons that lead to another page.
 | 0x61000043 | power-ups | 0x280001EE map (B), 0x280005AD status (L) |
 | 0x61000024 | tasks | 0x280001EE map (B) |
 | 0x6100002F | help | 0x280001EE map (B) |
+
+Two parts have something to choose. Both say what it is in the part 0x61000013 below:
+
+| Part | Chosen | Where, in 640 by 480 | The texts |
+|---|---|---|---|
+| `GUI_EggSelector` | +0x330, 0 to 7 | from 184, 92 on, each row 377 x 37 | 0x0034FA00, 8 bytes each |
+| the one with 0x61000054 at +0x1C of its description | +0x33C, 0 to 13 | from 102, 89 on, 88 x 100 each: two rows of five and one of four, which begins 40 further right | 0x0034F89C, 24 bytes each |
 
 `GUI_MiniMap` is the map in it:
 

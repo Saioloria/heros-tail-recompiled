@@ -145,7 +145,7 @@ static void sparx_flight(void)
 
 static const MenuAddresses menus = {
     .choose = 0x001AE780, .place = 0x001AB100, .sound = 0x001542E0, .bar_frame = 0x000157A0, .choice_frame = 0x00014C60,
-    .question = 0x0034E6C0, .saving = 0x00348578
+    .question = 0x0034E6C0, .saving = 0x00348578, .abilities = 0x0034E914
 };
 
 static void menu_frame(void)

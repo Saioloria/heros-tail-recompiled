@@ -12,7 +12,12 @@
 enum {
     PAGE_NUMBER = 0x16C, PAGE_PARTS = 0x178, PAGE_COUNT = 0x17C, PAGE_MODE = 0x1A4,
     PART_FLAGS = 0x3C, PART_HIDDEN = 0x40, PART_TEXT = 0x28C, PART_STATE = 0x2D8, PART_STANDS = 4, PART_ABOUT = 0x300,
-    ABOUT_NUMBER = 0x14,
+    PART_ROW = 0x330, PART_ABILITY = 0x33C,
+    ABOUT_NUMBER = 0x14, ABOUT_KIND = 0x1C, KIND_ABILITIES = 0x61000054,
+    WORDS_BELOW = 0x61000013,
+    ROWS = 8, ABILITIES = 14, ABILITIES_WIDE = 5, ABILITY_SIZE = 24,
+
+    SOUND_ROW = 0x1AF00010, SOUND_ABILITY = 0x1AF0001A,
 
     MAP_FLAGS = 0xB4, MAP_FOLLOWS_POINTS = 4, MAP_ZOOM = 0x2D8, MAP_X = 0x2DC, MAP_Z = 0x2E4
 };
@@ -38,6 +43,11 @@ static bool listing(void)
     return wanted;
 }
 
+static uint32_t number_of(uint32_t part)
+{
+    return MEM32(part + PART_ABOUT) ? MEM32(MEM32(part + PART_ABOUT) + ABOUT_NUMBER) : 0;
+}
+
 /* HT_MENUS=1 writes down every page with its parts. */
 static void list(const MenuAddresses *game, uint32_t page, uint32_t parts, uint32_t count)
 {
@@ -54,18 +64,50 @@ static void list(const MenuAddresses *game, uint32_t page, uint32_t parts, uint3
     last_sum = sum;
     fprintf(stderr, "[PAGE] %08X, mode %u\n", MEM32(page + PAGE_NUMBER), MEM32(page + PAGE_MODE));
     for (uint32_t i = 0; i < count; i++) {
-        const uint32_t part = MEM32(parts + 4 * i), about = MEM32(part + PART_ABOUT);
+        const uint32_t part = MEM32(parts + 4 * i);
         const MenuBox box = menu_pointer_box(game, part);
+        char name[64];
 
-        fprintf(stderr, "[PAGE]   %08X, text %08X, flags %X, state %u, at %d %d, %d x %d\n",
-                about ? MEM32(about + ABOUT_NUMBER) : 0, MEM32(part + PART_TEXT), MEM32(part + PART_FLAGS),
-                MEM32(part + PART_STATE), box.x, box.y, box.w, box.h);
+        engine_name(part, name, sizeof name);
+        fprintf(stderr, "[PAGE]   %s %08X, text %08X, flags %X, state %u, at %d %d, %d x %d\n", name, number_of(part),
+                MEM32(part + PART_TEXT), MEM32(part + PART_FLAGS), MEM32(part + PART_STATE), box.x, box.y, box.w, box.h);
+    }
+}
+
+/* The status has a row for each set of eggs. The game draws a frame round the chosen one and says below what it is. */
+static void choose_row(const MenuAddresses *game, uint32_t part)
+{
+    for (uint32_t i = 0; i < ROWS; i++) {
+        const uint32_t sound = SOUND_ROW;
+
+        if (!menu_pointer_comes((MenuBox){ 184, 92 + 37 * (int32_t)i, 377, 37 }) || i == MEM32(part + PART_ROW))
+            continue;
+        MEM32(part + PART_ROW) = i;
+        engine_call(game->sound, 0, 1, &sound);
+    }
+}
+
+/* Two rows of five and one of four, which stands in the middle. */
+static void choose_ability(const MenuAddresses *game, uint32_t part, uint32_t words)
+{
+    for (uint32_t i = 0; i < ABILITIES; i++) {
+        const int32_t row = (int32_t)(i / ABILITIES_WIDE), column = (int32_t)(i % ABILITIES_WIDE);
+        const uint32_t sound = SOUND_ABILITY;
+
+        if (!menu_pointer_comes((MenuBox){ 102 + 88 * column + (row == 2 ? 40 : 0), 89 + 100 * row, 88, 100 })
+            || i == MEM32(part + PART_ABILITY))
+            continue;
+        MEM32(part + PART_ABILITY) = i;
+        if (words)
+            MEM32(words + PART_TEXT) = MEM32(game->abilities + ABILITY_SIZE * i);
+        engine_call(game->sound, 0, 1, &sound);
     }
 }
 
 void atlas_page(const MenuAddresses *game)
 {
     const uint32_t page = g_ecx, parts = MEM32(page + PAGE_PARTS), count = parts ? MEM32(page + PAGE_COUNT) : 0;
+    uint32_t words = 0;
 
     if (!count)
         return;
@@ -75,8 +117,18 @@ void atlas_page(const MenuAddresses *game)
     for (uint32_t i = 0; i < count; i++) {
         const uint32_t part = MEM32(parts + 4 * i);
 
+        if (number_of(part) == WORDS_BELOW)
+            words = part;
+    }
+    for (uint32_t i = 0; i < count; i++) {
+        const uint32_t part = MEM32(parts + 4 * i), number = number_of(part);
+
         if (MEM32(part + PART_FLAGS) & PART_HIDDEN || MEM32(part + PART_STATE) != PART_STANDS)
             continue;
+        if (engine_is(part, "GUI_EggSelector"))
+            choose_row(game, part);
+        else if (number && MEM32(MEM32(part + PART_ABOUT) + ABOUT_KIND) == KIND_ABILITIES)
+            choose_ability(game, part, words);
         for (size_t k = 0; k < sizeof labels / sizeof *labels; k++)
             if (MEM32(part + PART_TEXT) == labels[k].text && menu_pointer_clicks(menu_pointer_box(game, part))) {
                 controls_menu_act(labels[k].act);
