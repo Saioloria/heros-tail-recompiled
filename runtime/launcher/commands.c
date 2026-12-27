@@ -122,7 +122,7 @@ int launcher_play(const char *home, const char *user, const char *const *more, i
 #endif
     if (!work_play(more, count))
         return 1;
-    while ((event = work_follow()) == WORK_NOTHING || event == WORK_MAKES_AGAIN)
+    while ((event = work_follow()) == WORK_NOTHING || event == WORK_MAKES_AGAIN || (event == WORK_MADE_AGAIN && work_play_on()))
         SDL_Delay(20);
     return event == WORK_GAME_ENDED ? 0 : work_progress()->fault == FAULT_GAME ? work_progress()->code : 1;
 }

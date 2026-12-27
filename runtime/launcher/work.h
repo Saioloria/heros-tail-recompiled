@@ -16,7 +16,8 @@ const char *work_home_folder(void);
 /* Looks again which discs are there. */
 void work_look(void);
 bool work_ready(int disc);
-/* The one to play: the last one played while it is ready, else any that is, else -1. */
+/* The one to play: the last one played while it is ready, else any that is, else -1. Also -1 while the one that was
+ * to be played is translated again. */
 int work_chosen(void);
 void work_choose(int disc);
 /* An unpacked disc, ready or not: the last one played, or any. -1 without one. */
@@ -45,7 +46,8 @@ typedef struct {
 
 typedef enum {
     WORK_NOTHING, WORK_PREPARED, WORK_CANCELLED, WORK_FAILED, WORK_GAME_ENDED,
-    WORK_MAKES_AGAIN            /* the library did not fit the program any more. The game starts again after that */
+    WORK_MAKES_AGAIN,           /* the library did not fit the program any more */
+    WORK_MADE_AGAIN             /* now it does: work_play_on() goes on with the game */
 } WorkEvent;
 
 /* From a disc image or a folder with a disc, or `disc` once more when `image` is NULL. */
@@ -54,6 +56,8 @@ void work_cancel(void);
 bool work_is_preparing(void);
 /* `more` goes to the game as it is and has to stay until the game ends. */
 bool work_play(const char *const *more, int count);
+/* The same game again after WORK_MADE_AGAIN. */
+bool work_play_on(void);
 bool work_is_playing(void);
 /* Of the preparing that runs or ran last, and what went wrong after WORK_FAILED. */
 const WorkProgress *work_progress(void);

@@ -31,6 +31,9 @@ static int chosen = -1;
 static Child preparing, game;
 static WorkProgress progress;
 static bool finished, cancelled;
+/* The disc that is translated again, and whether that is because it was to be played. */
+static int remaking = -1;
+static bool for_game;
 /* What the game was given, for when it has to be started once more. */
 static const char *given[PASSED_ON];
 static int given_count;
@@ -84,8 +87,8 @@ void work_look(void)
 {
     chosen = -1;
     for (int i = 0; i < DISCS; i++) {
-        ready[i] = is_unpacked(i) && exists(library_of(i));
-        if (ready[i] && (chosen < 0 || i == setting(SETTING_DISC) - 1))
+        ready[i] = is_unpacked(i) && exists(library_of(i)) && i != remaking;
+        if (ready[i] && !for_game && (chosen < 0 || i == setting(SETTING_DISC) - 1))
             chosen = i;
     }
 }
@@ -311,8 +314,12 @@ bool work_prepare(const char *image, int disc_number)
     arguments[count++] = "--home";
     arguments[count++] = home_dir;
     arguments[count++] = "--watch";
-    if (translator[0] && start(&preparing, arguments, "prepare", true))
+    if (translator[0] && start(&preparing, arguments, "prepare", true)) {
+        remaking = image ? -1 : disc_number;
+        work_look();
         return true;
+    }
+    for_game = false;
     progress.fault = FAULT_NO_TRANSLATOR;
     SDL_strlcpy(progress.detail, translator[0] ? translator : "translator/bin/recomp", sizeof progress.detail);
     return false;
@@ -397,6 +404,11 @@ bool work_play(const char *const *more, int count)
     return start_game();
 }
 
+bool work_play_on(void)
+{
+    return start_game();
+}
+
 bool work_is_playing(void)
 {
     return game.process != NULL;
@@ -423,13 +435,12 @@ WorkEvent work_follow(void)
     int code;
 
     if (preparing_ended()) {
+        remaking = -1;
+        for_game = false;
         work_look();
         if (finished) {
             work_choose(progress.disc);
-            /* Playing was asked for before the library turned out to be too old. */
-            if (made_again)
-                return start_game() ? WORK_NOTHING : WORK_FAILED;
-            return WORK_PREPARED;
+            return made_again ? WORK_MADE_AGAIN : WORK_PREPARED;
         }
         made_again = false;
         if (cancelled)
@@ -446,7 +457,7 @@ WorkEvent work_follow(void)
         if (!code)
             return WORK_GAME_ENDED;
         if (code == EXIT_LIBRARY && !again_already) {
-            made_again = true;
+            made_again = for_game = true;
             return work_prepare(NULL, chosen) ? WORK_MAKES_AGAIN : WORK_FAILED;
         }
         SDL_zero(progress);

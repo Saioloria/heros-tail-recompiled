@@ -137,6 +137,8 @@ void show_path(const char *path)
 /* When the way into the gate began, 0 while nobody plays. */
 static Uint64 diving;
 enum { DIVE = 1150 };
+/* The game goes on by itself once the valley is awake, because it was to be played before it had to be translated again. */
+static bool plays_on;
 
 static struct {
     float front, light, locked, heat, away, dive;
@@ -220,6 +222,20 @@ static void draw_board(void)
 
 /* ---- playing and preparing ---- */
 
+/* The way through the gate. Whatever page was open is closed, so that the launcher is at its front after the game. */
+static void enter_game(bool started)
+{
+    plays_on = false;
+    if (!started) {
+        failed = true;
+        return;
+    }
+    if (screen != SCREEN_MAIN)
+        screen_open(SCREEN_MAIN);
+    if (ui_moves())
+        diving = SDL_GetTicks();
+}
+
 void play_disc(int disc_number)
 {
     work_choose(disc_number);
@@ -227,15 +243,7 @@ void play_disc(int disc_number)
     /* Only the program somebody uses may bring a window to the front, and the game is another one. */
     AllowSetForegroundWindow(ASFW_ANY);
 #endif
-    if (!work_play(NULL, 0)) {
-        failed = true;
-        return;
-    }
-    /* Whatever page was open is closed, so that the launcher is at its front after the game. */
-    if (screen != SCREEN_MAIN)
-        screen_open(SCREEN_MAIN);
-    if (ui_moves())
-        diving = SDL_GetTicks();
+    enter_game(work_play(NULL, 0));
 }
 
 void prepare_disc(const char *image, int disc_number)
@@ -285,8 +293,16 @@ static void follow_work(void)
     if (event == WORK_MAKES_AGAIN || event == WORK_GAME_ENDED || event == WORK_FAILED)
         come_back();
     if (event == WORK_MAKES_AGAIN)
-        screen_open(SCREEN_DISCS);
+        screen_open(SCREEN_MAIN);
+    /* Somebody who went to another page meanwhile is not taken away from there. */
+    plays_on = event == WORK_MADE_AGAIN && screen == SCREEN_MAIN && screen_next == SCREENS;
     failed = event == WORK_FAILED;
+}
+
+static void play_on(void)
+{
+    if (plays_on && (!ui_moves() || valley.front >= SCENE_AWAKE))
+        enter_game(work_play_on());
 }
 
 /* ---- the pages ---- */
@@ -764,6 +780,7 @@ int launcher_run(const char *home, const char *user)
             } while (SDL_PollEvent(&event));
         }
         follow_work();
+        play_on();
         again = run_script();
         hide_for_game();
         if (away)
