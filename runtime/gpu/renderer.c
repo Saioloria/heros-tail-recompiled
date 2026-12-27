@@ -20,6 +20,7 @@
 #include "textures.h"
 #include "timing.h"
 #include "vertices.h"
+#include "wide.h"
 
 static SDL_GPUDevice *device;
 
@@ -238,7 +239,8 @@ static SDL_GPUTexture *blank(void)
 }
 
 static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelState *state,
-                              PixelUniforms *uniforms, SDL_GPUTextureSamplerBinding *bindings)
+                              PixelUniforms *uniforms, SDL_GPUTextureSamplerBinding *bindings,
+                              uint32_t *picture_width)
 {
     uint32_t count = 0;
 
@@ -262,6 +264,8 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
             texture.height = surface->height;
         } else if (REG(SET_TEXTURE_CONTROL0 + at) & 0x40000000u) {
             picture = texture_picture(&texture, &from_pack);
+            if (!i)
+                *picture_width = texture.width;
         }
         if (picture && texture_is_linear(texture.format)) {
             uniforms->texture_scale[i][0] = 1.0f / (float)texture.width;
@@ -437,6 +441,8 @@ static void draw(const Nv2aRawBatch *batch)
     SDL_Rect clip;
     Targets targets = { 0 };
     uint32_t texture_count;
+    uint32_t picture_width = 0;
+    WideChange change;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
         missing("the fixed vertex pipeline");
@@ -461,9 +467,12 @@ static void draw(const Nv2aRawBatch *batch)
     if (!vertex || !vertex->shader)
         return;
     surface_refresh(color);
-    texture_count = read_textures(reg, color, &pixel_state, &pixel_uniforms, textures);
+    texture_count = read_textures(reg, color, &pixel_state, &pixel_uniforms, textures, &picture_width);
     pixel_state.every_sample = has_holes(reg, &pixel_state);
     read_vertex_uniforms(&vertex_uniforms, reg, color);
+    change = wide_change(batch, color, vertex->on_screen, picture_width, &clip);
+    vertex_uniforms.wide[0] = change.scale;
+    vertex_uniforms.wide[1] = change.offset;
     read_pixel_uniforms(&pixel_uniforms, reg);
     read_pipeline(&state, reg, depth != NULL);
     state.vertex = vertex->shader;
@@ -903,7 +912,7 @@ static void publish(Surface *surface)
 static struct {
     SDL_Mutex *lock;
     GpuPicture wanted;
-} picture = { .wanted = { 1, 1, 1 } };
+} picture = { .wanted = { .scale = 1, .samples = 1, .anisotropy = 1, .squeeze = 1 } };
 
 void gpu_set_picture(const GpuPicture *wanted)
 {
@@ -930,6 +939,7 @@ static void change_picture(void)
     wanted = picture.wanted;
     SDL_UnlockMutex(picture.lock);
     surfaces_change((uint32_t)wanted.scale, (uint32_t)wanted.samples);
+    wide_set_squeeze(wanted.squeeze);
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
 }

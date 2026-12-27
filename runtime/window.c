@@ -15,6 +15,7 @@
 #include "recomp_exit_hook.h"
 #include "saves.h"
 #include "settings.h"
+#include "widescreen.h"
 
 enum { GUEST_STACK = 64 << 20 };
 
@@ -28,11 +29,20 @@ static const char *packs_folder;
 static char notice[160];
 static Uint64 notice_until;
 
-/* The part of the window that the picture of 4:3 fills. */
+/* Width over height of the picture in a window of this size. */
+static float picture_shape(int width, int height)
+{
+    const float narrowest = 4.0f / 3.0f, widest = 32.0f / 9.0f;
+
+    return setting(SETTING_WIDESCREEN) ? SDL_clamp((float)width / (float)SDL_max(height, 1), narrowest, widest) : narrowest;
+}
+
+/* The part of the window that it fills. */
 static SDL_Rect picture_area(int width, int height)
 {
-    int fit_width = SDL_min(width, height * 4 / 3);
-    int fit_height = SDL_min(height, width * 3 / 4);
+    const float shape = picture_shape(width, height);
+    int fit_width = SDL_min(width, (int)((float)height * shape + 0.5f));
+    int fit_height = SDL_min(height, (int)((float)width / shape + 0.5f));
 
     return (SDL_Rect){ (width - fit_width) / 2, (height - fit_height) / 2, fit_width, fit_height };
 }
@@ -81,11 +91,46 @@ static void switch_display(void)
     setting_change(SETTING_FULLSCREEN, now == DISPLAY_WINDOW ? last : DISPLAY_WINDOW);
 }
 
-/* Of a new window, and what tests without one draw for. */
+/* Of a new window, and what tests without one draw for: HT_SHAPE=32:9 gives them another shape. */
 static void start_size(int *width, int *height)
 {
+    const char *shape = getenv("HT_SHAPE");
+    int across, down;
+
     *height = 480 * setting(SETTING_WINDOW_SIZE);
-    *width = *height * 4 / 3;
+    *width = setting(SETTING_WIDESCREEN) ? *height * 16 / 9 : *height * 4 / 3;
+    if (!window && shape && SDL_sscanf(shape, "%d:%d", &across, &down) == 2 && down > 0)
+        *width = *height * across / down;
+}
+
+/* Gives the window its shape when that setting changes, as high as before, and never more than the screen has. */
+static void shape_window(void)
+{
+    static int last = -1;
+    const int wide = setting(SETTING_WIDESCREEN), was = last;
+    int x, y, width, height, room, was_high, top = 0, left = 0, bottom = 0, right = 0;
+    SDL_Rect screen;
+
+    last = wide;
+    if (wide == was || setting(SETTING_FULLSCREEN) != DISPLAY_WINDOW || !SDL_GetWindowSize(window, &width, &height)
+        || !SDL_GetWindowPosition(window, &x, &y)
+        || !SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(window), &screen))
+        return;
+    SDL_GetWindowBordersSize(window, &top, &left, &bottom, &right);
+    room = width;
+    was_high = height;
+    height = SDL_min(height, screen.h - top - bottom);
+    width = wide ? height * 16 / 9 : height * 4 / 3;
+    if (width > screen.w - left - right) {
+        width = screen.w - left - right;
+        height = wide ? width * 9 / 16 : width * 3 / 4;
+    }
+    if (width == room && height == was_high)
+        return;
+    SDL_SetWindowSize(window, width, height);
+    x = SDL_clamp(x + (room - width) / 2, screen.x + left, screen.x + screen.w - right - width);
+    y = SDL_clamp(y, screen.y + top, screen.y + screen.h - bottom - height);
+    SDL_SetWindowPosition(window, x, y);
 }
 
 /* Off takes the mode without waiting that the system has, immediate before mailbox. */
@@ -115,6 +160,7 @@ static void use_settings(void)
 {
     static int revision = -1, last_width, last_height;
     int width, height;
+    float shape;
     SDL_Rect area;
     GpuPicture picture = {
         .scale = setting(SETTING_RENDER_SCALE), .samples = setting(SETTING_ANTI_ALIASING),
@@ -131,8 +177,11 @@ static void use_settings(void)
     }
     if (settings_revision() == revision && width == last_width && height == last_height)
         return;
+    if (window && (width != last_width || height != last_height))
+        fprintf(stderr, "[WINDOW] %d x %d pixels\n", width, height);
     if (window && settings_revision() != revision) {
         use_display((DisplayKind)setting(SETTING_FULLSCREEN));
+        shape_window();
         use_vsync();
     }
     revision = settings_revision();
@@ -142,6 +191,9 @@ static void use_settings(void)
         area = picture_area(width, height);
         picture.scale = SDL_clamp(SDL_max((area.w + 639) / 640, (area.h + 479) / 480), 1, 8);
     }
+    shape = picture_shape(width, height);
+    widescreen_set(shape);
+    picture.squeeze = 4.0f / 3.0f / shape;
     gpu_set_picture(&picture);
 }
 
@@ -277,7 +329,7 @@ static void point(float x, float y)
     all = free_area(width, height);
     area = picture_area(all.w, all.h);
     if (area.w && area.h)
-        menu_pointer_moved((x * density - (float)(all.x + area.x)) * 640 / (float)area.w,
+        menu_pointer_moved((x * density - (float)all.x - (float)all.w / 2) * 480 / (float)area.h + 320,
                            (y * density - (float)(all.y + area.y)) * 480 / (float)area.h);
 }
 

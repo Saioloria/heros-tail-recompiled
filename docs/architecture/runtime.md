@@ -44,7 +44,8 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 
 | File | Does |
 |---|---|
-| `window.c` | the window, F11 for the full screen; shows the renderer's pictures in 4:3, with VSync or without |
+| `window.c` | the window, F11 for the full screen; shows the renderer's pictures, with VSync or without, in 4:3 or as wide as the window |
+| `widescreen.c` | [more of the world](#widescreen) in a wider picture |
 | `icon.c` | gives the windows the program's [icon](../development/packages.md#pictures) on Linux, and on a Mac when it runs without its app. Elsewhere the system finds it by itself |
 | `gamepads.c` | controllers through SDL3, in place of the toolkit's XInput and SDL2; off without a window, so that tests do not follow someone else's controller. Of several, the one that is used goes to port 1. `pads.h` lists what the buttons do; which button that is follows from `pad-*` in the settings, else from the controller and from `shoulder-buttons`. The GameCube's Z is BACK, which it does not have |
 | `pointer.c` | the mouse pointer of ours for launcher and game, from `assets/launcher/pointer.png`; it sparkles where something can be clicked |
@@ -127,6 +128,18 @@ What the original cannot do at all is switched on the page "Enhancements". The f
 belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
+
+## Widescreen
+
+With `widescreen` the picture has the shape of the window, from 4:3 to 32:9, and the window becomes 16:9 when the setting changes.
+
+| Part | How |
+|---|---|
+| the world | the game's own [wide mode](../game-notes/graphics.md#the-camera), but for any shape: `widescreen_camera()` lets the function that makes a camera's matrices see another size of the picture |
+| menus, films, texts, the shop | made for 4:3, and squeezed back to that shape in the middle by the [renderer](renderer.md#widescreen) |
+| [the display](../game-notes/menus.md#the-display) | what is at the sides goes to the edges: `widescreen_part()` moves its box while it is drawn, and with it what waits outside |
+| numbers beside a thing of the world | `widescreen_point()` moves their place away from the middle, as the renderer will squeeze them |
+| the mouse in menus | counted from the middle of the picture |
 
 ## Frame rates
 

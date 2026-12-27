@@ -53,7 +53,6 @@ Before the title comes `BootupTitleSequence`, which shows a list of parts one af
 |---|---|
 | `d:\Spyro\Albert\Spyro.ini`, not on the disc | the developers' settings, perhaps a level to start in |
 | `MenuItem_CheatNoDeath`, `MenuItem_CheatScanMode`, `Kill Player Cheat`, `DebugWnd` | a menu for cheats and debugging |
-| the float 4/3, once: 0x0031FC88 | probably the shape of the camera's picture ([below](#from-the-gamecube-version)) |
 | the float 1/50 stands there 19 times, 1/60 twice, in both versions | not looked into. The [length of a frame](#the-length-of-a-frame) is measured |
 
 ## The length of a frame
@@ -88,16 +87,16 @@ Among them:
 | 0x000C7730 | moves a figure on: what it wants to go in this frame is at +0x824 to +0x850, and what became of it goes to +0x854. +0x6B4 is how much of the way to a new speed it gets in a frame |
 | 0x000EC310 | Spyro falls, and goes on by a tenth of +0x6B0 in every frame |
 | 0x000FEB20, 0x000FF5E0, 0x000FAE10 | water: he keeps 0.8 to 0.95 of his speed, and is lifted by 0.03 of how deep he is |
-
-A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the
-functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
-out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second.
 | 0x000EC7C0, 0x0010A530, 0x00123B50, 0x001315B0 | count at +0x770 100 frames, the last one 200, until a figure that died comes back |
 | 0x0003F190, 0x0004B3E0 | waits of enemies. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
 | 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom. 0x00143F10 brings the camera behind the figure closer to its place by 1 / +0x2F4, 4 by itself, and what it looks at by 1 / +0x2F8 |
 | 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
 | 0x00022CD0 | counts an object's age at +0x70, by which texts blink |
 | 0x0001305D | takes one from the time of the legal text |
+
+A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the
+functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
+out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second.
 
 The engine's particles go in steps of a fixed time, as many as fit into the frame.
 
@@ -107,5 +106,4 @@ Seen there, not checked in this one:
 
 | | |
 |---|---|
-| Widescreen | the shape of the picture, 4/3, and its reciprocal, 0.75, both had to change. With only the finished matrix stretched, grass and objects at the sides vanish, because the game goes on sorting out for 4:3. A 16:9 switch in it works only by half; the display and full-screen menus need care of their own. The reciprocal has not been looked for here |
 | Quick start | its disc has a `Cheats.txt` with `StartLevel=`, `StartMap=` and `StartPoint=`. Neither Xbox disc has it, and whether the program would read one was not tried |

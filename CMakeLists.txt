@@ -55,6 +55,7 @@ set(RUNTIME_SOURCES
     runtime/atlas.c
     runtime/controls.c
     runtime/seek.c
+    runtime/widescreen.c
     runtime/crash.c
     runtime/d3d.c
     runtime/disc.c
@@ -123,6 +124,7 @@ set(RUNTIME_SOURCES
     runtime/gpu/texture_packs.c
     runtime/gpu/textures.c
     runtime/gpu/timing.c
+    runtime/gpu/wide.c
     runtime/gpu/vertex_shader.c
     runtime/gpu/vertices.c
 )

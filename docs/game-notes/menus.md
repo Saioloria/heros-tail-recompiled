@@ -9,6 +9,19 @@ Everything comes from `GUI_Base` and has a box at +0xC0, in a room of 1280 by 96
 points to. 0x001ABE90 turns it into x, y, width and height on a screen of 640 by 480. Bit 0x10 at +0xB4 means that what is
 drawn moves on its own; the place is 0, 0 then.
 
+| Object | What |
+|---|---|
+| +0xC0 | the box of the one it belongs to, 0 for none |
+| +0xCC, +0xD0 | x and y |
+| +0xD8, +0xDC | width and height |
+
+## The display
+
+Gems, breath, bars and the scroll that offers help are parts of `GUI_Panel`, each a `GUI_PanelItem` with pictures and texts that
+belong to it. 0x0019F3C0 draws the first, 0x001B3A30 the others. They keep 160 of the 1280 free at the sides, and one that is not
+shown waits outside the picture, above, below or at x 1274 and more. Its description, at +0x300, has the number of the part at
++0x1C, and at +0x2 the side it comes from: 1 left, 2 right, 4 below, otherwise above.
+
 ## A menu and its rows
 
 `GUI_Menu` has a list of rows, each a `GUI_MenuItem`:

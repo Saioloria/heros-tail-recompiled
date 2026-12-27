@@ -37,6 +37,7 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
                         "Volledig scherm" },
     [T_WINDOW_SIZE] = { "Window size", "Fenstergröße", "Taille de la fenêtre", "Tamaño de ventana",
                         "Dimensioni finestra", "Venstergrootte" },
+    [T_WIDESCREEN] = { "Widescreen", "Breitbild", "Écran large", "Pantalla panorámica", "Schermo largo", "Breedbeeld" },
     [T_VSYNC] = { "VSync", "VSync", "VSync", "VSync", "VSync", "VSync" },
     [T_RESOLUTION] = { "Resolution", "Auflösung", "Résolution", "Resolución", "Risoluzione", "Resolutie" },
     [T_AS_WINDOW] = { "As the window", "Wie das Fenster", "Comme la fenêtre", "Como la ventana", "Come la finestra",
@@ -145,6 +146,9 @@ static const char *const same[MENU_TEXTS - T_SAME] = {
 #define SAME(text) [T_##text - T_SAME]
     SAME(SIZE_1) = "640 x 480", SAME(SIZE_2) = "1280 x 960", SAME(SIZE_3) = "1920 x 1440", SAME(SIZE_4) = "2560 x 1920",
     SAME(SIZE_5) = "3200 x 2400", SAME(SIZE_6) = "3840 x 2880", SAME(SIZE_7) = "4480 x 3360", SAME(SIZE_8) = "5120 x 3840",
+    /* As many lines, 16:9 */
+    SAME(WIDE_1) = "853 x 480", SAME(WIDE_2) = "1706 x 960", SAME(WIDE_3) = "2560 x 1440", SAME(WIDE_4) = "3413 x 1920",
+    SAME(WIDE_5) = "4266 x 2400", SAME(WIDE_6) = "5120 x 2880", SAME(WIDE_7) = "5973 x 3360", SAME(WIDE_8) = "6826 x 3840",
     SAME(TIMES_2) = "2x", SAME(TIMES_4) = "4x", SAME(TIMES_8) = "8x", SAME(TIMES_16) = "16x",
     SAME(VULKAN) = "Vulkan", SAME(DIRECT3D) = "Direct3D 12",
     SAME(STEREO) = "Stereo", SAME(SURROUND) = "Surround 5.1", SAME(PRO_LOGIC) = "Pro Logic II", SAME(MONO) = "Mono",

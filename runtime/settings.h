@@ -10,6 +10,7 @@
 typedef enum {
     SETTING_WINDOW_SIZE,        /* times 640x480 */
     SETTING_FULLSCREEN,         /* DisplayKind */
+    SETTING_WIDESCREEN,         /* the picture fills a window wider than 4:3 and shows more of the world */
     SETTING_RENDER_SCALE,       /* times 640x480, 0: as large as the window */
     SETTING_ANTI_ALIASING,      /* samples a pixel */
     SETTING_ANISOTROPY,

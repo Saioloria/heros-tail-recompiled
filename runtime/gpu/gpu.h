@@ -24,6 +24,7 @@ typedef struct {
     int anisotropy;             /* 1 to 16, for sharp textures at an angle */
     int texture_packs;          /* whose pictures are drawn, as in texture_packs_set() */
     int write_textures;
+    float squeeze;              /* the width of 4:3 over the picture's, 1 when it has that shape */
 } GpuPicture;
 
 void gpu_set_picture(const GpuPicture *picture);

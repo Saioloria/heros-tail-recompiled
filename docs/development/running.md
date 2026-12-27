@@ -34,7 +34,8 @@ give the picture of the Xbox.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `--window-size N` | 2 | the window, 1 to 8 times 640x480 |
+| `--window-size N` | 2 | the window, 1 to 8 times 640x480, or as high and 16:9 with `--widescreen` |
+| `--widescreen N` | 0 | 1 fills a window wider than 4:3 and shows more of the world to the left and right. The display moves to the edges, menus and films keep their shape |
 | `--fullscreen N` | 0 | 1 for a borderless window as large as the screen, 2 for full screen; F11 or Alt+Enter switches between the window and the one used last |
 | `--render-scale N` | 1 | the picture is drawn 1 to 8 times larger than on the Xbox; 0 for as large as the window |
 | `--anti-aliasing N` | 1 | smooth edges with 2, 4 or 8 samples a pixel; 1 is off |

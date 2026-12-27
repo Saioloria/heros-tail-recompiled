@@ -108,7 +108,7 @@ static Known *make_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t
     vertex_shader_write(&source, program, start, flat);
     known->made.vertex = (VertexShader){
         shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, 2),
-        vertex_program_inputs(program, start)
+        vertex_program_inputs(program, start), vertex_program_is_flat(program, start)
     };
     text_free(&source);
     record.flat = (uint32_t)flat;

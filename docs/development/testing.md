@@ -34,7 +34,7 @@ nothing then.
 | find functions the analysis missed | `find_seeds.py` |
 | list the classes, or the functions of one | `classes.py europe GUI_Menu --functions` |
 | see what is translated | `coverage.py` |
-| play every level for a moment | `levels.py usa`, with `--window` to watch |
+| play every level for a moment | `levels.py usa`, with `--window` to watch, `--widescreen` in 16:9 |
 | compare keys and controller, figure by figure | `compare_controls.py usa` |
 | measure the game's speed at several frame rates | `pace.py europe` |
 | the same at a pole, in water and against a wall | `compare_moves.py europe` |
@@ -88,6 +88,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws and clears, with its textures and their first bytes, vertices, combiners, constants, blending, alpha test and stencil |
 | `HT_GPU_FRAMES=25:120` | with `--shots`, saves 120 frames in a row from second 25 on, more such pairs after commas; with `HT_GPU_BATCHES` also the list of each |
 | `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
+| `HT_SHAPE=32:9` | the shape of the picture without a window, with `--widescreen 1`. Pictures are in the game's 640x480 and look squeezed |
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md#the-maps)); one the game does not have prints the list |
 | `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
 | `HT_OBJECT_KINDS=1` | writes the kinds of objects and their bits in saved games into the log when a new game begins, with their classes, for `save_layout.py` and `places.py` |

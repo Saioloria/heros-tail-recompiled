@@ -1,0 +1,75 @@
+#include "widescreen.h"
+
+#include <SDL3/SDL_atomic.h>
+
+#include "engine.h"
+#include "imports.h"
+#include "library_host.h"
+#include "recomp_types.h"
+
+enum { DISPLAY_WIDTH = 0xA, DISPLAY_HEIGHT = 0xC, HEIGHT = 40000 };
+
+static SDL_AtomicInt width;         /* for HEIGHT, 0 for what the game has itself */
+static SDL_AtomicInt beside;        /* how much wider the picture is on each side, of the 1280 in 4:3 */
+
+void widescreen_set(float shape)
+{
+    const float usual = 4.0f / 3.0f;
+
+    SDL_SetAtomicInt(&width, shape > usual ? (int)((float)HEIGHT * usual * usual / shape + 0.5f) : 0);
+    SDL_SetAtomicInt(&beside, shape > usual ? (int)(640 * (shape / usual - 1) + 0.5f) : 0);
+}
+
+void widescreen_camera(uint32_t original, uint32_t display)
+{
+    const uint32_t object = MEM32(display);
+    const uint16_t w = MEM16(object + DISPLAY_WIDTH), h = MEM16(object + DISPLAY_HEIGHT);
+    const int wanted = SDL_GetAtomicInt(&width);
+
+    /* The function divides these two and reads them nowhere else. */
+    if (wanted) {
+        MEM16(object + DISPLAY_WIDTH) = (uint16_t)wanted;
+        MEM16(object + DISPLAY_HEIGHT) = HEIGHT;
+    }
+    library_original(original);
+    MEM16(object + DISPLAY_WIDTH) = w;
+    MEM16(object + DISPLAY_HEIGHT) = h;
+}
+
+/* The boxes of the display are places in a room 1280 wide, with 160 left free on each side. */
+void widescreen_part(uint32_t original)
+{
+    enum { BOX = 0xC0, X = 0xCC, WIDTH = 0xD8, ROOM = 1280, SIDE = 280 };
+    static bool moved;
+    const float more = (float)SDL_GetAtomicInt(&beside);
+    uint32_t whole = g_ecx, place;
+    float left, right;
+
+    /* The box of a part begins with that of the one it belongs to, from which its place is counted. */
+    while (MEM32(whole + BOX))
+        whole = MEM32(whole + BOX) - BOX;
+    if (moved || more == 0 || !engine_is(whole, "GUI_PanelItem")) {
+        library_original(original);
+        return;
+    }
+    place = MEM32(whole + X);
+    left = MEMF(whole + X);
+    right = left + MEMF(whole + WIDTH);
+    if (left < SIDE && right <= ROOM - SIDE)
+        MEMF(whole + X) = left - more;
+    else if (left >= SIDE && right > ROOM - SIDE)
+        MEMF(whole + X) = left + more;
+    moved = true;
+    library_original(original);
+    moved = false;
+    MEM32(whole + X) = place;
+}
+
+void widescreen_point(uint32_t original)
+{
+    enum { MIDDLE = 320, HALF_ROOM = 640 };
+    const uint32_t point = ARGUMENT(0);
+
+    library_original(original);
+    MEMF(point) += (MEMF(point) - MIDDLE) * (float)SDL_GetAtomicInt(&beside) / HALF_ROOM;
+}

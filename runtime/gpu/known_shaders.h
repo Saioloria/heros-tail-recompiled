@@ -13,6 +13,7 @@
 typedef struct {
     SDL_GPUShader *shader;      /* NULL when it does not compile */
     uint32_t inputs;
+    int on_screen;              /* takes positions on the screen */
 } VertexShader;
 
 void known_start(SDL_GPUDevice *device);

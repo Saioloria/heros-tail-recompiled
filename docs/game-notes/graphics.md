@@ -22,6 +22,25 @@ tenth of it on the US one. Whether the discs differ or the moment did is not kno
 Colours and alpha count to 0x80, not 0xFF: vertices have 0x80 for full brightness, and the register combiners
 double the product with the texture. The alpha test for things with holes is "greater than 0x96".
 
+## The camera
+
+0x001E12D0 makes all matrices of a camera, and it alone looks at the shape of the picture. What is left out because it cannot
+be seen is found with the same matrices, so that nothing is missing at the sides of a wider picture.
+
+| Camera | What |
+|---|---|
+| +0x4 to +0x10 | its part of the screen: x, y, width and height in pixels. The shop has two small ones |
+| +0x18 | the angle from top to bottom, in radians |
+| +0x4C, +0x50 | the nearest and the farthest it sees |
+| +0x75 | 1 for one that shows the world. The width then counts 0.75, which with the 640 by 480 of the picture makes it 4:3 |
+
+The width over the height of the picture is that of the words at +0xA and +0xC of `[0x004713C0]`. With the console's
+[wide screen](discs.md#tv-standard-and-picture) the byte at 0x004714EC is set, and the width counts 0.75 once more: 16:9, with
+more of the world to the left and right. Menus and the display would come out too wide: of them
+only 0x001B6B90, the lines of the atlas, asks for that byte.
+
+0x001C2710 answers with the pixel at which a place of the world is. Only the display asks, for numbers beside a thing.
+
 ## Depth
 
 Everything that is tested against depth uses the W buffer (`SET_CONTROL0`, bit 16), 24 bits deep: it holds the
@@ -30,6 +49,9 @@ units away, which as ordinary z would leave steps of 0.024 units at a distance o
 other surfaces without a depth offset and would flicker.
 
 ## Vertex programs
+
+What is flat has a program of a few instructions that takes pixels. All others end with Direct3D's own transform to the
+screen, which reads its constants -38 and -37.
 
 Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testing.md#environment)).
 

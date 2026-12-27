@@ -32,6 +32,7 @@ static LauncherText about_setting(int setting_id)
     switch (setting_id) {
     case SETTING_FULLSCREEN:       return L_ABOUT_MODE;
     case SETTING_WINDOW_SIZE:      return L_ABOUT_WINDOW_SIZE;
+    case SETTING_WIDESCREEN:       return L_ABOUT_WIDESCREEN;
     case SETTING_VSYNC:            return L_ABOUT_VSYNC;
     case SETTING_RENDER_SCALE:     return L_ABOUT_RESOLUTION;
     case SETTING_ANTI_ALIASING:    return L_ABOUT_EDGES;

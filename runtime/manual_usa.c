@@ -10,6 +10,7 @@
 #include "saves.h"
 #include "start_map.h"
 #include "startup.h"
+#include "widescreen.h"
 
 /* Direct3D calls this with its device right after it made the GPU semaphore. */
 static void device_made(void)
@@ -52,6 +53,26 @@ static void fall(void)
 static void way(void)
 {
     frame_rate_way(0x000527A0);
+}
+
+static void camera_shape(void)
+{
+    widescreen_camera(0x001E0460, 0x004703F0);
+}
+
+static void display_item(void)
+{
+    widescreen_part(0x0019E730);
+}
+
+static void screen_item(void)
+{
+    widescreen_part(0x001B2BD0);
+}
+
+static void point_on_screen(void)
+{
+    widescreen_point(0x001C1970);
 }
 
 static void field_status(void)
@@ -174,6 +195,10 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x001C0EC0, frame_length),
     HOOK_REPLACE(0x000CC920, fall),
     HOOK_REPLACE(0x000527A0, way),
+    HOOK_REPLACE(0x001E0460, camera_shape),
+    HOOK_REPLACE(0x0019E730, display_item),
+    HOOK_REPLACE(0x001B2BD0, screen_item),
+    HOOK_REPLACE(0x001C1970, point_on_screen),
     HOOK_REPLACE(0x00286D90, field_status),
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),

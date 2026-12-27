@@ -19,6 +19,7 @@ executor's thread:
 | `vertices.c` | the game's vertex formats and primitives as one stream and a list |
 | `textures.c` | swizzled, palette, compressed and 3D textures; uploads them again when a hash says the game changed them |
 | `disc_textures.c`, `texture_packs.c` | the pictures in the game's archives, and [packs](texture-packs.md) in their place |
+| `wide.c` | [flat things](#widescreen) in a picture wider than 4:3 |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
@@ -45,6 +46,17 @@ of it begins: a thin line along every tile of a menu's ground. Between the pixel
 The rectangles of the glow are not moved. Their edges lie between two pixels and stay there: otherwise the draw that
 replaces the last picture would miss the last row, and the draws that add to it would make it brighter with every
 frame.
+
+## Widescreen
+
+The surfaces keep the game's 640 by 480 pixels and are stretched to the window. The game draws the world for that
+([runtime.md](runtime.md#widescreen)), and everything else gets its shape here, on the picture itself:
+
+| Batch | What happens |
+|---|---|
+| flat, with a [vertex program](../game-notes/graphics.md#vertex-programs) that takes pixels | squeezed towards the middle |
+| flat, as wide as the screen and without a picture of the disc: fades, the glow | nothing |
+| not flat, in a clip narrower than the screen: the shop's windows | the clip is squeezed, and the batch goes with its middle |
 
 ## Depth
 

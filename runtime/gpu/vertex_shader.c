@@ -220,6 +220,11 @@ static void write_instruction(Text *out, const uint32_t *ins)
     text_add(out, "    }\n");
 }
 
+int vertex_program_is_flat(const uint32_t (*program)[4], uint32_t start)
+{
+    return !is_moved(program, start, vertex_program_length(program, start));
+}
+
 void shader_varyings(Text *out, const char *direction, const char *coordinates, int flat)
 {
     const char *shading = flat ? "flat " : "";
@@ -246,7 +251,7 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
     text_add(out, "#version 450\n"
                   "layout(std140, set = 1, binding = 0) uniform Constants { vec4 c[192]; };\n"
                   "layout(std140, set = 1, binding = 1) uniform Draw {\n"
-                  "    vec4 screen;\n    vec4 fog;\n    vec4 point;\n};\n"
+                  "    vec4 screen;\n    vec4 fog;\n    vec4 point;\n    vec4 wide;\n};\n"
                   "out gl_PerVertex { invariant vec4 gl_Position; float gl_PointSize; };\n");
     shader_varyings(out, "out", "out", flat);
     for (int i = 0; i < 16; i++)
@@ -275,7 +280,7 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                   "        p.w = 1.0;\n"
                   "    vec2 moved = %s;\n"
                   "    p.xy = floor(p.xy * 16.0) / 16.0 + moved * screen.w;\n"
-                  "    gl_Position = vec4((p.x * screen.x - 1.0) * p.w,\n"
+                  "    gl_Position = vec4(((p.x * screen.x - 1.0) * wide.x + wide.y) * p.w,\n"
                   "                       (1.0 - p.y * screen.y) * p.w,\n"
                   "                       point.z == 0.0 ? (1.0 - (p.z + point.w) * screen.z) * p.w\n"
                   "                       : p.w > 0.0 && p.w < 1.0 ? p.w : 1.0, p.w);\n"

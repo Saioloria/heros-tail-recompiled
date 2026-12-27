@@ -307,6 +307,12 @@ static void lay_out(uint32_t menu)
                                      MEM32(menu + MENU_MIDDLE + 4) });
 }
 
+static void name_values(MenuPage page, int row)
+{
+    for (int value = 0; value < row_values(page, row); value++)
+        MEM32(values_at(page, row) + 4 * (uint32_t)value) = TEXTS + (uint32_t)row_value_text(page, row, value);
+}
+
 /* Every choice of a menu shows what is set, and what depends on another one is on or off. */
 static void refresh(uint32_t menu)
 {
@@ -321,8 +327,8 @@ static void refresh(uint32_t menu)
         if (!has_value(page, row))
             continue;
         MEM32(item + ITEM_VALUE) = (uint32_t)row_value(page, row);
-        if (asks(row_kind(page, row))) {
-            MEM32(values_at(page, row)) = TEXTS + (uint32_t)row_value_text(page, row, 0);
+        if (asks(row_kind(page, row)) || MEM32(values_at(page, row)) != TEXTS + (uint32_t)row_value_text(page, row, 0)) {
+            name_values(page, row);
             /* It keeps its text until the language changes. */
             MEM32(item + ITEM_LANGUAGE) = 0xFFFFFFFFu;
             MEM32(item + ITEM_WIDEST) = 0;
@@ -392,8 +398,8 @@ static void make_rows(void)
         describe(row_at(page, row), ROWS + (uint32_t)page * ROWS_OF_A_PAGE + (uint32_t)row,
                  !choice ? game->row_class : asks(row_kind(page, row)) ? ours.key_class : ours.choice_class,
                  choice ? LABELS + text : TEXTS + text, row_off(page, row));
-        for (int value = 0; choice && value < row_values(page, row); value++)
-            MEM32(values_at(page, row) + 4 * (uint32_t)value) = TEXTS + (uint32_t)row_value_text(page, row, value);
+        if (choice)
+            name_values(page, row);
     }
     MEM32(menu + MENU_ROWS) = row_at(page, 0);
     MEM32(menu + MENU_COUNT) = (uint32_t)page_rows(page);

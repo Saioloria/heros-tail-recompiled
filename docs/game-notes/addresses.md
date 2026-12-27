@@ -131,6 +131,9 @@ Functions and variables of the program, for both versions.
 | 0x001AF330 | 0x001AE640 | a frame of a menu |
 | 0x001AF470 | 0x001AE780 | chooses a row by its number |
 | 0x001ABE90 | 0x001AB100 | where something is on the screen |
+| 0x0019F3C0, 0x001B3A30 | 0x0019E730, 0x001B2BD0 | draw a part of the display, and what belongs to it |
+| 0x001C2710 | 0x001C1970 | the pixel at which a place of the world is |
+| 0x001E12D0 | 0x001E0460 | makes the matrices of a camera |
 | 0x00158060 | 0x00157550 | whether something was pressed, asked by menus and pages |
 | 0x001B6060 | 0x001B5200 | a frame of the atlas |
 | 0x001B0CC0 | 0x001B0010 | moves the map in it |

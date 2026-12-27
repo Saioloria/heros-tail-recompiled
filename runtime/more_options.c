@@ -85,6 +85,7 @@ static const Row root[] = {
 }, display[] = {
     CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
+    CHOICE(T_WIDESCREEN, SETTING_WIDESCREEN, on_off, NULL),
     CHOICE(T_VSYNC, SETTING_VSYNC, on_off, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, graphics[] = {
@@ -201,6 +202,8 @@ int row_value_text(MenuPage page, int row, int value)
         return found->target == waiting ? T_PRESS_A_KEY : TEXT_KEYS + found->target;
     if (found->kind == ROW_PAD)
         return found->target == waiting_pad ? T_PRESS_A_BUTTON : TEXT_PADS + found->target;
+    if (found->target == SETTING_WINDOW_SIZE && setting(SETTING_WIDESCREEN))
+        return T_WIDE_1 + value;
     if (found->target != SETTING_TEXTURE_PACKS)
         return found->values[value].text;
     return packs_name(value) ? TEXT_PACKS + value : value ? T_ALL : T_OFF;

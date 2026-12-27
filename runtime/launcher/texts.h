@@ -157,6 +157,12 @@
       "Wie groß das Fenster des Spiels beim Öffnen ist.", "La taille de la fenêtre du jeu à l'ouverture.", \
       "El tamaño de la ventana del juego al abrirse.", "La grandezza della finestra del gioco all'apertura.", \
       "Hoe groot het venster van het spel is als het opent.") \
+    X(ABOUT_WIDESCREEN, "Fills a wide window and shows more of the world to the left and right. Films stay 4:3.", \
+      "Füllt ein breites Fenster und zeigt links und rechts mehr von der Welt. Filme bleiben 4:3.", \
+      "Remplit une fenêtre large et montre plus du monde à gauche et à droite. Les films restent en 4:3.", \
+      "Llena una ventana ancha y muestra más del mundo a izquierda y derecha. Los vídeos siguen en 4:3.", \
+      "Riempie una finestra larga e mostra più mondo a sinistra e a destra. I filmati restano in 4:3.", \
+      "Vult een breed venster en toont links en rechts meer van de wereld. Filmpjes blijven 4:3.") \
     X(ABOUT_VSYNC, "On: each picture waits for the screen. Off: less delay, but pictures may tear.", \
       "Ein: Jedes Bild wartet auf den Bildschirm. Aus: weniger Verzögerung, aber Bilder können zerreißen.", \
       "On : chaque image attend l'écran. Off : moins de délai, mais l'image peut se déchirer.", \

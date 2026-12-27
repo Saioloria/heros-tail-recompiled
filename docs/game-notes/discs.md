@@ -44,7 +44,7 @@ The program asks the console, not the disc (0x001D0810):
 |---|---|
 | TV standard (0x103): PAL | 50 Hz, otherwise 60 |
 | picture (8): 60 Hz allowed on a PAL console | 60 Hz on PAL as well |
-| picture (8): wide screen | asks Direct3D for a wide picture and notes it in the engine's object, +0x4C |
+| picture (8): wide screen | asks Direct3D for a wide picture and notes it in the engine's object, +0x4C, and at 0x004714EC, where the [camera](graphics.md#the-camera) looks |
 | picture (8): 480p | asks Direct3D for full frames |
 
 At 60 Hz the European disc plays as the US one does: the same ways and jumps in the same time. At 50 Hz the game and its clock
