@@ -107,6 +107,7 @@ Among them:
 | 0x00144780, 0x0013DA20 | the camera shakes: +0x3A4 counts the frames, +0x3A0 is how long one swing takes, +0x3A8 how far it goes, +0x3AC how long it lasts |
 | 0x000DFC80 | tilts a figure with the ground: +0x8D4 goes towards +0x8C4 by 0x00060980, by 0.032 at most |
 | 0x000A2190 | Sparx flies round Spyro, a tenth of the way to where he should be, but not further than a limit. 0x000A4010 is what he does as long as nothing else is to be done |
+| 0x0010FE40, 0x00113FC0, 0x00115160 | the game that Sparx has for himself: his way back to the middle, the camera and what it looks at go by parts |
 | 0x0001305D | takes one from the time of the legal text |
 
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the

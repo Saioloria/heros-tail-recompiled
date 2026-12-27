@@ -61,6 +61,7 @@ Functions and variables of the program, for both versions.
 | 0x00060980, 0x000EAD20 | 0x00060350, 0x000EA470 | bring a place and a value closer to another one |
 | 0x000DFC80 | 0x000DF420 | tilts a figure with the ground |
 | 0x000A2190, 0x000A4010 | 0x000A1A60, 0x000A38E0 | Sparx round Spyro, and what he usually does |
+| 0x0010FE40, 0x00113FC0 | 0x0010F7C0, 0x00113910 | the game of Sparx: his way back, his camera |
 | 0x00143F10, 0x00139CD0 | 0x00143610, 0x00139390 | bring the follow camera and the one behind the ball to their place |
 
 ## Direct3D

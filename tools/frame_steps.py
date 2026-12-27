@@ -172,6 +172,11 @@ READ = {
     **dict.fromkeys((0x000A0A0C, 0x000A0BD0, 0x000A2A00, 0x000A2A2A, 0x000A5B63, 0x000A32E4, 0x000A32F9, 0x000A330B), "part"),
     # Where a shark swims
     0x00194E9D: "share",
+    # The game of Sparx: how he goes back to the middle, his camera and what it looks at
+    0x00115E18: "share", 0x001106D4: "divisor",
+    **dict.fromkeys((0x0010FF91, 0x0010FFA7, 0x0010FFBD, 0x0010FFD3, 0x001105C2, 0x001105D8, 0x001105EE, 0x00110604, 0x001107F8,
+                     0x00110806, 0x00110818, 0x0011083A, 0x00114521, 0x00114543, 0x0011455C, 0x00114572, 0x0011467F, 0x001146A1,
+                     0x001146BE, 0x001146D4), "part"),
     # Ways towards a place that 0x00155A80 gets. The others who call it take theirs from an animation
     **dict.fromkeys((0x000495A9, 0x00092F57, 0x000B70CE, 0x000B751E, 0x000B837D, 0x000C1360, 0x00156E6D, 0x0017B474, 0x0017B4B1), "step"),
     0x000B5BA3: "way",
