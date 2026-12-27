@@ -77,6 +77,12 @@ static void butterfly_start(void)
     MEMF(g_ecx + 0x4BC) = 0;
 }
 
+/* A cloud gets its effect in its first frame, but ends it when the level goes, which can be before. */
+static void cloud_start(void)
+{
+    MEM32(g_ecx + 0x400) = 0;
+}
+
 static void way(void)
 {
     frame_rate_way(0x00052DA0);
@@ -234,6 +240,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x0002DB90, seek_object),
     HOOK_ENTER(0x000379F0, seek_effect),
     HOOK_ENTER(0x00174D80, butterfly_start),
+    HOOK_ENTER(0x00043E40, cloud_start),
     HOOK_ENTER(0x00013130, startup_sequence),
     HOOK_ENTER(0x00013050, startup_notice),
     HOOK_REPLACE(0x001D2FA0, read_pads),
