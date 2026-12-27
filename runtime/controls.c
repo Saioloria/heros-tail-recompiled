@@ -381,9 +381,21 @@ void controls_figure(void)
             : engine_is(figure, "XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
 }
 
+/* Escape is START. Where it leaves the atlas or the shop it is only B until it is let go, or the pause would follow. */
+static bool escape_is_start(void)
+{
+    static bool leaves;
+
+    if (!keys[SDL_SCANCODE_ESCAPE])
+        leaves = false;
+    else if (again[SDL_SCANCODE_ESCAPE])
+        leaves = menu_pointer_on_page();
+    return keys[SDL_SCANCODE_ESCAPE] && !leaves;
+}
+
 static uint32_t playing_bits(uint32_t *pressed)
 {
-    uint32_t bits = keys[SDL_SCANCODE_ESCAPE] ? START : 0;
+    uint32_t bits = escape_is_start() ? START : 0;
 
     for (size_t i = 0; i < SDL_arraysize(on_foot); i++) {
         if (act(meaning[i].act))
@@ -482,7 +494,7 @@ static uint32_t menu_bits(uint32_t *pressed, bool in_menu)
             *pressed |= menu[i].bits;
     }
     /* The title asks for START and nothing else, and the first page of the pause goes away with it. */
-    if (lately(title_frame) ? bits & A : keys[SDL_SCANCODE_ESCAPE])
+    if (lately(title_frame) ? bits & A : escape_is_start())
         bits |= START;
     return bits;
 }

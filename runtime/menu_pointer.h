@@ -26,6 +26,8 @@ bool menu_pointer_is_over(void);
 
 /* Once a frame, before any menu, with the left button. Whether the click belongs to a menu. */
 bool menu_pointer_next_frame(bool down, bool pressed);
+/* Whether a page that is no menu is there: the atlas, the shop, the extras. */
+bool menu_pointer_on_page(void);
 /* On entry of the frame of a menu. */
 void menu_pointer_menu(const MenuAddresses *game);
 

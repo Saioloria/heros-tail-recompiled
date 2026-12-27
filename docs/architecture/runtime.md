@@ -104,6 +104,7 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 | the atlas | `atlas.c` moves the middle of the map by the way of the hand that holds it, or by the walking keys. A click on a label is the answer when the page asks whether its button was pressed. Pointing at a row of the status or at an ability chooses it. A click elsewhere does nothing |
 | the shop | pointing chooses nothing there, because the ring of wares would turn away under the hand. `shop.c` knows [where they are](../game-notes/menus.md#the-shop): a click turns the ring to that ware, one on the ware in front buys it. The words and arrows are those of a page, and `atlas.c` finds them; the arrow on the right brings the ware on the right, or makes it one more |
 | a key held while a menu opens or closes | does nothing on the other side until it is let go, except for walking |
+| Escape | is START, and B in menus. On a page such as the atlas or the shop it is only B until it is let go, or the pause would open behind it |
 
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
 thread takes both when it reads the controllers.
