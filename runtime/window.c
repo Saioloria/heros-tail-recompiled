@@ -70,7 +70,8 @@ static void use_display(DisplayKind kind)
     SDL_DisplayMode mode;
     bool own;
 
-    if (kind == now)
+    /* It would show a window that is hidden for a test. */
+    if (kind == now || getenv("HT_HIDE_WINDOW"))
         return;
     now = kind;
     own = kind == DISPLAY_FULLSCREEN && desktop

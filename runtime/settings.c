@@ -32,7 +32,7 @@ typedef struct {
 /* As on the Xbox until the computer was measured for the profile (profiles.h). */
 static Setting settings[SETTINGS] = {
     [SETTING_WINDOW_SIZE] = { "window-size", 1, 8, 2, { 2 } },
-    [SETTING_FULLSCREEN] = { "fullscreen", 0, 2, 0, { 0 } },
+    [SETTING_FULLSCREEN] = { "fullscreen", 0, 2, DISPLAY_BORDERLESS, { DISPLAY_BORDERLESS } },
     [SETTING_WIDESCREEN] = { "widescreen", 0, 1, 0, { 0 } },
     [SETTING_RENDER_SCALE] = { "render-scale", 0, 8, 1, { 1 } },
     [SETTING_ANTI_ALIASING] = { "anti-aliasing", 1, 8, 1, { 1 } },
