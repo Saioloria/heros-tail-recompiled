@@ -120,6 +120,7 @@ static void field_status(void)
 
 static const SkipAddresses skipping = {
     .scenes = 0x00446528, .paint = 0x0001DA30, .style = 0x0001CAB0, .write = 0x0001CA20, .fonts = 0x0042AE04,
+    .fill = 0x0001C720, .dialog = { .state = 0x30, .draw = 0x001A2690 },
     .sound = 0x00470410, .hush = 0x001CCD40, .language = 0x0042ADD4
 };
 
@@ -134,6 +135,16 @@ static void read_pads(void)
 static void paint(void)
 {
     skip_paint(&skipping);
+}
+
+static void line_drawn(void)
+{
+    dialog_draw(&skipping.dialog);
+}
+
+static void line_frame(void)
+{
+    dialog_frame(&skipping.dialog);
 }
 
 static void follow(void)
@@ -273,6 +284,9 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x001D2200, read_pads),
     HOOK_REPLACE(0x0001DA30, paint),
     HOOK_ENTER(0x000122C0, skip_film),
+    HOOK_ENTER(0x001A2A20, dialog_begins),
+    HOOK_REPLACE(0x001A2690, line_drawn),
+    HOOK_ENTER(0x001A3240, line_frame),
     HOOK_REPLACE(0x00143BE0, follow),
     HOOK_REPLACE(0x00144940, follow_frame),
     HOOK_REPLACE(0x001397B0, follow_ball),

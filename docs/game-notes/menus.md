@@ -32,8 +32,34 @@ its argument:
 | 0x0001CDB0 | how the next lines look: the archive 0x01000028, the font 0x07000001, the colour, the size, 4 for the middle. White is 0x80808080 |
 | +0x3DC to +0x3E8 | x, y, width and height of the box for them, on a screen of 640 by 480 |
 | 0x0001CD20 | writes a line in UTF-16 there, with [pictures of buttons](archives.md#button-pictures), and moves the box down |
+| +0x120 of its table | measures such a line: two words for the size, the line, the scale |
+| 0x0001CA00 | fills a rectangle: four words for the box, and a colour with red in the lowest byte |
 
 `[0x0042BDD4]` is the archive once it is loaded.
+
+## What somebody says
+
+Scenes, talks and Trina's hints share one box. 0x001A36A0 begins a line in it with the speaker, the text, the flags and the length of
+the voice, 0x001A37C0 ends it, 0x001A3F30 is its frame and 0x001A3310 draws the letters. A talk with a figure, such as Flame in
+Dragon Village, is a [scene](levels.md#scenes) too.
+
+| The box | On the US disc 4 bytes earlier |
+|---|---|
+| +0x34 | 2 while the line is typed and then stands, 3 while the box closes, 4 for a question |
+| +0x3C | flags |
+| +0x40, +0x44 | the text, the speaker |
+| +0x54, +0x58, +0x60 | when it ends, how much time is over, when the last letter is there, all in sixtieths of a second |
+
+| Flag | What |
+|---|---|
+| 1 | ends by itself |
+| 2 | takes no button. Without it A brings all letters at once, and the next A ends the line |
+| 8 | the time for the letters comes from the text, not from the voice |
+| 0x10 | a hint |
+| 0x20 | A has brought all letters |
+
+Lines of scenes have 3. Their voice begins up to 0.2 seconds after them, and they go two seconds after the last letter. 0x00091070
+begins lines with 0xC, and hints have 0x213.
 
 ## A menu and its rows
 

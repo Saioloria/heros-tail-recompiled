@@ -49,7 +49,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `window.c` | the window, F11 for the full screen; shows the renderer's pictures, with VSync or without, in 4:3 or as wide as the window |
 | `widescreen.c` | [more of the world](#widescreen) in a wider picture |
 | `button_model.c`, `button_shape.c`, `model_shape.c`, `letters.c` | the [buttons that float](#floating-buttons) in the world |
-| `skip.c` | holding a button [skips](#skipping) films and scenes |
+| `skip.c`, `dialog.c` | [skips](#skipping) films and scenes, and what is said in them line by line |
 | `icon.c` | gives the windows the program's [icon](../development/packages.md#pictures) on Linux, and on a Mac when it runs without its app. Elsewhere the system finds it by itself |
 | `gamepads.c` | controllers through SDL3, in place of the toolkit's XInput and SDL2; off without a window, so that tests do not follow someone else's controller. Of several, the one that is used goes to port 1. `pads.h` lists what the buttons do; which button that is follows from `pad-*` in the settings, else from the controller and from `shoulder-buttons`. The GameCube's Z is BACK, which it does not have |
 | `pointer.c` | the mouse pointer of ours for launcher and game, from `assets/launcher/pointer.png`; it sparkles where something can be clicked |
@@ -153,10 +153,13 @@ the disc's, into a block of memory the graphics chip can read, and points the ga
 ## Skipping
 
 With `skip-scenes` holding A, Space, Return or the key for jumping for a second skips a film or a scene. `skip.c` says so at the bottom in the
-game's font for three seconds, and again after each press. A that was down before does not count.
+game's font for three seconds, and again after each press; in a scene only once nobody has talked for a while. While the button is held, a bar
+grows below that line from its first letter to its last, and goes back when it is let go. A that was down before does not count.
 
 | | How |
 |---|---|
+| a [line](../game-notes/menus.md#what-somebody-says) in a scene | the first press shows all of it, and the voice goes on: `dialog_draw()` only lets the letters be drawn as if the time were over. The second one stops the voice and goes on to the next line, and so does B, Escape, Backspace or the right mouse button at once. The scene runs as below until that line begins or this one has gone, so that nothing is lost of what happens between them, while the last picture stays in the window. Holding does nothing as long as a line is there |
+| a line that waits for A | has those two steps already in the game. `dialog_frame()` lets B end it as well |
 | a film | is stopped as the game does it with the trailers, the [only ones](../game-notes/program.md#films) it lets one skip |
 | a scene | runs to its end, because its [script](../game-notes/levels.md#scenes) also does what comes after it. Every frame has the greatest length the engine takes and follows the last one at once. Nothing is drawn, so that a minute takes about a second. `sound_device.c` is silent meanwhile, and at the end the game stops the voices that were begun |
 
@@ -268,6 +271,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `startup_sequence`, `startup_notice` | before the first of the logos is made, and in each frame of the legal text | `skip-intro` begins with the text, the last part, and ends it at once ([program.md](../game-notes/program.md#start-up)) |
 | `skip_film`, `paint` | before the frame of a film; in place of the game's, which runs inside | [skipping](#skipping) and the line for it |
+| `dialog_begins`, `line_frame`, `line_drawn` | before a line begins, before its frame; in place of the function that draws its letters | the same for what is said |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
 | `direction` | in place of the game's, which runs inside | the keys move the stick, and a figure looks back at it by time |

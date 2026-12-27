@@ -192,7 +192,9 @@ Functions and variables of the program, for both versions.
 | 0x00017860 | 0x00017610 | finds a text by its number |
 | 0x0042BDA4 | 0x0042ADD4 | the language |
 | 0x0001DD50 | 0x0001DA30 | draws the [interface](menus.md#text-on-the-screen) |
-| 0x0001CDB0, 0x0001CD20 | 0x0001CAB0, 0x0001CA20 | how a line looks, writes one |
+| 0x0001CDB0, 0x0001CD20, 0x0001CA00 | 0x0001CAB0, 0x0001CA20, 0x0001C720 | how a line looks, writes one, fills a rectangle |
+| 0x001A36A0, 0x001A37C0 | 0x001A2A20, 0x001A2B40 | begins and ends a line that [somebody says](menus.md#what-somebody-says) |
+| 0x001A3F30, 0x001A3310 | 0x001A3240, 0x001A2690 | a frame of its box, draws its letters |
 | 0x0042BDD4 | 0x0042AE04 | address of the archive with the fonts |
 | 0x002F009C | 0x002EF1FC | table of functions of a row's description |
 | 0x000148D0 | 0x00014890 | makes the description of a title |

@@ -84,6 +84,7 @@ set(RUNTIME_SOURCES
     runtime/model_shape.c
     runtime/button_shape.c
     runtime/button_model.c
+    runtime/dialog.c
     runtime/skip.c
     runtime/sound_device.c
     runtime/sound_mix.c

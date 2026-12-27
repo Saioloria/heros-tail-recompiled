@@ -79,6 +79,9 @@ void controls_direction(float *right, float *forward);
 bool controls_by_keys(void);
 /* Whether something that skips is down: A on the controller, Space, Return or the key for jumping. */
 bool controls_skip_held(void);
+/* Whether A was just pressed, or what stands for it where nobody is played, and the same for B. */
+bool controls_line_next(void);
+bool controls_line_skipped(void);
 /* Whether anything was pressed in this frame, and whether a menu is open. */
 bool controls_touched(void);
 bool controls_in_menu(void);

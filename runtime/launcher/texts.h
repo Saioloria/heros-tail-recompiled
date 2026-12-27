@@ -334,12 +334,12 @@
       "El original muestra revueltas seis texturas del disco. Así se ven como debían.", \
       "L'originale mostra sei texture del disco mescolate. Così appaiono come dovevano.", \
       "Het origineel toont zes texturen van de disc door elkaar. Zo zien ze eruit zoals bedoeld.") \
-    X(ABOUT_SCENES, "Holding A or Space skips films and cutscenes. A line at the bottom says so for a moment.", \
-      "A oder Leertaste halten überspringt Filme und Zwischenszenen. Unten steht das kurz.", \
-      "Maintenir A ou Espace passe les films et les scènes. Une ligne en bas le rappelle un instant.", \
-      "Mantener A o Espacio omite vídeos y escenas. Una línea abajo lo indica un momento.", \
-      "Tenere premuto A o Spazio salta filmati e scene. Una riga in basso lo dice per un attimo.", \
-      "A of spatie vasthouden slaat films en scènes over. Een regel onderaan zegt dat even.") \
+    X(ABOUT_SCENES, "Holding A or Space skips films and cutscenes. In dialogue one press shows the whole line, the next one moves on.", \
+      "A oder Leertaste halten überspringt Filme und Zwischenszenen. In Dialogen zeigt ein Druck den ganzen Text, der nächste geht weiter.", \
+      "Maintenir A ou Espace passe les films et les scènes. Dans les dialogues, une pression affiche tout le texte, la suivante continue.", \
+      "Mantener A o Espacio omite vídeos y escenas. En los diálogos, una pulsación muestra todo el texto y la siguiente continúa.", \
+      "Tenere premuto A o Spazio salta filmati e scene. Nei dialoghi una pressione mostra tutto il testo, la successiva va avanti.", \
+      "A of spatie vasthouden slaat films en scènes over. In gesprekken toont één druk de hele tekst, de volgende gaat verder.") \
     X(ABOUT_INTRO, "Straight to the title, without logos and legal text.", "Direkt zum Titel, ohne Logos und Rechtstext.", \
       "Directement au titre, sans logos ni mentions légales.", "Directo al título, sin logotipos ni texto legal.", \
       "Subito al titolo, senza loghi e testi legali.", "Meteen naar de titel, zonder logo's en juridische tekst.") \

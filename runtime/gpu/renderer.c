@@ -557,19 +557,19 @@ static float cleared_depth(uint32_t value, uint32_t farthest, int w_buffer)
 enum { CLEAR_DEPTH = 1, CLEAR_STENCIL = 2 };
 
 /* Changes between two frames, so that none is shown in part. */
-static int dark;
-static SDL_AtomicInt dark_wanted;
+static int curtain;
+static SDL_AtomicInt curtain_wanted;
 
-void gpu_set_dark(int wanted)
+void gpu_set_curtain(GpuCurtain wanted)
 {
-    SDL_SetAtomicInt(&dark_wanted, wanted);
+    SDL_SetAtomicInt(&curtain_wanted, wanted);
 }
 
 static void draw_batch(const Nv2aRawBatch *batch)
 {
     const uint64_t start = timing_start();
 
-    if (dark)
+    if (curtain)
         return;
     draw(batch);
     timing_end(TIME_DRAWING, start);
@@ -679,7 +679,7 @@ static void clear(uint32_t flags)
     targets.clear_color = color_mask != 0;
     targets.clear_depth = depth && flags & CLEAR_DEPTH;
     targets.clear_stencil = depth && deep && flags & CLEAR_STENCIL;
-    unpack_clear(REG(SET_SURFACE_FORMAT), dark ? 0 : REG(SET_COLOR_CLEAR_VALUE), targets.color_value);
+    unpack_clear(REG(SET_SURFACE_FORMAT), curtain ? 0 : REG(SET_COLOR_CLEAR_VALUE), targets.color_value);
     targets.depth_value = deep ? cleared_depth(value >> 8, 0xFFFFFF, has_w_buffer(reg))
                                : cleared_depth(value & 0xFFFF, 0xFFFF, has_w_buffer(reg));
     targets.stencil_value = (uint8_t)value;
@@ -999,7 +999,7 @@ static void change_picture(void)
     textures_set_repair(wanted.repair_textures);
     smooth_menus = wanted.smooth_menus;
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
-    dark = SDL_GetAtomicInt(&dark_wanted);
+    curtain = SDL_GetAtomicInt(&curtain_wanted);
 }
 
 static void present(uint32_t address, uint32_t pitch)
@@ -1014,7 +1014,10 @@ static void present(uint32_t address, uint32_t pitch)
         fclose(batch_list);
         batch_list = NULL;
     }
-    if (surface) {
+    if (surface && curtain == GPU_STANDS) {
+        commands_frame_ends();
+        commands_flush();
+    } else if (surface) {
         surface_refresh(surface);
         SDL_LockMutex(output.lock);
         SDL_strlcpy(path, screenshot_path, sizeof path);

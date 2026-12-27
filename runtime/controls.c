@@ -59,7 +59,7 @@ static struct {
 
 /* The game's thread. */
 static bool keys[KEY_CODES], again[KEY_CODES], in_menu, touched;
-static uint32_t controller;
+static uint32_t controller, new_buttons;
 /* Of the mouse, in counts, until a camera takes it. */
 static float turn_x, turn_y;
 static uint32_t frame_number, figure_frame, title_frame, turn_frame;
@@ -436,6 +436,17 @@ bool controls_skip_held(void)
     return controller & A || keys[SDL_SCANCODE_SPACE] || keys[SDL_SCANCODE_RETURN] || act(KEY_JUMP);
 }
 
+bool controls_line_next(void)
+{
+    return new_buttons & A || again[SDL_SCANCODE_SPACE] || again[SDL_SCANCODE_RETURN] || again[SDL_SCANCODE_KP_ENTER] || again[MOUSE_LEFT]
+           || act_again(KEY_JUMP);
+}
+
+bool controls_line_skipped(void)
+{
+    return new_buttons & B || again[SDL_SCANCODE_ESCAPE] || again[SDL_SCANCODE_BACKSPACE] || again[MOUSE_RIGHT];
+}
+
 bool controls_touched(void)
 {
     return touched;
@@ -705,7 +716,7 @@ void controls_let_go(void)
 }
 
 /* Whether what is pressed belongs to controls_catch(). */
-static bool catches(uint32_t new_buttons)
+static bool catches(void)
 {
     for (int code = 1; catching && code < KEY_CODES; code++)
         if (again[code]) {
@@ -725,7 +736,7 @@ static bool catches(uint32_t new_buttons)
 void controls_read(const ControlAddresses *game)
 {
     static uint32_t before;
-    uint32_t new_buttons, bits, pressed = 0;
+    uint32_t bits, pressed = 0;
     const uint32_t pads = g_ecx, port = MEM8(game->port);
     const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
     float stick;
@@ -765,7 +776,7 @@ void controls_read(const ControlAddresses *game)
     playing = lately(figure_frame);
     SDL_SetAtomicInt(&playing_now, playing);
 
-    if (catches(new_buttons)) {
+    if (catches()) {
         memset(keys, 0, sizeof keys);
         memset(again, 0, sizeof again);
         mute = controller;
