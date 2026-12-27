@@ -27,6 +27,9 @@ WideChange wide_change(const Nv2aRawBatch *batch, const Surface *target, int fla
 
     if (squeeze == 1.0f || target->width != WIDTH || target->height != HEIGHT)
         return (WideChange){ 1.0f, 0.0f };
+    /* Drawn into the corner before the picture itself, and then copied from there, as the shopkeeper's hologram is. */
+    if (window && !clip->x && !clip->y && clip->h < HEIGHT)
+        return (WideChange){ 1.0f, 0.0f };
     if (window) {
         clip->x = (int)SDL_floorf(moved((float)clip->x));
         clip->w = (int)SDL_ceilf(moved((float)right)) - clip->x;

@@ -4,7 +4,8 @@ Direct3D 8 with vertex programs of the game's own; the fixed vertex pipeline has
 
 ## A frame
 
-As on the title screen, in this order:
+As on the title screen, in this order. Beside a shop pad it begins with the shopkeeper alone, 128 by 128 pixels in the upper left
+corner. That is copied to a texture and the corner cleared; a board above the pad, turned to the camera, shows it as a hologram:
 
 | Step | Target | What |
 |---|---|---|
@@ -58,5 +59,5 @@ Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testi
 | Program | Draws |
 |---|---|
 | `6C207AB0` | the world and characters: constants 0 to 3 are the columns of the matrix from the model to the screen, 13 the fog |
-| `B9F392BB` | everything flat: positions are pixels, and the depth is the third number |
+| `B9F392BB` | everything flat: positions are pixels, and the depth is the third number. |
 | `EC13D694` | characters into the shadow texture |

@@ -7,7 +7,7 @@
 #include "library_host.h"
 #include "recomp_types.h"
 
-enum { DISPLAY_WIDTH = 0xA, DISPLAY_HEIGHT = 0xC, HEIGHT = 40000 };
+enum { DISPLAY_WIDTH = 0xA, DISPLAY_HEIGHT = 0xC, HEIGHT = 40000, PART_X = 0x4, PART_Y = 0x8, PART_WIDTH = 0xC };
 
 static SDL_AtomicInt width;         /* for HEIGHT, 0 for what the game has itself */
 static SDL_AtomicInt beside;        /* how much wider the picture is on each side, of the 1280 in 4:3 */
@@ -26,8 +26,11 @@ void widescreen_camera(uint32_t original, uint32_t display)
     const uint16_t w = MEM16(object + DISPLAY_WIDTH), h = MEM16(object + DISPLAY_HEIGHT);
     const int wanted = SDL_GetAtomicInt(&width);
 
+    /* What it sees goes onto a texture from the corner, and that is never squeezed (gpu/wide.c). */
+    const bool for_later = !MEM32(g_ecx + PART_X) && !MEM32(g_ecx + PART_Y) && MEM32(g_ecx + PART_WIDTH) < w;
+
     /* The function divides these two and reads them nowhere else. */
-    if (wanted) {
+    if (wanted && !for_later) {
         MEM16(object + DISPLAY_WIDTH) = (uint16_t)wanted;
         MEM16(object + DISPLAY_HEIGHT) = HEIGHT;
     }
