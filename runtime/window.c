@@ -418,8 +418,10 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
                 handle(&event);
         }
         use_settings();
-        if (window)
+        if (window) {
             controls_window(window);
+            measure_watch(window);
+        }
         if (measure_runs() && measure_step())
             window_close_game();
         show_rate();

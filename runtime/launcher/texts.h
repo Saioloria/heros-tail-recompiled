@@ -186,6 +186,12 @@
       "Resolución, bordes suaves y texturas nítidas en uno. Automático es lo que se midió en este ordenador.", \
       "Risoluzione, bordi morbidi e texture nitide in uno. Automatico è ciò che è stato misurato su questo computer.", \
       "Resolutie, gladde randen en scherpe texturen in één. Automatisch is wat op deze computer is gemeten.") \
+    X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
+      "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
+      "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \
+      "Para el perfil Automático: baja un nivel si el juego va a tirones durante varios segundos.", \
+      "Per il profilo Automatico: scende di un gradino se il gioco va a scatti per alcuni secondi.", \
+      "Voor het profiel Automatisch: gaat een stap omlaag als het spel een paar seconden hapert.") \
     X(ABOUT_VSYNC, "On: each picture waits for the screen. Off: less delay, but pictures may tear.", \
       "Ein: Jedes Bild wartet auf den Bildschirm. Aus: weniger Verzögerung, aber Bilder können zerreißen.", \
       "On : chaque image attend l'écran. Off : moins de délai, mais l'image peut se déchirer.", \

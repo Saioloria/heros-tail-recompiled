@@ -34,6 +34,7 @@ typedef enum {
     SETTING_CHARGE_CAMERA,      /* the mouse turns the camera during a charge too, which the game does not allow */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */
+    SETTING_STEADY,             /* automatic graphics go down when the card does not keep up */
     SETTING_AUTO_SCALE,         /* what was measured for them, 0 before that */
     SETTING_AUTO_ANTI_ALIASING,
     SETTING_AUTO_FRAME_RATE,

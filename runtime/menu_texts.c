@@ -127,6 +127,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_ULTRA] = { "Ultra", "Ultra", "Ultra", "Ultra", "Ultra", "Ultra" },
     [T_EPIC] = { "Epic", "Episch", "Épique", "Épico", "Epico", "Episch" },
     [T_CUSTOM] = { "Custom", "Eigenes", "Personnalisé", "Propio", "Personale", "Eigen" },
+    [T_STEADY] = { "Adjust while playing", "Beim Spielen anpassen", "Ajuster en jeu", "Ajustar al jugar", "Adatta durante il gioco",
+                   "Tijdens spelen aanpassen" },
     [T_ORIGINAL] = { "Original", "Original", "D'origine", "Original", "Originale", "Origineel" },
     [T_UNLIMITED] = { "Unlimited", "Unbegrenzt", "Illimité", "Sin límite", "Senza limite", "Onbeperkt" },
     [T_PADS] = { "Controller", "Controller", "Manette", "Mando", "Controller", "Controller" },

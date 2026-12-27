@@ -928,6 +928,11 @@ int gpu_draws_as(int scale, int samples)
     return SDL_GetAtomicInt(&drawn_scale) == scale && SDL_GetAtomicInt(&drawn_samples) == (int)surfaces_supported((uint32_t)samples);
 }
 
+uint32_t gpu_waited(void)
+{
+    return commands_waited();
+}
+
 int gpu_picture_scale(void)
 {
     int scale;

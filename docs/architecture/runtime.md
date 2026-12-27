@@ -159,6 +159,11 @@ The [launcher](../launcher/window.md#measuring) starts it and shows its lines: `
 samples, ms a frame and whether that is fast enough, then `[MEASURE] done` with scale, samples, frame rate and what was reached.
 A `settings.ini` from before there were profiles keeps its picture and is not measured by itself.
 
+While Automatic is played, `measure_watch()` looks at each second. After four in a row with less than 93 % of the pictures, and
+with the game waiting for the graphics card for a tenth of the time, Automatic goes one step down and stays there: first to 60
+pictures a second, then in the picture. Loading or a slow processor do not count, as nobody waits for the card then. `steady` 0 turns
+this off.
+
 ## Widescreen
 
 With `widescreen` the picture has the shape of the window, from 4:3 to 32:9, and the window becomes 16:9 when the setting changes.

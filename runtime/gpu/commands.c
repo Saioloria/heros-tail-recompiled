@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <SDL3/SDL_atomic.h>
+#include <SDL3/SDL_timer.h>
+
 enum {
     VERTEX_BYTES = 16 << 20,
     INDEX_BYTES = 4 << 20,
@@ -40,6 +43,7 @@ static SDL_GPUCommandBuffer *buffer;
 static SDL_GPUTexture **gone;
 static uint32_t gone_count, gone_room;
 static uint32_t number;
+static SDL_AtomicInt waited;       /* microseconds */
 
 static void fail(const char *what)
 {
@@ -79,7 +83,10 @@ static void begin(void)
     if (set->fence) {
         const uint64_t start = timing_start();
 
+        const Uint64 now = SDL_GetTicksNS();
+
         SDL_WaitForGPUFences(device, true, &set->fence, 1);
+        SDL_AddAtomicInt(&waited, (int)((SDL_GetTicksNS() - now) / 1000));
         timing_end(TIME_WAITING, start);
         SDL_ReleaseGPUFence(device, set->fence);
         set->fence = NULL;
@@ -173,6 +180,11 @@ void commands_flush(void)
     buffer = NULL;
     while (gone_count)
         SDL_ReleaseGPUTexture(device, gone[--gone_count]);
+}
+
+uint32_t commands_waited(void)
+{
+    return (uint32_t)SDL_GetAtomicInt(&waited) / 1000;
 }
 
 void commands_finish(void)

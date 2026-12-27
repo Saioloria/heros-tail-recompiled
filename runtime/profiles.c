@@ -101,3 +101,25 @@ void profile_measured(Step step, int frame_rate)
     if (setting(SETTING_PROFILE) == PROFILE_AUTOMATIC)
         profile_choose(PROFILE_AUTOMATIC);
 }
+
+bool profile_step_down(void)
+{
+    const int scale = setting(SETTING_AUTO_SCALE), samples = setting(SETTING_AUTO_ANTI_ALIASING);
+    const int rate = setting(SETTING_AUTO_FRAME_RATE);
+    int step = profile_step_count - 1;
+
+    if (rate > 60 && setting(SETTING_FRAME_RATE) == rate) {
+        setting_change(SETTING_AUTO_FRAME_RATE, 60);
+        setting_change(SETTING_FRAME_RATE, 60);
+        return true;
+    }
+    while (step > 0 && (profile_steps[step].scale != scale || profile_steps[step].samples != samples))
+        step--;
+    for (step--; step >= 0; step--)
+        if (profile_steps[step].scale <= scale) {
+            remember(profile_steps[step]);
+            use_look(PROFILE_AUTOMATIC);
+            return true;
+        }
+    return false;
+}

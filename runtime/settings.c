@@ -57,6 +57,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
     [SETTING_PROFILE] = { "profile", 0, PROFILES - 1, PROFILE_AUTOMATIC, { PROFILE_AUTOMATIC } },
+    [SETTING_STEADY] = { "steady", 0, 1, 1, { 1 } },
     [SETTING_AUTO_SCALE] = { "auto-scale", 0, 8, 0, { 0 } },
     [SETTING_AUTO_ANTI_ALIASING] = { "auto-anti-aliasing", 1, 8, 1, { 1 } },
     [SETTING_AUTO_FRAME_RATE] = { "auto-frame-rate", 0, FRAME_RATE_UNLIMITED, 60, { 60 } },

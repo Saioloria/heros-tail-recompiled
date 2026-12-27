@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 
 #include "controls.h"
+#include "disc.h"
 #include "frame_rate.h"
 #include "gpu/gpu.h"
 #include "profiles.h"
@@ -147,4 +148,52 @@ bool measure_step(void)
         return finish();
     try_step((measure.low + measure.high) / 2);
     return false;
+}
+
+/* The rate that can be seen: the screen holds the game back with vsync. */
+static int rate_wanted(SDL_Window *window)
+{
+    const SDL_DisplayMode *mode = setting(SETTING_VSYNC) ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
+    const int wanted = setting(SETTING_FRAME_RATE) ? setting(SETTING_FRAME_RATE) : disc->refresh;
+
+    return mode && mode->refresh_rate > 1 ? SDL_min(wanted, (int)mode->refresh_rate) : wanted;
+}
+
+void measure_watch(SDL_Window *window)
+{
+    enum { SECOND = 1000, LATE = 4, REST = 6 };
+    static Uint64 since;
+    static uint32_t frames, waited;
+    static int late, rest;
+    const Uint64 now = SDL_GetTicks();
+    int wanted;
+    const uint32_t frames_now = gpu_frames(), waited_now = gpu_waited();
+    float rate, waits;
+
+    if (since && now - since < SECOND)
+        return;
+    rate = (float)(frames_now - frames) * SECOND / (float)SDL_max(now - since, 1u);
+    waits = (float)(waited_now - waited) / (float)SDL_max(now - since, 1u);
+    frames = frames_now;
+    waited = waited_now;
+    if (!since || rest > 0) {
+        rest -= since != 0;
+        since = now;
+        late = 0;
+        return;
+    }
+    since = now;
+    if (!setting(SETTING_STEADY) || profile_now() != PROFILE_AUTOMATIC || !profile_is_measured()
+        || setting(SETTING_FRAME_RATE) == FRAME_RATE_UNLIMITED)
+        return;
+    wanted = rate_wanted(window);
+    /* Loading and a slow processor make pictures late as well, but then the card has nothing to be waited for. */
+    late = rate > 1 && rate < 0.93f * (float)wanted && waits > 0.10f ? late + 1 : 0;
+    if (late < LATE)
+        return;
+    late = 0;
+    rest = REST;
+    if (profile_step_down())
+        fprintf(stderr, "[GRAPHICS] %.0f of %d pictures a second for %d s: down to %d times the size, %d samples, %d a second\n", (double)rate, wanted,
+                LATE, setting(SETTING_AUTO_SCALE), setting(SETTING_AUTO_ANTI_ALIASING), setting(SETTING_FRAME_RATE));
 }

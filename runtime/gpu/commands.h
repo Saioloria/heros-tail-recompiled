@@ -33,6 +33,8 @@ void commands_release(SDL_GPUTexture *texture);
 
 /* Sends what was recorded. */
 void commands_flush(void);
+/* For how many ms the card was waited for since the start. Any thread. */
+uint32_t commands_waited(void);
 /* What was drawn is on the way to the card, with nothing more to come for this frame (passes.h). Copies of it can follow. */
 void commands_frame_ends(void);
 /* Flushes and waits until the card is done. */

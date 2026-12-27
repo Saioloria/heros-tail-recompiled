@@ -76,6 +76,11 @@ static bool no_packs(void)
     return packs_choices() == 1;
 }
 
+static bool not_automatic(void)
+{
+    return profile_now() != PROFILE_AUTOMATIC;
+}
+
 static bool mouse_is_free(void)
 {
     return !setting(SETTING_MOUSE_CAMERA);
@@ -97,6 +102,7 @@ static const Row root[] = {
     CHOICE(T_RESOLUTION, SETTING_RENDER_SCALE, scales, NULL),
     CHOICE(T_SMOOTH_EDGES, SETTING_ANTI_ALIASING, samples, NULL),
     CHOICE(T_SHARP_TEXTURES, SETTING_ANISOTROPY, anisotropy, NULL),
+    CHOICE(T_STEADY, SETTING_STEADY, on_off, not_automatic),
     { ROW_CHOICE, T_TEXTURE_PACK, SETTING_TEXTURE_PACKS, NULL, 0, no_packs },
 #ifdef _WIN32
     CHOICE(T_RENDERER, SETTING_GRAPHICS, renderers, NULL),

@@ -97,6 +97,7 @@ decided.
 
 - [x] Higher render resolutions, smooth edges, sharper textures at an angle
 - [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
+- [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4
 - [ ] A sharper way to enlarge pictures that are smaller than the window
 - [x] [Widescreen](architecture/runtime.md#widescreen) without stretching, for any shape of the window, the display at its edges
