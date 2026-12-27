@@ -91,6 +91,7 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 |---|---|
 | a figure's actions | the game asks for them by number, and a key answers for the numbers of its act |
 | functions that look at the controller themselves | walking, the ball, choosing a breath, some pages: the keys stand in the controller's words for as long as such a function runs (`controls_reads()`), and nobody else sees them. The hooks in `manual_<version>.c` list them ([controls.md](../game-notes/controls.md#who-looks-at-the-controller)) |
+| turning | with keys always by the short way. The game's rule for a [stick that is rolled round](../game-notes/controls.md#where-the-stick-was) made full circles of them |
 | the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides. In a charge the original turns the camera itself; with `charge-camera` the bits that say so are taken away for the camera's frame and put back after it |
 | through a figure's eyes | the mouse changes both angles |
 | guns, cannons | the mouse adds to the angles the game reads from them, and the game keeps its limits |

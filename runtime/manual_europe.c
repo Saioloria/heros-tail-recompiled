@@ -217,6 +217,7 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x0013A0F0, follow_ball),
     HOOK_ENTER(0x0013EDA0, controls_eyes),
     HOOK_REPLACE(0x000C5240, direction),
+    HOOK_ENTER(0x000C2BC0, controls_turns),
     HOOK_REPLACE(0x000C51C0, action_held),
     HOOK_REPLACE(0x000C81D0, action_begun),
     HOOK_REPLACE(0x00021010, game_loop),

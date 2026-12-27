@@ -357,6 +357,8 @@ static uint32_t buttons_of(uint32_t actions)
 static struct { uint32_t held, begun; } actions;
 static struct { uint32_t held, pressed, released; } wish;
 static float walk_x, walk_y;
+/* Whether the figure went where the keys said last, and not the controller's stick. */
+static bool walks_by_keys;
 static const ControlAddresses *known;
 /* Who is played, only for the log. */
 static uint32_t played;
@@ -590,6 +592,16 @@ void controls_direction_taken(uint32_t original)
     stick_history_after(figure);
 }
 
+/* A figure that turns while the stick is rolled round goes on that way, even if it is the long one. Keys jump from one
+ * direction to the next, which looks the same to the game, and sent him round in a full circle. */
+void controls_turns(void)
+{
+    enum { FLAGS = 0x54C, SHORT_WAY = 0x40 };
+
+    if (walks_by_keys)
+        MEM32(g_ecx + FLAGS) |= SHORT_WAY;
+}
+
 /* The second question asks the first one about presses that came a little early. */
 static bool asks_again;
 
@@ -721,6 +733,10 @@ void controls_read(const ControlAddresses *game)
     actions.held = actions.begun = 0;
     walk_x = walk_y = 0;
     bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed, in_menu);
+    if (walk_x != 0 || walk_y != 0)
+        walks_by_keys = true;
+    else if (fabsf(MEMF(axes + LEFT_X)) + fabsf(MEMF(axes + LEFT_Y)) > 0.1f)
+        walks_by_keys = false;
     wish.held = bits;
     wish.pressed = (bits & ~before) | pressed;
     wish.released = before & ~bits;

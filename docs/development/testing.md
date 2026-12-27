@@ -38,6 +38,7 @@ nothing then.
 | compare keys and controller, figure by figure | `compare_controls.py usa` |
 | measure the game's speed at several frame rates | `pace.py europe` |
 | the same at a pole, in water and against a wall | `compare_moves.py europe` |
+| turn quickly with the keyboard, and count full circles | `key_turns.py europe` |
 | find where a level has something, such as poles | `places.py europe 0x01000039 Pole` |
 | find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |

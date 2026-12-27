@@ -51,6 +51,11 @@ stick:
 | | it took longer to come back, so that +0x6B0 went down with it | stays 0x10, he slows down within a quarter of a second |
 | 0x000F5320, for others 0x0012B020 and 0x001346A0 | he is to go more than 120 degrees another way than he faces and runs, and in the last 23 frames the stick went there straight through the middle | 0x17, he turns round skidding |
 
+0x000C2BC0 turns a figure towards where it is to go, by the short way (0x0009C2F0) or on purpose by the long one: as long as the
+stick was rolled round in the last three frames the way the figure turns already, it goes on that way (0x000C2860 and 0x000C28C0),
+so that it does not turn back halfway. The camera's angle counts as the stick's here. A stick that jumps, as keys make it, looks the
+same and gives a full circle. The bit 0x40 at +0x54C asks for the short way once; the game sets it when a skidding turn ends.
+
 ## States
 
 A figure's state is at +0x7EC. 0x000DE7A0 calls Spyro's function for it once a frame, found through the bytes at 0x000DEDA4 and the

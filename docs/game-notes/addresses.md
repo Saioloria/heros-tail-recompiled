@@ -97,6 +97,7 @@ Functions and variables of the program, for both versions.
 | 0x000C5A80 | 0x000C5260 | whether to look through the figure's eyes |
 | 0x00021010 | 0x00020C90 | a frame of the game's loop: START, BACK, black |
 | 0x00012450 | 0x000123C0 | counts how long nothing was pressed |
+| 0x000C2BC0 | 0x000C23A0 | turns a figure towards where it is to go |
 | 0x001444E0 | 0x00143BE0 | how far to turn the follow camera |
 | 0x00145240 | 0x00144940 | a frame of the follow camera |
 | 0x000EB290 | 0x000EA9E0 | Spyro's charge |

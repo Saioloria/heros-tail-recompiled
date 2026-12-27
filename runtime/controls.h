@@ -41,6 +41,8 @@ void controls_eyes(void);
 void controls_figure(void);
 /* In place of the function that takes a figure's direction. */
 void controls_direction_taken(uint32_t original);
+/* Before a figure turns towards where it is to go. */
+void controls_turns(void);
 /* In place of the two by which a figure asks whether an action is held, and whether it was just begun. */
 void controls_action_held(uint32_t original);
 void controls_action_begun(uint32_t original);
