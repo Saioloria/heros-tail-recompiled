@@ -114,6 +114,7 @@ set(RUNTIME_SOURCES
     runtime/gpu/commands.c
     runtime/gpu/disc_textures.c
     runtime/gpu/known_shaders.c
+    runtime/gpu/passes.c
     runtime/gpu/pipelines.c
     runtime/gpu/pixel_shader.c
     runtime/gpu/renderer.c

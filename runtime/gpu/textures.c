@@ -69,6 +69,7 @@ typedef struct {
     uint32_t checked, used;     /* frames */
     uint32_t drawn;             /* the commands it was last used in */
     int known;                  /* its number for texture_packs.c, or TEXTURE_UNKNOWN, TEXTURE_ASK_AGAIN */
+    int solid;
 } Entry;
 
 enum { ENTRIES = 2048, KEEP_FRAMES = 600, LEVELS = 12 };
@@ -472,7 +473,7 @@ static Entry *find_entry(const Texture *texture)
         /* Its upload may still be waiting for the flush. */
         if (oldest->drawn == commands_number())
             commands_flush();
-        SDL_ReleaseGPUTexture(device, oldest->picture);
+        commands_release(oldest->picture);
     }
     memset(oldest, 0, sizeof *oldest);
     oldest->key = *texture;
@@ -536,7 +537,7 @@ static SDL_GPUTexture *shown_picture(uint32_t address)
         if (one->picture && !one->address) {
             /* It may be in commands that are still being recorded. */
             commands_flush();
-            SDL_ReleaseGPUTexture(device, one->picture);
+            commands_release(one->picture);
             one->picture = NULL;
         }
         if (!one->address || one->address != address)
@@ -569,7 +570,26 @@ static int may_be_known(const Texture *texture)
            && texture->format != TEXTURE_FORMAT_P8;
 }
 
-SDL_GPUTexture *texture_picture(const Texture *wanted, int *from_pack)
+/* Nearly everything in the game is DXT1, whose blocks can each have holes or not. */
+static int is_solid(const Texture *texture, const uint8_t *data)
+{
+    const uint32_t blocks = ((texture->width + 3) / 4) * ((texture->height + 3) / 4);
+
+    if (texture_is_opaque(texture->format))
+        return 1;
+    if (texture->format != TEXTURE_FORMAT_DXT1 || texture->cube || depth_of(texture) > 1)
+        return 0;
+    for (uint32_t i = 0; i < blocks; i++, data += 8) {
+        const uint32_t bits = data[4] | (uint32_t)data[5] << 8 | (uint32_t)data[6] << 16 | (uint32_t)data[7] << 24;
+
+        /* The fourth colour is the hole, when the first is not the larger one. */
+        if ((data[0] | data[1] << 8) <= (data[2] | data[3] << 8) && bits & bits >> 1 & 0x55555555u)
+            return 0;
+    }
+    return 1;
+}
+
+SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
 {
     Texture texture = *wanted;
     const uint8_t *data;
@@ -579,7 +599,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, int *from_pack)
     Entry *entry;
     SDL_GPUTexture *ours = shown_picture(texture.address);
 
-    *from_pack = 0;
+    *look = (TextureLook){ 0, 0 };
     if (ours)
         return ours;
     if (!usable(&texture))
@@ -594,7 +614,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, int *from_pack)
     if (entry->picture && entry->checked == frame) {
         entry->drawn = commands_number();
         ours = texture_pack_picture(entry->known);
-        *from_pack = ours != NULL;
+        *look = (TextureLook){ ours != NULL, entry->solid };
         return ours ? ours : entry->picture;
     }
 
@@ -615,6 +635,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, int *from_pack)
         if (!entry->picture)
             return NULL;
         upload(entry, data, palette);
+        entry->solid = is_solid(&texture, data);
         entry->hash = hash;
         entry->known = may_be_known(&texture) ? TEXTURE_ASK_AGAIN : TEXTURE_UNKNOWN;
     }
@@ -624,7 +645,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, int *from_pack)
     entry->checked = frame;
     entry->drawn = commands_number();
     ours = texture_pack_picture(entry->known);
-    *from_pack = ours != NULL;
+    *look = (TextureLook){ ours != NULL, entry->solid };
     return ours ? ours : entry->picture;
 }
 
@@ -635,7 +656,7 @@ void textures_next_frame(void)
         return;
     for (int i = 0; i < ENTRIES; i++)
         if (entries[i].picture && entries[i].used + KEEP_FRAMES < frame) {
-            SDL_ReleaseGPUTexture(device, entries[i].picture);
+            commands_release(entries[i].picture);
             memset(&entries[i], 0, sizeof entries[i]);
         }
 }

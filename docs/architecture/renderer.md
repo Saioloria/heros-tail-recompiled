@@ -24,7 +24,8 @@ executor's thread:
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
 | `timing.c` | what a slow frame spent its time on, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
-| `commands.c` | records uploads and draws and sends both to the card |
+| `passes.c` | writes down the draws of a frame and arranges them in as few [passes](#passes) as possible |
+| `commands.c` | the memory of vertices and uploads, and sends everything to the card |
 
 Not there: the fixed vertex pipeline, logic operations, two-sided lighting, visibility
 tests, window clips that draw outside. Whatever the renderer cannot do is said once in the
@@ -71,7 +72,8 @@ compared this way; that would be said in the log.
 With `--anti-aliasing` a surface has two textures: one with several samples a
 pixel, which is drawn into, and the finished picture. `surfaces.c` brings the
 picture up to date when something reads it. Pixel shaders with an alpha test run once per
-sample then, as the holes in a texture would keep hard edges otherwise.
+sample then, as the holes in a texture would keep hard edges otherwise, but only where the texture really has some:
+nearly all are DXT1, which could.
 
 A clear value has the format of its surface, so 0xFFFF is white on one of 16 bits. The picture a flip
 shows is the largest one drawn into since the last flip; swizzled surfaces are textures and never count
@@ -79,6 +81,21 @@ shows is the largest one drawn into since the last flip; swizzled surfaces are t
 
 The game's memory does not see what was drawn, except through a copy with the 2D blitter out
 of a surface, which goes back if the target is ordinary memory.
+
+## Passes
+
+A pass draws into one set of targets. Between two of them a card stores all of the targets' samples and loads them again, which
+with smooth edges is far more memory than the drawing touches: the picture at four times the size with four samples a pixel, and its
+depth, were 2 GB a frame. So nothing is sent before the frame is over. Then `passes.c` knows what comes later and arranges:
+
+| Rule | What it saves |
+|---|---|
+| passes into the same targets are joined, and what came in between goes before both, unless one of them shows or changes what the other one draws | the game clears its picture in two steps with a draw in between, then draws the shadows into a texture, then the world |
+| the pass that draws samples last makes their picture as well | loading them once more only for that |
+| samples and depth that the next frame begins by clearing are not stored at the end of one. If it goes on with them all the same, the samples are filled from the picture and kept from then on, and the depth is empty that one time | storing them once a frame |
+
+A frame of the game has two passes into its picture then, one before the glow and one after it. Whatever is no draw, such as a copy,
+sends what there is so far.
 
 ## Shaders ahead of the game
 

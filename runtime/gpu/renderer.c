@@ -12,6 +12,7 @@
 #include "known_shaders.h"
 #include "nv2a.h"
 #include "nv2a_backend.h"
+#include "passes.h"
 #include "pipelines.h"
 #include "shader_compiler.h"
 #include "shaders.h"
@@ -24,9 +25,9 @@
 
 static SDL_GPUDevice *device;
 
-/* What the open command buffer and render pass already have. */
+/* What the open pass already has. */
 static struct {
-    uint32_t commands, pass;     /* their numbers */
+    uint32_t pass;              /* its number */
     SDL_GPUGraphicsPipeline *pipeline;
     SDL_Rect scissor;
     SDL_FColor blend_color;
@@ -238,9 +239,17 @@ static SDL_GPUTexture *blank(void)
     return texture;
 }
 
+/* What a batch shows */
+typedef struct {
+    uint32_t width;             /* of the first texture, 0 without one or when the game drew it itself */
+    SDL_GPUTexture *drawn[4];   /* those that another pass draws */
+    uint32_t drawn_count;
+    int holes;                  /* something in them is transparent */
+} Sampled;
+
 static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelState *state,
                               PixelUniforms *uniforms, SDL_GPUTextureSamplerBinding *bindings,
-                              uint32_t *picture_width)
+                              Sampled *sampled)
 {
     uint32_t count = 0;
 
@@ -249,7 +258,7 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
         SDL_GPUTexture *picture = NULL;
         Texture texture;
         Surface *surface;
-        int from_pack = 0;
+        TextureLook look = { 0 };
 
         if (!pixel_stage_samples(state->stage_program, i))
             continue;
@@ -260,12 +269,14 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
             surface_refresh(surface);
             surface->used = target->used;
             picture = surface == target ? surface_copy(surface) : surface_picture(surface);
+            if (surface != target)
+                sampled->drawn[sampled->drawn_count++] = picture;
             texture.width = surface->width;
             texture.height = surface->height;
         } else if (REG(SET_TEXTURE_CONTROL0 + at) & 0x40000000u) {
-            picture = texture_picture(&texture, &from_pack);
+            picture = texture_picture(&texture, &look);
             if (!i)
-                *picture_width = texture.width;
+                sampled->width = texture.width;
         }
         if (picture && texture_is_linear(texture.format)) {
             uniforms->texture_scale[i][0] = 1.0f / (float)texture.width;
@@ -284,7 +295,8 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
             unpack_color(REG(SET_TEXTURE_BORDER_COLOR + at), uniforms->border_color[i]);
         }
         bindings[count].texture = picture ? picture : blank();
-        bindings[count++].sampler = texture_sampler(reg, i, from_pack);
+        bindings[count++].sampler = texture_sampler(reg, i, look.from_pack);
+        sampled->holes |= picture && !look.solid && !texture_is_opaque(texture.format);
     }
     return count;
 }
@@ -292,51 +304,42 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
 /* Leaves and grass are rectangles with holes in their texture, which anti-aliasing does not see:
  * their shader runs for every sample, unless blending already softens the edges of the holes.
  * Never for light that is only added, which has no edges. */
-static uint32_t has_holes(const uint32_t *reg, const PixelState *state)
+static uint32_t has_holes(const uint32_t *reg, const PixelState *state, const Sampled *sampled)
 {
     enum { HARD_EDGE = 0x20, ONE = 1 };
     const uint32_t blends = REG(SET_BLEND_ENABLE), limit = REG(SET_ALPHA_REF) & 0xFF;
 
-    return surfaces_samples() != SDL_GPU_SAMPLECOUNT_1 && state->alpha_func
+    return surfaces_samples() != SDL_GPU_SAMPLECOUNT_1 && state->alpha_func && sampled->holes
            && (!blends || (limit >= HARD_EDGE && REG(SET_BLEND_FUNC_DFACTOR) != ONE));
 }
 
-static SDL_GPURenderPass *begin_pass(const Targets *targets, const Surface *surface)
+static void begin_pass(const Targets *targets, const Surface *surface)
 {
-    SDL_GPURenderPass *pass = commands_pass(targets);
-    uint32_t commands = commands_number();
-
-    if (commands != bound.commands)
-        bound.constants_sent = bound.vertex_sent = bound.pixel_sent = 0;
-    if (commands_pass_number() != bound.pass) {
-        const SDL_GPUViewport viewport = {
-            0, 0, (float)(surface->width * surfaces_scale()),
-            (float)(surface->height * surfaces_scale()), 0, 1
-        };
-
-        SDL_SetGPUViewport(pass, &viewport);
-        bound.pipeline = NULL;
-        bound.scissor.w = -1;
-        bound.blend_color.a = -1.0f;
-        bound.stencil_ref = 0;
-        SDL_SetGPUStencilReference(pass, 0);
-    }
-    bound.commands = commands;
-    bound.pass = commands_pass_number();
-    return pass;
+    passes_target(targets);
+    if (passes_number() == bound.pass)
+        return;
+    pass_viewport((float)(surface->width * surfaces_scale()), (float)(surface->height * surfaces_scale()));
+    pass_stencil(0);
+    bound.pipeline = NULL;
+    bound.scissor.w = -1;
+    bound.blend_color.a = -1.0f;
+    bound.stencil_ref = 0;
+    /* A pass can be sent in another order and has to bring everything itself. */
+    bound.constants_sent = bound.vertex_sent = bound.pixel_sent = 0;
+    bound.pass = passes_number();
 }
 
-static void set_scissor(SDL_GPURenderPass *pass, SDL_Rect area)
+static void set_scissor(SDL_Rect area)
 {
     int scale = (int)surfaces_scale();
 
     area = (SDL_Rect){ area.x * scale, area.y * scale, area.w * scale, area.h * scale };
     if (!SDL_RectsEqual(&area, &bound.scissor))
-        SDL_SetGPUScissor(pass, &area);
+        pass_scissor(area);
     bound.scissor = area;
 }
 
-static void set_blend_color(SDL_GPURenderPass *pass, const uint32_t *reg)
+static void set_blend_color(const uint32_t *reg)
 {
     float parts[4];
     SDL_FColor color;
@@ -347,29 +350,27 @@ static void set_blend_color(SDL_GPURenderPass *pass, const uint32_t *reg)
         || REG(SET_BLEND_FUNC_DFACTOR) == 0x8003 || REG(SET_BLEND_FUNC_DFACTOR) == 0x8004)
         color.r = color.g = color.b = color.a;
     if (memcmp(&color, &bound.blend_color, sizeof color))
-        SDL_SetGPUBlendConstants(pass, color);
+        pass_blend_color(color);
     bound.blend_color = color;
 }
 
 static void send_uniforms(const Nv2aRawBatch *batch, const VertexUniforms *vertex,
                           const PixelUniforms *pixel)
 {
-    SDL_GPUCommandBuffer *commands = commands_buffer();
-
     if (!bound.constants_sent
         || memcmp(bound.constants, batch->constants, sizeof bound.constants)) {
         memcpy(bound.constants, batch->constants, sizeof bound.constants);
-        SDL_PushGPUVertexUniformData(commands, 0, bound.constants, sizeof bound.constants);
+        pass_vertex_data(0, bound.constants, sizeof bound.constants);
         bound.constants_sent = 1;
     }
     if (!bound.vertex_sent || memcmp(&bound.vertex, vertex, sizeof *vertex)) {
         bound.vertex = *vertex;
-        SDL_PushGPUVertexUniformData(commands, 1, vertex, sizeof *vertex);
+        pass_vertex_data(1, vertex, sizeof *vertex);
         bound.vertex_sent = 1;
     }
     if (!bound.pixel_sent || memcmp(&bound.pixel, pixel, sizeof *pixel)) {
         bound.pixel = *pixel;
-        SDL_PushGPUFragmentUniformData(commands, 0, pixel, sizeof *pixel);
+        pass_pixel_data(pixel, sizeof *pixel);
         bound.pixel_sent = 1;
     }
 }
@@ -434,14 +435,13 @@ static void draw(const Nv2aRawBatch *batch)
     VertexUniforms vertex_uniforms;
     SDL_GPUTextureSamplerBinding textures[4];
     SDL_GPUGraphicsPipeline *pipeline;
-    SDL_GPURenderPass *pass;
     const VertexShader *vertex;
     VertexRange range;
     Surface *color, *depth;
     SDL_Rect clip;
     Targets targets = { 0 };
     uint32_t texture_count;
-    uint32_t picture_width = 0;
+    Sampled sampled = { 0 };
     WideChange change;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
@@ -467,10 +467,10 @@ static void draw(const Nv2aRawBatch *batch)
     if (!vertex || !vertex->shader)
         return;
     surface_refresh(color);
-    texture_count = read_textures(reg, color, &pixel_state, &pixel_uniforms, textures, &picture_width);
-    pixel_state.every_sample = has_holes(reg, &pixel_state);
+    texture_count = read_textures(reg, color, &pixel_state, &pixel_uniforms, textures, &sampled);
+    pixel_state.every_sample = has_holes(reg, &pixel_state, &sampled);
     read_vertex_uniforms(&vertex_uniforms, reg, color);
-    change = wide_change(batch, color, vertex->on_screen, picture_width, &clip);
+    change = wide_change(batch, color, vertex->on_screen, sampled.width, &clip);
     vertex_uniforms.wide[0] = change.scale;
     vertex_uniforms.wide[1] = change.offset;
     read_pixel_uniforms(&pixel_uniforms, reg);
@@ -482,33 +482,28 @@ static void draw(const Nv2aRawBatch *batch)
     if (!state.pixel || !vertices_write(batch, vertex->inputs, &state, &range))
         return;
     targets.color = surface_target(color, 1);
-    targets.resolved = surface_resolved(color);
     targets.depth = depth ? surface_target(depth, 1) : NULL;
     pipeline = known_pipeline(&state);
     if (!pipeline)
         return;
 
-    pass = begin_pass(&targets, color);
-    set_scissor(pass, clip);
+    begin_pass(&targets, color);
+    for (uint32_t i = 0; i < sampled.drawn_count; i++)
+        passes_reads(sampled.drawn[i]);
+    set_scissor(clip);
     if (pipeline != bound.pipeline)
-        SDL_BindGPUGraphicsPipeline(pass, pipeline);
+        pass_pipeline(pipeline, state.depth_test || state.stencil_test);
     bound.pipeline = pipeline;
     if (state.blend)
-        set_blend_color(pass, reg);
+        set_blend_color(reg);
     if (state.stencil_test && bound.stencil_ref != (uint8_t)REG(SET_STENCIL_FUNC_REF)) {
         bound.stencil_ref = (uint8_t)REG(SET_STENCIL_FUNC_REF);
-        SDL_SetGPUStencilReference(pass, bound.stencil_ref);
+        pass_stencil(bound.stencil_ref);
     }
     send_uniforms(batch, &vertex_uniforms, &pixel_uniforms);
     if (texture_count)
-        SDL_BindGPUFragmentSamplers(pass, 0, textures, texture_count);
-    SDL_BindGPUVertexBuffers(pass, 0, &(SDL_GPUBufferBinding){ commands_vertices(),
-                                                               range.vertex_offset }, 1);
-    SDL_BindGPUIndexBuffer(pass, &(SDL_GPUBufferBinding){ commands_indices(), range.index_offset },
-                           range.wide ? SDL_GPU_INDEXELEMENTSIZE_32BIT
-                                      : SDL_GPU_INDEXELEMENTSIZE_16BIT);
-    SDL_DrawGPUIndexedPrimitives(pass, range.index_count, 1, 0, 0, 0);
-    surface_was_drawn(color, 1);
+        pass_textures(textures, texture_count);
+    pass_draw_indexed(range.vertex_offset, range.index_offset, range.wide, range.index_count);
     color->drawn = 1;
     if (depth) {
         const DepthKind kind = has_w_buffer(reg) ? DEPTH_W : DEPTH_Z;
@@ -544,10 +539,9 @@ static void clear_part(const Targets *targets, const Surface *surface, SDL_Rect 
                        uint32_t color_mask)
 {
     static SDL_GPUShader *vertex, *pixel;
-    Targets keep = { .color = targets->color, .depth = targets->depth, .resolved = targets->resolved };
+    Targets keep = { .color = targets->color, .depth = targets->depth };
     const float depth[4] = { targets->depth_value };
     PipelineState state;
-    SDL_GPURenderPass *pass;
 
     if (!vertex) {
         vertex = shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX,
@@ -578,14 +572,13 @@ static void clear_part(const Targets *targets, const Surface *surface, SDL_Rect 
         state.stencil_fail = state.stencil_zfail = state.stencil_zpass = 0x1E01;
         state.stencil_read = state.stencil_write = 0xFF;
     }
-    pass = begin_pass(&keep, surface);
-    set_scissor(pass, area);
-    SDL_BindGPUGraphicsPipeline(pass, known_pipeline(&state));
-    SDL_SetGPUStencilReference(pass, targets->stencil_value);
-    SDL_PushGPUVertexUniformData(commands_buffer(), 0, depth, sizeof depth);
-    SDL_PushGPUFragmentUniformData(commands_buffer(), 0, targets->color_value,
-                                   sizeof targets->color_value);
-    SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
+    begin_pass(&keep, surface);
+    set_scissor(area);
+    pass_pipeline(known_pipeline(&state), targets->clear_depth || targets->clear_stencil);
+    pass_stencil(targets->stencil_value);
+    pass_vertex_data(0, depth, sizeof depth);
+    pass_pixel_data(targets->color_value, sizeof targets->color_value);
+    pass_draw(3);
     bound.pipeline = NULL;
     bound.stencil_ref = targets->stencil_value;
     bound.constants_sent = bound.pixel_sent = 0;
@@ -655,13 +648,11 @@ static void clear(uint32_t flags)
     whole = area.w == (int)color->width && area.h == (int)color->height
             && (!color_mask || color_mask == 0xF);
     targets.color = surface_target(color, !whole || !color_mask);
-    targets.resolved = surface_resolved(color);
     targets.depth = depth ? surface_target(depth, 1) : NULL;
     if (whole)
         begin_pass(&targets, color);
     else
         clear_part(&targets, color, area, color_mask);
-    surface_was_drawn(color, !whole);
     color->drawn |= targets.clear_color;
     if (depth)
         depth->drawn = 1;
@@ -721,7 +712,6 @@ static int copy_pixels(const Nv2aCopy *copy)
         surface_refresh(target);
         info.source = region_of(source, surface_picture(source), copy->source, copy);
         info.destination = region_of(target, surface_picture_to_change(target), copy->target, copy);
-        commands_end_pass();
         SDL_BlitGPUTexture(commands_buffer(), &info);
         target->drawn = 1;
         return 1;
@@ -889,11 +879,11 @@ static void publish(Surface *surface)
     frame = &output.frame[next];
     if (!frame->texture || frame->width != width || frame->height != height) {
         if (frame->texture)
-            SDL_ReleaseGPUTexture(device, frame->texture);
+            commands_release(frame->texture);
         *frame = (GpuFrame){ SDL_CreateGPUTexture(device, &info), width, height, info.num_levels };
     }
     target.texture = frame->texture;
-    commands_end_pass();
+    commands_frame_ends();
     pass = SDL_BeginGPUCopyPass(commands_buffer());
     SDL_CopyGPUTextureToTexture(pass, &source, &target, width, height, 1, false);
     SDL_EndGPUCopyPass(pass);

@@ -449,7 +449,7 @@ static void release(Known *slot)
     if (state != PICTURE_READY && state != PICTURE_LOADED)
         return;
     if (slot->picture)
-        SDL_ReleaseGPUTexture(device, slot->picture);
+        commands_release(slot->picture);
     SDL_DestroySurface(slot->pixels);
     slot->picture = NULL;
     slot->pixels = NULL;
@@ -486,7 +486,7 @@ static int upload(Known *slot)
     if (!slot->picture || !done) {
         fprintf(stderr, "[TEXTURES] no picture for %s: %s\n", slot->name, SDL_GetError());
         if (slot->picture)
-            SDL_ReleaseGPUTexture(device, slot->picture);
+            commands_release(slot->picture);
         slot->picture = NULL;
         SDL_SetAtomicInt(&slot->state, PICTURE_FAILED);
         return 0;

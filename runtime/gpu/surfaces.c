@@ -9,6 +9,7 @@
 #include "hash.h"
 #include "known_shaders.h"
 #include "nv2a.h"
+#include "passes.h"
 #include "pipelines.h"
 #include "shader_compiler.h"
 #include "timing.h"
@@ -24,16 +25,10 @@ static uint32_t scale = 1;
 static SDL_GPUSampleCount sample_count = SDL_GPU_SAMPLECOUNT_1;
 static Surface surfaces[SURFACES];
 static uint32_t frame = 1;
-static int resolve_in_pass;
 
 void surfaces_start(SDL_GPUDevice *gpu)
 {
     device = gpu;
-#ifdef __ANDROID__
-    resolve_in_pass = 1;
-#else
-    resolve_in_pass = getenv("HT_GPU_RESOLVE_IN_PASS") != NULL;
-#endif
     /* Floats: the 1 / w of a W buffer comes close to 0, where whole numbers are far too coarse. */
     depth_format = SDL_GPUTextureSupportsFormat(gpu, SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT,
                                                 SDL_GPU_TEXTURETYPE_2D,
@@ -104,7 +99,6 @@ static void blit(SDL_GPUTexture *from, SDL_GPUBlitRegion source, SDL_GPUTexture 
 
     info.source.texture = from;
     info.destination.texture = to;
-    commands_end_pass();
     SDL_BlitGPUTexture(commands_buffer(), &info);
 }
 
@@ -126,7 +120,7 @@ static SDL_GPUShader *all_of_it(void)
 #ifdef __ANDROID__
 /* Adreno's driver leaves out a pass without a draw, and with it the picture it should make of the samples. This
  * one writes no colour. */
-static void draw_nothing(SDL_GPURenderPass *pass)
+static void draw_nothing(void)
 {
     static SDL_GPUShader *pixel;
     PipelineState state;
@@ -143,8 +137,8 @@ static void draw_nothing(SDL_GPURenderPass *pass)
     state.pixel = pixel;
     state.primitive = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     state.samples = sample_count;
-    SDL_BindGPUGraphicsPipeline(pass, known_pipeline(&state));
-    SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
+    pass_pipeline(known_pipeline(&state), 0);
+    pass_draw(3);
 }
 #endif
 
@@ -154,12 +148,9 @@ static void fill_samples(Surface *surface)
     static SDL_GPUShader *pixel;
     static SDL_GPUSampler *sampler;
     const SDL_GPUSamplerCreateInfo nearest = { .min_filter = SDL_GPU_FILTER_NEAREST };
-    const SDL_GPUColorTargetInfo target = {
-        .texture = surface->samples, .load_op = SDL_GPU_LOADOP_DONT_CARE,
-        .store_op = SDL_GPU_STOREOP_STORE
-    };
+    /* All of it is written: a clear is cheaper than what was there. */
+    const Targets target = { .color = surface->samples, .clear_color = 1 };
     PipelineState state;
-    SDL_GPURenderPass *pass;
 
     if (!pixel) {
         pixel = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT,
@@ -177,13 +168,13 @@ static void fill_samples(Surface *surface)
     state.primitive = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     state.color_mask = 0xF;
     state.samples = sample_count;
-    commands_end_pass();
-    pass = SDL_BeginGPURenderPass(commands_buffer(), &target, 1, NULL);
-    SDL_BindGPUGraphicsPipeline(pass, known_pipeline(&state));
-    SDL_BindGPUFragmentSamplers(pass, 0,
-        &(SDL_GPUTextureSamplerBinding){ surface->picture, sampler }, 1);
-    SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
-    SDL_EndGPURenderPass(pass);
+    passes_target(&target);
+    passes_reads(surface->picture);
+    pass_viewport((float)(surface->width * scale), (float)(surface->height * scale));
+    pass_scissor((SDL_Rect){ 0, 0, (int)(surface->width * scale), (int)(surface->height * scale) });
+    pass_pipeline(known_pipeline(&state), 0);
+    pass_textures(&(SDL_GPUTextureSamplerBinding){ surface->picture, sampler }, 1);
+    pass_draw(3);
 }
 
 SDL_GPUTexture *surface_target(Surface *surface, int keep)
@@ -194,41 +185,24 @@ SDL_GPUTexture *surface_target(Surface *surface, int keep)
         surface->samples = create(surface->width * scale, surface->height * scale, SAMPLES);
         surface->state = PICTURE_NEWER;
     }
+    if (surface->state == SAME && keep && passes_dropped(surface->samples)) {
+        passes_keep(surface->samples);
+        surface->state = PICTURE_NEWER;
+    }
     if (surface->state == PICTURE_NEWER && keep)
         fill_samples(surface);
     surface->state = SAMPLES_NEWER;
     return surface->samples;
 }
 
-SDL_GPUTexture *surface_resolved(const Surface *surface)
-{
-    return resolve_in_pass && surface->samples ? surface->picture : NULL;
-}
-
-void surface_was_drawn(Surface *surface, int with_draw)
-{
-    surface->resolves = with_draw && surface_resolved(surface) != NULL;
-}
-
 SDL_GPUTexture *surface_picture(Surface *surface)
 {
-    if (surface->state == SAMPLES_NEWER && surface->resolves) {
-        commands_end_pass();
-        surface->state = SAME;
-    } else if (surface->state == SAMPLES_NEWER) {
-        const SDL_GPUColorTargetInfo target = {
-            .texture = surface->samples, .load_op = SDL_GPU_LOADOP_LOAD,
-            .store_op = SDL_GPU_STOREOP_RESOLVE_AND_STORE, .resolve_texture = surface->picture
-        };
-
-        SDL_GPURenderPass *pass;
-
-        commands_end_pass();
-        pass = SDL_BeginGPURenderPass(commands_buffer(), &target, 1, NULL);
+    if (surface->state == SAMPLES_NEWER) {
 #ifdef __ANDROID__
-        draw_nothing(pass);
+        passes_target(&(Targets){ .color = surface->samples });
+        draw_nothing();
 #endif
-        SDL_EndGPURenderPass(pass);
+        passes_resolve(surface->samples, surface->picture);
         surface->state = SAME;
     }
     return surface->picture;
@@ -244,22 +218,14 @@ SDL_GPUTexture *surface_picture_to_change(Surface *surface)
 static void release_samples(Surface *surface)
 {
     surface_picture(surface);
-    SDL_ReleaseGPUTexture(device, surface->samples);
+    commands_release(surface->samples);
     surface->samples = NULL;
     surface->state = SAME;
-    surface->resolves = 0;
 }
 
 static void clear_new_depth(const Surface *surface)
 {
-    const SDL_GPUDepthStencilTargetInfo target = {
-        .texture = surface->picture, .clear_depth = 0.0f,
-        .load_op = SDL_GPU_LOADOP_CLEAR, .store_op = SDL_GPU_STOREOP_STORE,
-        .stencil_load_op = SDL_GPU_LOADOP_CLEAR, .stencil_store_op = SDL_GPU_STOREOP_STORE
-    };
-
-    commands_end_pass();
-    SDL_EndGPURenderPass(SDL_BeginGPURenderPass(commands_buffer(), NULL, 0, &target));
+    passes_target(&(Targets){ .depth = surface->picture, .clear_depth = 1, .clear_stencil = 1 });
 }
 
 /* The card does not know of an upload before commands_flush(). */
@@ -269,15 +235,15 @@ static void release_upload(Surface *surface)
         return;
     if (surface->uploaded == commands_number())
         commands_flush();
-    SDL_ReleaseGPUTexture(device, surface->upload);
+    commands_release(surface->upload);
     surface->upload = NULL;
 }
 
 static void release(Surface *surface)
 {
     release_upload(surface);
-    SDL_ReleaseGPUTexture(device, surface->picture);
-    SDL_ReleaseGPUTexture(device, surface->samples);
+    commands_release(surface->picture);
+    commands_release(surface->samples);
     memset(surface, 0, sizeof *surface);
 }
 
@@ -320,7 +286,7 @@ void surfaces_change(uint32_t new_scale, uint32_t samples)
         else
             blit(old, (SDL_GPUBlitRegion){ .w = width * old_scale, .h = height * old_scale },
                  surface->picture, (SDL_GPUBlitRegion){ .w = width * scale, .h = height * scale });
-        SDL_ReleaseGPUTexture(device, old);
+        commands_release(old);
     }
 }
 
@@ -340,7 +306,7 @@ static void grow(Surface *surface, uint32_t height)
         surface->checked = 0;
         release_upload(surface);
     }
-    SDL_ReleaseGPUTexture(device, old);
+    commands_release(old);
 }
 
 static Surface *find_or_create(const Surface *wanted)
@@ -547,13 +513,12 @@ SDL_GPUTexture *surface_copy(Surface *surface)
         return surface_picture(surface);
     if (!copy || width != surface->width * scale || height != surface->height * scale) {
         if (copy)
-            SDL_ReleaseGPUTexture(device, copy);
+            commands_release(copy);
         width = surface->width * scale;
         height = surface->height * scale;
         copy = create(width, height, PICTURE);
     }
     target.texture = copy;
-    commands_end_pass();
     pass = SDL_BeginGPUCopyPass(commands_buffer());
     SDL_CopyGPUTextureToTexture(pass, &source, &target, width, height, 1, true);
     SDL_EndGPUCopyPass(pass);
@@ -592,7 +557,7 @@ uint32_t *surface_read(Surface *surface, uint32_t times)
         memcpy(pixels, mapped, size);
     SDL_UnmapGPUTransferBuffer(device, transfer);
     SDL_ReleaseGPUTransferBuffer(device, transfer);
-    SDL_ReleaseGPUTexture(device, copy);
+    commands_release(copy);
     timing_end(TIME_READING, start);
     return pixels;
 }

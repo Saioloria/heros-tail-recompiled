@@ -37,8 +37,14 @@ void texture_decode(const Texture *texture, const uint8_t *data, uint32_t *out);
 /* The same for any flat texture, its palette apart. Any thread. */
 void texture_decode_first(const Texture *texture, const uint8_t *data, const uint32_t *palette,
                           uint32_t *out);
+/* What to know of a picture beside itself. */
+typedef struct {
+    int from_pack;
+    int solid;                  /* nothing of it is transparent, whatever its format could do */
+} TextureLook;
+
 /* The picture on the card, uploaded again when the game changed it, or what a pack has in its place. */
-SDL_GPUTexture *texture_picture(const Texture *texture, int *from_pack);
+SDL_GPUTexture *texture_picture(const Texture *texture, TextureLook *look);
 /* A picture of ours, `side` pixels wide and high as 0xAARRGGBB, in place of the texture at an address. Without pixels
  * the game's own are shown again, and with address 0 everywhere. On any thread. */
 void textures_show(uint32_t address, uint32_t side, const uint32_t *pixels);

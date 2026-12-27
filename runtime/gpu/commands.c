@@ -1,4 +1,5 @@
 #include "commands.h"
+#include "passes.h"
 #include "timing.h"
 
 #include <stdio.h>
@@ -36,9 +37,9 @@ static uint32_t upload_count;
 static SDL_GPUTexture *mipmaps[MIPMAPS];
 static uint32_t mipmap_count;
 static SDL_GPUCommandBuffer *buffer;
-static SDL_GPURenderPass *pass;
-static Targets pass_targets;
-static uint32_t number, pass_number;
+static SDL_GPUTexture **gone;
+static uint32_t gone_count, gone_room;
+static uint32_t number;
 
 static void fail(const char *what)
 {
@@ -91,16 +92,47 @@ static void begin(void)
     number++;
 }
 
-SDL_GPUCommandBuffer *commands_buffer(void)
+static void go_on(void)
 {
     if (!buffer)
         begin();
+}
+
+static void send_passes(int frame_ends)
+{
+    go_on();
+    if (passes_waiting())
+        passes_send(buffer, set->vertices, set->indices, frame_ends);
+}
+
+SDL_GPUCommandBuffer *commands_buffer(void)
+{
+    send_passes(0);
     return buffer;
+}
+
+void commands_frame_ends(void)
+{
+    send_passes(1);
+}
+
+void commands_release(SDL_GPUTexture *texture)
+{
+    if (!texture)
+        return;
+    if (gone_count == gone_room) {
+        gone_room = gone_room ? 2 * gone_room : 64;
+        gone = SDL_realloc(gone, gone_room * sizeof *gone);
+        if (!gone)
+            fail("no memory for drawing");
+    }
+    gone[gone_count++] = texture;
+    passes_forget(texture);
 }
 
 uint32_t commands_number(void)
 {
-    commands_buffer();
+    go_on();
     return number;
 }
 
@@ -117,7 +149,7 @@ void commands_flush(void)
 {
     if (!buffer)
         return;
-    commands_end_pass();
+    send_passes(0);
     SDL_UnmapGPUTransferBuffer(device, set->transfer);
     if (vertices_used || indices_used || upload_count || mipmap_count) {
         SDL_GPUCommandBuffer *before = SDL_AcquireGPUCommandBuffer(device);
@@ -139,6 +171,8 @@ void commands_flush(void)
     if (!set->fence)
         fail("the graphics card rejected the commands");
     buffer = NULL;
+    while (gone_count)
+        SDL_ReleaseGPUTexture(device, gone[--gone_count]);
 }
 
 void commands_finish(void)
@@ -155,11 +189,11 @@ int commands_reserve(uint32_t vertex_bytes, uint32_t index_bytes)
                 vertex_bytes, index_bytes);
         return 0;
     }
-    commands_buffer();
+    go_on();
     if (vertices_used + vertex_bytes + 16 > VERTEX_BYTES
         || indices_used + index_bytes + 16 > INDEX_BYTES) {
         commands_flush();
-        commands_buffer();
+        go_on();
     }
     return 1;
 }
@@ -199,10 +233,10 @@ void *commands_upload(const SDL_GPUTextureRegion *region, uint32_t size, uint32_
 
     if (size > PICTURE_BYTES - 16)
         return NULL;
-    commands_buffer();
+    go_on();
     if (upload_count == UPLOADS || pictures_used + size + 16 > PICTURE_BYTES) {
         commands_flush();
-        commands_buffer();
+        go_on();
     }
     at = take(start, &pictures_used, size, &offset);
     uploads[upload_count++] = (Upload){
@@ -214,52 +248,10 @@ void *commands_upload(const SDL_GPUTextureRegion *region, uint32_t size, uint32_
 
 void commands_mipmaps(SDL_GPUTexture *texture)
 {
-    commands_buffer();
+    go_on();
     if (mipmap_count == MIPMAPS) {
         commands_flush();
-        commands_buffer();
+        go_on();
     }
     mipmaps[mipmap_count++] = texture;
-}
-
-void commands_end_pass(void)
-{
-    if (pass)
-        SDL_EndGPURenderPass(pass);
-    pass = NULL;
-}
-
-SDL_GPURenderPass *commands_pass(const Targets *targets)
-{
-    SDL_GPUColorTargetInfo color = {
-        .texture = targets->color, .resolve_texture = targets->resolved,
-        .store_op = targets->resolved ? SDL_GPU_STOREOP_RESOLVE_AND_STORE : SDL_GPU_STOREOP_STORE
-    };
-    SDL_GPUDepthStencilTargetInfo depth = {
-        .texture = targets->depth,
-        .store_op = SDL_GPU_STOREOP_STORE, .stencil_store_op = SDL_GPU_STOREOP_STORE
-    };
-    int clears = targets->clear_color || targets->clear_depth || targets->clear_stencil;
-
-    if (pass && !clears && pass_targets.color == targets->color
-        && pass_targets.depth == targets->depth)
-        return pass;
-    commands_end_pass();
-    color.load_op = targets->clear_color ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
-    memcpy(&color.clear_color, targets->color_value, sizeof color.clear_color);
-    depth.load_op = targets->clear_depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
-    depth.stencil_load_op = targets->clear_stencil ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
-    depth.clear_depth = targets->depth_value;
-    depth.clear_stencil = targets->stencil_value;
-    pass = SDL_BeginGPURenderPass(commands_buffer(), &color, 1, targets->depth ? &depth : NULL);
-    if (!pass)
-        fail("cannot begin drawing");
-    pass_targets = *targets;
-    pass_number++;
-    return pass;
-}
-
-uint32_t commands_pass_number(void)
-{
-    return pass_number;
 }

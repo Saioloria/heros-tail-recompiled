@@ -8,7 +8,8 @@
 
 void commands_start(SDL_GPUDevice *device);
 
-/* The command buffer being recorded. commands_number() changes with it. */
+/* The command buffer being recorded, with all draws so far in it, for whatever is no draw. commands_number() changes
+ * with it. */
 SDL_GPUCommandBuffer *commands_buffer(void);
 uint32_t commands_number(void);
 
@@ -27,21 +28,13 @@ void *commands_upload(const SDL_GPUTextureRegion *region, uint32_t size, uint32_
  * texture has to be one that can be drawn into. */
 void commands_mipmaps(SDL_GPUTexture *texture);
 
-typedef struct {
-    SDL_GPUTexture *color, *depth;
-    SDL_GPUTexture *resolved;   /* gets the picture of the samples when the pass ends; NULL for none */
-    int clear_color, clear_depth, clear_stencil;
-    float color_value[4], depth_value;
-    uint8_t stencil_value;
-} Targets;
+/* As SDL_ReleaseGPUTexture(), but only once nothing that was recorded needs it any more. */
+void commands_release(SDL_GPUTexture *texture);
 
-/* The render pass, kept open while the targets stay the same. */
-SDL_GPURenderPass *commands_pass(const Targets *targets);
-/* How many were begun so far: a new one starts without any state. */
-uint32_t commands_pass_number(void);
-void commands_end_pass(void);
-
+/* Sends what was recorded. */
 void commands_flush(void);
+/* What was drawn is on the way to the card, with nothing more to come for this frame (passes.h). Copies of it can follow. */
+void commands_frame_ends(void);
 /* Flushes and waits until the card is done. */
 void commands_finish(void);
 
