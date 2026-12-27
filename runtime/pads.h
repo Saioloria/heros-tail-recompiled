@@ -19,7 +19,7 @@ enum { PAD_USUAL, PAD_LEFT_TRIGGER = 101, PAD_RIGHT_TRIGGER, PAD_CODES };
     X(SPECIAL, "special", 'R') \
     X(COUNTS, "counts", 'K') \
     X(ATLAS, "atlas", 'S') \
-    X(PAUSE, "pause", 0) \
+    X(PAUSE, "pause", 'T') \
     X(CAMERA, "camera", 0) \
     X(FIRE, "fire", 0) \
     X(ELECTRIC, "electric", 0) \

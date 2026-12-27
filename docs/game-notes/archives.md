@@ -82,3 +82,6 @@ picture, archive, width, height. Only the middle of the picture is shown, as muc
 | A, B, X, Y, L, R | that button |
 | E | B |
 | W, K, S | white, black, BACK (32 x 24, all others 16 x 16) |
+
+No text of either disc has `~W`. START has no letter and is written out, on the title, in the pause menu and in the text about a
+controller that is gone, in every language; the American Spanish and Italian explain it, as in "START (inicio)".

@@ -1,6 +1,7 @@
 #ifndef HEROS_TAIL_BUTTON_PICTURES_H
 #define HEROS_TAIL_BUTTON_PICTURES_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
@@ -11,5 +12,7 @@ typedef struct {
 /* The buttons in the game's texts look like those of the controller in use, whose pictures are on the disc
  * (docs/game-notes/archives.md), or are the keys that do the same. Once a frame, on the game's thread. */
 void button_pictures_choose(const ButtonPictureAddresses *game);
+/* Whether what START does has a picture now. Where the button is called that, the word is right. */
+bool button_pictures_have_start(void);
 
 #endif

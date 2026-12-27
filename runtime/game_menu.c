@@ -16,6 +16,7 @@
 #include "gamepads.h"
 #include "menu_texts.h"
 #include "more_options.h"
+#include "start_word.h"
 #include "window.h"
 
 /* docs/game-notes/menus.md */
@@ -255,6 +256,7 @@ void game_menu_text(const GameMenuAddresses *addresses)
     if (!ours.menus || wanted < TEXTS || number >= TEXT_NUMBERS) {
         library_original(addresses->text);
         list_text(wanted, g_eax);
+        g_eax = start_word_text(wanted, g_eax);
         return;
     }
     place = ours.texts[label] + number * TEXT_LENGTH * 2;

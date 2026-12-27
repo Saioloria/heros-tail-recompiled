@@ -57,7 +57,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The mouse turns the camera while charging too, which the original does not allow. `charge-camera` switches it
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return, and whether a key's picture in a
       hint is ever empty again
-- [ ] "START to Continue" in the pause menu names the key. It is plain text and no button picture
+- [x] "START" on the title and in the pause menu is the key, or the button of today's controllers
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)
 - [x] Even frames: none left out in 23 and 33 seconds of the Dragon Swamp, with a window

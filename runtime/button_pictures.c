@@ -9,6 +9,7 @@
 #include "key_art.h"
 #include "recomp_types.h"
 #include "settings.h"
+#include "start_word.h"
 
 /* docs/game-notes/archives.md */
 enum {
@@ -45,6 +46,10 @@ static const Row rows[] = {
     { 'S', { { 0x7D, 32, 24 }, { 0x7D, 32, 24 }, { 0x7B, 30, 18 } },
       { [BUTTONS_XBOX_TODAY] = ART_VIEW, [BUTTONS_SWITCH] = ART_SWITCH_MINUS, [BUTTONS_PLAYSTATION] = ART_SELECT,
         [BUTTONS_PLAYSTATION_4] = ART_SHARE, [BUTTONS_PLAYSTATION_5] = ART_CREATE } },
+    /* START, which is only a word on the discs. */
+    { 'T', { { 0x7D, 32, 24 }, { 0x7D, 32, 24 }, { 0x7D, 32, 24 } },
+      { [BUTTONS_XBOX_TODAY] = ART_MENU, [BUTTONS_SWITCH] = ART_SWITCH_PLUS,
+        [BUTTONS_PLAYSTATION_4] = ART_OPTIONS, [BUTTONS_PLAYSTATION_5] = ART_OPTIONS } },
 };
 
 /* The pictures of a console nobody uses give their places to those drawn here. */
@@ -201,7 +206,8 @@ static const Row *row_on(char letter, ButtonKind kind)
     static const struct { int code; char letter; } at[] = {
         { SDL_GAMEPAD_BUTTON_SOUTH + 1, 'A' }, { SDL_GAMEPAD_BUTTON_EAST + 1, 'B' }, { SDL_GAMEPAD_BUTTON_WEST + 1, 'X' },
         { SDL_GAMEPAD_BUTTON_NORTH + 1, 'Y' }, { PAD_LEFT_TRIGGER, 'L' }, { PAD_RIGHT_TRIGGER, 'R' },
-        { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER + 1, 'K' }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1, 'W' }, { SDL_GAMEPAD_BUTTON_BACK + 1, 'S' }
+        { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER + 1, 'K' }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1, 'W' }, { SDL_GAMEPAD_BUTTON_BACK + 1, 'S' },
+        { SDL_GAMEPAD_BUTTON_START + 1, 'T' }
     };
     /* B has two letters. */
     const char wanted = letter == 'E' ? 'B' : letter;
@@ -211,6 +217,14 @@ static const Row *row_on(char letter, ButtonKind kind)
             if (at[i].code == gamepads_code((PadAct)act, kind) && at[i].letter != wanted)
                 return row_of(at[i].letter);
     return row_of(letter);
+}
+
+bool button_pictures_have_start(void)
+{
+    const ButtonKind kind = kind_now();
+    const Row *row = row_on('T', kind);
+
+    return file && (kind == BUTTONS_KEYS || row->letter != 'T' || row->drawn[kind]);
 }
 
 void button_pictures_choose(const ButtonPictureAddresses *game)
@@ -236,7 +250,8 @@ void button_pictures_choose(const ButtonPictureAddresses *game)
     shown_settings = changes;
     shown_names = names;
     for (uint32_t at = game->table; at < game->table + ROWS * ROW; at += ROW) {
-        const Row *row = row_on((char)MEM32(at + ROW_LETTER), kind);
+        const char letter = (char)MEM32(at + ROW_LETTER);
+        const Row *row = row_on(letter == START_LETTER ? 'T' : letter, kind);
         int code;
         Look look;
 

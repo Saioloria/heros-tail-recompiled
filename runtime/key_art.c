@@ -222,7 +222,9 @@ static void draw_mouse(const Canvas *canvas, int code)
         draw_lines(canvas, code == MOUSE_WHEEL_UP ? "044084" : "004480", middle - 2.6f * unit, y + 3 * unit, 0.65f * unit, 0.8f * unit, 236);
 }
 
-typedef struct { int code; const char *word, *german, *lines[2]; int columns, rows; } Label;
+enum { LINES = 3 };
+
+typedef struct { int code; const char *word, *german, *lines[LINES]; int columns, rows; } Label;
 
 /* What stands on the key of a real keyboard, a sign where many keyboards have one. */
 static const Label labels[] = {
@@ -245,18 +247,18 @@ static const Label labels[] = {
 };
 
 /* Lines first dark and wide, then light. */
-static void draw_sign(const Canvas *canvas, const char *const lines[2], int columns, int rows)
+static void draw_sign(const Canvas *canvas, const char *const lines[LINES], int columns, int rows)
 {
     const float unit = canvas->unit, middle = (float)canvas->side / 2;
     const float x = middle - (float)columns * unit / 2, y = middle - (float)rows * unit / 2;
 
     for (int pass = 0; pass < 2; pass++)
-        for (int i = 0; i < 2 && lines[i]; i++)
+        for (int i = 0; i < LINES && lines[i]; i++)
             draw_lines(canvas, lines[i], x, y, unit, (pass ? 0.9f : 1.7f) * unit, pass ? 236 : 10);
 }
 
 /* What stands on a button and its shape: round, or that of a shoulder button or trigger on one side. */
-static const struct { const char *word, *lines[2]; int columns, rows, w, h, shoulder; } buttons[] = {
+static const struct { const char *word, *lines[LINES]; int columns, rows, w, h, shoulder; } buttons[] = {
     [ART_LB - BUTTON_ART] = { "LB", .w = 27, .h = 17, .shoulder = -8 },
     [ART_RB - BUTTON_ART] = { "RB", .w = 27, .h = 17, .shoulder = 8 },
     [ART_LT - BUTTON_ART] = { "LT", .w = 27, .h = 22, .shoulder = -10 },
@@ -275,6 +277,9 @@ static const struct { const char *word, *lines[2]; int columns, rows, w, h, shou
     [ART_SELECT - BUTTON_ART] = { "Select", .w = 31, .h = 15 },
     [ART_SHARE - BUTTON_ART] = { "Share", .w = 31, .h = 15 },
     [ART_CREATE - BUTTON_ART] = { "Create", .w = 31, .h = 15 },
+    [ART_MENU - BUTTON_ART] = { .lines = { "0080", "0383", "0686" }, .columns = 8, .rows = 6, .w = 22, .h = 22 },
+    [ART_SWITCH_PLUS - BUTTON_ART] = { .lines = { "0484", "4048" }, .columns = 8, .rows = 8, .w = 21, .h = 21 },
+    [ART_OPTIONS - BUTTON_ART] = { "Options", .w = 31, .h = 15 },
 };
 
 static void draw_button(const Canvas *canvas, int code, int *width, int *height)

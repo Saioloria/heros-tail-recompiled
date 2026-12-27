@@ -17,6 +17,7 @@
 #include "recomp_types.h"
 #include "seek.h"
 #include "settings.h"
+#include "start_word.h"
 #include "stick_history.h"
 
 /* docs/game-notes/controls.md */
@@ -423,6 +424,9 @@ int controls_key_for(char letter)
     };
     uint32_t bit = 0;
 
+    /* START: the title takes what confirms, everything else Escape. */
+    if (letter == 'T')
+        return controls_at_title() ? SDL_SCANCODE_RETURN : SDL_SCANCODE_ESCAPE;
     for (size_t i = 0; i < SDL_arraysize(buttons); i++)
         if (buttons[i].letter == letter)
             bit = buttons[i].bit;
@@ -754,6 +758,7 @@ void controls_read(const ControlAddresses *game)
         turn_y += speed * ((float)act(KEY_CAMERA_DOWN) - (float)act(KEY_CAMERA_UP));
     }
     button_pictures_choose(&game->pictures);
+    start_word_choose(button_pictures_have_start());
 }
 
 static float radians(void)
