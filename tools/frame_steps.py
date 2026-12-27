@@ -124,6 +124,11 @@ READ = {
     0x0017AC9C: "count", 0x001776B7: "step", 0x001776C3: "onto", 0x001776CA: "onto", 0x001776D3: "step",
     # Gems and pick-ups on their way to the figure, which hop first: a speed times a fixed time
     **dict.fromkeys((0x0017B34E, 0x00092F0B), "step"),
+    # What falls by a speed that is one frame's way: platforms of ice, which come up again, the bombs of birds, and a body that nobody has
+    0x0004A862: "step", 0x0004A95D: "onto", 0x0004AAA9: "onto", 0x000F2C9C: "step",
+    **dict.fromkeys((0x0015CA2B, 0x0015CA39, 0x0015CA47, 0x0015CA55), "step"),
+    # Barrels that roll slow down by a 60th of what they lose in a second
+    0x00067677: "onto",
     # Falling icicles, a crusher on its rope, a mine that hops, fireballs that slow down, and the kick of a cannon
     0x0004AA19: "step", 0x0004AA59: "way", 0x0004AE20: "step", 0x0004D4F1: "step", 0x0004D4F5: "step", 0x0004D5DE: "onto",
     0x0004D5E4: "step", 0x000554D7: "onto", 0x0004E632: "way",

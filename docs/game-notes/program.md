@@ -103,6 +103,8 @@ Among them:
 | 0x001746F0 | a butterfly, the ones that come out of small animals too: it flies round a point, 5 degrees further in every second frame, at +0x4A8 or +0x4B0, and goes there by +0x4BC. The one that is there from the beginning (`OneOffButterfly`, started by 0x00174D80) never gets a first value for +0x4BC: it takes what is in memory, which the game fills with 0x51 when it sets up its pools, which as a speed is 56 billion |
 | 0x0017D340 | thieves and others that chase or flee (`ChaseEnemyBase`): turn round in 12 frames, which +0x4E2 counts, by +0x4CC in each |
 | 0x0017AC70, 0x001776A0 | gems that come out of something wait for +0x8C frames, then jump for +0x6C frames, by +0x70, +0x7C and +0x74 in each. +0x7C gets smaller by 0.003. Those that fly to the figure hop first: their height gets 0.04 times a speed in every frame, and so it is with the other things to pick up (0x00092B90, the speed is at +0x41C) |
+| 0x0004A810, 0x0015C800 | a platform of ice (`FallingIciclePlatform`) and the bomb of a bird fall by a speed that is the way of one frame, at +0x4B8 and +0x400. It grows by 0.0015 and 0.03 |
+| 0x00066D00 | a barrel that rolls (`Obstacle_MG1_Spx`) loses +0x40C / +0x414 of its speed in a second. It takes a 60th of that in every frame, whatever the rate: 0x0034FBC0 is always 60 |
 | 0x000B7260, 0x000B7610 | `Ineptune` counts the frames at +0x594: waits until there are 180, and throws in the one in which it is 180 |
 | 0x00144780, 0x0013DA20 | the camera shakes: +0x3A4 counts the frames, +0x3A0 is how long one swing takes, +0x3A8 how far it goes, +0x3AC how long it lasts |
 | 0x000DFC80 | tilts a figure with the ground: +0x8D4 goes towards +0x8C4 by 0x00060980, by 0.032 at most |

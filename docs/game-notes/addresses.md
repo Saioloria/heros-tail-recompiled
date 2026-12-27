@@ -59,6 +59,7 @@ Functions and variables of the program, for both versions.
 | 0x0017D340 | 0x0017C950 | thieves and others that chase or flee |
 | 0x0017AC70, 0x001776A0 | 0x0017A280, 0x00176CB0 | a gem, and how it jumps out of something |
 | 0x000B7260, 0x000B7610 | 0x000B6A10, 0x000B6DC0 | `Ineptune` waits, throws |
+| 0x0004A810, 0x0015C800, 0x00066D00 | 0x0004A170, 0x0015BDD0, 0x00066640 | a platform of ice, the bomb of a bird, a barrel that rolls |
 | 0x00060980, 0x000EAD20 | 0x00060350, 0x000EA470 | bring a place and a value closer to another one |
 | 0x000DFC80 | 0x000DF420 | tilts a figure with the ground |
 | 0x000A2190, 0x000A4010 | 0x000A1A60, 0x000A38E0 | Sparx round Spyro, and what he usually does |
