@@ -16,6 +16,7 @@
 #include "recomp_exit_hook.h"
 #include "saves.h"
 #include "settings.h"
+#include "styles.h"
 #include "widescreen.h"
 
 enum { GUEST_STACK = 64 << 20 };
@@ -302,6 +303,14 @@ void window_close_game(void)
 #endif
 }
 
+/* Says it where the window has its name. */
+static void show_notice(void)
+{
+    notice_until = SDL_GetTicks() + 4000;
+    if (window)
+        SDL_SetWindowTitle(window, notice);
+}
+
 /* Looks for the packs again, so that a new folder needs no restart. */
 static void next_pack(void)
 {
@@ -315,9 +324,17 @@ static void next_pack(void)
                  packs_choices() == 1 ? "no texture packs" : name ? "texture pack: " : choice ? "all texture packs"
                  : "texture packs off", name ? name : "");
     fprintf(stderr, "[TEXTURES] F9: %s\n", strrchr(notice, '-') + 2);
-    notice_until = SDL_GetTicks() + 4000;
-    if (window)
-        SDL_SetWindowTitle(window, notice);
+    show_notice();
+}
+
+static void next_style(void)
+{
+    static const char *const names[STYLES] = { "original", "Awakened", "custom" };
+    const char *name = names[style_next()];
+
+    SDL_snprintf(notice, sizeof notice, "Hero's Tail Recompiled - style: %s", name);
+    fprintf(stderr, "[STYLE] F10: %s\n", name);
+    show_notice();
 }
 
 /* From the window to the 640x480 of the game's screen. Tests without a window give those themselves. */
@@ -352,6 +369,8 @@ static void handle(const SDL_Event *event)
             switch_display();
         if (!event->key.repeat && event->key.key == SDLK_F9)
             next_pack();
+        if (!event->key.repeat && event->key.key == SDLK_F10)
+            next_style();
         break;
     case SDL_EVENT_WINDOW_EXPOSED:
         show_frame();

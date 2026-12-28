@@ -11,6 +11,7 @@
 #include "menu_texts.h"
 #include "packs.h"
 #include "profiles.h"
+#include "styles.h"
 
 typedef struct { int value, text; } Value;
 
@@ -38,6 +39,8 @@ static const Value samples[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 
 static const Value profiles[] = { { PROFILE_ORIGINAL, T_ORIGINAL }, { PROFILE_AUTOMATIC, T_AUTOMATIC }, { PROFILE_LOW, T_LOW },
                                   { PROFILE_MEDIUM, T_MEDIUM }, { PROFILE_HIGH, T_HIGH }, { PROFILE_ULTRA, T_ULTRA },
                                   { PROFILE_EPIC, T_EPIC }, { PROFILE_CUSTOM, T_CUSTOM } };
+static const Value looks[] = { { STYLE_ORIGINAL, T_ORIGINAL }, { STYLE_AWAKENED, T_AWAKENED }, { STYLE_CUSTOM, T_CUSTOM } };
+static const Value levels[] = { { PART_OFF, T_OFF }, { PART_LOW, T_LOW }, { PART_HIGH, T_HIGH } };
 static const Value anisotropy[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 },
                                     { 16, T_TIMES_16 } };
 #ifdef _WIN32
@@ -82,6 +85,12 @@ static bool not_automatic(void)
     return profile_now() != PROFILE_AUTOMATIC;
 }
 
+/* The parts of a style are made one after the other. */
+static bool not_made(void)
+{
+    return true;
+}
+
 static bool mouse_is_free(void)
 {
     return !setting(SETTING_MOUSE_CAMERA);
@@ -94,7 +103,8 @@ static bool original_size(void)
 }
 
 static const Row root[] = {
-    { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
+    { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_STYLE, PAGE_STYLE }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS },
+    { ROW_PAGE, T_SOUND, PAGE_SOUND },
     { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
     { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS },
     CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL)
@@ -103,6 +113,12 @@ static const Row root[] = {
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
     CHOICE(T_WIDESCREEN, SETTING_WIDESCREEN, on_off, NULL),
     CHOICE(T_VSYNC, SETTING_VSYNC, on_off, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, style[] = {
+    CHOICE(T_STYLE, SETTING_STYLE, looks, NULL),
+    CHOICE(T_LIGHT, SETTING_STYLE_LIGHT, levels, not_made),
+    CHOICE(T_SHADOWS, SETTING_STYLE_SHADOWS, levels, not_made),
+    CHOICE(T_WATER, SETTING_STYLE_WATER, levels, not_made),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, graphics[] = {
     CHOICE(T_PROFILE, SETTING_PROFILE, profiles, NULL),
@@ -158,6 +174,7 @@ static const Row root[] = {
 static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_ROOT] = { T_MORE_OPTIONS, root, SDL_arraysize(root) },
     [PAGE_DISPLAY] = { T_DISPLAY, display, SDL_arraysize(display) },
+    [PAGE_STYLE] = { T_STYLE, style, SDL_arraysize(style) },
     [PAGE_GRAPHICS] = { T_GRAPHICS, graphics, SDL_arraysize(graphics) },
     [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
     [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) },
@@ -233,6 +250,11 @@ int row_value_text(MenuPage page, int row, int value)
     return packs_name(value) ? TEXT_PACKS + value : value ? T_ALL : T_OFF;
 }
 
+static bool is_part(int setting)
+{
+    return setting >= SETTING_STYLE_LIGHT && setting < SETTING_STYLE_LIGHT + STYLE_PARTS;
+}
+
 /* The nearest one for a number somebody wrote into settings.ini. */
 int row_value(MenuPage page, int row)
 {
@@ -241,7 +263,8 @@ int row_value(MenuPage page, int row)
 
     if (found->kind == ROW_KEY || found->kind == ROW_PAD)
         return 0;
-    now = found->target == SETTING_PROFILE ? (int)profile_now() : setting((SettingId)found->target);
+    now = found->target == SETTING_PROFILE ? (int)profile_now()
+        : is_part(found->target) ? (int)style_part((StylePart)(found->target - SETTING_STYLE_LIGHT)) : setting((SettingId)found->target);
     if (found->target == SETTING_TEXTURE_PACKS)
         return packs_choice();
     for (int i = 1; i < found->count; i++)
@@ -262,6 +285,10 @@ void row_choose(MenuPage page, int row, int value)
             setting_change((SettingId)(SETTING_PADS + act), PAD_USUAL);
     if (found->target == SETTING_PROFILE)
         profile_choose((Profile)found->values[value].value);
+    else if (found->target == SETTING_STYLE)
+        style_choose((Style)found->values[value].value);
+    else if (is_part(found->target))
+        style_choose_part((StylePart)(found->target - SETTING_STYLE_LIGHT), (PartLevel)found->values[value].value);
     else if (found->target == SETTING_TEXTURE_PACKS)
         packs_choose(value);
     else
@@ -296,8 +323,8 @@ void row_wait(MenuPage page, int row, bool waits)
 /* The program and the pause have these for themselves. */
 static bool can_be_had(int code)
 {
-    return code > 0 && code != SDL_SCANCODE_ESCAPE && code != SDL_SCANCODE_F9 && code != SDL_SCANCODE_F11
-           && code != SDL_SCANCODE_PRINTSCREEN;
+    return code > 0 && code != SDL_SCANCODE_ESCAPE && code != SDL_SCANCODE_F9 && code != SDL_SCANCODE_F10
+           && code != SDL_SCANCODE_F11 && code != SDL_SCANCODE_PRINTSCREEN;
 }
 
 int row_act(MenuPage page, int row)

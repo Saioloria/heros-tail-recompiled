@@ -38,6 +38,10 @@ static LauncherText about_setting(int setting_id)
     case SETTING_VSYNC:            return L_ABOUT_VSYNC;
     case SETTING_PROFILE:          return L_ABOUT_PROFILE;
     case SETTING_STEADY:           return L_ABOUT_STEADY;
+    case SETTING_STYLE:            return L_ABOUT_LOOK;
+    case SETTING_STYLE_LIGHT:
+    case SETTING_STYLE_SHADOWS:
+    case SETTING_STYLE_WATER:      return L_ABOUT_LOOK_PART;
     case SETTING_RENDER_SCALE:     return L_ABOUT_RESOLUTION;
     case SETTING_ANTI_ALIASING:    return L_ABOUT_EDGES;
     case SETTING_ANISOTROPY:       return L_ABOUT_SHARP;
@@ -325,9 +329,29 @@ static void draw_measure(float y)
         measure_box_open();
 }
 
+/* The two pages about the picture in one. */
+static void draw_graphics(void)
+{
+    static const MenuPage pages[] = { PAGE_STYLE, PAGE_GRAPHICS };
+    int count = 2, line = 0;
+
+    for (size_t i = 0; i < SDL_arraysize(pages); i++)
+        for (int row = 0; row < page_rows(pages[i]); row++)
+            count += row_kind(pages[i], row) == ROW_CHOICE;
+    box_list_open(count, 0);
+    for (size_t i = 0; i < SDL_arraysize(pages); i++)
+        for (int row = 0; row < page_rows(pages[i]); row++)
+            if (row_kind(pages[i], row) == ROW_CHOICE)
+                draw_choice(box_list_line(line++), pages[i], row);
+    if (draw_defaults(box_list_line(line++), PAGE_GRAPHICS))
+        page_defaults(PAGE_STYLE);
+    draw_measure(box_list_line(line));
+    box_list_close();
+}
+
 static void draw_rows(MenuPage page)
 {
-    box_list_open(page_rows(page) + (page == PAGE_GRAPHICS), 0);
+    box_list_open(page_rows(page), 0);
     for (int row = 0; row < page_rows(page); row++) {
         const float y = box_list_line(row);
 
@@ -336,8 +360,6 @@ static void draw_rows(MenuPage page)
         else
             draw_defaults(y, page);
     }
-    if (page == PAGE_GRAPHICS)
-        draw_measure(box_list_line(page_rows(page)));
     box_list_close();
 }
 
@@ -358,6 +380,8 @@ void draw_settings(void)
         draw_keys();
     else if (open_tab == TAB_PADS)
         draw_pads();
+    else if (open_tab == TAB_GRAPHICS)
+        draw_graphics();
     else if (open_tab == TAB_SOUND)
         draw_sound();
     else if (open_tab == TAB_SYSTEM)

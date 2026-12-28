@@ -58,6 +58,7 @@ set(RUNTIME_SOURCES
     runtime/seek.c
     runtime/measure.c
     runtime/profiles.c
+    runtime/styles.c
     runtime/prompt_art.c
     runtime/prompt_shape.c
     runtime/widescreen.c

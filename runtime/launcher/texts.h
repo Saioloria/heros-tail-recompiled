@@ -224,6 +224,18 @@
       "Resolución, bordes suaves y texturas nítidas en uno. Automático es lo que se midió en este ordenador.", \
       "Risoluzione, bordi morbidi e texture nitide in uno. Automatico è ciò che è stato misurato su questo computer.", \
       "Resolutie, gladde randen en scherpe texturen in één. Automatisch is wat op deze computer is gemeten.") \
+    X(ABOUT_LOOK, "How the picture looks. Original is the disc's. Awakened is our own look and still being made. F10 switches while you play.", \
+      "Wie das Bild aussieht. Original ist das der Disc. Awakened ist unser eigener Stil und noch im Bau. F10 wechselt beim Spielen.", \
+      "L'aspect de l'image. D'origine, c'est celle du disque. Awakened est notre propre style, encore en chantier. F10 change en jeu.", \
+      "El aspecto de la imagen. Original es la del disco. Awakened es nuestro propio estilo, aún en obras. F10 cambia al jugar.", \
+      "L'aspetto dell'immagine. Originale è quella del disco. Awakened è il nostro stile, ancora in lavorazione. F10 cambia in gioco.", \
+      "Hoe het beeld eruitziet. Origineel is dat van de disc. Awakened is onze eigen stijl, nog in de maak. F10 wisselt tijdens het spelen.") \
+    X(ABOUT_LOOK_PART, "This part of the style is still being made.", \
+      "Dieser Teil des Stils ist noch im Bau.", \
+      "Cette partie du style est encore en chantier.", \
+      "Esta parte del estilo aún está en obras.", \
+      "Questa parte dello stile è ancora in lavorazione.", \
+      "Dit deel van de stijl is nog in de maak.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

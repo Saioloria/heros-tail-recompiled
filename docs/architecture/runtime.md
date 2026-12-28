@@ -13,6 +13,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `settings.c` | what the player can change, kept in `settings.ini`; read and changed on any thread |
 | `disc.c` | what differs from disc to disc, and which one it is |
 | `profiles.c`, `measure.c` | [graphics profiles](#graphics-profiles), and finding out what this computer can draw |
+| `styles.c` | which [style](#styles) the picture has |
 | `sha256.c` | the hash that recognises a disc, also used by `recomp` |
 | `xbe_form.c` | hashes a `default.xbe` without the places that tools which copy discs change; also used by `recomp`. Which places those are in this game is not known yet: no changed copy has been seen |
 | `library_host.c` | loads the game library, hands it our functions and sets the hooks |
@@ -194,6 +195,21 @@ A scene that is not over after 30 seconds of that is shown again, with a line in
 While somebody talks in a scene, the box says which button or key goes on: with the [text, the colour and the place](../game-notes/menus.md#what-somebody-says)
 the game has for lines that wait for A. On a keyboard it shows Space. Return, the left mouse button and the key for talking do the same.
 
+## Styles
+
+A style is how the picture looks, a [profile](#graphics-profiles) how sharp it is and how much work. F10 goes to the next one while playing.
+
+| `style` | Light, shadows, water |
+|---|---|
+| 0, Original | off: the picture is the renderer's as described in [renderer.md](renderer.md) |
+| 1, Awakened | high |
+| 2, Custom | each off, low or high, as `style-light`, `style-shadows` and `style-water` say |
+
+None of the three parts is made yet: their rows are grey, and Awakened looks like the original.
+
+Changing a part in Original or Awakened makes a Custom of it, a copy with that one change. Choosing Custom brings back the last one, or a copy
+of the style in use when there is none, which the settings' -1 says. The other styles leave it as it is. F10 leaves Custom out until there is one.
+
 ## Graphics profiles
 
 A profile sets the resolution, smooth edges and sharp textures at once. Somebody who changes one of the three by hand has the
@@ -201,7 +217,7 @@ profile "Custom" until the three fit a profile again.
 
 | Profile | Resolution | Smooth edges | Sharp textures | Also |
 |---|---|---|---|---|
-| Original | 640x480 | off | off | widescreen off, the disc's frame rate |
+| Original | 640x480 | off | off | widescreen off, the disc's frame rate, the style Original |
 | Automatic | as measured | as measured | 16x | widescreen on, the frame rate as measured |
 | Low | 2x | off | 4x | |
 | Medium | 3x | 2x | 8x | |
