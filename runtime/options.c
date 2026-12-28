@@ -278,6 +278,9 @@ int options_parse(Options *o, int argc, char **argv)
         snprintf(o->user_dir, sizeof o->user_dir, "%s", getenv("HT_USER_DIR"));
     if (!o->home_dir[0] && getenv("HT_LAUNCHER_HOME"))
         snprintf(o->home_dir, sizeof o->home_dir, "%s", getenv("HT_LAUNCHER_HOME"));
+    /* RecompLauncher keeps all of a game in a folder of its own. */
+    if (!o->user_dir[0] && getenv("RECOMPLAUNCHER_DATA"))
+        snprintf(o->user_dir, sizeof o->user_dir, "%s", getenv("RECOMPLAUNCHER_DATA"));
     if (!o->user_dir[0])
         use_default_user_dir(o);
     if (!o->home_dir[0])

@@ -15,7 +15,8 @@ typedef enum {
     UPDATE_FAILED, UPDATE_CANCELLED
 } UpdateState;
 
-/* A package of the CI. A program built from the source never looks for another. */
+/* A package of the CI that looks for new versions itself. A program built from the source never does, nor one that
+ * RecompLauncher started. */
 bool update_packaged(void);
 UpdateChannel update_channel(void);
 /* Whether it can put a new version in its own place: not out of a zip on Windows, or where nothing can be written. */

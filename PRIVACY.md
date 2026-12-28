@@ -5,7 +5,8 @@ and what is asked for, as with every download:
 
 - The launcher of a package asks GitHub at every start whether there is a [newer version](docs/launcher/updates.md), and fetches
   it when you choose "Install". Nothing about you or your computer is sent along. "Updates" in the settings under System
-  switches it off. A program you built yourself never asks.
+  switches it off. A program you built yourself never asks, and neither does one that RecompLauncher started: that launcher looks
+  for new versions itself.
 - "Download and test" for the [remaster of the textures](docs/launcher/remaster.md) fetches an upscaler and a model from GitHub
   and Hugging Face. Your textures stay on your computer.
 
