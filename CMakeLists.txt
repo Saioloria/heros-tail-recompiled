@@ -95,6 +95,7 @@ set(RUNTIME_SOURCES
     runtime/xbox_words.c
     runtime/startup.c
     runtime/stick_history.c
+    runtime/font_places.c
     runtime/frame_rate.c
     runtime/saves.c
     runtime/save_convert.c

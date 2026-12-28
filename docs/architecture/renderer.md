@@ -68,6 +68,9 @@ and a larger picture `pixel_shader.c` takes them from 16 texels instead of one: 
 edges, and where they end the alpha gets a steep curve that makes the edge firm again. Pictures of a
 [pack](texture-packs.md) are large enough and only get the usual filter.
 
+The [places of the characters](../game-notes/archives.md#fonts) on the disc cut letters that are drawn larger. `font_places.c` puts the right ones into
+the game's memory while the resolution is above 640 by 480, and the disc's back when it is not.
+
 ## Widescreen
 
 The surfaces keep the game's 640 by 480 pixels and are stretched to the window. The game draws the world for that

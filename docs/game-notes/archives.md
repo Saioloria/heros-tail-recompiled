@@ -93,11 +93,17 @@ and all places in it are counted from the word itself:
 
 ## Fonts
 
-The table at 0xB8 has rows of 16 bytes, whose third word is where a font lies in the file. `panel.edb` has the font of all
+The lower half of the word at 0xB4 is how many fonts there are, and the word at 0xB8 says how far behind itself their table lies. A row has 16
+bytes: the number at +0x0, at +0x8 where the font lies in the file, and at +0xC its address once it is loaded. The object of a loaded archive
+has the address of its data at +0x24. `panel.edb` has the font of all
 texts (0x07000001, picture 0x8600008E) and one of digits (0x07000002). From +4 on there is a word for each 256
 characters of UTF-16, then one for each character; each says how far it is from itself to what it means, 0 for
 nothing. A character has its place in the picture as four floats from 0 to 1, then width, height and the space after it
 as 16 bits each.
+
+The floats are texels divided by the size of the picture less one: 255 and 127, or 255 and 63 for the digits. So a character begins up to a
+whole texel too far right and down. Where a texel is a pixel, that makes no difference. Drawn larger, it cuts the left and upper edges, most of all
+those of what lies far right in the picture, such as the colon.
 
 ## Buttons in texts
 
