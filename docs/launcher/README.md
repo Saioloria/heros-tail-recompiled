@@ -18,6 +18,7 @@ names another place. The disc image is not needed any more afterwards.
 | [valley.md](valley.md) | the valley behind the menus: its light, how it comes back to life, how its pictures are made |
 | [remaster.md](remaster.md) | the texture pack made from the player's disc |
 | [updates.md](updates.md) | how the program replaces itself by a newer version |
+| [recomplauncher.md](recomplauncher.md) | setting up and playing from RecompLauncher, without our window |
 | [testing.md](testing.md) | driving the window from a script |
 
 Everything works without the window too:

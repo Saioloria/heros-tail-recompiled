@@ -1,9 +1,11 @@
 """Check what is about to be committed: python tools/check.py
 
 Fails on em or en dashes, on relative Markdown links that lead nowhere, on
-Python that does not compile, and on tracked files that look like the game.
+Python that does not compile, on tracked files that look like the game, and on
+settings in recomplauncher.json that runtime/settings.c does not have.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -16,6 +18,8 @@ GAME_FILE = re.compile(r"\.(xbe|iso|xiso|edb|sfx|xmv|xbx|bmp|wav|exe|dll)$|(^|/)
                        re.IGNORECASE)
 # Computed by tools/launcher_sounds.py.
 OUR_SOUND = re.compile(r"^assets/launcher/sounds/[a-z_]+\.wav$")
+# A row of settings.c: name, lowest, highest and first value.
+SETTING = re.compile(r'\{ "([a-z-]+)", (\d+), ([^,]+), ([^,]+), \{')
 
 
 def anchors(markdown):
@@ -23,6 +27,24 @@ def anchors(markdown):
         if line.startswith("#"):
             title = re.sub(r"[^\w\- ]", "", line.lstrip("#").strip().lower())
             yield title.replace(" ", "-")
+
+
+def launcher_settings():
+    """What RecompLauncher would write that the program does not take, and defaults that are not ours."""
+    known = {name: rest for name, *rest in SETTING.findall((ROOT / "runtime/settings.c").read_text(encoding="utf-8"))}
+    for setting in json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))["settings"]:
+        slider = setting.get("slider")
+        values = [choice["set"] for choice in setting.get("choices", [])]
+        if slider:
+            values += [{slider["key"]: slider["min"]}, {slider["key"]: slider["max"]}]
+        for name, value in [pair for each in [*values, setting["defaults"]] for pair in each.items()]:
+            if name not in known:
+                yield f"recomplauncher.json: {setting['id']}: there is no setting {name}"
+            elif int(value) < int(known[name][0]) or known[name][1].isdigit() and int(value) > int(known[name][1]):
+                yield f"recomplauncher.json: {setting['id']}: {name} cannot be {value}"
+        for name, value in setting["defaults"].items():
+            if name in known and known[name][2].isdigit() and value != known[name][2]:
+                yield f"recomplauncher.json: {setting['id']}: {name} is {known[name][2]} at first, not {value}"
 
 
 def main():
@@ -57,6 +79,7 @@ def main():
                 elif anchor and linked.suffix == ".md" and \
                         anchor not in anchors(linked.read_text(encoding="utf-8")):
                     problems.append(f"{name}: no heading for {target}")
+    problems += launcher_settings()
     print("\n".join(problems) or f"{len(listed)} files checked, nothing to complain about")
     return 1 if problems else 0
 

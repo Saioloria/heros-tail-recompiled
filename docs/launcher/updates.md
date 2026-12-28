@@ -7,7 +7,7 @@
 |---|---|
 | Nightly | the pre-release `nightly`, made anew with every push to `main`. Where a nightly starts |
 | Stable | the latest release. Where a tag `v*` without a hyphen starts |
-| Off | nothing is asked |
+| Off | nothing is asked. So it is when [RecompLauncher](recomplauncher.md) started the program |
 
 With a newer version the main page has one more line, "New version". `update_box.c` draws the box behind it. The line is not
 there while a disc is translated, the game runs or the remaster works.

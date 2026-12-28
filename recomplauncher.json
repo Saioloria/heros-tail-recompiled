@@ -1,0 +1,364 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Hero's Tail Recompiled",
+  "repo": "fthomys/heros-tail-recompiled",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your disc of Spyro: A Hero's Tail for the original Xbox (.iso), or its folder with default.xbe",
+      "help": "The European or the US version.",
+      "formats": [{"type": "file", "extensions": ["iso", "xiso"]}, {"type": "folder"}],
+      "check": {"file": "default.xbe", "xdvdfs": "default.xbe"},
+      "dumps": [
+        {"name": "Europe", "size": 7825162240, "crc32": "6a30fcf4"},
+        {"name": "USA, Asia", "size": 7825162240, "crc32": "5d530ee2"}
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "heros-tail-recompiled.exe",
+      "Hero's Tail Recompiled.app",
+      "heros-tail-recompiled-linux-x86_64.AppImage",
+      "heros-tail-recompiled"
+    ],
+    "args": ["--play", "--user-dir", "{data}"],
+    "opens": "game"
+  },
+  "prepare": {
+    "program": [
+      "heros-tail-recompiled.exe",
+      "Hero's Tail Recompiled.app",
+      "heros-tail-recompiled-linux-x86_64.AppImage",
+      "heros-tail-recompiled"
+    ],
+    "args": ["--prepare", "--game={input:game}", "--user-dir", "{data}"],
+    "label": "Translates the game on your disc for this computer",
+    "done": ["{data}/prepared.txt"],
+    "keeps_copy": true
+  },
+  "config": [{"id": "main", "format": "ini", "file": [{"path": "{data}/settings.ini"}]}],
+  "saves": ["{data}/Saved games", "{data}/settings.ini"],
+  "folders": {
+    "game": [{"path": "{data}/work"}],
+    "logs": [{"path": "{data}"}],
+    "saves": [{"path": "{data}/Saved games"}],
+    "mods": [{"path": "{data}/Texture packs"}]
+  },
+  "actions": [
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "help": "Texture packs: a folder of PNG files for each, named after the game's textures.",
+      "open": "mods"
+    },
+    {
+      "id": "saves",
+      "label": "Open Saved Games",
+      "help": "A file for each of the three places, and the backups. Those of an Xbox or of the European PlayStation 2 version go into Import.",
+      "open": "saves"
+    }
+  ],
+  "exit_codes": {
+    "4": "No disc is set up yet. Set the game up with your disc image first."
+  },
+  "settings": [
+    {
+      "id": "display_mode",
+      "label": "Display Mode",
+      "help": "Borderless is a window as large as the screen. F11 switches to a window and back while you play.",
+      "group": "Display",
+      "choices": [
+        {"label": "Window", "set": {"fullscreen": "0"}},
+        {"label": "Borderless", "set": {"fullscreen": "1"}},
+        {"label": "Full Screen", "set": {"fullscreen": "2"}}
+      ],
+      "defaults": {"fullscreen": "1"}
+    },
+    {
+      "id": "window_size",
+      "label": "Window Size",
+      "help": "With Widescreen on, the window is as high and 16:9.",
+      "group": "Display",
+      "choices": [
+        {"label": "640 x 480", "set": {"window-size": "1"}},
+        {"label": "1280 x 960", "set": {"window-size": "2"}},
+        {"label": "1920 x 1440", "set": {"window-size": "3"}},
+        {"label": "2560 x 1920", "set": {"window-size": "4"}},
+        {"label": "3200 x 2400", "set": {"window-size": "5"}},
+        {"label": "3840 x 2880", "set": {"window-size": "6"}},
+        {"label": "4480 x 3360", "set": {"window-size": "7"}},
+        {"label": "5120 x 3840", "set": {"window-size": "8"}}
+      ],
+      "defaults": {"window-size": "2"},
+      "when": {"fullscreen": "0"}
+    },
+    {
+      "id": "widescreen",
+      "label": "Widescreen",
+      "help": "Shows more of the world to the left and right instead of stretching. Menus and films keep 4:3.",
+      "group": "Display",
+      "choices": [{"label": "Off", "set": {"widescreen": "0"}}, {"label": "On", "set": {"widescreen": "1"}}],
+      "defaults": {"widescreen": "0"}
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "help": "Off shows each picture at once, which can tear.",
+      "group": "Display",
+      "choices": [{"label": "Off", "set": {"vsync": "0"}}, {"label": "On", "set": {"vsync": "1"}}],
+      "defaults": {"vsync": "1"}
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "help": "What the game draws at. 640 x 480 is the Xbox's own.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "As the Window", "set": {"render-scale": "0"}},
+        {"label": "640 x 480", "set": {"render-scale": "1"}},
+        {"label": "1280 x 960", "set": {"render-scale": "2"}},
+        {"label": "1920 x 1440", "set": {"render-scale": "3"}},
+        {"label": "2560 x 1920", "set": {"render-scale": "4"}},
+        {"label": "3200 x 2400", "set": {"render-scale": "5"}},
+        {"label": "3840 x 2880", "set": {"render-scale": "6"}},
+        {"label": "4480 x 3360", "set": {"render-scale": "7"}},
+        {"label": "5120 x 3840", "set": {"render-scale": "8"}}
+      ],
+      "defaults": {"render-scale": "1"}
+    },
+    {
+      "id": "smooth_edges",
+      "label": "Smooth Edges",
+      "help": "Takes the steps out of edges.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "Off", "set": {"anti-aliasing": "1"}},
+        {"label": "2x", "set": {"anti-aliasing": "2"}},
+        {"label": "4x", "set": {"anti-aliasing": "4"}},
+        {"label": "8x", "set": {"anti-aliasing": "8"}}
+      ],
+      "defaults": {"anti-aliasing": "1"}
+    },
+    {
+      "id": "sharp_textures",
+      "label": "Sharp Textures",
+      "help": "Keeps the ground and walls sharp in the distance.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "Off", "set": {"anisotropy": "1"}},
+        {"label": "2x", "set": {"anisotropy": "2"}},
+        {"label": "4x", "set": {"anisotropy": "4"}},
+        {"label": "8x", "set": {"anisotropy": "8"}},
+        {"label": "16x", "set": {"anisotropy": "16"}}
+      ],
+      "defaults": {"anisotropy": "1"}
+    },
+    {
+      "id": "texture_packs",
+      "label": "Texture Packs",
+      "help": "Draws the pictures of your packs in place of the game's. F9 switches while you play.",
+      "group": "Graphics",
+      "choices": [{"label": "Off", "set": {"texture-packs": "0"}}, {"label": "All", "set": {"texture-packs": "1"}}],
+      "defaults": {"texture-packs": "0"}
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "help": "For Windows. Change it if the picture has faults.",
+      "group": "Graphics",
+      "advanced": true,
+      "choices": [
+        {"label": "Automatic", "set": {"graphics": "0"}},
+        {"label": "Vulkan", "set": {"graphics": "1"}},
+        {"label": "Direct3D 12", "set": {"graphics": "2"}}
+      ],
+      "defaults": {"graphics": "0"}
+    },
+    {
+      "id": "speakers",
+      "label": "Speakers",
+      "help": "Automatic gives surround to devices with six channels and to headphones with spatial sound on in Windows.",
+      "group": "Sound",
+      "choices": [
+        {"label": "Automatic", "set": {"sound-mode": "0"}},
+        {"label": "Stereo", "set": {"sound-mode": "1"}},
+        {"label": "Surround 5.1", "set": {"sound-mode": "2"}},
+        {"label": "Pro Logic II", "set": {"sound-mode": "3"}},
+        {"label": "Mono", "set": {"sound-mode": "4"}}
+      ],
+      "defaults": {"sound-mode": "0"}
+    },
+    {
+      "id": "stick_x",
+      "label": "Controller X-Axis",
+      "help": "Which way the right stick turns the camera.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"stick-invert": "0"}}, {"label": "Reversed", "set": {"stick-invert": "1"}}],
+      "defaults": {"stick-invert": "0"}
+    },
+    {
+      "id": "shoulder_buttons",
+      "label": "L and R On",
+      "help": "The Xbox had them on the triggers. Buttons you changed in the game stay as they are.",
+      "group": "Controls",
+      "choices": [{"label": "LB, RB", "set": {"shoulder-buttons": "1"}}, {"label": "LT, RT", "set": {"shoulder-buttons": "0"}}],
+      "defaults": {"shoulder-buttons": "1"}
+    },
+    {
+      "id": "button_pictures",
+      "label": "Button Pictures",
+      "help": "The buttons in the game's texts. Automatic follows what you play with.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Automatic", "set": {"button-pictures": "0"}},
+        {"label": "Keyboard", "set": {"button-pictures": "4"}},
+        {"label": "Xbox One", "set": {"button-pictures": "5"}},
+        {"label": "Xbox 360", "set": {"button-pictures": "6"}},
+        {"label": "Xbox", "set": {"button-pictures": "1"}},
+        {"label": "PlayStation 5", "set": {"button-pictures": "9"}},
+        {"label": "PlayStation 4", "set": {"button-pictures": "8"}},
+        {"label": "PlayStation 2", "set": {"button-pictures": "2"}},
+        {"label": "Switch", "set": {"button-pictures": "7"}},
+        {"label": "GameCube", "set": {"button-pictures": "3"}}
+      ],
+      "defaults": {"button-pictures": "0"}
+    },
+    {
+      "id": "mouse_camera",
+      "label": "Mouse Camera",
+      "help": "The mouse turns the camera.",
+      "group": "Controls",
+      "choices": [{"label": "Off", "set": {"mouse-camera": "0"}}, {"label": "On", "set": {"mouse-camera": "1"}}],
+      "defaults": {"mouse-camera": "1"}
+    },
+    {
+      "id": "mouse_speed",
+      "label": "Mouse Speed",
+      "help": "In percent.",
+      "group": "Controls",
+      "slider": {"key": "mouse-speed", "min": 10, "max": 400, "step": 5, "format": "%g"},
+      "defaults": {"mouse-speed": "100"},
+      "when": {"mouse-camera": "1"}
+    },
+    {
+      "id": "mouse_y",
+      "label": "Mouse Y-Axis",
+      "help": "Reversed looks down when the mouse moves away from you.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"mouse-invert": "0"}}, {"label": "Reversed", "set": {"mouse-invert": "1"}}],
+      "defaults": {"mouse-invert": "0"},
+      "when": {"mouse-camera": "1"}
+    },
+    {
+      "id": "camera_return",
+      "label": "Camera Returns After",
+      "help": "How long the mouse has to rest until the game turns the camera again.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Never", "set": {"camera-return": "0"}},
+        {"label": "1 s", "set": {"camera-return": "1"}},
+        {"label": "2 s", "set": {"camera-return": "2"}},
+        {"label": "3 s", "set": {"camera-return": "3"}},
+        {"label": "5 s", "set": {"camera-return": "5"}},
+        {"label": "10 s", "set": {"camera-return": "10"}}
+      ],
+      "defaults": {"camera-return": "3"},
+      "when": {"mouse-camera": "1"}
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame Rate",
+      "help": "The game keeps its speed at any of them. Original is 50 or 60, as your disc wants.",
+      "group": "Enhancements",
+      "choices": [
+        {"label": "Original", "set": {"frame-rate": "0"}},
+        {"label": "60", "set": {"frame-rate": "60"}},
+        {"label": "120", "set": {"frame-rate": "120"}},
+        {"label": "144", "set": {"frame-rate": "144"}},
+        {"label": "240", "set": {"frame-rate": "240"}},
+        {"label": "Unlimited", "set": {"frame-rate": "1000"}}
+      ],
+      "defaults": {"frame-rate": "0"}
+    },
+    {
+      "id": "smooth_menus",
+      "label": "Smooth Icons and Text",
+      "help": "Small pictures and letters get smooth edges when the resolution is above 640 x 480.",
+      "group": "Enhancements",
+      "choices": [{"label": "Off", "set": {"smooth-menus": "0"}}, {"label": "On", "set": {"smooth-menus": "1"}}],
+      "defaults": {"smooth-menus": "1"}
+    },
+    {
+      "id": "repair_textures",
+      "label": "Repaired Textures",
+      "help": "Puts six textures right that the original draws scrambled.",
+      "group": "Enhancements",
+      "choices": [{"label": "Off", "set": {"repair-textures": "0"}}, {"label": "On", "set": {"repair-textures": "1"}}],
+      "defaults": {"repair-textures": "1"}
+    },
+    {
+      "id": "charge_camera",
+      "label": "Mouse Camera While Charging",
+      "help": "Off keeps the camera behind Spyro during a charge, as in the original.",
+      "group": "Enhancements",
+      "choices": [{"label": "Off", "set": {"charge-camera": "0"}}, {"label": "On", "set": {"charge-camera": "1"}}],
+      "defaults": {"charge-camera": "1"},
+      "when": {"mouse-camera": "1"}
+    },
+    {
+      "id": "skip_scenes",
+      "label": "Skip Scenes",
+      "help": "Holding A or Space skips films and scenes.",
+      "group": "Enhancements",
+      "choices": [{"label": "Off", "set": {"skip-scenes": "0"}}, {"label": "On", "set": {"skip-scenes": "1"}}],
+      "defaults": {"skip-scenes": "1"}
+    },
+    {
+      "id": "skip_intro",
+      "label": "Skip Intro",
+      "help": "Goes straight to the title, without the logos and the legal text.",
+      "group": "System",
+      "choices": [{"label": "Off", "set": {"skip-intro": "0"}}, {"label": "On", "set": {"skip-intro": "1"}}],
+      "defaults": {"skip-intro": "0"}
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "help": "For the European disc. Automatic is the language of your computer.",
+      "group": "System",
+      "choices": [
+        {"label": "Automatic", "set": {"language": "0"}},
+        {"label": "English", "set": {"language": "1"}},
+        {"label": "German", "set": {"language": "2"}},
+        {"label": "French", "set": {"language": "3"}},
+        {"label": "Spanish", "set": {"language": "4"}},
+        {"label": "Italian", "set": {"language": "5"}},
+        {"label": "Dutch", "set": {"language": "6"}}
+      ],
+      "defaults": {"language": "0"}
+    },
+    {
+      "id": "log_level",
+      "label": "Log Level",
+      "help": "Trace writes everything, Error only crashes and missing code.",
+      "group": "System",
+      "advanced": true,
+      "choices": [
+        {"label": "Trace", "set": {"log-level": "1"}},
+        {"label": "Debug", "set": {"log-level": "2"}},
+        {"label": "Info", "set": {"log-level": "3"}},
+        {"label": "Warn", "set": {"log-level": "4"}},
+        {"label": "Error", "set": {"log-level": "5"}}
+      ],
+      "defaults": {"log-level": "3"}
+    }
+  ],
+  "system": {
+    "windows": {"version": "10"},
+    "linux": {"glibc": "2.35"},
+    "macos": {"version": "11"}
+  }
+}

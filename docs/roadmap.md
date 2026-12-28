@@ -90,6 +90,8 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] One log for the launcher, the preparing and the game
 - [x] Saved games in the launcher: importing, and bringing back what was saved over
 - [x] [Updates](launcher/updates.md) in the launcher, stable or nightly. Tried by the CI on every system, not yet by a player
+- [x] Setting up, settings, saved games and playing from [RecompLauncher](launcher/recomplauncher.md), tried with a stand-in for it
+- [ ] The same in RecompLauncher itself, on every system
 - [x] The sound of a click in the launcher, and a mouse pointer of ours there and in the menus of the game
 - [x] An icon of our own
 
