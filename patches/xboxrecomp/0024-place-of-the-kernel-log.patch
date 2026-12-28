@@ -1,0 +1,19 @@
+Let the host say where the kernel log goes
+
+xbox_kernel.log was written into the current folder, whichever that was: beside
+the program when a launcher starts it there, or into a folder that belongs to
+somebody else. XBOX_LOG_FILE names the file. Without it all is as before.
+
+diff --git a/src/kernel/kernel_thunks.c b/src/kernel/kernel_thunks.c
+--- a/src/kernel/kernel_thunks.c
++++ b/src/kernel/kernel_thunks.c
+@@ -403,7 +403,8 @@
+     g_log_cs_init = TRUE;
+ 
+     /* Try to open log file, fall back to stderr */
+-    g_log_file = fopen("xbox_kernel.log", "w");
++    const char* log_path = getenv("XBOX_LOG_FILE");
++    g_log_file = fopen(log_path && *log_path ? log_path : "xbox_kernel.log", "w");
+ 
+     /* Set log level from environment variable if present */
+     const char* log_env = getenv("XBOX_LOG_LEVEL");

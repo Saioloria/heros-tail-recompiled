@@ -182,14 +182,15 @@ def main():
     if not cases or "prepare" in cases:
         shutil.rmtree(place, ignore_errors=True)
     program = args.program.resolve() / f"heros-tail-recompiled{SUFFIX}"
-    beside = {path.name for path in program.parent.iterdir()}
+    beside = {path.name: path.stat().st_mtime_ns for path in program.parent.iterdir()}
     player = Player(program, place)
     for case in cases or CASES:
         begin = time.monotonic()
         print(case, flush=True)
         globals()[f"case_{case}"](player, version)
         print(f"  fine, {time.monotonic() - begin:.0f} s", flush=True)
-    need(beside == {path.name for path in program.parent.iterdir()}, "something was written beside the program")
+    written = [path.name for path in program.parent.iterdir() if beside.get(path.name) != path.stat().st_mtime_ns]
+    need(not written, f"written beside the program: {written}")
     elsewhere = [path.name for path in player.home.rglob("*") if re.search("heros.tail", path.name, re.IGNORECASE)]
     need(not elsewhere, f"written outside the game's folder: {elsewhere}")
     if not cases:

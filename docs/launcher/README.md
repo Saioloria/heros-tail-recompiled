@@ -67,7 +67,8 @@ meanwhile, gives the graphics card's memory back, and comes back afterwards. Wit
 ## The log
 
 `heros-tail-recompiled.log` in the user folder, and the one of the start before as
-`heros-tail-recompiled-previous.log`. Every line has the time, its level and who wrote it:
+`heros-tail-recompiled-previous.log`. `xbox_kernel.log` beside them is the toolkit's own, about its start. Every line has the
+time, its level and who wrote it:
 
 | Who | What |
 |---|---|

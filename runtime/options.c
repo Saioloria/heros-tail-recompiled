@@ -114,6 +114,11 @@ static void usage(const char *program)
  * or a test already set wins over the defaults here. */
 static void apply_runtime_defaults(const Options *o)
 {
+    char log[1100];
+
+    /* The toolkit would write it into whatever folder is the current one. */
+    snprintf(log, sizeof log, "%s/xbox_kernel.log", o->user_dir);
+    set_default("XBOX_LOG_FILE", log);
     /* The game links the XDK's own Direct3D, DirectSound and XAPI, so the
      * GPU, the APU and the USB host have to answer at register level. */
     set_default("RECOMP_PB_EXEC", "1");
