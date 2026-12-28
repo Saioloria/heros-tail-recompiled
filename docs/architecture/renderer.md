@@ -90,7 +90,8 @@ The surfaces keep the game's 640 by 480 pixels and are stretched to the window. 
 The depth buffer holds floats and is upside down: 1 is nearest, 0 farthest, and `less` becomes `greater`. For a W
 buffer, which this game uses ([graphics.md](../game-notes/graphics.md#depth)), a vertex shader hands over 1 / w. That
 is what a card can draw evenly across a triangle, for every sample and without the pixel shader, and it orders things
-as w does. Floats are finest near 0, where 1 / w has everything that is far away. z and w in the same buffer cannot be
+as w does. Floats are finest near 0, where 1 / w has everything that is far away. SDL lets no shader read a texture with
+several samples, so with `--anti-aliasing` nothing can look at this buffer afterwards. z and w in the same buffer cannot be
 compared this way; that would be said in the log.
 
 ## Surfaces

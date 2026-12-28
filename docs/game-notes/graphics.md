@@ -58,6 +58,18 @@ The width over the height of the picture is that of the words at +0xA and +0xC o
 more of the world to the left and right. Menus and the display would come out too wide: of them
 only 0x001B6B90, which places the eggs and power-ups in the atlas, asks for that byte and moves them 1.34 times as far apart.
 
+It leaves the matrices apart from each other, as Direct3D has them, with a place as a row in front:
+
+| Where | What |
+|---|---|
+| 0x00471068 | the view, from the world to the camera |
+| 0x00471028, and the camera's +0x78 | the projection. With 60 degrees from top to bottom its first and sixth number are 1.7321 times 16777.2 ([depth](#depth)) |
+
+The constants 0 to 3 of a draw are both and the model's own matrix in one. The land has none, so the four
+that most draws of a frame share are the camera's: 17 to 96 % of them in the frames looked at. View and projection can be told apart
+in them again: the numbers for w, divided by 16777.2, are the direction the camera looks in, and how long those for x and y are is
+the projection. That fits the draw also when the game is a frame ahead already.
+
 0x001C2710 answers with the pixel at which a place of the world is. Only the display asks, for numbers beside a thing.
 
 ## The light of figures
@@ -71,6 +83,42 @@ A figure has the light of the ground it stands on. `XExtRenderInfo_MapLight` wor
 | 0x0002B170 | makes the light all around of it: 0.3 + 0.875 * (mean of the parts - 0.2), and half of what each part differs from the mean |
 | 0x0002B050 | near healed land that light goes over to white: from 90 units on, wholly from 30. Healed is a `MorphEnvControl` with bit 0 at +0x3FC |
 | 0x0002AC80 | adds one lamp from the side of the camera and above, as bright as the mean + 0.1. A second and a third one are handed over without any light |
+
+## The light of the land
+
+It is painted: each corner of a mesh has a colour, which already holds light, shade and the glow of lava, and the vertex
+program only hands it on. It can blend in a second one, input 14, by the constant 68, which no frame looked at did.
+
+Every mesh has normals all the same, as input 1, on both discs. The programs of figures and of what mirrors something read them, that of the
+land does not, though they are in the memory every one of its draws names.
+
+No level has a lamp or a sun as an object. The list of a [map](archives.md#maps) that is for them is empty in all but `test_dp`.
+
+## Shadows
+
+Figures are drawn into the shadow texture as seen from above and to the side, and what lies below takes it as its second texture, with
+the constants 25 to 27. That light came from the same side in the five levels looked at, one of them on the US disc: x 0.419,
+y 0.805, z -0.419, which is 54 degrees high. It has nothing to do with the sky.
+
+## Skies
+
+A zone of a map says which sky is seen from it, or none. Skies are models round the camera. In the levels, directions seen from the
+middle of the model, 0 along x and 90 along z:
+
+| Level | What is in the sky |
+|---|---|
+| Dragon Swamp | half a sun on the horizon at 90, a crescent moon at -67, 35 high |
+| Volcano Ascent | a moon, 11 high, at -170, 161 or 141, depending on the zone |
+| Stormy Beach | stars |
+| Dragon Village, Dragon Shores, The Beach, Watery Tomb, Frostbite Village, Mountain Pass, Ice Citadel | clouds, no sun |
+| Cloud City | clouds in the map of the ball gadget, the other one names no sky |
+| Volcano Descent | one plain colour, in its second part only |
+| Gnasty Gnorc, Sunken City, Red's Chamber, Mine & Foundry, Professors Laboratory, MechaRed | none |
+
+The painted light has hardly a side it comes from: a corner's normal explains an eighth of its brightness at most, in the
+smaller map of Dragon Village a sixth. What there is of it fits the shadows in Dragon Village, whose brighter walls look to -29 and -59
+where the light of the shadows is at -45, and the sun in the Dragon Swamp, where they look to 86. The skies of the minigames were not
+looked at.
 
 ## Depth
 
@@ -90,4 +138,7 @@ Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testi
 |---|---|
 | `6C207AB0` | the world and characters: constants 0 to 3 are the columns of the matrix from the model to the screen, 13 the fog |
 | `B9F392BB` | everything flat: positions are pixels, and the depth is the third number. Input 2 is the colour, 3 the place on the texture |
+| `CCCB4C72` | land that a shadow can fall on: as `6C207AB0`, and constants 25 to 27 make the place on the shadow texture |
+| `6F90C3EC`, `18E2AC76` | figures: four bones for each corner, and three lamps from the constants 4, 5 and 42 that shine on the normal |
+| `A913D076` | what mirrors something: the normal chooses the place on the texture |
 | `EC13D694` | characters into the shadow texture |
