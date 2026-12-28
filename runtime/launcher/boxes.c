@@ -235,7 +235,7 @@ void box_caption(float y, const char *caption, bool hot, bool off)
 {
     if (hot) {
         ui_glow(LINES_X + LINES_W / 2, y, LINES_W + 60, 50, 1);
-        box_gem(LINES_X - 28, y, 0.62f);
+        box_gem(LINES_X - 28, y, 0.72f);
     }
     ui_text_in(FONT_ROW, LINES_X + 14, y, LINES_W * 0.52f, ALIGN_LEFT, off ? INK_FADED : INK_WHITE, caption);
 }
@@ -310,10 +310,10 @@ UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, 
     box_follow(&touch);
     if (touch.hot) {
         ui_glow(LINES_X + LINES_W / 2 - (with_icon ? 66 : 0), y, LINES_W + 60, 52, 1);
-        box_gem(LINES_X - 28 - (with_icon ? 66 : 0), y, 0.62f);
+        box_gem(LINES_X - 28 - (with_icon ? 66 : 0), y, 0.72f);
     }
     if (dot)
-        ui_part_as(KIT_GEM_0, LINES_X - 24, y, 0.56f, 0, icon == KIT_DOT_ON ? plain : (SDL_FColor){ 0.24f, 0.20f, 0.34f, 0.95f });
+        ui_part_as(KIT_DOT_ON, LINES_X - 24, y, 1.15f, 0, icon == KIT_DOT_ON ? plain : (SDL_FColor){ 0.24f, 0.20f, 0.34f, 0.95f });
     else if (with_icon)
         ui_part_as(icon, LINES_X - 24, y, touch.hot ? 0.66f : 0.60f, 0, off ? dim : plain);
     ui_text_in(FONT_ROW, LINES_X + 14, y, LINES_W * (value ? 0.56f : 0.90f), ALIGN_LEFT, off ? INK_FADED : INK_WHITE, caption);
