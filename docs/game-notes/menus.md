@@ -46,7 +46,7 @@ Dragon Village, is a [scene](levels.md#scenes) too.
 
 | The box | On the US disc 4 bytes earlier |
 |---|---|
-| +0x20, +0x30, +0x4C | the room for the letters, as x, y, width and height; the painter that writes them; the text in UTF-16. Not looked up on the US disc |
+| +0x20, +0x30, +0x4C | the room for the letters, as x, y, width and height; the painter that writes them; the text in UTF-16 |
 | +0x34 | 2 while the line is typed and then stands, 3 while the box closes, 4 for a question |
 | +0x3C | flags |
 | +0x40, +0x44 | the text, the speaker |
