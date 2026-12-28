@@ -215,20 +215,16 @@ The box costs 0.2 to 0.3 ms a frame on an M4.
 
 A style is how the picture looks, a [profile](#graphics-profiles) how sharp it is and how much work. F10 goes to the next one while playing.
 
-| `style` | Light, shadows, water, grass |
+| `style` | Light, shadows, water |
 |---|---|
 | 0, Original | off: the picture is the renderer's as described in [renderer.md](renderer.md) |
 | 1, Awakened | high |
-| 2, Custom | each off, low or high, as `style-light`, `style-shadows`, `style-water` and `style-grass` say |
+| 2, Custom | each off, low or high, as `style-light`, `style-shadows` and `style-water` say |
 
 | Part | What it is |
 |---|---|
 | light | [soft shading](renderer.md#styles) in corners and under things |
-| grass | [blades](renderer.md#grass) on the ground that has a grass texture |
 | shadows, water | not made yet, their rows are grey |
-
-The two that are there cost 2 to 3 ms a frame on an M4 at 2560x1920 with 4 samples, on the meadow of Dragon Village, and 0.7 ms at
-1280x960 with 2.
 
 Changing a part in Original or Awakened makes a Custom of it, a copy with that one change. Choosing Custom brings back the last one, or a copy
 of the style in use when there is none, which the settings' -1 says. The other styles leave it as it is. F10 leaves Custom out until there is one.

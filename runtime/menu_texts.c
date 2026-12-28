@@ -158,7 +158,6 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_LIGHT] = { "Light", "Licht", "Lumière", "Luz", "Luce", "Licht" },
     [T_SHADOWS] = { "Shadows", "Schatten", "Ombres", "Sombras", "Ombre", "Schaduwen" },
     [T_WATER] = { "Water", "Wasser", "Eau", "Agua", "Acqua", "Water" },
-    [T_GRASS] = { "Grass", "Gras", "Herbe", "Hierba", "Erba", "Gras" },
     [T_ORIGINAL] = { "Original", "Original", "D'origine", "Original", "Originale", "Origineel" },
     [T_UNLIMITED] = { "Unlimited", "Unbegrenzt", "Illimité", "Sin límite", "Senza limite", "Onbeperkt" },
     [T_PADS] = { "Controller", "Controller", "Manette", "Mando", "Controller", "Controller" },

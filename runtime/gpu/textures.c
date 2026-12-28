@@ -70,7 +70,6 @@ typedef struct {
     uint32_t drawn;             /* the commands it was last used in */
     int known;                  /* its number for texture_packs.c, or TEXTURE_UNKNOWN, TEXTURE_ASK_AGAIN */
     int solid;
-    uint32_t id;                /* what it is called in a pack, whether one is used or not */
     int fault;                  /* one of those that textures_set_repair() is about */
 } Entry;
 
@@ -652,7 +651,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
     Entry *entry;
     SDL_GPUTexture *ours = shown_picture(texture.address);
 
-    *look = (TextureLook){ 0 };
+    *look = (TextureLook){ 0, 0 };
     if (ours)
         return ours;
     if (!usable(&texture))
@@ -667,7 +666,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
     if (entry->picture && entry->checked == frame) {
         entry->drawn = commands_number();
         ours = texture_pack_picture(entry->known);
-        *look = (TextureLook){ ours != NULL, entry->solid, entry->id };
+        *look = (TextureLook){ ours != NULL, entry->solid };
         return ours ? ours : entry->picture;
     }
 
@@ -695,7 +694,6 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
         entry->solid = is_solid(&texture, data);
         entry->hash = hash;
         entry->known = may_be_known(&texture) ? TEXTURE_ASK_AGAIN : TEXTURE_UNKNOWN;
-        entry->id = may_be_known(&texture) ? texture_id(&texture, data, level_bytes(&texture, 0)) : 0;
     }
     if (entry->known == TEXTURE_ASK_AGAIN)
         entry->known = texture_find(&texture, data, level_bytes(&texture, 0));
@@ -703,7 +701,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
     entry->checked = frame;
     entry->drawn = commands_number();
     ours = texture_pack_picture(entry->known);
-    *look = (TextureLook){ ours != NULL, entry->solid, entry->id };
+    *look = (TextureLook){ ours != NULL, entry->solid };
     return ours ? ours : entry->picture;
 }
 

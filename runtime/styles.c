@@ -1,10 +1,6 @@
 #include "styles.h"
 
-#include <stdlib.h>
-#include <string.h>
-
 #include <SDL3/SDL_stdinc.h>
-#include <SDL3/SDL_timer.h>
 
 #include "settings.h"
 
@@ -46,24 +42,6 @@ void style_choose_part(StylePart part, PartLevel level)
         copy_style();
     setting_change(setting_of(part), level);
     setting_change(SETTING_STYLE, STYLE_CUSTOM);
-}
-
-void styles_script(void)
-{
-    static const char *next;
-    static bool started;
-    int at, level[STYLE_PARTS];
-
-    if (!started)
-        next = getenv("HT_STYLE");
-    started = true;
-    if (!next || SDL_sscanf(next, "%d:%d:%d:%d:%d", &at, &level[0], &level[1], &level[2], &level[3]) != 1 + STYLE_PARTS || SDL_GetTicks() < (Uint64)at)
-        return;
-    for (int part = 0; part < STYLE_PARTS; part++)
-        setting_override(setting_of(part), level[part]);
-    setting_override(SETTING_STYLE, STYLE_CUSTOM);
-    next = strchr(next, ',');
-    next = next ? next + 1 : NULL;
 }
 
 Style style_next(void)

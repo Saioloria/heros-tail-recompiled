@@ -94,21 +94,6 @@ land does not, though they are in the memory every one of its draws names.
 
 No level has a lamp or a sun as an object. The list of a [map](archives.md#maps) that is for them is empty in all but `test_dp`.
 
-## Grass and paths
-
-The grounds that are grass, by the number of their texture [in packs](../architecture/texture-packs.md), the same on both discs:
-
-| Texture | Where |
-|---|---|
-| 34179A01 | Dragon Village, half of its level ground |
-| BCB2C543 | Dragon Swamp |
-| C33B5372 | Dragon Shores |
-| B9126184, CFA19ECE | The Beach |
-
-A path is not in the ground but a mesh of its own, with a matrix of its own, about 0.17 units above the grass. Its middle is drawn like any land, its
-rim blended and without depth, with an alpha of 0 at the outer corners. Other grounds have a second layer instead: the same
-corners once more with another texture, whose alpha says how much of it there is.
-
 ## Shadows
 
 Figures are drawn into the shadow texture as seen from above and to the side, and what lies below takes it as its second texture, with

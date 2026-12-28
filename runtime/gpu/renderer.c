@@ -7,7 +7,6 @@
 #include <SDL3/SDL.h>
 
 #include "commands.h"
-#include "grass.h"
 #include "guest.h"
 #include "hash.h"
 #include "known_shaders.h"
@@ -255,7 +254,6 @@ typedef struct {
     SDL_GPUTexture *drawn[4];   /* those that another pass draws */
     uint32_t drawn_count;
     int holes;                  /* something in them is transparent */
-    uint32_t id;                /* the first one's number in texture packs */
 } Sampled;
 
 /* Asked for by the player. */
@@ -308,10 +306,8 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
             texture.height = surface->height;
         } else if (REG(SET_TEXTURE_CONTROL0 + at) & 0x40000000u) {
             picture = texture_picture(&texture, &look);
-            if (!i) {
+            if (!i)
                 sampled->width = texture.width;
-                sampled->id = look.id;
-            }
         }
         if (picture && texture_is_linear(texture.format)) {
             uniforms->texture_scale[i][0] = 1.0f / (float)texture.width;
@@ -557,16 +553,6 @@ static void draw(const Nv2aRawBatch *batch)
     if (texture_count)
         pass_textures(textures, texture_count);
     pass_draw_indexed(range.vertex_offset, range.index_offset, range.wide, range.index_count);
-    if ((!state.blend || state.blend_target == 0x0303) && depth && can_be_late(color, vertex) && !(vertex->inputs & 1 << 5))
-        grass_covered(batch, sampled.id, state.blend != 0);
-    if (state.depth_write && can_be_late(color, vertex)) {
-        const GrassDraw ground = { batch, &vertex_uniforms, &pixel_uniforms, textures, texture_count, sampled.id, state.blend != 0 };
-
-        if (grass_draw(&ground)) {
-            bound.pipeline = NULL;
-            bound.constants_sent = bound.vertex_sent = bound.pixel_sent = 0;
-        }
-    }
     color->drawn = 1;
     if (depth) {
         const DepthKind kind = has_w_buffer(reg) ? DEPTH_W : DEPTH_Z;
@@ -1035,7 +1021,6 @@ static void change_picture(void)
     smooth_menus = wanted.smooth_menus;
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
     look_set(&wanted.look);
-    grass_set(wanted.look.grass);
     curtain = SDL_GetAtomicInt(&curtain_wanted);
 }
 
@@ -1091,7 +1076,6 @@ static void present(uint32_t address, uint32_t pitch)
     textures_next_frame();
     texture_packs_next_frame();
     surfaces_next_frame();
-    grass_next_frame();
     SDL_AddAtomicInt(&frames_drawn, 1);
     change_picture();
     timing_moment(MOMENT_DRAWN, start);
@@ -1130,7 +1114,6 @@ int gpu_start(const char *driver)
     surfaces_start(device);
     shape_start(device);
     look_start(device);
-    grass_start(device);
     nv2a_raw_backend_register(&backend);
     fprintf(stderr, "[GPU] drawing with %s, %s\n", SDL_GetGPUDeviceDriver(device),
             SDL_GetStringProperty(SDL_GetGPUDeviceProperties(device),

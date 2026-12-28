@@ -116,8 +116,7 @@ decided.
   - [ ] water that mirrors, with waves and foam
   - [ ] light that takes the colour of what it bounces off
   - [ ] shadows of the sun, and its rays where it can be seen
-  - [x] grass that stands up from the ground. Seen in Dragon Village and Dragon Shores
-  - [ ] grass that bends where somebody walks
+  - [ ] grass that stands up from the ground
   - [ ] Custom with a texture pack, and packs that bring a style along
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,
