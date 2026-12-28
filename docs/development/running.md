@@ -52,7 +52,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--language N` | 0 | on the European disc 1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch; 0 is the computer's. A language chosen in the game's options is kept here |
 | `--button-pictures N` | 0 | the buttons in texts: 1 Xbox, 2 PlayStation 2 and 3, 3 GameCube, 4 keys, 5 Xbox One and Series, 6 Xbox 360, 7 Switch, 8 PlayStation 4, 9 PlayStation 5; 0 is what is in use |
 | `--shoulder-buttons N` | 1 | the game's L and R are LB and RB, or L1 and R1, and black and white are the triggers; 0 is the other way round, as on the Xbox. A GameCube controller always has L and R on its triggers, and Z is BACK |
-| `--mouse-camera N` | 1 | 0 leaves the camera to the game and the mouse free |
+| `--mouse-camera N` | 1 | 0 leaves the camera to the game and the mouse free. With 1 rocks and walls do not stop the mouse's turn, the camera comes [closer](../architecture/runtime.md#keyboard-and-mouse) |
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
 | `--stick-invert N` | 0 | 1 turns the camera the other way with the right stick of a controller |

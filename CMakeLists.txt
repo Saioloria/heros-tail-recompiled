@@ -53,6 +53,7 @@ set(RUNTIME_SOURCES
     runtime/icon.c
     runtime/console.c
     runtime/atlas.c
+    runtime/camera_room.c
     runtime/controls.c
     runtime/seek.c
     runtime/measure.c

@@ -25,6 +25,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | File | Does |
 |---|---|
 | `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
+| `camera_room.c` | how near the camera has to come when the [mouse](#keyboard-and-mouse) turns it to where something is in the way |
 | `menu_pointer.c`, `atlas.c`, `shop.c` | the mouse in [menus](#keyboard-and-mouse), in the atlas and the extras, and in the shop |
 | `more_options.c`, `menu_texts.c` | the pages behind [More Options](#more-options), their texts in six languages |
 | `game_menu.c` | puts those pages into the game |
@@ -97,7 +98,8 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 | a figure's actions | the game asks for them by number, and a key answers for the numbers of its act |
 | functions that look at the controller themselves | walking, the ball, choosing a breath, some pages: the keys stand in the controller's words for as long as such a function runs (`controls_reads()`), and nobody else sees them. The hooks in `manual_<version>.c` list them ([controls.md](../game-notes/controls.md#who-looks-at-the-controller)) |
 | turning | with keys always by the short way. The game's rule for a [stick that is rolled round](../game-notes/controls.md#where-the-stick-was) made full circles of them |
-| the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides. In a charge the original turns the camera itself; with `charge-camera` the bits that say so are taken away for the camera's frame and put back after it |
+| the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants. After `camera-return` seconds without the mouse only the game decides. In a charge the original turns the camera itself; with `charge-camera` the bits that say so are taken away for the camera's frame and put back after it |
+| something in the camera's way | the game [drops the turn](../game-notes/controls.md#what-is-in-the-cameras-way), and the camera stands still. While the mouse turns it, `camera_room.c` asks the game's own functions beforehand how much room there is in that direction, and gives the camera this distance for one frame, so that it goes on turning and comes closer. Nearer than the game's least distance it also looks more from above, or the figure would fill the picture. What is seen follows slowly and is taken out of anything it would go through. With a controller nothing changes |
 | through a figure's eyes | the mouse changes both angles |
 | guns, cannons | the mouse adds to the angles the game reads from them, and the game keeps its limits |
 | Sparx's flight | the mouse asks for the stick that turns him by its angle, as the game has no other way in |
