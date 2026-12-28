@@ -13,6 +13,7 @@
 typedef struct {
     uint32_t scenes;            /* how many scenes hold the world still */
     uint32_t paint;             /* draws the interface, and with it our line */
+    uint32_t painter;           /* the table of the last to come there, which has the whole screen */
     uint32_t style, write;      /* how the next line looks; writes one */
     uint32_t fill;              /* fills a rectangle */
     uint32_t fonts;             /* points to the archive with the fonts, 0 before it is there */

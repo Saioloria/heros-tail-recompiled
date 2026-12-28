@@ -224,6 +224,12 @@
       "Resolución, bordes suaves y texturas nítidas en uno. Automático es lo que se midió en este ordenador.", \
       "Risoluzione, bordi morbidi e texture nitide in uno. Automatico è ciò che è stato misurato su questo computer.", \
       "Resolutie, gladde randen en scherpe texturen in één. Automatisch is wat op deze computer is gemeten.") \
+    X(ABOUT_RATE_DISPLAY, "At the upper left of the game: the frame rate, or how long the last frames took too. F3 switches while you play.", \
+      "Oben links im Spiel: die Bildrate, oder auch wie lange die letzten Bilder gebraucht haben. F3 wechselt beim Spielen.", \
+      "En haut à gauche du jeu : les images par seconde, ou aussi la durée des dernières. F3 change en jeu.", \
+      "Arriba a la izquierda del juego: los fotogramas por segundo, o también lo que tardaron los últimos. F3 cambia al jugar.", \
+      "In alto a sinistra nel gioco: le immagini al secondo, o anche quanto sono durate le ultime. F3 cambia in gioco.", \
+      "Linksboven in het spel: de beeldsnelheid, of ook hoe lang de laatste beelden duurden. F3 wisselt tijdens het spelen.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

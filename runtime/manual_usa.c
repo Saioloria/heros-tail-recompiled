@@ -7,6 +7,7 @@
 #include "frame_rate.h"
 #include "game_menu.h"
 #include "menu_pointer.h"
+#include "rate_display.h"
 #include "recomp_types.h"
 #include "saves.h"
 #include "seek.h"
@@ -123,7 +124,7 @@ static void field_status(void)
 
 static const SkipAddresses skipping = {
     .text = 0x00017610, .texts = 0x0042ADD0,
-    .scenes = 0x00446528, .paint = 0x0001DA30, .style = 0x0001CAB0, .write = 0x0001CA20, .fonts = 0x0042AE04,
+    .scenes = 0x00446528, .paint = 0x0001DA30, .painter = 0x00335AF0, .style = 0x0001CAB0, .write = 0x0001CA20, .fonts = 0x0042AE04,
     .fill = 0x0001C720, .dialog = { .state = 0x30, .draw = 0x001A2690, .painter = 0x2C, .letters = 0x1C },
     .sound = 0x00470410, .hush = 0x001CCD40, .language = 0x0042ADD4
 };
@@ -143,8 +144,11 @@ static void read_pads(void)
 
 static void paint(void)
 {
+    const uint32_t painter = g_ecx;
+
     font_places_fit(skipping.fonts);
     skip_paint(&skipping);
+    rate_display_paint(&skipping, painter);
 }
 
 static void line_drawn(void)

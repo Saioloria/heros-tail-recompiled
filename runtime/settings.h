@@ -40,6 +40,7 @@ typedef enum {
     SETTING_SKIP_SCENES,        /* holding A skips films and scenes */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */
+    SETTING_RATE_DISPLAY,       /* RateDisplay in rate_display.h */
     SETTING_STEADY,             /* automatic graphics go down when the card does not keep up */
     SETTING_AUTO_SCALE,         /* what was measured for them, 0 before that */
     SETTING_AUTO_ANTI_ALIASING,

@@ -108,6 +108,7 @@ decided.
 
 - [x] Higher render resolutions, smooth edges, sharper textures at an angle
 - [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
+- [x] The [frame rate](architecture/runtime.md#the-frame-rate-on-the-screen) on the screen with F3, and how long the last frames took
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,
       next on a [ROG Ally](test/test-ally.md)

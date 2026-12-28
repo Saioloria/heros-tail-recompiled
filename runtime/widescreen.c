@@ -22,6 +22,11 @@ void widescreen_set(float shape)
     SDL_SetAtomicInt(&beside, shape > usual ? (int)(640 * (shape / usual - 1) + 0.5f) : 0);
 }
 
+int widescreen_beside(void)
+{
+    return SDL_GetAtomicInt(&beside) / 2;
+}
+
 void widescreen_camera(uint32_t original, uint32_t display)
 {
     const uint32_t object = MEM32(display);

@@ -11,6 +11,7 @@
 #include "menu_texts.h"
 #include "packs.h"
 #include "profiles.h"
+#include "rate_display.h"
 
 typedef struct { int value, text; } Value;
 
@@ -38,6 +39,7 @@ static const Value samples[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 
 static const Value profiles[] = { { PROFILE_ORIGINAL, T_ORIGINAL }, { PROFILE_AUTOMATIC, T_AUTOMATIC }, { PROFILE_LOW, T_LOW },
                                   { PROFILE_MEDIUM, T_MEDIUM }, { PROFILE_HIGH, T_HIGH }, { PROFILE_ULTRA, T_ULTRA },
                                   { PROFILE_EPIC, T_EPIC }, { PROFILE_CUSTOM, T_CUSTOM } };
+static const Value rate_displays[] = { { RATE_HIDDEN, T_OFF }, { RATE_NUMBER, T_FPS }, { RATE_DETAILS, T_DETAILS } };
 static const Value anisotropy[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 },
                                     { 16, T_TIMES_16 } };
 #ifdef _WIN32
@@ -103,6 +105,7 @@ static const Row root[] = {
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
     CHOICE(T_WIDESCREEN, SETTING_WIDESCREEN, on_off, NULL),
     CHOICE(T_VSYNC, SETTING_VSYNC, on_off, NULL),
+    CHOICE(T_RATE_DISPLAY, SETTING_RATE_DISPLAY, rate_displays, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, graphics[] = {
     CHOICE(T_PROFILE, SETTING_PROFILE, profiles, NULL),
@@ -296,8 +299,8 @@ void row_wait(MenuPage page, int row, bool waits)
 /* The program and the pause have these for themselves. */
 static bool can_be_had(int code)
 {
-    return code > 0 && code != SDL_SCANCODE_ESCAPE && code != SDL_SCANCODE_F9 && code != SDL_SCANCODE_F11
-           && code != SDL_SCANCODE_PRINTSCREEN;
+    return code > 0 && code != SDL_SCANCODE_ESCAPE && code != SDL_SCANCODE_F3 && code != SDL_SCANCODE_F9
+           && code != SDL_SCANCODE_F11 && code != SDL_SCANCODE_PRINTSCREEN;
 }
 
 int row_act(MenuPage page, int row)

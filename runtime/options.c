@@ -71,6 +71,8 @@ static void usage(const char *program)
            "  --widescreen N   1 fills a window wider than 4:3 and shows more of the world\n"
            "  --profile N      0 original, 1 automatic, 2 low, 3 medium, 4 high, 5 ultra, 6 epic:\n"
            "                   the next three together\n"
+           "  --rate-display N 1 shows the frame rate at the upper left, 2 how long the frames took too;\n"
+           "                   F3 switches\n"
            "  --steady N       0 keeps automatic graphics from going down when it stutters\n"
            "  --render-scale N pictures are drawn N times larger than on the Xbox, 1 to 8,\n"
            "                   0 for as large as the window\n"

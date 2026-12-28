@@ -14,6 +14,8 @@ bool measure_runs(void);
 /* The window's thread, often. True once the program can end. */
 bool measure_step(void);
 
+/* How many frames a second somebody can see: the setting, or fewer with a slower screen. NULL without a window. */
+int measure_rate_wanted(SDL_Window *window);
 /* While somebody plays: lowers what automatic uses when the graphics card does not keep up for some seconds. */
 void measure_watch(SDL_Window *window);
 

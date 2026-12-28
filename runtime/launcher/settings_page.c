@@ -38,6 +38,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_VSYNC:            return L_ABOUT_VSYNC;
     case SETTING_PROFILE:          return L_ABOUT_PROFILE;
     case SETTING_STEADY:           return L_ABOUT_STEADY;
+    case SETTING_RATE_DISPLAY:     return L_ABOUT_RATE_DISPLAY;
     case SETTING_RENDER_SCALE:     return L_ABOUT_RESOLUTION;
     case SETTING_ANTI_ALIASING:    return L_ABOUT_EDGES;
     case SETTING_ANISOTROPY:       return L_ABOUT_SHARP;

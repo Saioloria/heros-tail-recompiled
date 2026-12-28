@@ -24,12 +24,20 @@ shown waits outside the picture, above, below or at x 1274 and more. Its descrip
 
 ## Text on the screen
 
-0x0001DD50 draws the whole interface once a frame, also over a film. Its object is the painter, which everything that draws gets as
-its argument:
+0x0001DD50 draws an interface, also over a film. Its object is the painter, which everything that draws gets as its argument. There are
+several, each with its own table, and in a frame they come in this order:
+
+| Painter | On the US disc | |
+|---|---|---|
+| 0x00312400 | 0x00311538 | only at a shop pad with a hologram: the shopkeeper in the [upper left corner](graphics.md#a-frame) |
+| 0x002F1408 | 0x002F0540 | the whole screen |
+| 0x003369B8 | 0x00335AF0 | the whole screen, with the panel, the menus and the text |
+
+What they have in common:
 
 | | |
 |---|---|
-| 0x0001CDB0 | how the next lines look: the archive 0x01000028, the font 0x07000001, the colour, the size, 4 for the middle. White is 0x80808080 |
+| 0x0001CDB0 | how the next lines look: the archive 0x01000028, the font 0x07000001, the colour with red in the lowest byte, the size, 4 for the middle. White is 0x80808080 |
 | +0x3D8, +0x3EC | the size of the letters; 4 for the middle, 0 for the left |
 | +0x3DC to +0x3E8 | x, y, width and height of the box for them, on a screen of 640 by 480 |
 | 0x0001CD20 | writes a line in UTF-16 there, with [pictures of buttons](archives.md#button-pictures), and moves the box down |

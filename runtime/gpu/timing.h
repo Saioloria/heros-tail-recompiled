@@ -27,4 +27,15 @@ uint64_t timing_start(void);
 void timing_end(TimeOf what, uint64_t start);
 void timing_frame(void);
 
+/* What somebody sees who looks at the frame rate. */
+enum { TIMING_SLICES = 64 };
+typedef struct {
+    float rate, mean, longest;          /* of the last second, in frames a second and ms */
+    float low;                          /* the rate of the slowest hundredth of the last ten seconds, 0 while there are too few */
+    float drawing, waiting;             /* ms a frame that the renderer works, and waits for the card */
+    float slices[TIMING_SLICES];        /* the longest frame of each sixteenth of a second, the newest at the end; 0 without one */
+} TimingSeen;
+/* Any thread. */
+void timing_look(TimingSeen *seen);
+
 #endif
