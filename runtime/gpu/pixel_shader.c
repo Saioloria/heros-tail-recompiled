@@ -201,7 +201,10 @@ static void write_texture(Text *out, const PixelState *state, int i)
         } else {
             text_add(out, "    vec2 uv%d = coord%d.xy / (coord%d.w != 0.0 ? coord%d.w : 1.0)"
                           " * texture_scale[%d].xy;\n", i, i, i, i, i);
-            text_add(out, "    vec4 t%d = %s(texture%d, uv%d);\n", i, state->texture[i].border & SMOOTHED ? "smoothed" : "texture", i, i);
+            if (state->texture[i].border & SMOOTHED)
+                text_add(out, "    vec4 t%d = smoothed(texture%d, uv%d, color0.rgb == vec3(0.0));\n", i, i, i);
+            else
+                text_add(out, "    vec4 t%d = texture(texture%d, uv%d);\n", i, i, i);
         }
         if (state->texture[i].opaque)
             text_add(out, "    t%d.a = 1.0;\n", i);
@@ -229,10 +232,11 @@ static void write_texture(Text *out, const PixelState *state, int i)
 }
 
 /* For small pictures and letters. A wide filter takes the steps out of their edges and a steep curve makes the edges firm
- * again, but only where something ends: what fades softly goes on doing so. */
+ * again, but only where something ends: what fades softly goes on doing so. Black ones are the dark edge of something and lie
+ * on top of each other, so firm ones would add up to steps. The faintest of them is the letter beside it in the picture. */
 static void write_smoothed(Text *out)
 {
-    text_add(out, "vec4 smoothed(sampler2D picture, vec2 at) {\n"
+    text_add(out, "vec4 smoothed(sampler2D picture, vec2 at, bool dark) {\n"
                   "    vec2 size = vec2(textureSize(picture, 0)), place = at * size - 0.5, f = fract(place), g = 1.0 - f;\n"
                   "    vec2 wide[4] = vec2[4](g * g * g / 6.0, (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0,\n"
                   "                           (4.0 - 6.0 * g * g + 3.0 * g * g * g) / 6.0, f * f * f / 6.0);\n"
@@ -251,7 +255,8 @@ static void write_smoothed(Text *out)
                   "        }\n"
                   "    float range = high - low, steep = mix(1.0, 4.0, smoothstep(0.3, 0.8, range));\n"
                   "    if (range > 0.004)\n"
-                  "        alpha = low + range * clamp(((alpha - low) / range - 0.5) * steep + 0.5, 0.0, 1.0);\n"
+                  "        alpha = low + range * (dark ? clamp((alpha - low) / range * 1.3 - 0.3, 0.0, 1.0)\n"
+                  "                               : clamp(((alpha - low) / range - 0.5) * steep + 0.5, 0.0, 1.0));\n"
                   "    return vec4(clamp(color.rgb / max(color.a, 0.004), 0.0, 1.0), alpha);\n"
                   "}\n");
 }

@@ -65,7 +65,9 @@ alone would let the glow flicker.
 
 Icons and letters were made for 640 by 480, where a texel is a pixel, and the game asks for no filter. With `smooth-menus`
 and a larger picture `pixel_shader.c` takes them from 16 texels instead of one: a wide filter takes the steps out of their
-edges, and where they end the alpha gets a steep curve that makes the edge firm again. Pictures of a
+edges, and where they end the alpha gets a steep curve that makes the edge firm again. What is drawn in black lies below
+something else as its dark edge, several times and a pixel apart, as below the line about [skipping](runtime.md#skipping).
+It stays soft, or the copies would add up to steps again. Pictures of a
 [pack](texture-packs.md) are large enough and only get the usual filter.
 
 The [places of the characters](../game-notes/archives.md#fonts) on the disc cut letters that are drawn larger. `font_places.c` puts the right ones into
