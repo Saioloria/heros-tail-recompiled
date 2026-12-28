@@ -24,7 +24,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector, noise
 
-from launcher_shapes import (FACING, Material, bark_material, ball, broad_leaf, crop, crystal, curl, dabs, empty, fractal, glowing, grid, horn, lamp, lathe,
+from launcher_shapes import (FACING, Material, bark_material, ball, brilliant, broad_leaf, crop, crystal, curl, dabs, empty, fractal, glowing, grid, horn, lamp, lathe,
                              leaf_green, light_only, link, many, mesh, mushroom, painted, plain, put, render, rocky, shaded, shaggy, spline, start, strips, timber,
                              tube, tufts, velvet)
 
@@ -55,9 +55,9 @@ class Numbered:
 
 
 def rim(x):
-    """Where the terrace ends towards the player."""
+    """Where the terrace ends towards the player: just below the picture."""
     x = np.asarray(x, float)
-    return -2.85 + .34 * np.sin(x * .62 + 1) + np.clip((x - 4.6) / 8.5, 0, 2) ** 1.6 * 6.5
+    return -5.15 + .34 * np.sin(x * .62 + 1) + np.clip((x - 4.6) / 8.5, 0, 2) ** 1.6 * 6.5
 
 
 def lawn(x, y):
@@ -76,16 +76,9 @@ def ground(x, y):
 
 
 def light_gem(at, size, material, parent=None):
-    """A long cut stone with a point above and below."""
-    sides, points = 6, []
-    for r, z in ((.001, -1.25), (.50, -.45), (.62, .10), (.40, .72), (.001, 1.05)):
-        for k in range(sides):
-            a = 2 * math.pi * (k + .25) / sides
-            points.append((r * math.cos(a) * size, r * math.sin(a) * size, z * size))
-    thing = mesh("gem", points, grid(sides, 5, True), material, False, parent=parent)
-    bevel = thing.modifiers.new("bevel", "BEVEL")
-    bevel.width, bevel.segments = size * .03, 2
-    thing.location = at
+    """The stone between the tips of the horns. It has a light of its own, or it would be lost before the gate."""
+    thing = brilliant("gem", material, size * .62, 1.9, parent)
+    thing.location, thing.rotation_euler = at, (math.radians(14), 0, math.radians(11))
     return thing
 
 
@@ -126,16 +119,34 @@ def velvet_tree(m, at, trunk, crown, wide, high, colour, bark, seed, root=1.0, f
             points.append((math.cos(a) * r, math.sin(a) * r, math.cos(t) * high * (1 + .06 * math.sin(a * 2 + seed))))
     dome_ = mesh("crown", points, grid(around, rings, True), velvet)
     dome_.location = crown
-    places = []
-    for ring_, (t, long, share) in enumerate(((.80, .46, 1.2), (.88, .62, 1.3), (.95, .84, 1.4), (1.02, 1.12, 1.5), (1.09, 1.0, 1.2))):
-        t *= math.pi / 2
-        count = int(30 * wide * share)
+    # Leaves from the top down, each row over the beginnings of the next one, so that none of them is seen to begin.
+    places, rows = [], 15
+    for row in range(rows):
+        t = (.05 + 1.06 * row / (rows - 1)) * math.pi / 2
+        count = max(7, int(27 * wide * math.sin(t) ** .9 * 1.25))
         for j in range(count):
-            a, up = 2 * math.pi * (j + own.random()) / count, t + own.uniform(-.09, .05)
-            r = reach(a, up) * (1.0 - .02 * ring_)
-            begin = crown + Vector((math.cos(a) * r, math.sin(a) * r, math.cos(up) * high * (1 + .06 * math.sin(a * 2 + seed))))
-            wave = .72 + .28 * math.sin(a * 7 + seed) + own.uniform(-.18, .18)
-            places.append((begin, Vector((math.cos(a), math.sin(a), 0)), max(.18, long * wave * high * .62 * fringe), own.uniform(.05, .75)))
+            a, up = 2 * math.pi * (j + .5 * (row % 2) + own.uniform(-.28, .28)) / count, t + own.uniform(-.035, .035)
+            r = reach(a, up) * .985
+            begin = crown + Vector((math.cos(a) * r, math.sin(a) * r, math.cos(up) * high * (1 + .06 * math.sin(a * 2 + seed)) - .02))
+            wave = .80 + .20 * math.sin(a * 7 + seed) + own.uniform(-.16, .16)
+            long = (.30 + .72 * (row / (rows - 1)) ** 2.2) * high * .62 * (fringe if row > rows * .6 else 1)
+            places.append((begin, Vector((math.cos(a), math.sin(a), 0)), max(.20, long * wave), own.uniform(.12, .60) + .22 * (1 - row / (rows - 1)), max(0, math.cos(up)) ** .8))
+    # From below one looks into the crown: it is closed, and leaves hang from there as well, shorter towards the trunk.
+    points, inner = [], 12
+    for i in range(inner):
+        share = 1 - i / (inner - 1) * .999
+        for j in range(around):
+            a = 2 * math.pi * j / around
+            r = reach(a, math.pi * .60) * share
+            points.append((math.cos(a) * r, math.sin(a) * r, math.cos(math.pi * .60) * high * (1 + .06 * math.sin(a * 2 + seed)) + .22 * high * (1 - share * share)))
+    mesh("crown", points, grid(around, inner, True), velvet).location = crown
+    for share, long in ((.95, 1.0), (.84, .86), (.70, .74), (.55, .62), (.40, .50), (.25, .42)):
+        count = int(34 * wide * share)
+        for j in range(count):
+            a, near = 2 * math.pi * (j + own.random()) / count, share + own.uniform(-.06, .06)
+            r = reach(a, math.pi * .60) * near
+            begin = crown + Vector((math.cos(a) * r, math.sin(a) * r, math.cos(math.pi * .60) * high + .22 * high * (1 - near * near) + .05))
+            places.append((begin, Vector((math.cos(a), math.sin(a), 0)), max(.15, long * own.uniform(.45, 1.1) * high * .50 * fringe), own.uniform(.02, .45)))
     strips(places, leaves, seed, .050 * wide + .035)
     # Small stars of blossom lie on it.
     star = [(0, 0, .03)] + [(.11 * (1 if k % 2 else .40) * math.cos(k * math.pi / 5), .11 * (1 if k % 2 else .40) * math.sin(k * math.pi / 5), .0) for k in range(10)]
@@ -196,12 +207,16 @@ def horn_gate(m, at, size, turn, seed):
     for i in use:
         a, b = inner[0][i], inner[1][i]
         for k in range(across):
-            points.append(tuple(a.lerp(b, k / (across - 1))))
+            # Its upper edge hangs between the horns, below the stone.
+            place = a.lerp(b, k / (across - 1))
+            if place.z > 4.9:
+                place.z = 4.9 + (place.z - 4.9) / 1.05 * (.86 - .34 * math.sin(math.pi * k / (across - 1)))
+            points.append(tuple(place))
     hole = Material("hole")
     hole.finish((0, 0, 0), 1, specular=0)
     hole.n("OutputAOV", aov_name="marks", v0=(0, 0, 1))
     mesh("hole", points, grid(across, len(use)), hole.material, parent=base)
-    light_gem((0, -.05, 6.35), .50, m["gem lit" if not WITHERED else "gem dead"], base)
+    light_gem((0, -.05, 6.34), .62, m["gem lit" if not WITHERED else "gem dead"], base)
     for reach, high in ((3.35, .16), (2.75, .36)):
         steps, points = 160, []
         for r, z in ((reach, -.5), (reach, high - .08), (reach - .025, high - .025), (reach - .09, high), (reach * .6, high), (.01, high)):
@@ -259,7 +274,8 @@ def signpost(m, at, turn, size):
     """A small board on a post; the launcher writes on it."""
     base = empty("signpost", (at[0], at[1], ground(at[0], at[1]) - .1), turn)
     base.scale = (size,) * 3
-    post = tube([(0, .06, 0), (.04, .06, .6), (-.03, .06, 1.25), (.02, .06, 1.62)], .085, m["sign wood"], base)
+    # Behind the board: inside it, the wood would be worn where the two meet.
+    post = tube([(0, .155, 0), (.04, .155, .6), (-.03, .155, 1.25), (.02, .155, 1.62)], .085, m["sign wood"], base)
     across, down, points = 60, 16, []
     for row in range(down):
         for step in range(across):
@@ -316,57 +332,6 @@ def terrace(m):
     mesh("below", np.stack([x, y, -2.6 + .3 * np.sin(x * .7) * np.cos(y * .9)], -1).reshape(-1, 3), grid(120, 60), m["lawn"])
 
 
-def make_cliff(m, line, high, seed, mop=1.0):
-    """A wall of rock along a line on the ground, with a thick cap of grass that hangs over its edge."""
-    own, across, down = random.Random(seed), 60 * (len(line) - 1), 60
-    line = [Vector((x, y, 0)) for x, y in line]
-
-    def at(t):
-        t = min(max(t, 0), 1) * (len(line) - 1)
-        i = min(int(t), len(line) - 2)
-        a, b, c, d = line[max(i - 1, 0)], line[i], line[i + 1], line[min(i + 2, len(line) - 1)]
-        f = t - i
-        return .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f ** 3)
-
-    points, rim = [], []
-    for row in range(down):
-        up = row / (down - 1)
-        for step in range(across):
-            t = step / (across - 1)
-            here, ahead = at(t), (at(t + .004) - at(t - .004)).normalized()
-            out = Vector((ahead.y, -ahead.x, 0))
-            top = high * (1 + .13 * noise.noise(Vector((t * 5, seed, 0))))
-            flutes = .30 * noise.noise(Vector((t * 13, seed, up * .8))) + .16 * noise.noise(Vector((t * 34, seed, up * 1.4))) + .10 * noise.noise(Vector((t * 9, seed + 4, up * 7)))
-            belly = .55 * math.sin(up * math.pi) ** .8 - .75 * up ** 2 + .55 * (1 - up) ** 3
-            place = here + out * (flutes + belly) + Vector((0, 0, -.8 + (top + .8) * up))
-            points.append(tuple(place))
-            if row == down - 1:
-                rim.append((place, out))
-    mesh("cliff", points, grid(across, down), m["cliff"])
-    # The cap: a roll of grass along the rim that goes on backwards as a meadow.
-    points, tone, rolls = [], [], 16
-    for place, out in rim:
-        thick = .34 * mop * (1 + .4 * noise.noise(place * .9))
-        for k in range(rolls):
-            f = k / (rolls - 1)
-            if f < .5:
-                a = math.pi * (-.35 + f * 2 * .85)
-                points.append(tuple(place + out * (math.cos(a) * thick * 1.25 + .05) + Vector((0, 0, math.sin(a) * thick + .10))))
-            else:
-                back = (f - .5) * 2
-                points.append(tuple(place + out * (-back * 7 * mop) + Vector((0, 0, thick + .10 + back * .9 + .25 * noise.noise(place * .5 + out * (back * 4))))))
-            tone.append(.35 + .4 * min(1, f * 2))
-    faces = grid(rolls, len(rim))
-    mesh("cap", points, faces, m["mop"], vein=tone)
-    places = []
-    for place, out in rim:
-        for row in range(3):
-            if own.random() < .62:
-                lift = (.36, .22, .02)[row] * mop
-                places.append((place + out * (.18 + .10 * row) * mop + Vector((own.uniform(-.1, .1), own.uniform(-.1, .1), lift)), out, own.uniform(.55, 1.35) * mop * (1 + .5 * (row == 2)), own.uniform(.10, .85)))
-    strips(places, m["mop"], seed + 1, .115 * mop)
-
-
 def boulder(m, x, y, size, material="stone"):
     """In the meadow, or below the terrace."""
     round_, rings, points = 40, 22, []
@@ -380,7 +345,7 @@ def boulder(m, x, y, size, material="stone"):
     mesh("boulder", points, grid(round_, rings, True)[:, ::-1], m[material])
 
 
-def tower(m, at, r, h, dome_, lean, flag=False, windows=((-1.9, .62), (-1.3, .40), (-1.65, .22))):
+def tower(m, at, r, h, dome_, lean, flag=False, windows=((-1.57, .58),)):
     turned, at = (0, lean, 0), Vector(at)
     turn = Euler(turned).to_matrix()
     lathe("tower", [(r * 1.30, -1), (r * 1.28, 0), (r * 1.12, h * .12), (r * .92, h * .45), (r * .95, h * .80), (r * 1.18, h * .90), (r * 1.24, h * .97), (r * 1.22, h)], m["plaster"], 64, at=at, turned=turned)
@@ -420,11 +385,12 @@ def wall(m, points_, high, thick=.5):
 
 def village(m):
     """In the gap between the menu and the gate."""
-    tower(m, (-6.6, 19.5, -.2), 2.9, 7.6, 3.6, .02, True, ((-1.25, .66), (-1.72, .66), (-.90, .40), (-1.85, .38), (-1.40, .24)))
-    tower(m, (-1.7, 22, -.6), 1.45, 8.4, 2.7, -.035, True)
-    tower(m, (-11.6, 17.0, .2), 1.8, 6.4, 2.7, .05, True)
-    tower(m, (2.6, 25, -1.2), 1.15, 6.4, 2.0, .05)
-    tower(m, (-3.6, 16.0, -.1), 1.05, 3.6, 1.8, .03)
+    # So far apart that no roof reaches another tower: a roof is 1.62 times as wide as what it stands on.
+    tower(m, (-7.3, 20.0, -.2), 2.75, 7.4, 3.6, .02, True, ((-1.95, .60), (-1.45, .60), (-.95, .60)))
+    tower(m, (-.75, 24.6, -.6), 1.45, 8.6, 2.7, -.035, True)
+    tower(m, (-15.2, 18.2, .2), 1.8, 6.4, 2.7, .05, True)
+    tower(m, (3.4, 27, -1.2), 1.15, 6.4, 2.0, .05)
+    tower(m, (-3.0, 15.9, -.1), 1.05, 3.6, 1.8, .03)
     tower(m, (13.8, 25, -1), 1.7, 6.6, 2.6, -.03, True)
     wall(m, [(-19, 10.8, .9), (-13.5, 12.4, .5), (-8, 13.4, .1), (-3, 13.6, -.1), (1.5, 14.2, -.2), (5.5, 15.4, -.3)], 2.3)
 
@@ -496,8 +462,6 @@ def plants(m):
         for x, y, size, side in ((-9.9, 2.8, 2.1, 1), (-10.6, 2.3, 1.5, -1), (-1.35, 6.4, 1.4, -1), (4.6, 7.0, 1.2, 1), (11.0, 7.4, 1.7, -1), (-6.9, 4.8, 1.2, -1), (-2.6, -1.8, .72, 1), (7.0, 1.1, .8, 1)):
             curl(m, (x, y, ground(x, y) - .1), size, .15, side, m["shoot"])
     for x, y, size in ((-7.9, 2.7, .7), (-8.6, 3.5, 1.05), (4.9, 5.6, .5), (10.4, 6.6, .9), (11.3, 5.9, .6), (-1.6, 6.9, .7), (7.2, 2.3, .34), (-5.2, .1, .30), (3.0, -.9, .22), (6.2, -.2, .26), (-10.8, .4, .9), (8.5, 3.4, .42)):
-        boulder(m, x, y, size)
-    for x, y, size in ((6.9, -3.1, .9), (8.8, -1.6, 1.3), (5.4, -4.3, .6), (10.4, -.2, 1.5)):
         boulder(m, x, y, size)
 
 
@@ -611,21 +575,24 @@ def materials():
          "gem dead": plain("gem dead", (.05, .03, .07), .25, 0, .4, 5, .1),
          "shell": shell_material(),
          **{f"petal {name}": plain(f"petal {name}", colour, .6, 0, 0) for name, colour in (("pink", (.95, .20, .55)), ("yellow", (1.0, .78, .10)), ("white", (.95, .92, 1.0)))}}
-    awake = {"cliff": (rocky, (.060, .038, .095), (.165, .110, .205), (.33, .23, .33), .62, .7, .45, 1.6), "stone": (rocky, (.100, .074, .140), (.25, .19, .245), (.47, .37, .37), 1.25, .9),
+    awake = {"stone": (rocky, (.100, .074, .140), (.25, .19, .245), (.47, .37, .37), 1.25, .9),
              "slab": (rocky, (.150, .100, .150), (.36, .27, .29), (.62, .50, .44), 1.5, .5), "earth": (rocky, (.095, .042, .036), (.25, .125, .075), (.44, .25, .14), 1.1, .5, .4),
-             "hill 0": (painted, (.05, .16, .06), (.10, .28, .06), (.24, .44, .08), .30, .9, .1, 0, .2), "hill 1": (painted, (.10, .17, .20), (.16, .29, .20), (.27, .42, .22), .22, .9, .1, 0, .2),
+             "hill 0": (painted, (.05, .16, .06), (.10, .28, .06), (.24, .44, .08), .30, .9, .1, 0, .2), "hill 3": (painted, (.045, .16, .050), (.095, .26, .055), (.21, .41, .085), .55, .9, .15, 0, .45),
+             "hill 1": (painted, (.10, .17, .20), (.16, .29, .20), (.27, .42, .22), .22, .9, .1, 0, .2),
              "hill 2": (painted, (.24, .20, .42), (.32, .29, .48), (.44, .40, .52), .15, .9, .1, 0, .1),
              "mop": (shaggy, (.020, .085, .012), (.085, .26, .018), (.42, .62, .05), True, .5), "grass": (shaggy, (.030, .11, .015), (.12, .32, .025), (.46, .66, .06), False, .6),
              "curls": (shaggy, (.06, .18, .02), (.32, .52, .03), (.90, .92, .16), False), "bark": (bark_material, (.075, .036, .058), (.23, .110, .085), (.52, .30, .17)),
-             "bark green": (bark_material, (.013, .062, .056), (.03, .17, .125), (.13, .40, .23)), "violet": (painted, (.14, .04, .26), (.30, .10, .46), (.52, .24, .66), 1.2),
+             "bark large": (bark_material, (.050, .026, .046), (.170, .088, .078), (.42, .26, .17)),
+             "violet": (painted, (.14, .04, .26), (.30, .10, .46), (.52, .24, .66), 1.2),
              "plaster wall": (painted, (.36, .19, .34), (.58, .36, .50), (.80, .58, .62), .7, .72, .3, .3), "gold": (painted, (.55, .20, .05), (.95, .55, .10), (1.0, .84, .34), 1.6, .30, .2, .7, .3),
              "flag": (plain, (.03, .08, .55), .8, 0, .3)}
-    withered = {"cliff": (rocky, (.030, .020, .045), (.080, .055, .095), (.17, .12, .18), .62, 0, .45), "stone": (rocky, (.040, .028, .058), (.105, .075, .120), (.22, .17, .23), 1.25),
+    withered = {"stone": (rocky, (.040, .028, .058), (.105, .075, .120), (.22, .17, .23), 1.25),
                 "slab": (rocky, (.050, .034, .064), (.130, .095, .140), (.27, .21, .27), 1.5), "earth": (rocky, (.030, .020, .040), (.075, .050, .085), (.15, .11, .16), 1.1, 0, .4),
-                **{f"hill {i}": (painted, (.030, .022, .050), (.070, .050, .095), (.14, .10, .17), .3) for i in range(3)},
+                **{f"hill {i}": (painted, (.030, .022, .050), (.070, .050, .095), (.14, .10, .17), .3) for i in range(4)},
                 "mop": (shaggy, (.014, .010, .020), (.060, .042, .066), (.16, .115, .15)), "grass": (shaggy, (.015, .010, .022), (.060, .040, .062), (.17, .12, .14), False),
                 "curls": (shaggy, (.018, .010, .028), (.070, .035, .085), (.20, .11, .20), False), "bark": (bark_material, (.018, .012, .026), (.055, .038, .062), (.14, .10, .14)),
-                "bark green": (bark_material, (.018, .012, .026), (.055, .038, .062), (.14, .10, .14)), "violet": (painted, (.030, .014, .050), (.075, .035, .105), (.16, .085, .20), 1.2),
+                "bark large": (bark_material, (.018, .012, .026), (.055, .038, .062), (.14, .10, .14)),
+                "violet": (painted, (.030, .014, .050), (.075, .035, .105), (.16, .085, .20), 1.2),
                 "plaster wall": (rocky, (.05, .032, .065), (.13, .090, .145), (.26, .19, .26), .7, 0, .3), "gold": (painted, (.06, .035, .05), (.17, .11, .13), (.33, .24, .24), 1.6, .5),
                 "plaster": (rocky, (.05, .032, .065), (.13, .090, .145), (.26, .19, .26), .7, 0, .3), "gold roof": (painted, (.035, .020, .045), (.105, .065, .095), (.23, .155, .19), .9),
                 "window": (plain, (.02, .012, .03), .3), "flag": (plain, (.045, .025, .065), .8, 0, .3)}
@@ -669,9 +636,9 @@ def materials():
     m["gate horn"] = horn_.finish(shaded(horn_, colour, (.34, .14, .12) if not WITHERED else (.05, .03, .08), (1.0, .88, .60) if not WITHERED else (.34, .26, .38), .6, .5), .46, 0, horn_.bump(horn_.noise(9, 4, .6), .25, .03), .4)
     m["sign"] = glowing("sign", "gate", (1, 1, 1), 2.6) if not WITHERED else m["stone"]
     g = Material("gem lit")
-    face = g.n("LayerWeight", i_Blend=.4).outputs["Facing"]
-    light = g.mix(face, (1, 1, 1), (.34, .34, .34))
-    m["gem lit"] = g.finish(light, .05, 0, None, .9, Transmission_Weight=.4, IOR=1.5, Emission_Color=light, Emission_Strength=g.math("MULTIPLY", g.switch("gate"), 1.1), Coat_Weight=.9)
+    x, _, z = g.n("SeparateXYZ", v0=g.n("NewGeometry").outputs["Normal"]).outputs
+    light = g.ramp(g.math("ADD", g.math("MULTIPLY", x, -.34), g.math("ADD", g.math("MULTIPLY", z, .30), .46)), [(.10, (.030, .006, .085)), (.34, (.095, .018, .26)), (.56, (.21, .045, .52)), (.76, (.38, .13, .80)), (.95, (.72, .48, 1.0))])
+    m["gem lit"] = g.finish(light, .05, 0, None, .9, Transmission_Weight=.4, IOR=1.5, Emission_Color=light, Emission_Strength=g.math("MULTIPLY", g.switch("glow"), .55), Coat_Weight=.9)
     d = Material("dark crystal")
     at = d.n("TexCoord").outputs["Object"]
     veins = d.n("TexVoronoi", feature="DISTANCE_TO_EDGE", i_Vector=d.n("VectorMath", operation="ADD", v0=at, v1=d.n("VectorMath", operation="SCALE", v0=d.n("TexNoise", i_Vector=at, i_Scale=1.4).outputs[1], i_Scale=.6).outputs[0]).outputs[0], i_Scale=.95, i_Randomness=1.0).outputs["Distance"]
@@ -721,8 +688,8 @@ def write_places(scene, camera):
     return found
 
 
-TREES = (((-9.6, 7.4), 1.30, "pink"), ((-5.9, 10.2), .84, "violet"), ((-13.2, 9.6), 1.4, "blue"), ((9.6, 13.6), .86, "pink"), ((13.9, 12.8), 1.0, "violet"), ((-1.2, 15.6), .86, "pink"))
-HILLS = ((-17, 34, 17, 8.0, 0), (6, 36, 15, 6.0, 0), (24, 36, 17, 9.0, 0), (-4, 50, 24, 10.5, 1), (30, 56, 26, 13, 1), (-34, 54, 24, 13, 1), (8, 74, 46, 15, 2))
+TREES = (((-9.6, 7.4), 1.30, "pink"), ((-5.9, 10.2), .84, "violet"), ((-13.2, 9.6), 1.4, "blue"), ((8.4, 12.6), .86, "pink"), ((11.3, 10.3), .92, "violet"), ((.55, 16.4), .86, "pink"))
+HILLS = ((12.5, 21, 9.5, 5.6, 3), (22, 24, 11, 7.6, 3), (-17, 34, 17, 8.0, 0), (6, 36, 15, 6.0, 0), (24, 36, 17, 9.0, 0), (-4, 50, 24, 10.5, 1), (30, 56, 26, 13, 1), (-34, 54, 24, 13, 1), (8, 74, 46, 15, 2))
 
 
 def make_valley(m, locked=False):
@@ -730,13 +697,12 @@ def make_valley(m, locked=False):
     village(m)
     with Numbered("gate"):
         horn_gate(m, GATE, GATE_SIZE, -4, 5)
-        signpost(m, (-.62, 3.0), -7, 1.55)
+        signpost(m, (-1.0, 3.0), -7, 1.55)
         if WITHERED or locked:
             dark_crystals(m, GATE, GATE_SIZE, 3)
     path(m)
     plants(m)
     nest(m)
-    make_cliff(m, [(4.4, 17), (7.5, 16.2), (11, 14.6), (14.2, 11.5), (18, 8.5), (24, 6.5)], 5.2, 8, 1.2)
     for i, ((x, y), size, colour) in enumerate(TREES):
         if WITHERED and i % 2 == 0:
             dead_tree(m, (x, y, ground(x, y)), size * 1.5, i + 3)
@@ -745,14 +711,14 @@ def make_valley(m, locked=False):
         velvet_tree(m, (x, y, ground(x, y) - .1), trunk, (0, 0, 2.7 * size), 1.95 * size, 1.55 * size, colour, m["bark"], i + 11, 1.0, .85)
     # The large one on the right, whose fringes hang into the picture.
     trunk = [(0, 0, 0, .98), (-.42, .1, 1.5, .74), (-.10, .2, 3.4, .60), (-.62, .1, 5.4, .54), (-.35, 0, 7.6, .44)]
-    velvet_tree(m, (10.55, 2.3, -.1), trunk, (-.5, .3, 7.75), 4.25, 2.5, "blue", m["bark green"], 7, 1.25, .78)
+    velvet_tree(m, (10.55, 2.3, -.1), trunk, (-.5, .3, 7.75), 4.25, 2.5, "blue", m["bark large"], 7, 1.25, .78)
     for i, (x, y, wide, high, tone) in enumerate(HILLS):
         around, rings, points = 120, 40, []
         for r in range(rings):
             for k in range(around):
                 a, t = 2 * math.pi * k / around, r / (rings - 1)
-                rough = 1 + .12 * noise.noise(Vector((a * 1.4, t * 3, i)))
-                points.append((x + wide * t * math.cos(a), y + wide * .6 * t * math.sin(a), -4 + high * (math.cos(t * math.pi) + 1) / 2 * rough + 2.0 * (1 - t)))
+                rough = 1 + .16 * t * noise.noise(Vector((math.cos(a) * 2.2 * t, math.sin(a) * 2.2 * t, i * 7)))
+                points.append((x + wide * t * math.cos(a), y + wide * .6 * t * math.sin(a), -4 + high * (math.cos(t * math.pi) + 1) / 2 * rough + 2.0 * (1 - t * t)))
         mesh("hill", points, grid(around, rings, True), m[f"hill {tone}"])
 
 

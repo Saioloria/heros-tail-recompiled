@@ -18,6 +18,6 @@ typedef enum { THING_NONE, THING_GATE, THING_COUNT } SceneThing;
 #define SCENE_BOX { 894, 0, 1855, 830 }
 
 /* The corners of the board that is written on: top left, top right, bottom left, bottom right. */
-#define SCENE_BOARD { 762.9, 626.7, 976.6, 628.2, 762.9, 687.5, 976.6, 690 }
+#define SCENE_BOARD { 727.2, 627.4, 940.5, 628.9, 727.3, 688.2, 940.5, 690.7 }
 
 #endif

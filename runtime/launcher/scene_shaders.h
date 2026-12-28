@@ -218,11 +218,20 @@ static const char valley_source[] = COMMON
             float shadow = 0.80 + 0.36 * smoothstep(0.30, 0.62, clouds(vec2(px.x * 0.0013 + time * 0.018, px.y * 0.0030 + 3.0)));
             vec3 day = linear(texture(suns, uv).rgb, sun_scale) * mix(shadow, 1.0, far * 0.7);
             day += linear(texture(gates, uv).rgb, gate_scale) * tints[3].rgb * light.y * (0.86 + 0.28 * noise(vec2(time * 1.3, 1.0)));
-            day += linear(texture(glows, uv).rgb, glow_scale) * (0.85 + 0.30 * sin(time * 0.8 + px.x * 0.011 + px.y * 0.007));
+            vec3 own = linear(texture(glows, uv).rgb, glow_scale);
+            day += own * (0.85 + 0.30 * sin(time * 0.8 + px.x * 0.011 + px.y * 0.007));
+            /* Only the stone shines violet. It stays strong in haze and rays. */
+            float stone = smoothstep(0.004, 0.03, min(own.b, own.r) - own.g) * step(px.y, 300.0) * mask.r;
+            day = mix(day, own * 1.1 + day * vec3(0.50, 0.32, 0.62), stone);
             vec2 p = (px - gate.xy) / gate.zw;
-            float hole = mask.b * smoothstep(-1.13, -0.98, p.y);
+            float hole = mask.b;
             if (hole > 0.0)
                 day = mix(day, inside_gate(px) * light.y + vec3(0.012, 0.010, 0.040) * (1.0 - light.y), hole);
+            /* Light rises from it between the horns up to the stone, so that it has no edge above. */
+            float above = clamp((p.y + 1.42) / 0.50, 0.0, 1.0) * smoothstep(-0.80, -0.96, p.y);
+            float wisps = clouds(vec2(p.x * 7.0 + 0.6 * sin(p.y * 9.0 + time * 0.9), p.y * 5.0 + time * 0.75));
+            float narrow = p.x / (0.10 + 0.13 * above);
+            day += mix(tints[1].rgb, tints[2].rgb, wisps) * light.y * above * exp(-narrow * narrow) * (0.25 + 1.5 * wisps * wisps) * (1.0 - 0.92 * mask.r * (1.0 - hole));
             vec2 inner = min(px - box.xy, box.zw - px);
             float there = clamp(min(inner.x, inner.y) / 26.0, 0.0, 1.0);
             day *= burnt(px);
@@ -236,12 +245,12 @@ static const char valley_source[] = COMMON
                 day += vec3(1.5, 0.55, 1.3) * there * stays * (1.0 - stays) * 3.0;
             }
             /* Haze between the hills, and rays that fall in from the right. */
-            day += vec3(0.30, 0.13, 0.26) * far * far * 0.30 * mask.r;
+            day += vec3(0.30, 0.13, 0.26) * far * far * 0.30 * mask.r * (1.0 - stone);
             if (mask.r < 1.0)
                 day += sky(px, 1.0) * (1.0 - mask.r);
             float ray = (px.x + px.y * 0.72 - 1700.0) / 240.0;
             float rays = clouds(vec2(ray * 1.3, time * 0.035)) * clouds(vec2(ray * 3.7 + 4.0, 8.0 - time * 0.05));
-            day += vec3(1.0, 0.70, 0.42) * rays * rays * 0.75 * smoothstep(900.0, 60.0, px.y) * smoothstep(500.0, 1500.0, px.x);
+            day += vec3(1.0, 0.70, 0.42) * rays * rays * 0.75 * smoothstep(900.0, 60.0, px.y) * smoothstep(500.0, 1500.0, px.x) * (1.0 - 0.9 * stone);
             c = day * awake;
         }
         if (awake < 1.0) {
@@ -273,7 +282,7 @@ static const char valley_source[] = COMMON
                 beside = max(beside, max(is_thing(round_things + to * 3.5), is_thing(round_things + to * 7.0) * 0.45));
             }
             c += c * 0.32 * inside * pointer.w;
-            c += mix(vec3(0.95, 0.25, 0.95), vec3(1.0, 0.80, 0.40), awake) * beside * (1.0 - inside) * 0.70 * pointer.w;
+            c += mix(vec3(0.95, 0.25, 0.95), vec3(1.0, 0.80, 0.40), awake) * beside * (1.0 - inside) * step(field.b, 0.82) * 0.70 * pointer.w;
         }
         result = vec4(max(c, 0.0), 1.0);
     });
