@@ -108,15 +108,6 @@ decided.
 
 - [x] Higher render resolutions, smooth edges, sharper textures at an angle
 - [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
-- [ ] [Styles](architecture/runtime.md#styles), how the picture looks:
-  - [x] Original, Awakened and Custom to choose from, and F10 to compare them
-  - [ ] the depth and the camera of the finished world for what is drawn over it
-  - [ ] soft shading in corners
-  - [ ] water that mirrors, with waves and foam
-  - [ ] light that takes the colour of what it bounces off
-  - [ ] shadows of the sun, and its rays where it can be seen
-  - [ ] grass that stands up from the ground
-  - [ ] Custom with a texture pack, and packs that bring a style along
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,
       next on a [ROG Ally](test/test-ally.md)

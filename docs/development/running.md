@@ -42,8 +42,6 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--render-scale N` | 1 | the picture is drawn 1 to 8 times larger than on the Xbox; 0 for as large as the window |
 | `--anti-aliasing N` | 1 | smooth edges with 2, 4 or 8 samples a pixel; 1 is off |
 | `--anisotropy N` | 1 | textures stay sharp at an angle, 2 to 16; 1 is off |
-| `--style N` | 0 | how the picture [looks](../architecture/runtime.md#styles): 0 original, 1 Awakened, 2 the player's own mix; F10 switches |
-| `--style-light N`, `--style-shadows N`, `--style-water N` | -1 | that mix: 0 off, 1 low, 2 high; -1 while there is none |
 | `--steady N` | 1 | 0 keeps automatic graphics as they were measured, also when the game stutters |
 | `--auto-scale N`, `--auto-anti-aliasing N`, `--auto-frame-rate N` | 0, 1, 60 | what was measured for the profile "automatic"; the first is 0 until then |
 | `--texture-packs N` | 0 | 1 draws all [texture packs](../user/texture-packs.md), any larger number a single one; F9 switches |
@@ -76,7 +74,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 ### Keys
 
 The game has a page for them under More Options. A new key takes the place of an act's first one; if it belonged to
-another act, the two change places. Escape leaves the key as it was. Escape, F9, F10 and F11 cannot be had.
+another act, the two change places. Escape leaves the key as it was. Escape, F9 and F11 cannot be had.
 
 `settings.ini` has two for each act, `key-jump` and `key-jump-2`, as SDL's numbers for the place on the keyboard, 0 for
 none and from 513 on for the mouse: left, middle, right, back, forward, wheel up, wheel down.

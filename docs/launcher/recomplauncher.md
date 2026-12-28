@@ -34,7 +34,7 @@ and its translation, saved games, settings, texture packs and the log. What the 
 ## What is in the file
 
 - The rows are those of the menu in the game, with their English names ([running.md](../development/running.md#settings)). Keys,
-  buttons, the profile and the style are left to the game. A setting that gets another name, range or default is changed there too;
+  buttons and the profile are left to the game. A setting that gets another name, range or default is changed there too;
   `tools/check.py` compares both.
 - The checksums of the discs are Redump's, for images of the whole disc. A smaller image (`.xiso.iso`) works the same, only without
   the launcher's note that it is a known one. Which disc it is, `--prepare` finds out.

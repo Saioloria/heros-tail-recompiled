@@ -151,10 +151,6 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_CUSTOM] = { "Custom", "Eigenes", "Personnalisé", "Propio", "Personale", "Eigen" },
     [T_STEADY] = { "Adjust while playing", "Beim Spielen anpassen", "Ajuster en jeu", "Ajustar al jugar", "Adatta durante il gioco",
                    "Tijdens spelen aanpassen" },
-    [T_STYLE] = { "Style", "Stil", "Style", "Estilo", "Stile", "Stijl" },
-    [T_LIGHT] = { "Light", "Licht", "Lumière", "Luz", "Luce", "Licht" },
-    [T_SHADOWS] = { "Shadows", "Schatten", "Ombres", "Sombras", "Ombre", "Schaduwen" },
-    [T_WATER] = { "Water", "Wasser", "Eau", "Agua", "Acqua", "Water" },
     [T_ORIGINAL] = { "Original", "Original", "D'origine", "Original", "Originale", "Origineel" },
     [T_UNLIMITED] = { "Unlimited", "Unbegrenzt", "Illimité", "Sin límite", "Senza limite", "Onbeperkt" },
     [T_PADS] = { "Controller", "Controller", "Manette", "Mando", "Controller", "Controller" },
@@ -196,7 +192,6 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
 
 static const char *const same[MENU_TEXTS - T_SAME] = {
 #define SAME(text) [T_##text - T_SAME]
-    SAME(AWAKENED) = "Awakened",
     SAME(SIZE_1) = "640 x 480", SAME(SIZE_2) = "1280 x 960", SAME(SIZE_3) = "1920 x 1440", SAME(SIZE_4) = "2560 x 1920",
     SAME(SIZE_5) = "3200 x 2400", SAME(SIZE_6) = "3840 x 2880", SAME(SIZE_7) = "4480 x 3360", SAME(SIZE_8) = "5120 x 3840",
     /* As many lines, 16:9 */

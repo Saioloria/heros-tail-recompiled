@@ -12,7 +12,7 @@ typedef enum {
 
 /* The one whose settings are in use. */
 Profile profile_now(void);
-/* Changes its settings. The original also takes the style, widescreen and a rate of its own away, automatic brings the last two. */
+/* Changes its settings. The original also takes widescreen and a rate of its own away, automatic brings them. */
 void profile_choose(Profile profile);
 /* The same for this run only. */
 void profile_override(Profile profile);

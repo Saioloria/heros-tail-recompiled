@@ -482,7 +482,6 @@ static void confirm(void)
  * as it was, and so does a controller for a key. */
 static void menu_frame(void)
 {
-    static int seen[PAGES];
     const uint32_t menu = g_ecx;
     const bool waits = waits_for_key && MEM32(waits_for_key + ITEM_MENU) == menu;
     const int code = waits ? controls_caught() : 0, button = waits ? gamepads_caught() : 0;
@@ -506,10 +505,6 @@ static void menu_frame(void)
         }
         refresh(menu);
     }
-    /* F9, F10 and F11 change settings behind its back. The page below this one has its frames too. */
-    if (seen[page_of(menu)] != settings_revision())
-        refresh(menu);
-    seen[page_of(menu)] = settings_revision();
     recomp_lookup(game->menu_frame)();
 }
 
