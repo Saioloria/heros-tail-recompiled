@@ -179,8 +179,8 @@ static uint32_t darker(uint32_t color, float part)
  * corner less, where its arrow would be on the back. */
 static bool prompt_button(const ButtonWanted *wanted, Shape *shape)
 {
-    static const float SIZE = 2 * SIDE / PROMPT_KEY;
     static PromptShape prompt;
+    const float size = 2 * SIDE / PROMPT_KEY;
     const bool enter = wanted->kind == BUTTONS_KEYS && (wanted->code == SDL_SCANCODE_RETURN || wanted->code == SDL_SCANCODE_KP_ENTER);
     float x, y;
 
@@ -190,12 +190,12 @@ static bool prompt_button(const ButtonWanted *wanted, Shape *shape)
     if (prompt.color != 0xFFFFFFFF)
         shape->colors = (ShapeColors){ prompt.color, darker(prompt.color, 0.8f), darker(prompt.color, 0.45f), white.body.wall };
     shape->bevel = 0.045f;
-    x = -(prompt.low[0] + prompt.high[0]) / 2 * SIZE;
-    y = MIDDLE - (prompt.low[1] + prompt.high[1]) / 2 * SIZE;
+    x = -(prompt.low[0] + prompt.high[0]) / 2 * size;
+    y = MIDDLE - (prompt.low[1] + prompt.high[1]) / 2 * size;
     for (int i = 0; i < prompt.loops; i++) {
         const int from = prompt.start[i];
 
-        outline_curve(prompt.part[i] == PROMPT_INK ? &shape->carved : &shape->body, &prompt.lines[from], prompt.start[i + 1] - from, SIZE, x, y, PROMPT_DARK);
+        outline_curve(prompt.part[i] == PROMPT_INK ? &shape->carved : &shape->body, &prompt.lines[from], prompt.start[i + 1] - from, size, x, y, PROMPT_DARK);
     }
     outline_simplify(&shape->body, 0, 0.003f);
     outline_simplify(&shape->carved, 0, 0.003f);
