@@ -244,6 +244,14 @@ static const Label labels[] = {
     { SDL_SCANCODE_INSERT, "Ins", "Einf" }, { SDL_SCANCODE_DELETE, "Del", "Entf" },
     { SDL_SCANCODE_HOME, "Home", "Pos1" }, { SDL_SCANCODE_END, "End", "Ende" },
     { SDL_SCANCODE_PAGEUP, "PgUp", "Bild+" }, { SDL_SCANCODE_PAGEDOWN, "PgDn", "Bild-" },
+    { SDL_SCANCODE_PRINTSCREEN, "Print", "Druck" }, { SDL_SCANCODE_SCROLLLOCK, "Scroll", "Rollen" }, { SDL_SCANCODE_NUMLOCKCLEAR, "Num" },
+    { SDL_SCANCODE_KP_DIVIDE, "Num/" }, { SDL_SCANCODE_KP_MULTIPLY, "Num*" }, { SDL_SCANCODE_KP_MINUS, "Num-" },
+    { SDL_SCANCODE_KP_PLUS, "Num+" }, { SDL_SCANCODE_KP_PERIOD, "Num." },
+#ifdef __APPLE__
+    { SDL_SCANCODE_LGUI, "Cmd" }, { SDL_SCANCODE_RGUI, "Cmd" },
+#else
+    { SDL_SCANCODE_LGUI, "Win" }, { SDL_SCANCODE_RGUI, "Win" },
+#endif
 };
 
 /* Lines first dark and wide, then light. */
