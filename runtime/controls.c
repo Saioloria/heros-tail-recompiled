@@ -439,7 +439,7 @@ bool controls_skip_held(void)
 bool controls_line_next(void)
 {
     return new_buttons & A || again[SDL_SCANCODE_SPACE] || again[SDL_SCANCODE_RETURN] || again[SDL_SCANCODE_KP_ENTER] || again[MOUSE_LEFT]
-           || act_again(KEY_JUMP);
+           || act_again(KEY_JUMP) || act_again(KEY_USE);
 }
 
 bool controls_line_skipped(void)
@@ -464,7 +464,7 @@ int controls_key_for(char letter)
     };
     uint32_t bit = 0;
 
-    if (letter == 'A' && skip_offered())
+    if (letter == 'A' && (skip_offered() || skip_talks()))
         return SDL_SCANCODE_SPACE;
     /* START: the title takes what confirms, everything else Escape. */
     if (letter == 'T')

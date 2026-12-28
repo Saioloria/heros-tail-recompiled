@@ -119,6 +119,7 @@ static void field_status(void)
 }
 
 static const SkipAddresses skipping = {
+    .text = 0x00017610, .texts = 0x0042ADD0,
     .scenes = 0x00446528, .paint = 0x0001DA30, .style = 0x0001CAB0, .write = 0x0001CA20, .fonts = 0x0042AE04,
     .fill = 0x0001C720, .dialog = { .state = 0x30, .draw = 0x001A2690 },
     .sound = 0x00470410, .hush = 0x001CCD40, .language = 0x0042ADD4

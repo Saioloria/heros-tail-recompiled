@@ -166,6 +166,9 @@ grows below that line from its first letter to its last, and goes back when it i
 
 A scene that is not over after 30 seconds of that is shown again, with a line in the log.
 
+While somebody talks in a scene, the box says which button or key goes on: with the [text, the colour and the place](../game-notes/menus.md#what-somebody-says)
+the game has for lines that wait for A. On a keyboard it shows Space. Return, the left mouse button and the key for talking do the same.
+
 ## Graphics profiles
 
 A profile sets the resolution, smooth edges and sharp textures at once. Somebody who changes one of the three by hand has the

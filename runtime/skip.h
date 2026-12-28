@@ -18,6 +18,7 @@ typedef struct {
     uint32_t fonts;             /* points to the archive with the fonts, 0 before it is there */
     uint32_t sound, hush;       /* points to the sound engine; its function that stops what was started and left alone */
     uint32_t language;
+    uint32_t text, texts;       /* finds a text by its number, in there */
     DialogAddresses dialog;
 } SkipAddresses;
 
@@ -30,8 +31,10 @@ void skip_line_begins(void);
 /* In place of the function that draws the interface. */
 void skip_paint(const SkipAddresses *game);
 
-/* Whether there is something that can be skipped now, and whether a scene runs fast. Any thread. */
+/* Whether there is something that can be skipped now, whether a press goes on in a talk, and whether a scene runs fast.
+ * Any thread. */
 bool skip_offered(void);
+bool skip_talks(void);
 bool skip_running(void);
 
 #endif

@@ -61,6 +61,10 @@ Dragon Village, is a [scene](levels.md#scenes) too.
 Lines of scenes have 3. Their voice begins up to 0.2 seconds after them, and they go two seconds after the last letter. 0x00091070
 begins lines with 0xC, and hints have 0x213.
 
+Once all of a line that waits for A is there, 0x001A3310 writes the text 0x28000166, "Press ~A.", into the box: in the colour
+0x80326480, up to 540 on the right and 411 below, where every box has room for it. With the flag 0x80 it writes 0x28000229 and
+0x28000228 instead, on the right and on the left.
+
 ## A menu and its rows
 
 `GUI_Menu` has a list of rows, each a `GUI_MenuItem`:
