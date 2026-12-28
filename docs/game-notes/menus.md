@@ -75,6 +75,7 @@ begins lines with 0xC, and hints have 0x213.
 | Row | What |
 |---|---|
 | +0x48 | its number |
+| +0xB4 | bit 2 for the violet light behind it. 0x001AF470 gives it to the chosen row, unless the menu has 0x20 at +0x1A0 |
 | +0x2EC | 1 for one that cannot be chosen, 2 for one that is not drawn |
 | +0x2F0 | the value: which one of several, or 0 to 100 as a float for a bar |
 

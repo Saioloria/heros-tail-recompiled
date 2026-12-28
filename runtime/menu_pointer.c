@@ -14,7 +14,7 @@
 enum {
     MENU_STATE = 0x16C, MENU_RUNS = 1, MENU_ROWS = 0x15C, MENU_FLAGS = 0x1A0, MENU_OPEN = 1, MENU_CHOSEN = 0x1A8,
     NEXT = 0x0, NODE_ROW = 0xC,
-    ROW_NUMBER = 0x48, ROW_FLAGS = 0x2EC, ROW_OFF = 1,
+    ROW_NUMBER = 0x48, ROW_LOOK = 0xB4, ROW_LIT = 2, ROW_FLAGS = 0x2EC, ROW_OFF = 1,
     ROW_FRAME = 0xA4,
     CHOICE_NEXT = 0xC0,
     BAR_VALUE = 0x2F0, BAR_CHANGED = 0xAC, BAR_SET = 0xBC, BAR_EDGE = 6,
@@ -228,9 +228,20 @@ static uint32_t button_of(const MenuAddresses *game, uint32_t menu, uint32_t num
     return 0;
 }
 
+/* The game's own light, which no row has where rows are buttons. */
+static void light(uint32_t menu, uint32_t lit)
+{
+    for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT)) {
+        const uint32_t row = MEM32(node + NODE_ROW);
+
+        MEM32(row + ROW_LOOK) = (MEM32(row + ROW_LOOK) & ~(uint32_t)ROW_LIT) | (row == lit ? ROW_LIT : 0);
+    }
+}
+
 void menu_pointer_menu(const MenuAddresses *game)
 {
     static int listing = -1;
+    static uint32_t buttons_frame;
     const uint32_t menu = g_ecx;
     uint32_t order = 0;
     bool buttons;
@@ -245,6 +256,15 @@ void menu_pointer_menu(const MenuAddresses *game)
     /* A message has one row without a size: a click anywhere confirms it. */
     if (!has_places(game, menu))
         return;
+    buttons = has_buttons(menu);
+    if (buttons) {
+        /* One that opens again is the same object. */
+        if (frame - buttons_frame > 2 || !controls_by_keys()) {
+            light(menu, 0);
+            over_menu = 0;
+        }
+        buttons_frame = frame;
+    }
     menu_frame = frame;
     menu_pointer_at(&x, &y);
     if (!has_moved && !clicked && !(held && dragged)) {
@@ -253,7 +273,6 @@ void menu_pointer_menu(const MenuAddresses *game)
         return;
     }
     over_menu = 0;
-    buttons = has_buttons(menu);
     for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT), order++) {
         const uint32_t row = MEM32(node + NODE_ROW), number = MEM32(row + ROW_NUMBER), sound = SOUND_MOVE;
         const MenuBox box = box_of(game, menu, row);
@@ -270,6 +289,9 @@ void menu_pointer_menu(const MenuAddresses *game)
         over_menu = menu;
         if (!buttons && number != MEM32(menu + MENU_CHOSEN)) {
             engine_call(game->choose, menu, 1, &number);
+            engine_call(game->sound, 0, 1, &sound);
+        } else if (buttons && !(MEM32(row + ROW_LOOK) & ROW_LIT)) {
+            light(menu, row);
             engine_call(game->sound, 0, 1, &sound);
         }
         if (clicked && bar) {
@@ -290,4 +312,6 @@ void menu_pointer_menu(const MenuAddresses *game)
         clicked = false;
         return;
     }
+    if (buttons)
+        light(menu, 0);
 }
