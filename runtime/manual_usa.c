@@ -3,6 +3,7 @@
 #include "d3d.h"
 #include "disc.h"
 #include "disc_constants.h"
+#include "font_places.h"
 #include "frame_rate.h"
 #include "game_menu.h"
 #include "menu_pointer.h"
@@ -134,6 +135,7 @@ static void read_pads(void)
 
 static void paint(void)
 {
+    font_places_fit(skipping.fonts);
     skip_paint(&skipping);
 }
 
