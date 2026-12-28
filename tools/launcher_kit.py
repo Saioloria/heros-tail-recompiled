@@ -21,7 +21,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Vector, noise
 
-from launcher_shapes import (FACING, Material, ball, box, crystal, dabs, empty, glowing, grid, horn, lamp, lathe, light_only, link, mesh, painted, plain, render, shaded, spline,
+from launcher_shapes import (FACING, Material, ball, box, brilliant, crystal, dabs, empty, glowing, grid, horn, lamp, lathe, light_only, link, mesh, painted, plain, render, shaded, spline,
                              start, timber, tube, worn)
 
 ARGUMENTS = sys.argv[sys.argv.index("--") + 1:]
@@ -262,13 +262,10 @@ def make_emblem(m):
 
 
 def cut_gem(at, size, material, turn=0.0, tall=1.0):
-    sides, points = 6, []
-    for r, z in ((.001, -1.15), (.52, -.35), (.60, .12), (.40, .62), (.001, .72)):
-        points += [(r * math.cos(2 * math.pi * k / sides + turn) * size, r * math.sin(2 * math.pi * k / sides + turn) * size, z * size * tall) for k in range(sides)]
-    thing = mesh("gem", points, grid(sides, 5, True), material, False)
-    bevel = thing.modifiers.new("bevel", "BEVEL")
-    bevel.width, bevel.segments = size * .035, 2
-    thing.location = at
+    """A stone cut like the game's: it leans to the side and shows some of its flat top. `turn` spins it around itself."""
+    thing = brilliant("gem", material, size * .80, 1.12 * tall)
+    thing.location = Vector(at) + Vector((0, 0, -.10 * size))
+    thing.rotation_euler = (Euler((0, math.radians(17), 0)).to_matrix() @ Euler((math.radians(24), 0, 0)).to_matrix() @ Euler((0, 0, turn)).to_matrix()).to_euler()
     return thing
 
 
@@ -321,11 +318,11 @@ def make_parts(m):
         plate(at, wide, .60, .12, .20, m["key stone"], None, 0, .02, 5)
         plate(at + Vector((0, -.17, .03)), wide - .16, .44, .09, .07, m["key face"], None, 0, .02, 6)
     at = middle("round")
-    lathe("round", [(.0005, .20), (.12, .19), (.21, .14), (.255, .06), (.265, 0), (.255, -.05)], m["button white"], 48, at=at, turned=FACING)
+    lathe("round", [(.0005, .195), (.115, .185), (.20, .135), (.245, .06), (.255, 0), (.245, -.05)], m["button white"], 48, at=at, turned=FACING)
     tube([tuple(at + Vector((math.cos(a) * .275, -.02, math.sin(a) * .275))) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)], .030, m["key stone"], None, True)
     plate(middle("bumper"), .88, .48, .20, .18, m["button white"], m["key stone"], .035, 0, 7)
     at = middle("trigger")
-    points = [(-.28, -.28), (.28, -.28), (.30, .02), (.22, .26), (.02, .32), (-.20, .26), (-.30, .02)]
+    points = [(-.26, -.27), (.26, -.27), (.28, .01), (.21, .24), (.02, .295), (-.19, .24), (-.28, .01)]
     smooth_ = spline([Vector((x, 0, z)) for x, z in (*points, points[0])], 42)[:-1]
     levels = [tuple(at + Vector((p.x * s, y, p.z * s))) for s, y in ((1, .05), (1, -.08), (.88, -.17), (.5, -.20), (.001, -.20)) for p in smooth_]
     mesh("trigger", levels, grid(41, 5, True), m["button white"])
@@ -358,7 +355,7 @@ def make_eggs(m):
     nest(middle("nest") + Vector((0, 0, -.06)), 1.25)
     for name in ("egg whole", "egg cracked", "egg open"):
         at = middle(name) + Vector((0, 0, -.44))
-        nest(at, 1.0)
+        nest(at, .82)
         low = at + Vector((0, 0, .05))
         if name == "egg open":
             count, points = 96, []
@@ -433,17 +430,21 @@ def make_icons(m):
         box("bar", (.11, .10, .70), p + Vector((x, 0, 0)), m["gold"], None, .03)
     box("sky", (.68, .02, .52), p + Vector((0, .03, 0)), m["dusk"], None, 0)
     ball(p + Vector((.13, .01, .08)), (.09, .02, .09), m["yellow"])
-    for x, z, r, name in ((-.18, -.27, .26, "leaf"), (.16, -.30, .30, "green")):
-        ball(p + Vector((x, .0, z)), (r, .03, .20), m[name])
+    for y, high, wave, shift, name in ((.012, -.04, .070, 1.9, "leaf"), (.0, -.13, .055, -.6, "green")):
+        points = [tuple(p + Vector((x, y, z))) for x in np.linspace(-.335, .335, 40) for z in (-.255, high + wave * math.sin(x * 7 + shift))]
+        mesh("hill", points, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(39)], m[name])
     for x in (-.38, .38):
         for z in (-.30, .30):
             ball(p + Vector((x, -.05, z)), (.055, .04, .055), m["violet"])
-    cut_gem(at["graphics"] + Vector((0, 0, .06)), .44, m["prism"], .25, .95)
+    cut_gem(at["graphics"] + Vector((0, 0, .06)), .50, m["gem red"], .20)
     p = at["sound"]
-    horn([(*(p + Vector((-.36, 0, -.28))), .045), (*(p + Vector((-.16, 0, -.30))), .075), (*(p + Vector((.06, 0, -.16))), .11), (*(p + Vector((.16, 0, .06))), .16), (*(p + Vector((.20, -.02, .26))), .235)], 9, m["cream horn"], None, 32)
-    lathe("mouth", [(.19, -.03), (.25, -.02), (.265, .02), (.24, .05), (.17, .03), (.02, -.10)], m["gold"], 40, at=p + Vector((.205, -.02, .28)), turned=(.25, .16, 0))
-    for r in (.17, .28):
-        tube([p + Vector((-.20 + r * math.cos(a), -.05, .20 + r * math.sin(a))) for a in np.linspace(2.0, 3.6, 7)], .025, m["gem lit"])
+    # A loudspeaker, because everybody knows it
+    box("magnet", (.17, .20, .26), p + Vector((-.31, 0, 0)), m["violet"], None, .035, 4)
+    cone = [(-.24, .115), (.04, .34), (.09, .34), (.09, -.34), (.04, -.34), (-.24, -.115)]
+    points = [tuple(p + Vector((x * s + (1 - s) * -.06, y, z * s))) for s, y in ((1, .06), (1, -.06), (.88, -.11), (.001, -.11)) for x, z in cone]
+    mesh("cone", points, grid(6, 4, True), m["gold"], False).modifiers.new("bevel", "BEVEL").width = .018
+    for r in (.17, .31):
+        tube([p + Vector((.10 + r * math.cos(a), -.03, r * math.sin(a))) for a in np.linspace(-.82, .82, 9)], .034, m["gem lit"])
     p = at["controls"]
     for k in range(4):
         a = k * math.pi / 2
@@ -457,27 +458,41 @@ def make_icons(m):
         plate(p + Vector((x, 0, z)), .21, .25, .05, .13, m["key stone"], None, 0, 0, 5)
         plate(p + Vector((x, -.10, z + .012)), .15, .18, .035, .05, m["key face"], None, 0, 0, 6)
     p = at["pad"]
-    for side in (-1, 1):
-        ball(p + Vector((side * .22, .02, -.04)), (.19, .12, .17), m["violet"])
-        ball(p + Vector((side * .32, .02, -.20)), (.095, .10, .18), m["violet"], (0, side * -.35, 0))
-    box("middle", (.46, .20, .24), p + Vector((0, .02, .0)), m["violet"], None, .08, 5)
-    for x, z in ((-.24, .05), (.11, -.09)):
-        lathe("stick", [(.0005, .09), (.05, .085), (.065, .06), (.05, .03), (.075, 0)], m["key stone"], 28, at=p + Vector((x, -.12, z)), turned=FACING)
-    for x, z, name in ((.25, .13, "yellow"), (.33, .05, "red"), (.25, -.03, "green"), (.17, .05, "blue")):
-        ball(p + Vector((x, -.125, z)), (.034, .025, .034), m[name])
-    box("cross", (.13, .04, .045), p + Vector((-.10, -.12, -.09)), m["gold"], None, .01)
-    box("cross", (.045, .04, .13), p + Vector((-.10, -.12, -.09)), m["gold"], None, .01)
+    half = [(0, .175), (.12, .180), (.21, .215), (.30, .205), (.375, .130), (.430, -.030), (.462, -.200), (.440, -.305), (.365, -.325), (.285, -.245), (.205, -.130), (.110, -.105), (0, -.105)]
+    outline = half + [(-x, z) for x, z in half[-2:0:-1]]
+    for y, lift, grow, deep, name in ((.05, .055, .74, .05, "key stone"), (0, 0, .93, .075, "violet")):
+        curve = bpy.data.curves.new("pad", "CURVE")
+        curve.dimensions, curve.fill_mode, curve.extrude, curve.bevel_depth, curve.bevel_resolution, curve.resolution_u = "2D", "BOTH", deep, .030, 5, 12
+        line = curve.splines.new("BEZIER")
+        line.bezier_points.add(len(outline) - 1)
+        for bend, (x, z) in zip(line.bezier_points, outline):
+            bend.co, bend.handle_left_type, bend.handle_right_type = (x * grow, z * grow + lift, 0), "AUTO", "AUTO"
+        line.use_cyclic_u = True
+        curve.materials.append(m[name])
+        thing = link(bpy.data.objects.new("pad", curve))
+        thing.location, thing.rotation_euler = p + Vector((0, y, .04)), (math.pi / 2, 0, 0)
+    for x, z in ((-.245, .115), (.125, -.020)):
+        lathe("stick", [(.0005, .10), (.050, .10), (.068, .085), (.070, .065), (.040, .05), (.082, .012), (.082, 0)], m["key stone"], 40, at=p + Vector((x, -.10, z)), turned=FACING)
+    for x, z, name in ((.255, .190, "yellow"), (.325, .120, "red"), (.255, .050, "green"), (.185, .120, "blue")):
+        ball(p + Vector((x, -.115, z)), (.037, .026, .037), m[name])
+    for size in ((.150, .045, .050), (.050, .045, .150)):
+        box("cross", size, p + Vector((-.125, -.115, -.020)), m["gold"], None, .010)
+    ball(p + Vector((0, -.112, .130)), (.034, .018, .034), m["button white"])
     p = at["star"]
     points = []
     for s, y in ((1, .06), (1, -.04), (.02, -.17)):
         points += [tuple(p + Vector((math.sin(k * math.pi / 5) * (.43 if k % 2 == 0 else .20) * s, y, math.cos(k * math.pi / 5) * (.43 if k % 2 == 0 else .20) * s))) for k in range(10)]
     mesh("star", points, grid(10, 3, True), m["gold"], False).modifiers.new("bevel", "BEVEL").width = .015
     p = at["system"]
-    tube([p + Vector((-.24, 0, -.26)), p + Vector((.10, 0, .10))], .062, m["steel"])
-    for x, z, a in ((-.28, -.30, 2.36), (.18, .19, -.78)):
-        around = [p + Vector((x + .13 * math.cos(a + t), 0, z + .13 * math.sin(a + t))) for t in np.linspace(-2.3 - 1.57 * 0, 2.3, 10)]
-        tube(around, .055, m["steel"])
-    ball(p + Vector((-.07, -.05, -.08)), (.05, .03, .05), m["gem lit"])
+    # The computer: a screen on its foot, with a small cog on it
+    plate(p + Vector((0, .02, .10)), .84, .60, .07, .08, m["steel"], None, 0, 0, 7)
+    plate(p + Vector((0, -.05, .10)), .72, .48, .04, .02, m["screen"], None, 0, 0, 8)
+    box("neck", (.13, .08, .16), p + Vector((0, .04, -.26)), m["steel"], None, .02, 3)
+    box("foot", (.44, .16, .07), p + Vector((0, 0, -.36)), m["steel"], None, .03, 4)
+    lathe("cog", [(.055, -.01), (.055, .035), (.120, .035), (.130, .02), (.130, -.01)], m["gold"], 40, at=p + Vector((0, -.09, .10)), turned=FACING)
+    for k in range(8):
+        a = k * math.pi / 4
+        box("tooth", (.065, .045, .062), p + Vector((.150 * math.cos(a), -.10, .10 + .150 * math.sin(a))), m["gold"], None, .010, 3, (0, -a, 0))
     p = at["folder"]
     box("back", (.74, .05, .50), p + Vector((0, .05, .0)), m["board"], None, .04, 3)
     box("tab", (.28, .05, .14), p + Vector((-.20, .05, .28)), m["board"], None, .03, 3)
@@ -538,7 +553,7 @@ def disc_stone(m, name, size, tilt, lit):
 
 
 def make_stones(m):
-    for name, size, tilt in (("stone", 1.74, 82), ("small stone", .86, 50)):
+    for name, size, tilt in (("stone", 1.66, 82), ("small stone", .83, 50)):
         disc_stone(m, name, size, tilt, False)
         disc_stone(m, f"{name} light", size, tilt, True)
 
@@ -597,13 +612,12 @@ def materials():
     z = face.n("SeparateXYZ", v0=face.n("TexCoord").outputs["Generated"]).outputs[1]
     tone = face.ramp(face.math("ADD", z, face.math("MULTIPLY", face.math("SUBTRACT", face.noise(2.2, 3, .5), .5), .30)), [(.12, (.90, .26, .04)), (.42, (1.0, .56, .08)), (.68, (1.0, .84, .26)), (.95, (1.0, .97, .66))])
     m["letter"] = face.finish(dabs(face, tone, 5, .25), .26, .1, face.bump(face.noise(6, 3, .5), .12, .02), .5, Coat_Weight=.6, Coat_Roughness=.12)
-    for name, base, light in (("gem lit", (.80, .10, 1.0), .55), ("gem white", (.85, .95, 1.0), .5), ("prism", (.20, .70, 1.0), .35)):
+    for name, base, light in (("gem lit", (.78, .035, .92), .30), ("gem white", (.85, .95, 1.0), .5), ("gem red", (.95, .030, .16), .30), ("gem choice", (.010, .72, .66), .36)):
         gem = Material(name)
-        facing = gem.n("LayerWeight", i_Blend=.4).outputs["Facing"]
-        colour = gem.mix(facing, tuple(min(1, c + .25) for c in base), tuple(c * .55 for c in base))
-        if name == "prism":
-            normal = gem.n("SeparateXYZ", v0=gem.n("NewGeometry").outputs["Normal"]).outputs
-            colour = gem.ramp(gem.math("ADD", gem.math("MULTIPLY", normal[0], .42), gem.math("ADD", gem.math("MULTIPLY", normal[2], .30), .5)), [(.1, (.95, .12, .30)), (.35, (1.0, .66, .10)), (.55, (.20, .85, .30)), (.75, (.10, .52, 1.0)), (.95, (.62, .20, 1.0))])
+        # Every facet has its own tone, from the way it looks.
+        normal = gem.n("SeparateXYZ", v0=gem.n("NewGeometry").outputs["Normal"]).outputs
+        colour = gem.ramp(gem.math("ADD", gem.math("MULTIPLY", normal[0], -.34), gem.math("ADD", gem.math("MULTIPLY", normal[2], .30), .46)),
+                          [(.06, tuple(c * .10 for c in base)), (.32, tuple(c * .38 for c in base)), (.56, tuple(c * .85 for c in base)), (.74, tuple(min(1, c * 1.1 + .06) for c in base)), (.95, tuple(c * .35 + .62 for c in base))])
         m[name] = gem.finish(colour, .06, 0, None, .9, Transmission_Weight=.25, IOR=1.5, Emission_Color=colour, Emission_Strength=light, Coat_Weight=1.0, Coat_Roughness=.04)
     m["disc stone"] = painted("disc stone", (.13, .085, .16), (.40, .31, .40), (.78, .67, .66), 3.2, .62, .3, .55, .6)
     m["stone glow"] = glowing("stone glow", "sun", (1, 1, 1), 1.0)
@@ -624,6 +638,7 @@ def materials():
     arm = portal.math("SINE", portal.math("ADD", portal.math("MULTIPLY", portal.math("ARCTAN2", y, x), 3), portal.math("MULTIPLY", away, 26)))
     colour = portal.ramp(portal.math("ADD", portal.math("MULTIPLY", arm, .25), portal.math("SUBTRACT", .75, portal.math("MULTIPLY", away, 1.8))), [(.1, (.0, .10, .20)), (.5, (.02, .60, .70)), (.95, (.75, 1.0, 1.0))])
     m["portal"] = portal.finish(colour, .4, 0, None, .3, Emission_Color=colour, Emission_Strength=1.1)
+    m["screen"] = plain("screen", (.030, .10, .34), .25, 0, 0, 6, 0)
     m["crack"] = plain("crack", (.02, .006, .03), .9, 0, 0)
     disc = Material("disc")
     x, y, _ = disc.n("SeparateXYZ", v0=disc.n("TexCoord").outputs["Object"]).outputs
@@ -707,7 +722,7 @@ def main():
         make_icons(m)
         make_stones(m)
         for i in range(GEM_FRAMES):
-            cut_gem(middle(f"gem {i}") + Vector((0, 0, .06)), .30, m["gem lit"], i / GEM_FRAMES * math.pi / 3, 1.0)
+            cut_gem(middle(f"gem {i}") + Vector((0, 0, .06)), .33, m["gem choice"], i / GEM_FRAMES * math.pi / 4)
         with open(os.path.join(WORK, "kit.json"), "w", encoding="ascii") as file:
             json.dump({"size": SHEET, "parts": PLACES}, file)
         light(None)

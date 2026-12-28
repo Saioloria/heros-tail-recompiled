@@ -5,6 +5,7 @@ import math
 import os
 import random
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Quaternion, Vector, noise
@@ -397,6 +398,31 @@ def grid(across, down, closed=False):
     first = first if closed else first[:, :-1]
     beside = first // across * across + (first % across + 1) % across
     return np.stack([first, beside, beside + across, first + across], -1).reshape(-1, 4)
+
+
+def brilliant(name, material, size=1.0, tall=1.0, parent=None):
+    """A cut stone: flat on top, eight sides with small facets between them, a point below."""
+    def ring(r, z, count, shift=0.0):
+        return [(r * math.cos(2 * math.pi * (k + shift) / count) * size, r * math.sin(2 * math.pi * (k + shift) / count) * size, z * size * tall) for k in range(count)]
+    points = [*ring(.56, .46, 8), *ring(.83, .30, 8, .5), *ring(1, .045, 16), *ring(1, .0, 16), *ring(.54, -.50, 8, .5), (0, 0, -1.02 * size * tall)]
+    faces = [tuple(range(8))]
+    for k in range(8):
+        after, before = (k + 1) % 8, (k - 1) % 8
+        high, low = [16 + (2 * k + i) % 16 for i in range(3)], [32 + (2 * k + i) % 16 for i in range(3)]
+        faces += [(k, after, 8 + k), (k, 8 + k, high[0], 8 + before), (8 + k, high[0], high[1]), (8 + k, high[1], high[2])]
+        faces += [(high[0], low[0], low[1], high[1]), (high[1], low[1], low[2], high[2])]
+        faces += [(48 + k, low[0], low[1]), (48 + k, low[1], low[2]), (low[0], 48 + before, 56, 48 + k)]
+    data, form = bpy.data.meshes.new(name), bmesh.new()
+    data.from_pydata(points, [], faces)
+    form.from_mesh(data)
+    bmesh.ops.recalc_face_normals(form, faces=form.faces)
+    form.to_mesh(data)
+    form.free()
+    data.materials.append(material)
+    thing = link(bpy.data.objects.new(name, data), parent)
+    bevel = thing.modifiers.new("bevel", "BEVEL")
+    bevel.width, bevel.segments, bevel.limit_method = size * .012, 1, "NONE"
+    return thing
 
 
 def lathe(name, profile, material, steps=72, parent=None, at=(0, 0, 0), smooth=True, turned=(0, 0, 0)):

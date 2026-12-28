@@ -434,7 +434,7 @@ static void draw_main(void)
 
         if (touch.hot) {
             ui_glow(x, y, W - 70, 56, 1);
-            box_gem(x - W / 2.0f + 44, y, 0.74f);
+            box_gem(x - SDL_min(W - 180.0f, ui_text_width(FONT_ROW, tr(rows[i].text))) * 0.53f - 46, y, 0.92f);
         }
         ui_push(x, y, touch.hot ? 1.06f : 1, 0, 1);
         ui_text_in(FONT_ROW, 0, 0, W - 180, ALIGN_MIDDLE,
@@ -565,7 +565,7 @@ static void draw_volume(void)
         ui_says(SOUND_SELECT);
     pulling = pulled;
     x = TRACK + TRACK_W * wanted / 100.0f;
-    ui_part_as(KIT_ICON_SOUND, X + 42, MIDDLE, over ? 0.98f : 0.9f, 0, (SDL_FColor){ 1, 1, 1, wanted ? 1 : 0.45f });
+    ui_part_as(KIT_ICON_SOUND, X + 42, MIDDLE, over ? 0.74f : 0.66f, 0, (SDL_FColor){ 1, 1, 1, wanted ? 1 : 0.45f });
     if (!wanted)
         ui_line(X + 24, MIDDLE + 17, X + 60, MIDDLE - 17, 5, INK_RED);
     ui_line(TRACK, MIDDLE, TRACK + TRACK_W, MIDDLE, 6, INK_FADED);

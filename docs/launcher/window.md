@@ -47,7 +47,7 @@ The mouse pointer is a dragon's paw. Its gem sparkles over whatever can be click
 ## Sounds
 
 A click sounds like wood: choosing something, going back, changing a value, a switch going on or off. Pointing at
-something makes no sound. The slider at the top right of every page is the volume (`launcher-volume`); the horn beside it
+something makes no sound. The slider at the top right of every page is the volume (`launcher-volume`); the loudspeaker beside it
 turns it off and on. It is for the pointer, keys and controllers have the same in the settings under Sound.
 `tools/launcher_sounds.py` computes the sounds in `assets/launcher/sounds/`; nothing is recorded or taken from the game.
 
