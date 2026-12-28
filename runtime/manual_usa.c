@@ -127,12 +127,17 @@ static const SkipAddresses skipping = {
     .sound = 0x00470410, .hush = 0x001CCD40, .language = 0x0042ADD4
 };
 
+static const LevelChange levels = {
+    .ready = 0x000200C0, .go = 0x000203B0, .mode = 0x0043A9E8, .maps = 0x00446008, .number = 0x0043ACF0
+};
+
 static void read_pads(void)
 {
     frame_rate_frame(&frame_rate);
     saves_from_console(&saves);
     controls_read(&controls);
     skip_frame(&skipping);
+    seek_level(&levels);
 }
 
 static void paint(void)

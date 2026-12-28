@@ -49,6 +49,46 @@ void seek_frame(uint32_t figure, uint32_t frame_time, uint32_t learned)
                 MEMF(body + FACING), MEM32(figure + STATE), MEMF(figure + SPEED), MEMF(frame_time));
 }
 
+/* HT_GO=60000:0x01000039,90000:0x0100005B:0x0500000C goes to those maps after so many milliseconds. */
+static void go(const LevelChange *game)
+{
+    enum { FIRST_START = 0x4A000000 };
+    static const char *ways;
+    static bool looked;
+    uint32_t wanted[3] = { 0, FIRST_START, 0 };
+    char *end;
+
+    if (!looked) {
+        ways = getenv("HT_GO");
+        looked = true;
+    }
+    if (!ways || SDL_GetTicks() < strtoul(ways, &end, 10) || *end != ':')
+        return;
+    wanted[0] = (uint32_t)strtoul(end + 1, &end, 0);
+    if (*end == ':')
+        wanted[2] = (uint32_t)strtoul(end + 1, &end, 0);
+    /* As the game's own triggers do: it says no while another change is on its way. */
+    if (!engine_call(game->ready, game->mode, 0, NULL) || !engine_call(game->go, game->mode, 3, wanted))
+        return;
+    fprintf(stderr, "[MAP] on to 0x%08X at %.1f s\n", wanted[0], (double)SDL_GetTicks() / 1000);
+    ways = *end == ',' ? end + 1 : NULL;
+}
+
+void seek_level(const LevelChange *game)
+{
+    enum { MAP_HASH = 0xDC, PART = 0xE0 };
+    static uint32_t level, part;
+    const uint32_t map = MEM32(game->maps + 4 * MEM32(game->number));
+
+    /* The part is 0 until the level is loaded. */
+    if (map && MEM32(map + PART) && (MEM32(map + MAP_HASH) != level || MEM32(map + PART) != part)) {
+        level = MEM32(map + MAP_HASH);
+        part = MEM32(map + PART);
+        fprintf(stderr, "[MAP] 0x%08X:0x%08X begins at %.1f s\n", level, part, (double)SDL_GetTicks() / 1000);
+    }
+    go(game);
+}
+
 void seek_extras(uint32_t unlocked)
 {
     enum { ALL = 0xFF, LISTS = 2 };

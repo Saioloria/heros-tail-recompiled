@@ -76,6 +76,21 @@ The title menu has code that starts on a chosen map (0x00033100), and another pl
 `MapHashCode` from the section `StartOptions` of a settings file (0x00011EC0), both left over from the developers.
 Whether they can still be reached is not known.
 
+## From one to another
+
+`Trigger_LoadMap` goes to another level with 0x00020760. Its `this` is 0x0043B9B8, and it takes the hash, a start in that
+level and the second hash, or 0. While another change is on its way it answers 0, but it has already set the place and the start
+in the table below. So the game asks 0x00020470 first, whether it is ready for a change. For the level that is played
+0x00020760 only puts the figure at that start.
+
+| Where | What |
+|---|---|
+| 0x0043BCC0 | the place of the level in the list, set at once |
+| 0x004420E0 on, 100 bytes for each level | first the start, which is 0x4A000000 when the atlas goes there |
+| +0xE0 of the map | 0 at first; once the level is loaded something else, such as 0x85000000 or 0x0500000A |
+
+The atlas can do the same, with 3 at [+0x1A4](menus.md#the-atlas).
+
 ## Scenes
 
 `XSEItemHandler_CutScene` plays a scene from a script (0x000AEE20 starts it, 0x000AE330 is its frame, 0x000AE660 its end). It

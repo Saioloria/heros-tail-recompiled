@@ -242,6 +242,10 @@ Functions and variables of the program, for both versions.
 | 0x004474A4, 0x004474A8 | 0x004464D4, 0x004464D8 | the table of the kinds, how many there are |
 | 0x0034EF68, 0x0034F578 | 0x0034DFE0, 0x0034E5F0 | the maps' edges and squares, how many rows |
 | 0x000162F0 | 0x00016110 | switches to the mode for playing |
+| 0x00020760, 0x0043B9B8 | 0x000203B0, 0x0043A9E8 | goes [to another level](levels.md#from-one-to-another), and its `this` |
+| 0x00020470 | 0x000200C0 | whether that is possible now, with the same `this` |
+| 0x0043BCC0 | 0x0043ACF0 | the level's place in the list |
+| 0x004420E0 | 0x00441110 | 100 bytes for each level, first the start |
 | 0x000AEE20, 0x000AE330 | 0x000AE6E0, 0x000ADBF0 | starts a [scene](levels.md#scenes), its frame |
 | 0x004474F8 | 0x00446528 | how many scenes hold the world still |
 
