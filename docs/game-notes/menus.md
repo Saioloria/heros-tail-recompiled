@@ -116,6 +116,18 @@ is another one.
 0x00014DD0 hangs the new menu below them. The new one's function at +0x48 wakes the options when it closes. The US disc
 has that menu too, but nothing opens it.
 
+## The pause
+
+`GUI_PauseMenu` has a list of rows for levels (0x0034F658) and a longer one for minigames (0x0034F730). Its function at +0xA0, 0x001B3210,
+goes by their numbers:
+
+| Row | What |
+|---|---|
+| 2 | goes on |
+| 5 | the options |
+| 4, 3 | only in a minigame: begin it again, leave it |
+| 1 | asks with the `GUI_Confirm` at 0x00450638, then goes to the title |
+
 ## Rows that are buttons
 
 `GUI_ButtonMenu`, `GUI_Confirm` and, with bit 1 at +0x1D0, `MemCardMenu` do not choose a row. Each row is a button, and a

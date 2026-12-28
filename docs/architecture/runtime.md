@@ -131,7 +131,9 @@ The game reaches our functions by addresses from 0xFE200000 on, as it does the k
 memory of its own, because the game empties its heap with every level.
 
 "Exit Game" is one more line in the title's menu, added the same way. It leads to a page with a question, whose "Yes" ends
-the program.
+the program. The pause has "Exit to Desktop" below the game's own "Quit", which only leads to the title. Its question says that
+what is not saved is lost. The pause menu gets a copy of its table for that, in which the function that answers a row is ours: it takes
+our row and leaves all others to the game's.
 
 What the original cannot do at all, and what is put right in it, is switched on the page "Enhancements". The first page ends with "Skip intro", which
 belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and

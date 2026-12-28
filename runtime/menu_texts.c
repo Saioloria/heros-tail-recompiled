@@ -10,6 +10,15 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
                       "Spel afsluiten" },
     [T_EXIT_QUESTION] = { "Exit the game?", "Spiel beenden?", "Quitter le jeu ?", "¿Salir del juego?",
                           "Uscire dal gioco?", "Spel afsluiten?" },
+    /* The pause has a "Quit" of its own, which only leads to the title. */
+    [T_TO_DESKTOP] = { "Exit to Desktop", "Zum Desktop", "Quitter vers le bureau", "Salir al escritorio", "Torna al desktop",
+                       "Naar bureaublad" },
+    [T_DESKTOP_QUESTION] = { "All unsaved progress will be lost.\\nExit to the desktop?",
+                             "Nicht gespeicherte Fortschritte gehen verloren.\\nSpiel beenden und zum Desktop wechseln?",
+                             "Toute progression non sauvegardée sera perdue.\\nQuitter vers le bureau ?",
+                             "Se perderá todo el progreso no guardado.\\n¿Salir al escritorio?",
+                             "I progressi non salvati andranno persi.\\nTornare al desktop?",
+                             "Niet-opgeslagen voortgang gaat verloren.\\nAfsluiten en naar het bureaublad?" },
     /* ~ and a letter are a button (docs/game-notes/archives.md#buttons-in-texts). */
     [T_SELECT_CANCEL] = { "~A Select ~E Cancel", "~A Wählen ~E Abbrechen", "~A Sélectionner ~E Annuler",
                           "~A Seleccionar ~E Cancelar", "~A Seleziona ~E Annulla", "~A Selecteren ~E Annuleren" },
