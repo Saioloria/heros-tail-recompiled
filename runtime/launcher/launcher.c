@@ -541,7 +541,7 @@ static void draw_fault(void)
  * through each page, and have a line in the settings. */
 static void draw_volume(void)
 {
-    enum { X = 1552, Y = 26, W = 342, H = 66, MIDDLE = Y + H / 2, TRACK = X + 84, TRACK_W = 136 };
+    enum { X = 1396, Y = 26, W = 498, H = 66, MIDDLE = Y + H / 2, TRACK = X + 240, TRACK_W = 136 };
     static int before;          /* what comes back after silence */
     static bool pulling;
     const int volume = setting(SETTING_LAUNCHER_VOLUME);
@@ -571,6 +571,8 @@ static void draw_volume(void)
     ui_part_as(KIT_ICON_SOUND, X + 42, MIDDLE, over ? 0.74f : 0.66f, 0, (SDL_FColor){ 1, 1, 1, wanted ? 1 : 0.45f });
     if (!wanted)
         ui_line(X + 24, MIDDLE + 17, X + 60, MIDDLE - 17, 5, INK_RED);
+    /* The game has a volume of its own. The word is the same in every language. */
+    ui_text(FONT_SMALL, X + 92, MIDDLE, ALIGN_LEFT, INK_WHITE, "Launcher");
     ui_line(TRACK, MIDDLE, TRACK + TRACK_W, MIDDLE, 6, INK_FADED);
     if (wanted)
         ui_line(TRACK, MIDDLE, x, MIDDLE, 6, INK_GOLD);
