@@ -131,7 +131,7 @@ own make them:
 | When | What |
 |---|---|
 | the game starts | everything that `shaders.bin` in the user folder remembers: each shader and pipeline the game has ever needed |
-| something of the world is new | it is left out until its shaders are there, mostly for one to three frames. What lies on top or is drawn into a texture is waited for |
+| something of the world is new | it is left out until its shaders are there, mostly for one to three frames. What lies on top or is drawn into a texture is waited for. A frame that lacks something is not shown, or a scene would flash when its sky comes a frame late: the last picture stays, for a tenth of a second at most |
 | the number of samples changes | every pipeline is needed anew. The picture stays as it is until all are there |
 
 The file holds the states of the graphics chip, not finished shaders, so it stays good when

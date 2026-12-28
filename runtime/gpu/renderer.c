@@ -458,6 +458,9 @@ static void list_batch(const Nv2aRawBatch *batch, const uint32_t *reg)
     }
 }
 
+/* Something was left out of this frame. */
+static int lacks;
+
 static void draw(const Nv2aRawBatch *batch)
 {
     const uint32_t *reg = nv2a_registers();
@@ -512,8 +515,10 @@ static void draw(const Nv2aRawBatch *batch)
     if (!vertices_write(batch, vertex->inputs, &state, &range))
         return;
     pipeline = known_draw(vertex, pixel_shader(&pixel_state), &state, !can_be_late(color, vertex));
-    if (!pipeline)
+    if (!pipeline) {
+        lacks = 1;
         return;
+    }
     targets.color = surface_target(color, 1);
     targets.depth = depth ? surface_target(depth, 1) : NULL;
 
@@ -1002,6 +1007,22 @@ static void change_picture(void)
     curtain = SDL_GetAtomicInt(&curtain_wanted);
 }
 
+/* A frame without its sky would be a flash, so the last picture stays until everything is there. Not for long: in a new
+ * place one thing after another is new. */
+static int waits_for_rest(void)
+{
+    enum { LONGEST = 100 };
+    static Uint64 since;
+    const Uint64 now = SDL_GetTicks();
+
+    if (!lacks)
+        since = 0;
+    else if (!since)
+        since = now;
+    lacks = 0;
+    return since && now - since < LONGEST;
+}
+
 static void present(uint32_t address, uint32_t pitch)
 {
     const uint32_t *reg = nv2a_registers();
@@ -1009,12 +1030,13 @@ static void present(uint32_t address, uint32_t pitch)
     Surface *surface = surface_at(address, pitch, (vertical & 0xFFFF) + (vertical >> 16));
     char path[sizeof screenshot_path];
     const uint64_t start = timing_start();
+    const int waits = waits_for_rest();
 
     if (batch_list) {
         fclose(batch_list);
         batch_list = NULL;
     }
-    if (surface && curtain == GPU_STANDS) {
+    if (surface && (waits || curtain == GPU_STANDS)) {
         commands_frame_ends();
         commands_flush();
     } else if (surface) {
