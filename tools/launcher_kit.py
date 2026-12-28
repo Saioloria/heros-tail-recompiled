@@ -269,9 +269,9 @@ def make_crest(m):
     mesh("scales", blocks, faces, m["crest"], vein=tones, uv=np.tile(np.array([((u + 1) / 2, v) for u, v in form]), (number, 1))).modifiers.new("solid", "SOLIDIFY").thickness = .03
     # The tail is wound round the first letter: behind the word, but before the rim, so it comes forward in between.
     path = [(-1.28, 1.02, 1.45), (-1.62, .96, 2.08), (-1.90, .78, 2.45), (-2.26, .36, 2.86), (-2.70, .02, 3.16), (-3.20, -.12, 3.31), (-3.78, -.16, 3.22), (-4.42, -.14, 2.66), (-4.66, -.12, 1.84), (-4.60, -.12, 1.02), (-4.50, .0, .38), (-4.62, .10, -.12)]
-    scaled_tail(m, [tuple(at + Vector(p)) for p in path], .47, -1.0, False, relief=.45, scales=9)
-    on_arc("HERO'S", 2.40, at + Vector((.10, -.10, 1.50)), .13, m, .16, .050, .09)
-    on_arc("TAIL", 2.40, at + Vector((.10, -.26, -.72)), -.05, m, .16, .050, .04)
+    scaled_tail(m, [tuple(at + Vector(p)) for p in path], .47, -1.0, False)
+    on_arc("HERO'S", 2.50, at + Vector((.10, -.10, 1.53)), .16, m, .22, .050, .11)
+    on_arc("TAIL", 2.50, at + Vector((.10, -.26, -.74)), -.07, m, .22, .050, .05)
     ribbon(m, at + Vector((0, -.44, -2.72)), 7.2, 1.0, "RECOMPILED", .80, 4)
     # A cut stone: a flat table above, a point below
     points = []
@@ -283,11 +283,10 @@ def make_crest(m):
 
 def make_emblem(m):
     at = Vector((LOGO[0] / 200, 0, -LOGO[1] / 200 - .10))
-    # From behind the first letter in one sweep to the fan above the last ones
-    path = [(-2.00, 1.3, .98), (-2.72, 1.2, .68), (-3.18, 1.1, .02), (-3.18, 1.0, -.80), (-2.56, .95, -1.42), (-1.32, .90, -1.74), (.5, .90, -1.82), (2.15, .90, -1.58), (3.14, .90, -.92), (3.40, .90, .14), (3.04, .90, 1.12), (2.30, .75, 1.70), (1.66, .55, 1.90)]
-    scaled_tail(m, [tuple(at + Vector(p)) for p in path], .56, -1.0, relief=.70, scales=9, hidden=.07, end=.30, fan_size=.70, plates=.80)
-    on_arc("HERO'S", 1.94, at + Vector((-.30, 0, .98)), .18, m, .14, .058, .09)
-    on_arc("TAIL", 2.08, at + Vector((.12, -.12, -.63)), -.08, m, .14, .050, .04)
+    path = [(-2.35, 1.0, .55), (-3.25, .90, .02), (-3.52, .80, -.85), (-2.75, .74, -1.62), (-1.3, .70, -1.98), (.5, .70, -2.05), (2.3, .70, -1.80), (3.42, .70, -1.05), (3.62, .72, .15), (3.12, .74, 1.20), (2.28, .60, 1.78), (1.55, .42, 1.98)]
+    scaled_tail(m, [tuple(at + Vector(p)) for p in path], .46, -1.0)
+    on_arc("HERO'S", 2.04, at + Vector((-.36, 0, 1.00)), .20, m, .20, .054, .11)
+    on_arc("TAIL", 2.18, at + Vector((.16, -.12, -.64)), -.09, m, .20, .050, .05)
     # The launcher does not write on it.
     ribbon(m, at + Vector((0, -.42, -1.94)), 4.7, .56, "RECOMPILED", .40)
 
