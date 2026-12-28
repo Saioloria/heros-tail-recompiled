@@ -46,6 +46,7 @@ Dragon Village, is a [scene](levels.md#scenes) too.
 
 | The box | On the US disc 4 bytes earlier |
 |---|---|
+| +0x20, +0x30, +0x4C | the room for the letters, as x, y, width and height; the painter that writes them; the text in UTF-16. Not looked up on the US disc |
 | +0x34 | 2 while the line is typed and then stands, 3 while the box closes, 4 for a question |
 | +0x3C | flags |
 | +0x40, +0x44 | the text, the speaker |
@@ -58,6 +59,18 @@ Dragon Village, is a [scene](levels.md#scenes) too.
 | 8 | the time for the letters comes from the text, not from the voice |
 | 0x10 | a hint |
 | 0x20 | A has brought all letters |
+
+The function at +0xF0 of the painter's table, 0x0001AE10, breaks the text into rows. It takes the text, the room for it, where to write
+what it finds, 0, the scale and 1 for the rows that do not fit too:
+
+| What it finds | |
+|---|---|
+| +0x0, +0x1 | how many rows, how many of them fit, a byte each |
+| +0x8 | how many letters, two bytes |
+| +0xC | the rows, 16 bytes each, up to 20: where one begins, and at +0x4 how many letters it has, a byte |
+
+The letters are spread evenly over the time in +0x60. As soon as a row is begun that does not fit, 0x0001ABB0 leaves out the first
+one.
 
 Lines of scenes have 3. Their voice begins up to 0.2 seconds after them, and they go two seconds after the last letter. 0x00091070
 begins lines with 0xC, and hints have 0x213.
