@@ -30,12 +30,20 @@ static const char corner_source[] =
     const vec2 stage = vec2(1920.0, 1080.0); \
     float time = light.x; \
     vec3 linear(vec3 c, float scale) { return pow(c, vec3(2.2)) * scale; } \
-    float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } \
+    float scatter(uvec2 q) { \
+        q = q * 1664525u + 1013904223u; \
+        q.x += q.y * 1664525u; \
+        q.y += q.x * 1664525u; \
+        q ^= q >> 16u; \
+        q.x += q.y * 1664525u; \
+        return float((q.x ^ (q.x >> 16u)) >> 8u) / 16777216.0; \
+    } \
+    float hash(vec2 p) { return scatter(floatBitsToUint(p)); } \
     float noise(vec2 p) { \
-        vec2 i = floor(p); \
+        uvec2 i = uvec2(ivec2(floor(p))); \
         vec2 f = fract(p); \
         f = f * f * (3.0 - 2.0 * f); \
-        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); \
+        return mix(mix(scatter(i), scatter(i + uvec2(1, 0)), f.x), mix(scatter(i + uvec2(0, 1)), scatter(i + uvec2(1, 1)), f.x), f.y); \
     } \
     float clouds(vec2 p) { \
         float sum = 0.0; \
