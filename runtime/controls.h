@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include "button_pictures.h"
+#include "camera_room.h"
 
 union SDL_Event;
 struct SDL_Window;
@@ -26,6 +27,7 @@ typedef struct {
     uint32_t frame_time, sparx_invert;
     uint32_t played;            /* seconds of play, a float */
     ButtonPictureAddresses pictures;
+    CameraRoomAddresses room;
 } ControlAddresses;
 
 /* In place of read_pads, follow and follow_ball. */

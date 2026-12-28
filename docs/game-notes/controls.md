@@ -150,6 +150,38 @@ camera sees it.
 0x000FC970 sets 0x200. There B is held too, and the left stick tilts and turns him by his own direction: probably the
 charge under water.
 
+### What is in the camera's way
+
+The follow camera has these numbers, and three places with three floats each:
+
+| Offset | What |
+|---|---|
+| +0x23C | the distance it wants. 0x001444E0 moves it a fifteenth of the way to +0x240, 7 by itself, unless the stick zooms |
+| +0x254 | the place that is seen. 0x00143F10 brings it closer to +0x2A4 by 1 / +0x2F8 |
+| +0x2A4 | the camera's place. Its angles are not kept anywhere: each frame takes them from this place |
+| +0x2B4 | the center it turns round. Function +0x88 of its table makes it and may be called once a frame, because it moves +0x248 and +0x2D4 on. It is half of +0x2EC above the figure's place, and up to three times as much when the camera is far away |
+| +0x2E4 | the least distance, 3 by itself |
+
+0x0014BED0 makes a place from the center, two angles and a distance. 0x0014C8D0 follows a way through the level, without its
+objects: it takes a place and a way of four floats each, the address for the part of the way that is free, and a 0. The
+game starts it half of +0x2EC above the figure.
+
+0x00145240 first works out where the turn and a tenth of the way to the wanted distance lead. If that is not free, the
+distance to what is in the way decides:
+
+| Distance | What happens |
+|---|---|
+| within 0.2 of the camera's, and above +0x2E4 - 0.25 | the camera goes there |
+| not above +0x2E4 | the turn is dropped. The camera stays at its old angle and comes no closer, so it stands still for as long as the stick asks |
+| anything else, while it turns | +0x23C goes down by 0.04 times +0x240. The camera goes there if the distances are within 0.5, else the turn of this frame is dropped |
+
+After a dropped turn 0x00142940 looks for a free place beside the old one. At the end of the frame 0x00144C20 pushes the
+camera out of objects within 12 of the center, by the shortest way, which can be back to where it came from. The bit 0x200000 at
++0x388 switches the first part off.
+
+With the right stick held for four seconds the camera makes 330 degrees in the open, 260 beside a rock of Dragon
+Village and 43 before a cliff.
+
 ## Guns, cannons and Sparx
 
 | What | How it is aimed |

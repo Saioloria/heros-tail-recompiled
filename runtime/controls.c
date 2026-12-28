@@ -837,9 +837,12 @@ void controls_ease(void)
     }
 }
 
-/* The camera whose frame runs, and the bits taken from it for this frame. */
+/* The camera whose frame runs, and what was taken from it for this frame: bits, and the pitch it wants. */
 static uint32_t follow_camera;
 static uint32_t let_go;
+static float pitch_kept;
+/* How far the mouse turned it in this frame, in radians. */
+static float turned;
 
 /* The function answers with a zoom and with how far to turn in this frame. */
 void controls_follow(uint32_t original)
@@ -848,6 +851,10 @@ void controls_follow(uint32_t original)
     static const float highest = 0.5f, lowest = 1.7f;
     static uint32_t last;
     static float own, offset;
+    /* A slow hand leaves frames without a count, and between two it is still turning. */
+    static const Uint64 still_turns = 250;
+    /* Only the mouse brings the camera nearer than the game does, and then it has to find its way back. */
+    static bool makes_room;
     static Uint64 moved;
     const uint32_t camera = g_ecx, turn = ARGUMENT(1);
     const int back = setting(SETTING_CAMERA_RETURN);
@@ -864,7 +871,8 @@ void controls_follow(uint32_t original)
     turn_frame = frame_number;
     if ((turn_x != 0 || turn_y != 0) && setting(SETTING_MOUSE_CAMERA)) {
         moved = SDL_GetTicks();
-        MEMF(turn) -= turn_x * radians();
+        turned = -turn_x * radians();
+        MEMF(turn) += turned;
         offset = SDL_clamp(own + offset + look_up(), highest, lowest) - own;
         turn_x = turn_y = 0;
     }
@@ -882,6 +890,16 @@ void controls_follow(uint32_t original)
         pitch_wanted = 0;
     }
     MEMF(camera + FOLLOW_PITCH) = own + offset;
+    makes_room = known->room.ray && camera == follow_camera && setting(SETTING_MOUSE_CAMERA)
+                 && ((moved && SDL_GetTicks() - moved < still_turns) || (makes_room && camera_room_is_narrow(camera)));
+    if (makes_room) {
+        const float pitch = camera_room_make(&known->room, camera, MEMF(turn), own + offset, highest);
+
+        if (pitch) {
+            pitch_kept = own + offset;
+            pitch_wanted = MEMF(camera + FOLLOW_PITCH) = pitch;
+        }
+    }
 }
 
 /* HT_MOVES=1 writes down where the figure and the camera are in every frame, for tools/pace.py. */
@@ -896,12 +914,12 @@ static void print_moves(const ControlAddresses *game, uint32_t camera)
         wanted = getenv("HT_MOVES") != NULL;
     if (wanted)
         fprintf(stderr, "[MOVE] %.3f figure %.3f %.3f %.3f camera %.3f %.3f %.3f played %.3f length %.4f "
-                "state %X speed %.3f stick %.3f movement %08X facing %.3f\n",
+                "state %X speed %.3f stick %.3f movement %08X facing %.3f turned %.4f\n",
                 (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEMF(figure + PLACE), MEMF(figure + PLACE + 4), MEMF(figure + PLACE + 8),
                 MEMF(camera + CAMERA_PLACE), MEMF(camera + CAMERA_PLACE + 4), MEMF(camera + CAMERA_PLACE + 8),
                 MEMF(game->played), MEMF(game->frame_time), played ? MEM32(played + STATE) : 0, played ? MEMF(played + SPEED) : 0,
                 played ? MEMF(played + STICKS + MEM32(played + STICK_NEWEST) % STICK_PLACES * STICK_SIZE + STICK_FAR_OUT) : 0, MEM32(figure + MOVEMENT),
-                MEMF(figure + FACING));
+                MEMF(figure + FACING), turned);
 }
 
 /* The figure sets these bits once and clears them when the charge ends, so they have to be back before its next frame. */
@@ -911,8 +929,13 @@ void controls_follow_frame(const ControlAddresses *game, uint32_t original)
 
     follow_camera = camera;
     let_go = 0;
+    pitch_kept = 0;
+    turned = 0;
     library_original(original);
     follow_camera = 0;
+    camera_room_give_back(camera);
+    if (pitch_kept)
+        MEMF(camera + FOLLOW_PITCH) = pitch_kept;
     if (let_go)
         MEM32(camera + FOLLOW_FLAGS) |= let_go;
     print_moves(game, camera);
