@@ -7,6 +7,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "letters.h"
+
 typedef struct { float x, y; } ShapePoint;
 
 /* Closed lines. One inside of another is a hole in it, one inside of a hole is solid again. */
@@ -43,6 +45,10 @@ void outline_begin(Outline *outline);
 void outline_loop(Outline *outline, const ShapePoint *points, int count, uint32_t color);
 /* A rectangle around x, y with round corners, or a circle, each corner in so many steps. */
 void outline_round(Outline *outline, float x, float y, float w, float h, float round, int steps, uint32_t color);
+/* The closed line of a character, made `size` times larger and moved. */
+void outline_curve(Outline *outline, const stbtt_vertex *line, int count, float size, float x, float y, uint32_t color);
+/* Leaves out what the loops from `first_loop` on do not need to stay as close as `near_enough` to their shape. */
+void outline_simplify(Outline *outline, int first_loop, float near_enough);
 /* A word around x, y, no wider than w and its capitals no higher than h. Returns its width, 0 for what the font does not
  * have. */
 float outline_word(Outline *outline, const char *word, float x, float y, float w, float h, uint32_t color);

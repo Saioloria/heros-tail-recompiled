@@ -73,33 +73,36 @@ static float turn(ShapePoint a, ShapePoint b, ShapePoint c)
     return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
-/* A letter at x of the word, everything in the font's units. */
-static void letter(Outline *outline, int glyph, float x, uint32_t color)
+void outline_curve(Outline *outline, const stbtt_vertex *line, int count, float size, float x, float y, uint32_t color)
 {
     enum { STEPS = 2 };
-    const stbtt_fontinfo *font = letters_font();
-    stbtt_vertex *line;
-    const int count = stbtt_GetGlyphShape(font, glyph, &line);
     ShapePoint points[256];
     int used = 0;
 
-    for (int i = 0; i <= count; i++) {
-        if (i == count || line[i].type == STBTT_vmove) {
-            if (used)
-                outline_loop(outline, points, used, color);
-            used = 0;
-            if (i == count)
-                break;
-        }
+    for (int i = 0; i < count; i++) {
         for (int k = 1; line[i].type == STBTT_vcurve && k < STEPS && used && used < (int)SDL_arraysize(points); k++) {
             const float t = (float)k / STEPS, s = 1 - t;
-            const float from_x = (float)line[i - 1].x + x, from_y = line[i - 1].y;
 
-            points[used++] = (ShapePoint){ s * s * from_x + 2 * s * t * ((float)line[i].cx + x) + t * t * ((float)line[i].x + x),
-                                           s * s * from_y + 2 * s * t * (float)line[i].cy + t * t * (float)line[i].y };
+            points[used++] = (ShapePoint){ x + size * (s * s * (float)line[i - 1].x + 2 * s * t * (float)line[i].cx + t * t * (float)line[i].x),
+                                           y + size * (s * s * (float)line[i - 1].y + 2 * s * t * (float)line[i].cy + t * t * (float)line[i].y) };
         }
         if (used < (int)SDL_arraysize(points))
-            points[used++] = (ShapePoint){ (float)line[i].x + x, line[i].y };
+            points[used++] = (ShapePoint){ x + size * (float)line[i].x, y + size * (float)line[i].y };
+    }
+    outline_loop(outline, points, used, color);
+}
+
+/* A letter at x of the word, everything in the font's units. */
+static void letter(Outline *outline, int glyph, float x, uint32_t color)
+{
+    const stbtt_fontinfo *font = letters_font();
+    stbtt_vertex *line;
+    const int count = stbtt_GetGlyphShape(font, glyph, &line);
+
+    for (int begin = 0, end; begin < count; begin = end) {
+        for (end = begin + 1; end < count && line[end].type != STBTT_vmove; end++)
+            ;
+        outline_curve(outline, &line[begin], end - begin, 1, x, 0, color);
     }
     stbtt_FreeShape(font, line);
 }
@@ -129,7 +132,7 @@ static void needed(const ShapePoint *points, int count, int from, int to, float 
 }
 
 /* The font's lines are drawn by hand, with far more points than a small model shows. */
-static void simplify(Outline *outline, int first_loop, float near)
+void outline_simplify(Outline *outline, int first_loop, float near_enough)
 {
     static bool keep[OUTLINE_POINTS];
     int out = outline->start[first_loop], next = out;
@@ -146,8 +149,8 @@ static void simplify(Outline *outline, int first_loop, float near)
         far += far < left ? count : 0;
         memset(keep, 0, sizeof keep);
         keep[left] = keep[far % count] = true;
-        needed(points, count, left, far, near, keep);
-        needed(points, count, far, left + count, near, keep);
+        needed(points, count, left, far, near_enough, keep);
+        needed(points, count, far, left + count, near_enough, keep);
         for (int k = 0; k < count; k++)
             if (keep[k])
                 outline->at[out++] = points[k];
@@ -191,7 +194,7 @@ float outline_word(Outline *outline, const char *word, float x, float y, float w
         outline->at[i].x = x + (outline->at[i].x - (low_x + high_x) / 2) * size;
         outline->at[i].y = y + (outline->at[i].y - (low_y + high_y) / 2) * size;
     }
-    simplify(outline, first_loop, 0.011f * h);
+    outline_simplify(outline, first_loop, 0.011f * h);
     return (high_x - low_x) * size;
 }
 
@@ -499,6 +502,22 @@ static void move_in(Outline *outline, float in)
     memcpy(outline->at, out, sizeof *out * (size_t)outline->start[outline->loops]);
 }
 
+/* The back is turned round: there the body has to be mirrored to meet its rim. What is carved stays readable and only goes
+ * to the mirrored place. */
+static void turn_round(Outline *body, Outline *carved)
+{
+    float low = 1e9f, high = -1e9f;
+
+    for (int i = 0; i < body->start[body->loops]; i++)
+        body->at[i].x = -body->at[i].x;
+    for (int i = 0; i < carved->start[carved->loops]; i++) {
+        low = SDL_min(low, carved->at[i].x);
+        high = SDL_max(high, carved->at[i].x);
+    }
+    for (int i = 0; i < carved->start[carved->loops]; i++)
+        carved->at[i].x -= low + high;
+}
+
 void shape_build(const Shape *shape, Model *model)
 {
     static Outline body, top, carved;
@@ -508,15 +527,17 @@ void shape_build(const Shape *shape, Model *model)
     model->full = false;
     body = shape->body;
     carved = shape->carved;
-    put_in_order(&body);
-    put_in_order(&carved);
-    top = body;
-    if (shape->bevel > 0)
-        move_in(&top, shape->bevel);
     for (int back = 0; back < 2; back++) {
         const float turned = back ? -1.0f : 1.0f;
         const Pen face = { model, shape->half, turned }, ground = { model, shape->half - shape->depth, turned };
 
+        if (back)
+            turn_round(&body, &carved);
+        put_in_order(&body);
+        put_in_order(&carved);
+        top = body;
+        if (shape->bevel > 0)
+            move_in(&top, shape->bevel);
         fill_outline(&face, &top, &carved, shape->colors.face, false);
         fill_outline(&ground, &carved, NULL, 0, true);
         add_walls(&face, &carved, shape->half - shape->depth, shape->half, 0, true, shape->colors.wall);

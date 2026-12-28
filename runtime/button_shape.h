@@ -16,6 +16,7 @@ typedef struct {
     int code;                   /* of keys.h, or of pads.h for a controller */
     bool german;
     void (*key_name)(int code, char *name, size_t size);
+    bool classic;               /* as on the disc, not as Kenney drew it */
 } ButtonWanted;
 
 /* Fills `shape` in, unless the disc has it. */

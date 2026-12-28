@@ -156,6 +156,8 @@ decided.
 - [x] The button that floats over shop pads and over whoever can be talked to is the one in use, with
       [models](architecture/runtime.md#floating-buttons) of the disc or ones made while the game runs. Not seen yet with a real controller
 - [x] Keys and mouse buttons in the hints for the keyboard, made of the disc's stone and in the game's font
+- [x] Keys and buttons as [plain signs](architecture/runtime.md#keys-and-buttons) from Kenney's Input Prompts, in texts and floating. "Button
+      style" goes back to those of the disc
 - [x] LB, RB, LT, RT and View in the hints for today's Xbox controllers, the Switch's buttons, and Select, Share or
       Create for the PlayStation. Not seen yet with such controllers either
 - [ ] The developers' menu for cheats and debugging

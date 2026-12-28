@@ -161,12 +161,13 @@ uses. A change of the style, the controller or the keys is seen at once.
 ## Floating buttons
 
 The [coin with the Y](../game-notes/archives.md#floating-buttons) becomes what does the same now, and changes while it floats. It goes by
-the same choice as the [flat pictures](#keys-and-buttons).
+the same choices as the [flat pictures](#keys-and-buttons).
 
 | | From |
 |---|---|
-| Xbox: Y and B, PlayStation: the triangle | the disc |
-| keys, the mouse, the other buttons, after a change of keys or buttons too | `button_shape.c`, which says what is carved into what, with letters of the font that is built in for the launcher |
+| `button-style` 0: all that Kenney drew in one piece | the lines of `prompt_shape.c`, what is on the button carved into it |
+| `button-style` 1, Xbox: Y and B, PlayStation: the triangle | the disc |
+| all others, after a change of keys or buttons too | `button_shape.c`, which says what is carved into what, with letters of the font that is built in for the launcher |
 
 `model_shape.c` makes triangles of that, in the plain colours and with the few corners the disc's have. `button_model.c` writes them, or a copy of
 the disc's, into a block of memory the graphics chip can read, and points the game's table to it.

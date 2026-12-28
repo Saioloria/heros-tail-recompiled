@@ -128,12 +128,14 @@ void button_model_choose(uint32_t file, ButtonKind kind)
     static Shape shape;
     static Model model;
     const ButtonWanted wanted = { kind, kind == BUTTONS_KEYS ? controls_key_for('Y') : gamepads_code(PAD_USE, kind),
-                                  setting_language() == LANGUAGE_GERMAN, controls_key_name };
+                                  setting_language() == LANGUAGE_GERMAN, controls_key_name,
+                                  setting(SETTING_BUTTON_STYLE) };
     const int names = controls_key_names();
     uint32_t from = 0;
     DiscButton disc;
 
-    if (!file || (file == shown_file && MEM32(row + ROW_AT) == room && wanted.kind == shown.kind && wanted.code == shown.code && wanted.german == shown.german && names == shown_names))
+    if (!file || (file == shown_file && MEM32(row + ROW_AT) == room && wanted.kind == shown.kind && wanted.code == shown.code && wanted.german == shown.german
+                  && wanted.classic == shown.classic && names == shown_names))
         return;
     row = row_of(file, Y_COIN);
     if (!row || !MEM32(row + ROW_AT))
