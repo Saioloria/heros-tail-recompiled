@@ -9,6 +9,7 @@ the installed one through its own uninstaller. Nothing of it needs the game but 
 """
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -20,7 +21,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import translator
-from package import NAME, TITLE
+from package import MANIFEST, NAME, TITLE
 
 PROGRAM = NAME + (".exe" if sys.platform == "win32" else "")
 
@@ -68,11 +69,30 @@ def opened(package, folder):
         yield folder / NAME, folder / NAME / "translator"
 
 
+def check_manifest(package, folder):
+    """RecompLauncher finds its file at the top, and in it the program of this system. It opens neither installers nor DMGs."""
+    if package.name.endswith(("-setup.exe", ".dmg")):
+        return
+    top = next((folder / place for place in ("squashfs-root", NAME, "") if (folder / place / MANIFEST).is_file()), None)
+    if not top:
+        raise SystemExit(f"{package.name}: no {MANIFEST} at the top")
+    manifest = json.loads((top / MANIFEST).read_text(encoding="utf-8"))
+    for part in ("start", "prepare"):
+        names = manifest[part]["program"]
+        if package.suffix == ".AppImage":
+            found = any(name.endswith(".AppImage") for name in names) and (top / "AppRun").is_file()
+        else:
+            found = any((top / name).exists() for name in names)
+        if not found:
+            raise SystemExit(f"{package.name}: {part} in {MANIFEST} names no program in it")
+
+
 def test(package, disc):
     began = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="Hero's package ") as folder:
         folder = Path(folder).resolve()
         with opened(package, folder) as (place, parts):
+            check_manifest(package, folder)
             if sys.platform == "darwin":
                 run("codesign", "--verify", "--deep", "--strict", place.parent.parent)
             shown = run(place / PROGRAM, "--help", capture_output=True, text=True).stdout

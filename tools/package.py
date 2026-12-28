@@ -27,6 +27,8 @@ NAME, TITLE = "heros-tail-recompiled", "Hero's Tail Recompiled"
 # How Linux knows the program: the desktop entry, its description and the window (runtime/main.c).
 APP_ID = "io.github.fthomys.heros_tail_recompiled"
 SOURCE = "https://github.com/fthomys/heros-tail-recompiled"
+# How RecompLauncher sets the game up and starts it. It looks at the top of each package.
+MANIFEST = "recomplauncher.json"
 # License texts that packages for other systems do not need.
 ONLY_ON = {"OpenSSL.txt": ["linux", "macos"], "AppImage-runtime.txt": ["linux"], "MinGW-w64.txt": ["windows"]}
 SYSTEM, ARCH = translator.system()
@@ -128,6 +130,7 @@ def stage(folder, build, version, clang):
     (folder / "README.txt").write_text(filled("README.txt", VERSION=version), encoding="utf-8")
     # By it the launcher knows that it can look for updates, and where.
     (folder / "version.txt").write_text(version + "\n", encoding="utf-8")
+    shutil.copyfile(ROOT / MANIFEST, folder / MANIFEST)
     translator.build(folder / "translator", clang, recomp)
     write_licenses(folder / "licenses", build, folder / "translator")
     translator.check(folder / "translator", folder / program.name)
@@ -142,6 +145,7 @@ def pack_linux(dist, folder, base):
         return
     appdir = dist / "AppDir"
     shutil.copytree(folder, appdir / "usr" / "bin", symlinks=True)
+    (appdir / "usr" / "bin" / MANIFEST).rename(appdir / MANIFEST)
     start = appdir / "AppRun"
     start.write_text(f'#!/bin/sh\nhere="$(dirname "$(readlink -f "$0")")"\nexec "$here/usr/bin/{NAME}" "$@"\n', encoding="utf-8")
     start.chmod(start.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
@@ -160,6 +164,9 @@ def pack_macos(dist, folder, base, version):
     (contents / "MacOS").mkdir(parents=True)
     resources.mkdir()
     for item in folder.iterdir():
+        if item.name == MANIFEST:
+            shutil.copyfile(item, app.parent / MANIFEST)
+            continue
         target = (contents / "MacOS" if item.name == NAME else resources) / item.name
         if item.is_dir():
             shutil.copytree(item, target, symlinks=True)
@@ -176,7 +183,8 @@ def pack_macos(dist, folder, base, version):
     run("codesign", "--verify", "--deep", "--strict", app)
 
     disk_image(dist / f"{base}.dmg", app)
-    run("ditto", "-c", "-k", "--norsrc", "--noextattr", "--keepParent", app, dist / f"{base}.zip")
+    # The folder's content: the app, and the file for RecompLauncher beside it.
+    run("ditto", "-c", "-k", "--norsrc", "--noextattr", app.parent, dist / f"{base}.zip")
     shutil.rmtree(app.parent)
 
 
