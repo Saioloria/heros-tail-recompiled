@@ -300,6 +300,14 @@
       "defaults": {"repair-textures": "1"}
     },
     {
+      "id": "volume_percent",
+      "label": "Volume in Percent",
+      "help": "The game's options show both volumes as a number too, beside their bars.",
+      "group": "Enhancements",
+      "choices": [{"label": "Off", "set": {"volume-percent": "0"}}, {"label": "On", "set": {"volume-percent": "1"}}],
+      "defaults": {"volume-percent": "1"}
+    },
+    {
       "id": "charge_camera",
       "label": "Mouse Camera While Charging",
       "help": "Off keeps the camera behind Spyro during a charge, as in the original.",

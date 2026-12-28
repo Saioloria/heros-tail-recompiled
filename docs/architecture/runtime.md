@@ -28,6 +28,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `menu_pointer.c`, `atlas.c`, `shop.c` | the mouse in [menus](#keyboard-and-mouse), in the atlas and the extras, and in the shop |
 | `more_options.c`, `menu_texts.c` | the pages behind [More Options](#more-options), their texts in six languages |
 | `game_menu.c` | puts those pages into the game |
+| `volume_bars.c` | a number beside the two volumes in the game's options, unless `volume-percent` is 0. Their rows get a copy of their table with our function for drawing, which runs the game's first |
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
@@ -282,7 +283,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `butterfly_start` | before a butterfly begins | the game forgets to give it a [speed](../game-notes/program.md#the-length-of-a-frame), it gets 0 |
 | `cloud_start` | before a cloud of Cloud City begins | the game forgets to say that it has no effect yet, and crashed when the level went at that moment |
 | `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |
-| `menu_frame` | before the frame of a menu | the mouse points at its rows |
+| `menu_frame` | before the frame of a menu | the mouse points at its rows, and the volumes get their number |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
 | `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |

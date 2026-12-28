@@ -15,6 +15,7 @@
 #include "skip.h"
 #include "start_map.h"
 #include "startup.h"
+#include "volume_bars.h"
 #include "widescreen.h"
 
 /* Direct3D calls this with its device right after it made the GPU semaphore. */
@@ -192,6 +193,7 @@ static const MenuAddresses menus = {
 
 static void menu_frame(void)
 {
+    volume_bars_menu(&menus, &skipping);
     menu_pointer_menu(&menus);
 }
 

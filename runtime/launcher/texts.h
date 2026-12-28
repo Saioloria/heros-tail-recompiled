@@ -322,6 +322,12 @@
       "El ratón gira la cámara también al embestir, algo que el original no permite.", \
       "Il mouse gira la telecamera anche durante la carica, cosa che l'originale non permette.", \
       "De muis draait de camera ook tijdens het rammen, wat het origineel niet toestaat.") \
+    X(ABOUT_PERCENT, "The game's options show both volumes as a number too, beside their bars.", \
+      "Die Optionen des Spiels zeigen beide Lautstärken auch als Zahl neben den Balken.", \
+      "Les options du jeu affichent aussi les deux volumes en chiffres, à côté de leurs barres.", \
+      "Las opciones del juego muestran los dos volúmenes también en números, junto a sus barras.", \
+      "Le opzioni del gioco mostrano i due volumi anche in cifre, accanto alle barre.", \
+      "De opties van het spel tonen beide volumes ook als getal, naast hun balken.") \
     X(ABOUT_SMOOTH, "The game's icons and letters were made for 640x480. This way they grow with smooth edges, not as blocks.", \
       "Symbole und Schrift des Spiels sind für 640x480 gemacht. So werden sie glatt größer, nicht als Klötzchen.", \
       "Les icônes et les lettres du jeu sont faites pour 640x480. Elles grandissent ainsi avec des bords lisses, sans blocs.", \
