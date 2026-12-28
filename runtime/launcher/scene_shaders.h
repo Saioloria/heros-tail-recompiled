@@ -121,19 +121,73 @@ static const char valley_source[] = COMMON
         float shine = pow(max(dot(normal, normalize(dir + vec3(0.0, 0.0, 1.0))), 0.0), 34.0);
         return (colour * max(dot(normal, dir), 0.0) * 0.55 + shine * 0.10) * vec3(1.0, 0.84, 0.55) * near * near;
     }
+    const float same = 0.10;
+    /* Smooth on a surface and never between two of them. */
+    float nearness(vec2 uv) {
+        vec2 size = vec2(textureSize(fields, 0));
+        vec2 part = fract(uv * size - 0.5);
+        vec4 four = textureGather(fields, uv, 2);
+        float low = min(min(four.x, four.y), min(four.z, four.w));
+        float high = max(max(four.x, four.y), max(four.z, four.w));
+        if (high - low > same)
+            four = step(0.5 * (low + high), four);
+        float there = mix(mix(four.w, four.z, part.x), mix(four.x, four.y, part.x), part.y);
+        return high - low > same ? (there > 0.5 ? high : low) : there;
+    }
+    vec2 moved(vec2 uv, vec2 lean, vec2 wind, float near) {
+        uv += lean * (near - 0.5);
+        return uv + wind * textureLod(fields, uv, 0.0).g;
+    }
+    /* The place in the pictures that is seen here once everything has moved by its nearness: the nearest one that
+     * comes to lie here. What comes into view behind an edge is in no picture, so what is beside it is mirrored. */
+    vec2 seen(vec2 uv, vec2 lean, vec2 wind) {
+        float free = 1.0;
+        float hidden = -1.0;
+        float level = 0.0;
+        for (int i = 0; i <= 20; i++) {
+            float near = 1.0 - float(i) / 20.0;
+            float there = nearness(moved(uv, lean, wind, near));
+            if (there < near) {
+                free = near;
+                level = there;
+                hidden = -1.0;
+            } else if (there - near < same) {
+                vec2 exact = moved(uv, lean, wind, there);
+                return abs(nearness(exact) - there) < same ? exact : moved(uv, lean, wind, near);
+            } else if (hidden < 0.0) {
+                hidden = near;
+            }
+        }
+        for (int i = 0; i < 5 && hidden >= 0.0; i++) {
+            float near = 0.5 * (free + hidden);
+            float there = nearness(moved(uv, lean, wind, near));
+            if (there < near) {
+                free = near;
+                level = there;
+            } else {
+                hidden = near;
+            }
+        }
+        vec2 back = lean / max(length(lean * stage), 0.001) * 2.0;
+        vec2 beside = moved(uv, lean, wind, free) + back;
+        vec2 mirrored = 2.0 * beside - moved(uv, lean, wind, level);
+        vec3 around = vec3(nearness(mirrored - back), nearness(mirrored), nearness(mirrored + back));
+        return all(lessThan(abs(around - level), vec3(same))) ? mirrored : beside;
+    }
     void main() {
         /* Into the gate, and never quite as far as the edge of the pictures. */
         vec2 px = 0.5 * stage + (at - 0.5) * stage * 0.984;
         px = gate.xy + (px - gate.xy) * exp(-3.4 * view.y * view.y);
         vec2 uv = px / stage;
         vec2 drift = vec2(sin(time * 0.11), 0.6 * sin(time * 0.083 + 1.0)) * 0.30;
-        uv += (pointer.xy / stage - 0.5 + drift) * view.x * (texture(fields, uv).b - 0.5) * vec2(0.016, 0.010);
-        px = uv * stage;
-        vec4 field = texture(fields, uv);
         float gust = 0.55 + 0.75 * noise(vec2(time * 0.30 - px.x * 0.0016, 2.0));
         float swing = 0.62 * sin(time * 1.5 + px.x * 0.013 + px.y * 0.006) + 0.38 * sin(time * 2.7 + px.x * 0.031);
-        uv += vec2(swing * gust * 10.0, swing * swing * 2.6) * field.g / stage;
+        vec2 lean = (pointer.xy / stage - 0.5 + drift) * view.x * vec2(0.016, 0.010);
+        /* About where the gate and its board would be from here, for the light around them. */
+        vec2 round_things = (uv + lean * 0.19) * stage;
+        uv = seen(uv, lean, vec2(swing * gust * 10.0, swing * swing * 2.6) / stage);
         px = uv * stage;
+        vec4 field = texture(fields, uv);
 
         float come = life.x;
         float way = field.r * 32.0;
@@ -200,7 +254,7 @@ static const char valley_source[] = COMMON
             for (int i = 0; i < 12; i++) {
                 vec2 to = vec2(cos(float(i) * 0.5236), sin(float(i) * 0.5236));
                 inside += is_thing(px + to * 1.2) / 12.0;
-                beside = max(beside, max(is_thing(px + to * 3.5), is_thing(px + to * 7.0) * 0.45));
+                beside = max(beside, max(is_thing(round_things + to * 3.5), is_thing(round_things + to * 7.0) * 0.45));
             }
             c += c * 0.32 * inside * pointer.w;
             c += mix(vec3(0.95, 0.25, 0.95), vec3(1.0, 0.80, 0.40), awake) * beside * (1.0 - inside) * 0.70 * pointer.w;

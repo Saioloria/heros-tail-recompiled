@@ -46,11 +46,42 @@ typedef struct {
     SDL_Thread *thread;
 } Reading;
 
+/* Between a tree and the sky behind it the picture is soft, and its nearness there is that of neither. The shader would find a
+ * surface in between and tear the edge, so soft pixels become as near as what is in front. */
+static void firm_edges(unsigned char *pixels, int w, int h)
+{
+    enum { NEARNESS = 2, STEP = 20 };
+    unsigned char *soft = malloc((size_t)w * h);
+
+    if (!soft)
+        return;
+    for (int i = 0; i < w * h; i++)
+        soft[i] = pixels[4 * i + NEARNESS];
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            const int here = soft[y * w + x];
+            int low = here, high = here;
+
+            for (int row = SDL_max(y - 1, 0); row <= SDL_min(y + 1, h - 1); row++) {
+                for (int column = SDL_max(x - 1, 0); column <= SDL_min(x + 1, w - 1); column++) {
+                    low = SDL_min(low, soft[row * w + column]);
+                    high = SDL_max(high, soft[row * w + column]);
+                }
+            }
+            if (high - low > STEP && 20 * (here - low) > high - low)
+                pixels[4 * (y * w + x) + NEARNESS] = (unsigned char)high;
+        }
+    }
+    free(soft);
+}
+
 static int SDLCALL read_file(void *of)
 {
     Reading *reading = of;
 
     reading->pixels = art_read(reading->file, 4, &reading->w, &reading->h);
+    if (reading->pixels && reading->file == ART_FIELDS_PNG)
+        firm_edges(reading->pixels, reading->w, reading->h);
     return 0;
 }
 
