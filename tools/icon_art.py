@@ -1,13 +1,13 @@
-"""Make the program's icon: the first letter of the logo with the tail round it, or the whole logo on a shield.
+"""Make the program's icon: the logo on a shield, laid out as the console showed its games, and a ring round a gem where it is small.
 
-    python tools/icon_art.py            into assets/icon/: icon.ico, icon-256.png for Linux, icon.icns and icon-mac.png
-    python tools/icon_art.py --shield   the logo on a shield, laid out as the console showed its games
-    python tools/icon_art.py --keep     without rendering it again
+    python tools/icon_art.py            into assets/icon/: icon.ico, icon.icns, icon-mac.png, and icon-32.png to icon-256.png for Linux
+    python tools/icon_art.py --keep     without rendering them again
     python tools/icon_art.py --look     and all sizes side by side in build/launcher-art/icon.png
 
-tools/launcher_badge.py renders the letter, tools/launcher_kit.py the shield. Either stands in a glow on a dark square without a
-border. macOS puts an icon that has not the shape of its own ones on a grey tile, so there the same picture is cut to that
-shape. icon-mac.png is for a program started without its app. Needs Blender, Pillow and numpy. Only for changing the icon; the build reads the files.
+tools/launcher_kit.py renders the shield, tools/launcher_badge.py the ring, which takes the sizes below 48 pixels: no word can be
+read there. Both stand in a glow on a dark square without a border. macOS puts an icon that has not the shape of its own ones on
+a grey tile, so there the same pictures are cut to that shape. icon-mac.png is for a program started without its app. Needs
+Blender, Pillow and numpy. Only for changing the icon; the build reads the files.
 """
 
 import argparse
@@ -22,13 +22,16 @@ from launcher_art import ROOT, WORK, bytes_of, load, render, tone
 
 ASSETS = ROOT / "assets" / "icon"
 WINDOWS = 16, 20, 24, 32, 40, 48, 64, 128, 256
+LINUX = 32, 48, 64, 128, 256
+# Below it the ring stands for the shield.
+WORDS = 48
 # Each kind of picture in an icns with its size. The kinds for 16 and 32 pixels on an old screen are left out: macOS puts them on
 # its grey tile whatever they look like, and makes those sizes from the others when they are not there.
 MAC = {"ic11": 32, "ic12": 64, "ic07": 128, "ic13": 256, "ic08": 256, "ic14": 512, "ic09": 512, "ic10": 1024}
 # The tile in Apple's template for a picture of 1024. For the icons of 16 and 32 points it fills more, 14 of 16.
 SIZE, TILE = 1024, 824
 FULLER = "ic11", "ic12"
-# The ground from the middle to the corners, and the light behind the shield
+# The ground from the middle to the corners, and the light behind what stands on it
 GROUND = (0, .55, .80, 1), ((.42, .17, .41), (.36, .13, .35), (.16, .05, .17), (.035, .012, .055))
 GLOW = .52, .66, .92
 
@@ -50,8 +53,9 @@ def cut_out(name):
     return whole[down[0]:down[-1] + 1, across[0]:across[-1] + 1]
 
 
-def picture(front, wide, side=SIZE):
-    """What was cut out so wide in the middle of its ground, which fills a square of `side` in one of SIZE."""
+def picture(front, wide, side=SIZE, dark=False):
+    """What was cut out so wide in the middle of its ground, which fills a square of `side` in one of SIZE. A `dark` ground lets
+    the gem stand out in its ring."""
     high = round(front.shape[0] * wide / front.shape[1])
     left, top = (SIZE - wide) // 2, (SIZE - high) // 2
     whole = np.pad(np.clip(scaled(front, wide, high), 0, 1), ((top, SIZE - top - high), (left, SIZE - left - wide), (0, 0)))
@@ -59,11 +63,9 @@ def picture(front, wide, side=SIZE):
     back = np.stack([np.interp(np.hypot(x, y) * math.sqrt(2), GROUND[0], [colour[c] for colour in GROUND[1]]) for c in range(3)], -1)
     solid = np.asarray(Image.fromarray(bytes_of(whole[..., 3])).filter(ImageFilter.MaxFilter(11))).astype("f4") / 255
     light = np.clip(blur(solid, wide * .0113) * .80 + blur(solid, wide * .035) * .42, 0, 1) * .80
-    # The glow is around it. What is seen through a gap in it stays dark.
-    around = Image.fromarray(np.where(solid > .5, 255, 0).astype("uint8"))
-    ImageDraw.floodfill(around, (0, 0), 128)
-    gap = blur((np.asarray(around) == 0).astype("f4"), wide * .004)
-    light = light * (1 - .88 * gap)
+    if dark:
+        away = blur((solid <= .5).astype("f4"), wide * .004)        # all but a thin line of light along its edges
+        back, light = back * (1 - .62 * away[..., None]), light * (1 - .88 * away)
     back += (np.array(GLOW) - back) * light[..., None]
     return back * (1 - whole[..., 3:]) + whole[..., :3]
 
@@ -118,24 +120,25 @@ def write_icns(path, images):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--shield", action="store_true")
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--look", action="store_true")
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
-    name = "crest" if args.shield else "badge"
     if not args.keep:
-        render(*(("launcher_kit.py", "crest") if args.shield else ("launcher_badge.py", "badge")))
-    front = cut_out(name)
-    whole, close = picture(front, round(SIZE * .94)), picture(front, SIZE)
-    plain = {size: small(close if size < 48 else whole, size) for size in WINDOWS}
-    solid = tile(picture(front, round(TILE * .90), TILE))
+        render("launcher_kit.py", "crest")
+        render("launcher_badge.py", "badge")
+    shield, ring = cut_out("crest"), cut_out("badge")
+    fits = min(1, ring.shape[1] / ring.shape[0])        # it is a little higher than wide
+    whole, close = picture(shield, round(SIZE * .94)), picture(ring, round(SIZE * .98 * fits), dark=True)
+    plain = {size: small(close if size < WORDS else whole, size) for size in WINDOWS}
     margin = round(SIZE / 2 - TILE / 2 * 16 / 14)
-    mac = {kind: small_tile(solid[margin:SIZE - margin, margin:SIZE - margin] if kind in FULLER else solid, size) for kind, size in MAC.items()}
+    tiles = [tile(picture(ring, round(TILE * .92 * fits), TILE, True)), tile(picture(shield, round(TILE * .90), TILE))]
+    mac = {kind: small_tile(tiles[size >= WORDS][margin:SIZE - margin, margin:SIZE - margin] if kind in FULLER else tiles[1], size) for kind, size in MAC.items()}
     ASSETS.mkdir(parents=True, exist_ok=True)
     write_ico(ASSETS / "icon.ico", plain.values())
     write_icns(ASSETS / "icon.icns", mac)
-    plain[256].save(ASSETS / "icon-256.png", optimize=True)
+    for size in LINUX:
+        plain[size].save(ASSETS / f"icon-{size}.png", optimize=True)
     mac["ic08"].save(ASSETS / "icon-mac.png", optimize=True)
     if args.look:
         sheet = Image.new("RGB", (1460, 640), (238, 238, 244))

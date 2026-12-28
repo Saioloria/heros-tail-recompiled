@@ -153,6 +153,11 @@ def pack_linux(dist, folder, base):
         (appdir / part).mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PACKAGING / "linux" / f"{APP_ID}.{end}", appdir / part / f"{APP_ID}.{end}")
     shutil.copyfile(ICONS / "icon-256.png", appdir / f"{NAME}.png")
+    # A desktop that takes it into its menus finds each size here.
+    for size in (32, 48, 64, 128, 256):
+        place = appdir / "usr" / "share" / "icons" / "hicolor" / f"{size}x{size}" / "apps"
+        place.mkdir(parents=True)
+        shutil.copyfile(ICONS / f"icon-{size}.png", place / f"{NAME}.png")
     run(tool, appdir, dist / f"{base}.AppImage", env={**os.environ, "ARCH": "aarch64" if ARCH == "arm64" else ARCH})
     shutil.rmtree(appdir)
 
