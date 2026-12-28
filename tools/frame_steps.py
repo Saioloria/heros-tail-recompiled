@@ -110,6 +110,8 @@ READ = {
     0x000EAF98: "way", 0x00103A7F: "step",
     # The map of the atlas under the stick, and what the model viewer shows: turned, and nearer or farther
     **dict.fromkeys((0x001B0CFF, 0x001B0D32, 0x001B87A8, 0x001B8814), "step"),
+    # The bars of the volumes, and the sound in every eighth frame while one moves
+    0x000159B2: "step", 0x000159BA: "step", 0x00015A19: "count", 0x00015AF0: "once",
     # The zoom of the camera, past the jump that hides it from for_helpers
     0x0014472F: "step",
     # A figure that appears and vanishes, and the way flowing water takes one

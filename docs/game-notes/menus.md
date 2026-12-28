@@ -104,7 +104,7 @@ the menu. Rows with something to change do other things there:
 | Class | Frame | What it does |
 |---|---|---|
 | `MenuItem_OneOf` | 0x00014D60 | left and right change the value through the functions at +0xC0 and +0xC4. A does nothing |
-| `MenuItem_Level` | 0x00015980 | left and right move the bar, the function at +0xBC sets the volume. The function at +0x5C draws the text and the bar, which lies 24 pixels below the top of the row's box and 6 inside it on every side |
+| `MenuItem_Level` | 0x00015980 | left and right move the bar by 1 in every frame, the function at +0xBC sets the volume. The function at +0x5C draws the text and the bar, which lies 24 pixels below the top of the row's box and 6 inside it on every side |
 
 ## How a menu is made
 
