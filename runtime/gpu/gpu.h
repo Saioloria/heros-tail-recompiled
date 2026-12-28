@@ -18,9 +18,6 @@ void gpu_prepare(const char *game_folder, const char *user_folder);
 
 /* How pictures are drawn. The first time before the game starts, then whenever
  * it should change, which the next frame does. */
-/* How much a style (styles.h) draws over the world: 0 nothing, 1 less, 2 all of it. */
-typedef struct { int light, shadows, water; } GpuLook;
-
 typedef struct {
     int scale;                  /* this many times larger than on the Xbox */
     int samples;                /* per pixel, for smooth edges: 1, 2, 4 or 8 */
@@ -29,7 +26,6 @@ typedef struct {
     int write_textures;
     float squeeze;              /* the width of 4:3 over the picture's, 1 when it has that shape */
     int smooth_menus;           /* small pictures and letters that lie flat get smooth edges when they are drawn larger */
-    GpuLook look;
     int repair_textures;        /* the pictures that the game draws scrambled or too pale are put right */
 } GpuPicture;
 

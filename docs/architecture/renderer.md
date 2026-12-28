@@ -22,7 +22,6 @@ executor's thread:
 | `wide.c` | [flat things](#widescreen) in a picture wider than 4:3 |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
-| `shape.c`, `look.c`, `look_shaders.h` | what a [style](#styles) draws over the world, and the depth and camera it needs for that |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
 | `timing.c` | what a slow frame spent its time on, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
 | `passes.c` | writes down the draws of a frame and arranges them in as few [passes](#passes) as possible |
@@ -94,24 +93,6 @@ is what a card can draw evenly across a triangle, for every sample and without t
 as w does. Floats are finest near 0, where 1 / w has everything that is far away. SDL lets no shader read a texture with
 several samples, so with `--anti-aliasing` nothing can look at this buffer afterwards. z and w in the same buffer cannot be
 compared this way; that would be said in the log.
-
-## Styles
-
-Without a [style](runtime.md#styles) none of this runs, and the card gets the same passes as before.
-
-What draws over the world has to read its depth, which cannot be done with several samples a pixel. So everything of the world that
-writes depth is drawn once more with one sample, into a pass beside the others that is sent before them: only the depth, and in two bytes
-what stands there (`WorldKind`) and how bright its painted light is. The camera comes from
-[the matrix most draws share](../game-notes/graphics.md#the-camera). The world is finished when the [glow](#glow) begins, with the first draw into its small target; a frame without
-one gets nothing.
-
-| Pass | What it does |
-|---|---|
-| distance | the depth of every second to sixth pixel, so that there are about 850 by 640 at most resolutions |
-| corners | how much of the half circle above a place is free. Rays go along the depth in one or two planes. What they meet is taken to have a thickness, or a blade of grass would darken all behind it. Steps below 0.2 units do not count: paths float |
-| steady | goes on with what up to 15 earlier frames found for the same place of the world. Only the camera's way is known, so where the distance does not fit, it begins anew: Spyro leaves no trail |
-| calm | takes out the noise that is left, among neighbours on the same surface |
-| shade | at the end of the pass that drew the world: the picture times twice this one. The darkest is a tone of the level's haze and not black. Where the painted light is dark already it holds back, and figures and small things, up to 1.7 units long, such as gems, stay as they are |
 
 ## Surfaces
 

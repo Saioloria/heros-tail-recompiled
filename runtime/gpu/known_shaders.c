@@ -249,7 +249,7 @@ static uint64_t simple(uint64_t name)
     if (found)
         state = ((Pixel *)find(&pixels, name))->state;
     SDL_UnlockMutex(lock);
-    if (!found || state.every_sample != 1)
+    if (!found || !state.every_sample)
         return name;
     state.every_sample = 0;
     return pixel_of(&state, 0);
@@ -411,13 +411,6 @@ SDL_GPUGraphicsPipeline *known_pipeline(const PipelineState *state)
     return known->pipeline;
 }
 
-static int shape_ahead;
-
-void known_want_shape(int wanted)
-{
-    shape_ahead = wanted;
-}
-
 int known_ready(SDL_GPUSampleCount samples)
 {
     static SDL_GPUSampleCount asked = (SDL_GPUSampleCount)-1;
@@ -434,10 +427,7 @@ int known_ready(SDL_GPUSampleCount samples)
             PipelineState state = game->state;
             Pipeline *known;
 
-            if (state.has_depth == SHAPE_ALONE && !shape_ahead)
-                continue;
-            if (state.has_depth != SHAPE_ALONE)
-                state.samples = samples;
+            state.samples = samples;
             known = pipeline_of(game->vertex, game->pixel, &state, 0);
             if (known->place.stage == NOT_MADE)
                 later[later_count++] = (uint32_t)(known - pipeline_places);

@@ -10,14 +10,12 @@
 #include "guest.h"
 #include "hash.h"
 #include "known_shaders.h"
-#include "look.h"
 #include "nv2a.h"
 #include "nv2a_backend.h"
 #include "passes.h"
 #include "pipelines.h"
 #include "shader_compiler.h"
 #include "shaders.h"
-#include "shape.h"
 #include "surfaces.h"
 #include "texture_packs.h"
 #include "textures.h"
@@ -496,11 +494,6 @@ static void draw(const Nv2aRawBatch *batch)
     clip = clip_area(reg, color);
     if (!clip.w || !clip.h)
         return;
-    /* The glow begins, and with it all that is not the world. */
-    if (color->fixed && shape_waits()) {
-        look_over_world();
-        bound.pass = 0;
-    }
 
     memset(&state, 0, sizeof state);
     memset(&pixel_uniforms, 0, sizeof pixel_uniforms);
@@ -525,13 +518,6 @@ static void draw(const Nv2aRawBatch *batch)
     if (!pipeline) {
         lacks = 1;
         return;
-    }
-    if (shape_wanted() && state.depth_write && can_be_late(color, vertex) && clip.w == (int)color->width && clip.h == (int)color->height) {
-        const ShapeDraw again = {
-            batch, vertex, &state, &pixel_state, &vertex_uniforms, &pixel_uniforms, textures, texture_count, sampled.holes, &range
-        };
-
-        shape_draw(color, depth, &again);
     }
     targets.color = surface_target(color, 1);
     targets.depth = depth ? surface_target(depth, 1) : NULL;
@@ -716,10 +702,8 @@ static void clear(uint32_t flags)
     color->drawn |= targets.clear_color;
     if (depth)
         depth->drawn = 1;
-    if (targets.clear_depth && whole) {
+    if (targets.clear_depth && whole)
         depth->holds = DEPTH_NOTHING;
-        shape_begins();
-    }
 }
 
 static SDL_GPUBlitRegion region_of(const Surface *surface, SDL_GPUTexture *picture,
@@ -1020,7 +1004,6 @@ static void change_picture(void)
     textures_set_repair(wanted.repair_textures);
     smooth_menus = wanted.smooth_menus;
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
-    look_set(&wanted.look);
     curtain = SDL_GetAtomicInt(&curtain_wanted);
 }
 
@@ -1112,8 +1095,6 @@ int gpu_start(const char *driver)
     commands_start(device);
     textures_start(device);
     surfaces_start(device);
-    shape_start(device);
-    look_start(device);
     nv2a_raw_backend_register(&backend);
     fprintf(stderr, "[GPU] drawing with %s, %s\n", SDL_GetGPUDeviceDriver(device),
             SDL_GetStringProperty(SDL_GetGPUDeviceProperties(device),
@@ -1128,7 +1109,6 @@ void gpu_prepare(const char *game_folder, const char *user_folder)
     texture_packs_start(device, game_folder, user_folder);
     SDL_LockMutex(picture.lock);
     samples = (uint32_t)picture.wanted.samples;
-    known_want_shape(picture.wanted.look.light);
     SDL_UnlockMutex(picture.lock);
     known_prepare(user_folder, surfaces_supported(samples));
 }

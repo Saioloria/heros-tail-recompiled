@@ -3,8 +3,6 @@
 
 #include <SDL3/SDL_gpu.h>
 
-enum { SHAPE_ALONE = 2 };
-
 /* Everything a pipeline is made of, in the NV2A's values, which are OpenGL's.
  * Compared with memcmp: start with { 0 } and leave unused parts alone. */
 typedef struct {
@@ -14,8 +12,7 @@ typedef struct {
     uint32_t primitive;                 /* SDL_GPUPrimitiveType */
     uint32_t lines;                     /* polygons as lines */
     uint32_t cull, front;               /* 0: draw both sides */
-    uint32_t has_depth;                 /* SHAPE_ALONE: the targets are those of the world's shape (shape.h) */
-    uint32_t depth_test, depth_write, depth_func, depth_clamp;
+    uint32_t has_depth, depth_test, depth_write, depth_func, depth_clamp;
     uint32_t biased;
     float bias_slope;
     uint32_t stencil_test, stencil_func, stencil_fail, stencil_zfail, stencil_zpass;

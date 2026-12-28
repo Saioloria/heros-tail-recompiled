@@ -18,9 +18,6 @@ typedef struct {
 int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, PipelineState *state,
                    VertexRange *range);
 
-/* The first number of an attribute of a batch's first vertex, 0 when it cannot be read. */
-int vertices_first(const Nv2aRawBatch *batch, int attribute, float *number);
-
 /* From where to where the positions of a batch go along an axis, 0 when they are no plain numbers. */
 int vertices_span(const Nv2aRawBatch *batch, int attribute, int axis, float *low, float *high);
 

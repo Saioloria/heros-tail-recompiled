@@ -29,39 +29,29 @@ static Pass passes[PASSES];
 static uint32_t count, number;
 static int open = -1;
 
-typedef struct { uint8_t *data; uint32_t used, room; } Ops;
-static Ops ops, beside_ops;
-
-/* The one beside the others. */
-static Pass beside;
-static int is_beside;
+static uint8_t *ops;
+static uint32_t used, room;
 
 /* What is not in here was stored. */
 static struct { const SDL_GPUTexture *texture; int dropped, needed; } known[TEXTURES];
 
-static Pass *drawing_into(void)
-{
-    return is_beside ? &beside : &passes[open];
-}
-
 static void *add(OpKind kind, uint32_t size)
 {
     const uint32_t whole = (uint32_t)sizeof(Op) + ((size + 7) & ~7u);
-    Ops *to = is_beside ? &beside_ops : &ops;
     Op *op;
 
-    if (to->used + whole > to->room) {
-        to->room = SDL_max(2 * to->room, to->used + whole + (1 << 20));
-        to->data = SDL_realloc(to->data, to->room);
-        if (!to->data) {
+    if (used + whole > room) {
+        room = SDL_max(2 * room, used + whole + (1 << 20));
+        ops = SDL_realloc(ops, room);
+        if (!ops) {
             fprintf(stderr, "[GPU] out of memory for the commands of a frame\n");
             abort();
         }
     }
-    op = (Op *)(to->data + to->used);
+    op = (Op *)(ops + used);
     *op = (Op){ kind, whole };
-    to->used += whole;
-    drawing_into()->end = to->used;
+    used += whole;
+    passes[open].end = used;
     return op + 1;
 }
 
@@ -72,7 +62,7 @@ uint32_t passes_number(void)
 
 int passes_waiting(void)
 {
-    return count != 0 || beside.targets.depth;
+    return count != 0;
 }
 
 static Pass *begin(void)
@@ -81,7 +71,7 @@ static Pass *begin(void)
         fprintf(stderr, "[GPU] more than %d passes in a frame\n", PASSES);
         abort();
     }
-    passes[count] = (Pass){ .start = ops.used, .end = ops.used, .next = -1, .last = (int)count };
+    passes[count] = (Pass){ .start = used, .end = used, .next = -1, .last = (int)count };
     number++;
     return &passes[count++];
 }
@@ -120,22 +110,6 @@ void passes_resolve(SDL_GPUTexture *samples, SDL_GPUTexture *picture)
     open = -1;
 }
 
-void passes_beside(SDL_GPUTexture *color, SDL_GPUTexture *depth, int anew)
-{
-    if (anew) {
-        beside_ops.used = 0;
-        beside = (Pass){ .targets = { .clear_depth = 1 } };
-    }
-    beside.targets.color = color;
-    beside.targets.depth = depth;
-    is_beside = 1;
-}
-
-void passes_beside_ends(void)
-{
-    is_beside = 0;
-}
-
 void pass_viewport(float width, float height)
 {
     *(SDL_GPUViewport *)add(OP_VIEWPORT, sizeof(SDL_GPUViewport)) = (SDL_GPUViewport){ 0, 0, width, height, 0, 1 };
@@ -159,7 +133,7 @@ void pass_stencil(uint8_t reference)
 void pass_pipeline(SDL_GPUGraphicsPipeline *pipeline, int tests)
 {
     *(SDL_GPUGraphicsPipeline **)add(OP_PIPELINE, sizeof pipeline) = pipeline;
-    drawing_into()->tests |= tests != 0;
+    passes[open].tests |= tests != 0;
 }
 
 void pass_vertex_data(uint32_t slot, const void *data, uint32_t size)
@@ -187,13 +161,13 @@ void pass_textures(const SDL_GPUTextureSamplerBinding *textures, uint32_t textur
 void pass_draw(uint32_t vertices)
 {
     *(uint32_t *)add(OP_DRAW, sizeof vertices) = vertices;
-    drawing_into()->draws = 1;
+    passes[open].draws = 1;
 }
 
 void pass_draw_indexed(uint32_t vertex_offset, uint32_t index_offset, int wide, uint32_t index_count)
 {
     *(IndexedDraw *)add(OP_DRAW_INDEXED, sizeof(IndexedDraw)) = (IndexedDraw){ vertex_offset, index_offset, wide != 0, index_count };
-    drawing_into()->draws = 1;
+    passes[open].draws = 1;
 }
 
 /* ---- joining ---- */
@@ -514,48 +488,8 @@ static void list(int at, const SDL_GPUColorTargetInfo *color, const SDL_GPUDepth
     fprintf(stderr, "\n");
 }
 
-static void send_ops(SDL_GPUCommandBuffer *buffer, SDL_GPURenderPass *drawing, const Ops *from, const Pass *pass, SDL_GPUBuffer *vertices,
-                     SDL_GPUBuffer *indices)
-{
-    for (uint32_t at = pass->start; at < pass->end; at += ((const Op *)(from->data + at))->size)
-        send_op(buffer, drawing, (const Op *)(from->data + at), vertices, indices);
-}
-
-static SDL_GPURenderPass *begin_drawing(SDL_GPUCommandBuffer *buffer, const SDL_GPUColorTargetInfo *color, const SDL_GPUDepthStencilTargetInfo *depth)
-{
-    SDL_GPURenderPass *drawing = SDL_BeginGPURenderPass(buffer, color, color ? 1 : 0, depth);
-
-    if (!drawing) {
-        fprintf(stderr, "[GPU] cannot begin drawing: %s\n", SDL_GetError());
-        abort();
-    }
-    return drawing;
-}
-
-static void send_beside(SDL_GPUCommandBuffer *buffer, SDL_GPUBuffer *vertices, SDL_GPUBuffer *indices)
-{
-    const SDL_GPUDepthStencilTargetInfo depth = {
-        .texture = beside.targets.depth, .load_op = beside.targets.clear_depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD,
-        .store_op = SDL_GPU_STOREOP_STORE, .stencil_load_op = SDL_GPU_LOADOP_DONT_CARE, .stencil_store_op = SDL_GPU_STOREOP_DONT_CARE
-    };
-    const SDL_GPUColorTargetInfo color = {
-        .texture = beside.targets.color, .load_op = beside.targets.clear_depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD,
-        .store_op = SDL_GPU_STOREOP_STORE
-    };
-    SDL_GPURenderPass *drawing;
-
-    if (!beside.targets.depth)
-        return;
-    drawing = begin_drawing(buffer, &color, &depth);
-    send_ops(buffer, drawing, &beside_ops, &beside, vertices, indices);
-    SDL_EndGPURenderPass(drawing);
-    beside_ops.used = 0;
-    beside = (Pass){ 0 };
-}
-
 void passes_send(SDL_GPUCommandBuffer *buffer, SDL_GPUBuffer *vertices, SDL_GPUBuffer *indices, int frame_ends)
 {
-    send_beside(buffer, vertices, indices);
     arrange();
     frame_ends &= !plain();
     for (int i = 0; i < sent; i++) {
@@ -569,11 +503,16 @@ void passes_send(SDL_GPUCommandBuffer *buffer, SDL_GPUBuffer *vertices, SDL_GPUB
         if (pass->targets.depth)
             set_depth(pass, i, frame_ends, &depth);
         list(i, &color, &depth, frame_ends);
-        drawing = begin_drawing(buffer, pass->targets.color ? &color : NULL, pass->targets.depth ? &depth : NULL);
+        drawing = SDL_BeginGPURenderPass(buffer, &color, pass->targets.color ? 1 : 0, pass->targets.depth ? &depth : NULL);
+        if (!drawing) {
+            fprintf(stderr, "[GPU] cannot begin drawing: %s\n", SDL_GetError());
+            abort();
+        }
         for (int part = order[i]; part >= 0; part = passes[part].next)
-            send_ops(buffer, drawing, &ops, &passes[part], vertices, indices);
+            for (uint32_t at = passes[part].start; at < passes[part].end; at += ((const Op *)(ops + at))->size)
+                send_op(buffer, drawing, (const Op *)(ops + at), vertices, indices);
         SDL_EndGPURenderPass(drawing);
     }
-    count = ops.used = 0;
+    count = used = 0;
     open = -1;
 }
