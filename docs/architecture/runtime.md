@@ -54,6 +54,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 |---|---|
 | `window.c` | the window, F11 for the full screen; shows the renderer's pictures, with VSync or without, in 4:3 or as wide as the window |
 | `widescreen.c` | [more of the world](#widescreen) in a wider picture |
+| `wide_pages.c` | the [atlas and the shop](#wide-menus) in the width of the picture |
 | `button_model.c`, `button_shape.c`, `model_shape.c`, `letters.c` | the [buttons that float](#floating-buttons) in the world |
 | `skip.c`, `dialog.c` | [skips](#skipping) films and scenes, and what is said in them line by line |
 | `icon.c` | gives the windows the program's [icon](../development/packages.md#pictures) on Linux, and on a Mac when it runs without its app. Elsewhere the system finds it by itself |
@@ -257,6 +258,21 @@ With `widescreen` the picture has the shape of the window, from 4:3 to 32:9, and
 | [the display](../game-notes/menus.md#the-display) | what is at the sides goes to the edges: `widescreen_part()` moves its box while it is drawn, and with it what waits outside |
 | numbers beside a thing of the world | `widescreen_point()` moves their place away from the middle, as the renderer will squeeze them |
 | the mouse in menus | counted from the middle of the picture |
+
+### Wide menus
+
+With `wide-menus`, an experiment that is off, the pages of the game use the width too, up to 16:9. There is as much room beside them as
+above, and nothing on them is stretched. `wide_pages_lay()` changes the boxes of a page's [parts](../game-notes/menus.md#the-atlas) while the
+interface is drawn and while the mouse is asked, and `wide_pages_take_back()` puts the game's back.
+
+| Part | How |
+|---|---|
+| frames, texts, the bar behind a row of eggs | wider |
+| pictures | keep their shape, their middle goes outwards |
+| what belongs to another part | goes along with that |
+| eggs and abilities | the places of the models are spread, and the [small windows](renderer.md#widescreen) they are drawn in |
+| the map | shows more, and gets larger where its picture would end before the frame does. The game's own function says where that is |
+| the display | 80 of the 1280 closer to the edges, as the game leaves twice as much room there as above |
 
 ## Frame rates
 

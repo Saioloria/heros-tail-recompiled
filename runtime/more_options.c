@@ -95,6 +95,11 @@ static bool original_size(void)
     return setting(SETTING_RENDER_SCALE) == 1;
 }
 
+static bool not_wide(void)
+{
+    return !setting(SETTING_WIDESCREEN);
+}
+
 static const Row root[] = {
     { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
     { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
@@ -139,6 +144,7 @@ static const Row root[] = {
     CHOICE(T_REPAIR_TEXTURES, SETTING_REPAIR_TEXTURES, on_off, NULL),
     CHOICE(T_VOLUME_PERCENT, SETTING_VOLUME_PERCENT, on_off, NULL),
     CHOICE(T_SKIP_SCENES, SETTING_SKIP_SCENES, on_off, NULL),
+    CHOICE(T_WIDE_MENUS, SETTING_WIDE_MENUS, on_off, not_wide),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },

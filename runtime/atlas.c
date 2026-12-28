@@ -9,6 +9,7 @@
 #include "frame_rate.h"
 #include "recomp_types.h"
 #include "shop.h"
+#include "wide_pages.h"
 
 /* docs/game-notes/menus.md */
 enum {
@@ -93,7 +94,7 @@ static void choose_row(const MenuAddresses *game, uint32_t part)
     for (uint32_t i = 0; i < ROWS; i++) {
         const uint32_t sound = SOUND_ROW;
 
-        if (!menu_pointer_comes((MenuBox){ 184, 92 + 37 * (int32_t)i, 377, 37 }) || i == MEM32(part + PART_ROW))
+        if (!menu_pointer_comes(wide_pages_box((MenuBox){ 184, 92 + 37 * (int32_t)i, 377, 37 })) || i == MEM32(part + PART_ROW))
             continue;
         MEM32(part + PART_ROW) = i;
         engine_call(game->sound, 0, 1, &sound);
@@ -107,7 +108,7 @@ static void choose_ability(const MenuAddresses *game, uint32_t part, uint32_t wo
         const int32_t row = (int32_t)(i / ABILITIES_WIDE), column = (int32_t)(i % ABILITIES_WIDE);
         const uint32_t sound = SOUND_ABILITY;
 
-        if (!menu_pointer_comes((MenuBox){ 102 + 88 * column + (row == 2 ? 40 : 0), 89 + 100 * row, 88, 100 })
+        if (!menu_pointer_comes(wide_pages_box((MenuBox){ 102 + 88 * column + (row == 2 ? 40 : 0), 89 + 100 * row, 88, 100 }))
             || i == MEM32(part + PART_ABILITY))
             continue;
         MEM32(part + PART_ABILITY) = i;
@@ -241,17 +242,11 @@ static void click_arrow(uint32_t shop, MenuBox box)
         controls_menu_press(right ? RIGHT : LEFT);
 }
 
-void atlas_page(const MenuAddresses *game)
+static void look_at(const MenuAddresses *game, uint32_t page, uint32_t parts, uint32_t count)
 {
-    const uint32_t page = g_ecx, parts = MEM32(page + PAGE_PARTS), count = parts ? MEM32(page + PAGE_COUNT) : 0;
     const bool extras = is_extras(page);
     uint32_t words = 0, shop = 0;
 
-    if (!count)
-        return;
-    if (listing())
-        list(game, page, parts, count);
-    menu_pointer_claim();
     for (uint32_t i = 0; i < count; i++) {
         const uint32_t part = MEM32(parts + 4 * i);
 
@@ -291,6 +286,21 @@ void atlas_page(const MenuAddresses *game)
     followed = 0;
 }
 
+void atlas_page(const MenuAddresses *game)
+{
+    const uint32_t page = g_ecx, parts = MEM32(page + PAGE_PARTS), count = parts ? MEM32(page + PAGE_COUNT) : 0;
+
+    if (!count)
+        return;
+    wide_pages_is(page);
+    if (listing())
+        list(game, page, parts, count);
+    menu_pointer_claim();
+    wide_pages_lay();
+    look_at(game, page, parts, count);
+    wide_pages_take_back();
+}
+
 void atlas_places(void)
 {
     followed = g_ecx;
@@ -302,7 +312,7 @@ void atlas_extras(const MenuAddresses *game)
         atlas_page(game);
 }
 
-void atlas_map(void)
+static void move_map(void)
 {
     /* What the stick does in a frame when it is pushed all the way. */
     const float step = 10;
@@ -322,4 +332,17 @@ void atlas_map(void)
     MEMF(map + MAP_Z) += down / zoom;
     if (listing())
         fprintf(stderr, "[MAP] by %.1f %.1f, zoom %.4f, to %.2f %.2f\n", right, down, zoom, MEMF(map + MAP_X), MEMF(map + MAP_Z));
+}
+
+void atlas_map(uint32_t function)
+{
+    /* To learn where the map ends, the function is called once more in here. */
+    static bool asking;
+
+    if (asking)
+        return;
+    move_map();
+    asking = true;
+    wide_pages_measure_map(g_ecx, function);
+    asking = false;
 }

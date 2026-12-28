@@ -5,6 +5,7 @@
 
 #include "controls.h"
 #include "recomp_types.h"
+#include "wide_pages.h"
 
 /* docs/game-notes/menus.md#the-shop */
 enum {
@@ -23,7 +24,7 @@ static MenuBox ware_box(int further, uint32_t count)
 {
     const float turned = (float)further * 6.2831853f / (float)count, size = 1 / (distance - cosf(turned));
     const float x = middle + width * sinf(turned) * size, half = fmaxf(3.6f * size, 9);
-    const int left = (int)fmaxf(x - half, LEFT_END), right = (int)fminf(x + half, RIGHT_END);
+    const int left = (int)fmaxf(x - half, wide_pages_at(LEFT_END)), right = (int)fminf(x + half, wide_pages_at(RIGHT_END));
 
     return (MenuBox){ left, TOP, right - left, HEIGHT };
 }

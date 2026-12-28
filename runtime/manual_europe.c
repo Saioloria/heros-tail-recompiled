@@ -18,6 +18,7 @@
 #include "start_map.h"
 #include "startup.h"
 #include "volume_bars.h"
+#include "wide_pages.h"
 #include "widescreen.h"
 
 /* Direct3D calls this with its device right after it made the GPU semaphore. */
@@ -154,8 +155,17 @@ static void paint(void)
     const uint32_t painter = g_ecx;
 
     font_places_fit(skipping.fonts);
+    wide_pages_lay();
     skip_paint(&skipping);
+    wide_pages_take_back();
+    if (MEM32(painter) == skipping.painter)
+        wide_pages_were_drawn();
     rate_display_paint(&skipping, painter);
+}
+
+static void page_map(void)
+{
+    atlas_map(0x001B0CC0);
 }
 
 static void line_drawn(void)
@@ -341,7 +351,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x001B6060, atlas_frame),
     HOOK_ENTER(0x001A5A70, atlas_frame),
     HOOK_ENTER(0x001B5050, extras_frame),
-    HOOK_ENTER(0x001B0CC0, atlas_map),
+    HOOK_ENTER(0x001B0CC0, page_map),
     HOOK_ENTER(0x001AFEB0, atlas_places),
     HOOK_ENTER(0x001AF9B0, menu_rows),
     HOOK_REPLACE(0x000333C0, game_menu_title_confirm),

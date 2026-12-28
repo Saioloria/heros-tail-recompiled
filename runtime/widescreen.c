@@ -8,6 +8,7 @@
 #include "imports.h"
 #include "library_host.h"
 #include "recomp_types.h"
+#include "settings.h"
 
 enum { DISPLAY_WIDTH = 0xA, DISPLAY_HEIGHT = 0xC, HEIGHT = 40000, PART_X = 0x4, PART_Y = 0x8, PART_WIDTH = 0xC };
 
@@ -108,7 +109,9 @@ void widescreen_part(uint32_t original)
 {
     enum { BOX = 0xC0, X = 0xCC, WIDTH = 0xD8, ROOM = 1280, SIDE = 280 };
     static bool moved;
-    const float more = (float)SDL_GetAtomicInt(&beside);
+    /* The game leaves 160 free at the sides, as a tube cut off the edges, and half of that above. */
+    const float beyond = (float)SDL_GetAtomicInt(&beside), most = 80, wide_enough = 200;
+    const float more = beyond + (setting(SETTING_WIDE_MENUS) ? most * SDL_min(beyond / wide_enough, 1) : 0);
     uint32_t whole = g_ecx, place;
     float left, right;
 

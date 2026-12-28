@@ -65,6 +65,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--volume-percent N` | 1 | the two volumes in the game's options have a number beside their bars; 0 leaves the bars alone, as in the original |
 | `--smooth-menus N` | 1 | small pictures and letters get [smooth edges](../architecture/renderer.md#small-pictures-and-letters) when the picture is larger than on the Xbox; 0 leaves them as blocks |
 | `--repair-textures N` | 1 | the [six textures](../game-notes/archives.md#pictures) that the original draws scrambled and the paler rectangle inside its boxes are put right; 0 leaves them |
+| `--wide-menus N` | 0 | 1 lets the atlas and the shop use a [wide picture](../architecture/runtime.md#wide-menus) and brings the display closer to its edges. An experiment |
 | `--skip-scenes N` | 1 | holding A or Space [skips](../architecture/runtime.md#skipping) films and scenes; 0 plays them to the end, as in the original |
 | `--skip-intro N` | 0 | 1 goes straight to the title, without the logos and the legal text |
 | `--disc N` | 0 | which disc `--play` takes, 1 Europe, 2 USA; the one played last |

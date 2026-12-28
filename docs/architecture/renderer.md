@@ -83,6 +83,7 @@ The surfaces keep the game's 640 by 480 pixels and are stretched to the window. 
 | flat, with a [vertex program](../game-notes/graphics.md#vertex-programs) that takes pixels | squeezed towards the middle |
 | flat, as wide as the screen and without a picture of the disc: fades, the glow | nothing |
 | not flat, in a clip narrower than the screen: the shop's windows | the clip is squeezed, and the batch goes with its middle |
+| the same while a [wide page](runtime.md#wide-menus) is open | the clip and the middle go outwards first. Letters in the window of the abilities go with the one they belong to |
 | anything in a small clip at the corner 0, 0: [drawn for later](../game-notes/graphics.md#a-frame) | nothing |
 
 ## Depth

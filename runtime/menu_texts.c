@@ -139,6 +139,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
                         "Scènes overslaan" },
     [T_HOLD_TO_SKIP] = { "Hold ~A to skip", "~A halten zum Überspringen", "Maintenir ~A pour passer", "Mantén ~A para omitir",
                          "Tieni premuto ~A per saltare", "Houd ~A vast om over te slaan" },
+    [T_WIDE_MENUS] = { "Wide menus (experimental)", "Breite Menüs (experimentell)", "Menus larges (expérimental)", "Menús anchos (experimental)",
+                       "Menu larghi (sperimentale)", "Brede menu's (experimenteel)" },
     [T_SKIP_INTRO] = { "Skip intro", "Intro überspringen", "Passer l'intro", "Omitir intro", "Salta intro", "Intro overslaan" },
     [T_FRAME_RATE] = { "Frame rate", "Bildrate", "Images par seconde", "Imágenes por segundo", "Fotogrammi al secondo",
                        "Beeldsnelheid" },

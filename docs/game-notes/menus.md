@@ -14,6 +14,7 @@ drawn moves on its own; the place is 0, 0 then.
 | +0xC0 | the box of the one it belongs to, 0 for none |
 | +0xCC, +0xD0 | x and y |
 | +0xD8, +0xDC | width and height |
+| +0xE0 | bit 4: place and size are counted in the width of the one it belongs to, which is 1280 for that |
 
 ## The display
 
@@ -228,6 +229,7 @@ Two parts have something to choose. Both say what it is in the part 0x61000013 b
 | Map | What |
 |---|---|
 | +0xB4 | bit 1 it can be moved, 2 and 0x10 L and R change the level, 4 left and right go through places and the map follows |
+| +0xC0 | its box, copied from the part it lies in whenever that is drawn (0x001B0760, with the map at +0x330) |
 | +0x2D8 | the zoom: pixels of the 640 by 480 for one unit of the level |
 | +0x2DC, +0x2E4 | what is in the middle, x and z of the level. Up on the map is a growing z |
 | +0x2FC | with bit 4 at +0xB4 the chosen place. 0x001B0050 and 0x001B0100 go to the next and the one before, 0x001AFE70 finds what it is, 0x001AFEB0 brings the map there |
@@ -247,7 +249,12 @@ The places are 32 bytes each from 0x0043BCCC on, their count is at 0x0043BCC8:
 0x61000052 and 0x61000053 are the arrows beside the name of the pad.
 
 The map lies in the part 0x61000051, and its own box begins at 0, 0 of that.
-0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture.
+0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture. In a box that is wider than the
+picture it goes to the right end.
+
+Eggs and abilities are models: parts of the kinds 0x61000016 and 0x61000054, at +0x1C of their description, have them in a list at
++0x13C of the object at +0x164, each with its place at +0xC8. 0x001B6B90 makes them, 1.34 times as far apart in the console's wide
+screen.
 
 ### The shop
 

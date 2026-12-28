@@ -62,6 +62,7 @@ set(RUNTIME_SOURCES
     runtime/prompt_art.c
     runtime/prompt_shape.c
     runtime/widescreen.c
+    runtime/wide_pages.c
     runtime/crash.c
     runtime/d3d.c
     runtime/disc.c

@@ -116,7 +116,8 @@ decided.
 - [x] [Widescreen](architecture/runtime.md#widescreen) without stretching, for any shape of the window, the display at its edges
 - [x] Texts that spoke of the Xbox, such as the one while saving, [say what fits a computer](architecture/runtime.md#console)
 - [ ] The owner finds Spyro and the fairies too dark. Their [light](game-notes/graphics.md#the-light-of-figures) is that of the disc, so it would be a setting of its own
-- [ ] Later, perhaps: the atlas, the shop and the other pages laid out for 16:9. So far they keep their 4:3 in the middle
+- [ ] The atlas, the shop and the other pages in the [width of the picture](architecture/runtime.md#wide-menus): made, off by default,
+      still to be tried by hand
 - [x] Small pictures and letters with smooth edges in larger pictures
 - [x] Frame rates of 60, 120, 144, 240 and without a limit on both discs, changed in the menu while the game runs
 - [x] Above 60 the same speed for what the game does by a fixed amount in every frame

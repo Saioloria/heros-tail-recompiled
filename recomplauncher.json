@@ -337,6 +337,14 @@
       "defaults": {"skip-scenes": "1"}
     },
     {
+      "id": "wide_menus",
+      "label": "Wide Menus (experimental)",
+      "help": "With widescreen the atlas and the shop get wider, and the display goes closer to the edges.",
+      "group": "Enhancements",
+      "choices": [{"label": "Off", "set": {"wide-menus": "0"}}, {"label": "On", "set": {"wide-menus": "1"}}],
+      "defaults": {"wide-menus": "0"}
+    },
+    {
       "id": "skip_intro",
       "label": "Skip Intro",
       "help": "Goes straight to the title, without the logos and the legal text.",
