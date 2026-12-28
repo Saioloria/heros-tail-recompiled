@@ -36,7 +36,7 @@ static const ControlAddresses controls = {
     .breath = 0x0043CD10, .breaths = 0x0043CD38,
     .turret_angle = 0x000A93A0, .cannon_angle = 0x0007DE20, .sparx_flight = 0x00114AB0,
     .pads = 0x0046FF98, .frame_time = 0x0034EC5C, .sparx_invert = 0x00347618, .played = 0x0043CD08,
-    .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }
+    .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }, .room = { .ray = 0x0014BF50, .push_out = 0x00144320 }
 };
 
 static const SaveAddresses saves = {

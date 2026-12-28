@@ -129,7 +129,7 @@ Functions and variables of the program, for both versions.
 | 0x000C2BC0 | 0x000C23A0 | turns a figure towards where it is to go |
 | 0x001444E0 | 0x00143BE0 | how far to turn the follow camera |
 | 0x00145240 | 0x00144940 | a frame of the follow camera |
-| 0x0014C8D0, 0x00144C20 | not looked up | how much of a way through the level is free, where a camera is in no object |
+| 0x0014C8D0, 0x00144C20 | 0x0014BF50, 0x00144320 | how much of a way through the level is free, where a camera is in no object |
 | 0x000EB290 | 0x000EA9E0 | Spyro's charge |
 | 0x000FC970 | 0x000FC080 | probably his charge under water |
 | 0x00052DA0 | 0x000527A0 | how far a figure went in the last frame |

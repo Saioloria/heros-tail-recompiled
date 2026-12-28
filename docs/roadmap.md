@@ -57,7 +57,7 @@ the order. A box counts for both discs unless it says otherwise.
   - [ ] seen at work: Hunter, swimming, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
 - [x] The mouse turns the camera while charging too, which the original does not allow. `charge-camera` switches it
-- [x] Rocks and walls do not stop the camera when the mouse turns it: it comes closer. On the European disc only, the US disc's addresses are missing
+- [x] Rocks and walls do not stop the camera when the mouse turns it: it comes closer
 - [x] Keyboard and mouse played by hand, on Linux and on a Mac
 - [ ] Whether a key's picture in a hint is ever empty again
 - [x] "START" on the title and in the pause menu is the key, or the button of today's controllers
