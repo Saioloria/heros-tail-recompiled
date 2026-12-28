@@ -28,6 +28,12 @@
   <a href="https://github.com/fthomys/heros-tail-recompiled/issues">Issues</a>
 </p>
 
+<!-- Until the project is listed there.
+<p align="center">
+  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+</p>
+-->
+
 > [!IMPORTANT]
 > **No game files are included.** You need an image of your own Xbox disc,
 > the European or the US version. The game is translated on your computer.
