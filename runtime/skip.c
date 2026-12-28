@@ -21,14 +21,16 @@ enum {
     PLAYS = 2, ENDS = 3,
     PAINTER_BOX = 0x3DC, PAINTER_MEASURE = 0x120,
     FONTS = 0x01000028, FONT = 0x07000001, CENTRED = 4,
-    SCREEN = 640, LINE_Y = 426, LINE_HEIGHT = 40, BAR_Y = 463, BAR_HEIGHT = 3, LETTERS = 64
+    SCREEN = 640, LINE_Y = 426, LINE_HEIGHT = 40, BAR_Y = 463, BAR_HEIGHT = 3, LETTERS = 64,
+    /* What a line that waits for A says itself, and where: right, at the end of the box. */
+    PRESS_A = 0x28000166, PRESS_RIGHT = 540, PRESS_BOTTOM = 411
 };
 
 /* Milliseconds. A scene that has not ended by GIVE_UP waits for something that time alone does not bring. */
 enum { HOLD = 1000, BACK = 250, LATER = 700, SILENCE = 3000, SHOWN = 3000, FADE = 250, GIVE_UP = 30000 };
 
 static const SkipAddresses *known;
-static SDL_AtomicInt offered, running;
+static SDL_AtomicInt offered, running, talking;
 static uint32_t frame, film, film_frame;
 static bool chosen, only_line;
 static Uint64 since, shown_from, shown_until;
@@ -38,6 +40,11 @@ static float held;
 bool skip_offered(void)
 {
     return SDL_GetAtomicInt(&offered);
+}
+
+bool skip_talks(void)
+{
+    return SDL_GetAtomicInt(&talking);
 }
 
 bool skip_running(void)
@@ -116,6 +123,7 @@ void skip_frame(const SkipAddresses *game)
         given_up = false;
     if (!found || given_up || controls_in_menu() || !setting(SETTING_SKIP_SCENES)) {
         SDL_SetAtomicInt(&offered, false);
+        SDL_SetAtomicInt(&talking, false);
         what = 0;
         held = 0;
         return;
@@ -133,6 +141,7 @@ void skip_frame(const SkipAddresses *game)
     }
     if (in_scene && dialog_open(&game->dialog)) {
         SDL_SetAtomicInt(&offered, false);
+        SDL_SetAtomicInt(&talking, true);
         /* Nothing is announced any more once somebody talks. */
         lines = dialog_lines() - 1;
         shown_until = 0;
@@ -143,6 +152,7 @@ void skip_frame(const SkipAddresses *game)
         return;
     }
     SDL_SetAtomicInt(&offered, true);
+    SDL_SetAtomicInt(&talking, false);
     /* Whoever glides into a scene with A held does not want to skip it. */
     presses = controls_skip_held();
     let_go |= !presses;
@@ -184,19 +194,24 @@ void skip_film(void)
 /* The line, two words for its size and four for a rectangle. */
 static struct { uint32_t line, size, box; } texts;
 
+static bool prepare(void)
+{
+    if (!texts.line) {
+        texts.line = xbox_HeapAlloc(LETTERS * 2 + 32, 16);
+        texts.size = texts.line + LETTERS * 2;
+        texts.box = texts.size + 16;
+    }
+    return texts.line != 0;
+}
+
 static bool prepare_line(Language language)
 {
     static int written = -1;
     const char *text = menu_text(T_HOLD_TO_SKIP, language);
     uint32_t length = 0;
 
-    if (!texts.line) {
-        texts.line = xbox_HeapAlloc(LETTERS * 2 + 32, 16);
-        if (!texts.line)
-            return false;
-        texts.size = texts.line + LETTERS * 2;
-        texts.box = texts.size + 16;
-    }
+    if (!prepare())
+        return false;
     if (written == (int)language)
         return true;
     for (uint32_t character; length < LETTERS - 1 && (character = SDL_StepUTF8(&text, NULL)); length++)
@@ -217,6 +232,20 @@ static void fill(const SkipAddresses *game, uint32_t painter, int x, int y, int 
         engine_call(game->fill, painter, 2, (const uint32_t[2]){ texts.box, color });
 }
 
+/* Lines of scenes take no button in the original and say nothing about one. */
+static void paint_press(const SkipAddresses *game, uint32_t painter, uint32_t one)
+{
+    const uint32_t line = engine_call(game->text, game->texts, 3, (const uint32_t[3]){ PRESS_A, 0, 0 });
+
+    if (!line || !prepare())
+        return;
+    engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, 0x80326480, one, 0 });
+    engine_call_own(PAINTER_MEASURE, painter, 3, (const uint32_t[3]){ texts.size, line, one });
+    MEM32(painter + PAINTER_BOX) = PRESS_RIGHT - MEM32(texts.size);
+    MEM32(painter + PAINTER_BOX + 4) = PRESS_BOTTOM - MEM32(texts.size + 4);
+    engine_call(game->write, painter, 1, &line);
+}
+
 void skip_paint(const SkipAddresses *game)
 {
     /* The last one is the line, the others are its dark edge: a film can be white. */
@@ -226,6 +255,8 @@ void skip_paint(const SkipAddresses *game)
     uint32_t strength;
 
     library_original(game->paint);
+    if (skip_talks() && !skip_running() && dialog_open(&game->dialog) && MEM32(game->fonts))
+        paint_press(game, painter, one);
     if (!skip_offered() || skip_running() || now < shown_from || now >= shown_until || !MEM32(game->fonts)
         || !prepare_line(console_language_of(MEM8(game->language))))
         return;
