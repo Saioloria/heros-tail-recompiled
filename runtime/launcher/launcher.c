@@ -462,7 +462,7 @@ static void draw_main(void)
     draw_gate();
     draw_stones();
     ui_push(X + W / 2 + 10, TOP - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
-    ui_logo(0, 0);
+    ui_part(KIT_EMBLEM, 0, 0, 1);
     ui_pop();
     version_build_line(build, sizeof build);
     SDL_snprintf(line, sizeof line, "%s, %s", version_project, build);

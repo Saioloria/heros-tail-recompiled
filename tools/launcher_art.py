@@ -1,7 +1,7 @@
 """Make the launcher's pictures: python tools/launcher_art.py
 
     python tools/launcher_art.py                  everything, some minutes with a fast graphics card
-    python tools/launcher_art.py withered marks   only these parts: awake, withered, locked, marks, kit, logo, pointer
+    python tools/launcher_art.py withered marks   only these parts: awake, withered, locked, marks, kit, pointer
     python tools/launcher_art.py --convert        only turn what is rendered into assets/launcher/
 
 The valley is rendered by tools/launcher_scene.py, the parts of the menus by tools/launcher_kit.py. Into
@@ -15,7 +15,6 @@ assets/launcher/:
     fields.png                          how far each place is from the gate, how much the wind moves it, how near it is
     things.png                          which thing is where, 10 a number
     kit.jpg, kit.png                    gems, arrows, icons, keys and what else the menus are made of, and what is solid of it
-    logo.jpg, logo.png                  the logo, and what is solid of it
     panel.jpg                           the leather behind the pages
     pointer.png                         the mouse pointer: a column for each picture, a row for each size
 
@@ -119,26 +118,16 @@ def tone(x):
     return np.where(x <= .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-5) ** (1 / 2.4) - .055)
 
 
-def save_cut_out(name):
-    """The colours of a render in a .jpg, and what is solid of it in a .png."""
-    found = load(name)["Combined"]
+def convert_kit():
+    found, about = load("kit")["Combined"], json.loads((WORK / "kit.json").read_text(encoding="ascii"))
     solid = np.clip(found[..., 3], 0, 1)
     colour = Image.fromarray(bytes_of(tone(found[..., :3] / np.maximum(solid, 1e-3)[..., None]) * (solid > .5)[..., None]))
     # The colours go on past the edge, or it would have a dark seam.
     for _ in range(3):
         wide = colour.filter(ImageFilter.MaxFilter(3))
         colour = Image.composite(colour, wide, Image.fromarray(np.where(np.asarray(colour).max(-1) > 0, 255, 0).astype("uint8")))
-    colour.save(ASSETS / f"{name}.jpg", quality=90, subsampling=0, optimize=True)
-    save(f"{name}.png", solid)
-
-
-def convert_logo():
-    save_cut_out("logo")
-
-
-def convert_kit():
-    save_cut_out("kit")
-    about = json.loads((WORK / "kit.json").read_text(encoding="ascii"))
+    colour.save(ASSETS / "kit.jpg", quality=90, subsampling=0, optimize=True)
+    save("kit.png", solid)
     save("panel.jpg", tone(load("panel")["Combined"][..., :3]), (1280, 960), 86)
     names = [f"KIT_{name.upper().replace(' ', '_')}" for name in about["parts"]]
     lines = ["#ifndef HEROS_TAIL_KIT_PLACES_H", "#define HEROS_TAIL_KIT_PLACES_H", "", "/* Written by tools/launcher_art.py: the parts of the menus and where each is in kit.jpg, in pixels of the",
@@ -260,9 +249,9 @@ def write_places():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    steps = {"awake": convert_awake, "withered": convert_withered, "locked": convert_locked, "marks": convert_marks, "kit": convert_kit, "logo": convert_logo, "pointer": convert_pointer}
+    steps = {"awake": convert_awake, "withered": convert_withered, "locked": convert_locked, "marks": convert_marks, "kit": convert_kit, "pointer": convert_pointer}
     jobs = {"awake": [("awake", "sun", "gate", "glow")], "withered": [("withered", "sun", "crystal")], "locked": [("locked",)], "marks": [("marks",)],
-            "kit": [("kit",), ("panel",)], "logo": [("logo",)], "pointer": [("pointer",)]}
+            "kit": [("kit",), ("panel",)], "pointer": [("pointer",)]}
     parser.add_argument("parts", nargs="*", metavar="PART", help=", ".join(steps))
     parser.add_argument("--convert", action="store_true")
     args = parser.parse_args()
@@ -273,10 +262,10 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
     if not args.convert:
         with ThreadPoolExecutor(2) as pool:
-            list(pool.map(lambda job: render("launcher_kit.py" if job[0] in ("kit", "logo", "panel", "pointer") else "launcher_scene.py", *job), [job for part in wanted for job in jobs[part]]))
+            list(pool.map(lambda job: render("launcher_kit.py" if job[0] in ("kit", "panel", "pointer") else "launcher_scene.py", *job), [job for part in wanted for job in jobs[part]]))
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda part: steps[part](), wanted))
-    if set(wanted) - {"kit", "logo", "pointer"}:
+    if set(wanted) - {"kit", "pointer"}:
         write_places()
     print(f"{sum(file.stat().st_size for file in ASSETS.glob('*.*')) / 1e6:.1f} MB in {ASSETS}")
 

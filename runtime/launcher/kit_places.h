@@ -4,6 +4,7 @@
 /* Written by tools/launcher_art.py: the parts of the menus and where each is in kit.jpg, in pixels of the
  * stage: left, top, width, height. */
 typedef enum {
+    KIT_EMBLEM,
     KIT_RING,
     KIT_PLATE,
     KIT_BUTTON,
@@ -65,6 +66,7 @@ typedef enum {
 #define KIT_W 1500
 #define KIT_H 1290
 #define KIT_PLACES { \
+    { 0, 0, 860, 570 }, \
     { 870, 0, 200, 200 }, \
     { 870, 210, 420, 92 }, \
     { 870, 312, 420, 92 }, \

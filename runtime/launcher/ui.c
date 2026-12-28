@@ -50,7 +50,7 @@ static SDL_Renderer *renderer;
 static SDL_GPUDevice *device;
 /* The atlas has the letters in its upper half and the dark around them, in the same places, in the lower one. In the last
  * rows of the upper half everything is solid, for what has no picture. */
-static SDL_Texture *atlas, *kit, *logo, *panel, *spot;
+static SDL_Texture *atlas, *kit, *panel, *spot;
 static int atlas_w, atlas_h, rim;
 enum { SOLID_ROWS = 4 };
 static SDL_FPoint solid_at;
@@ -456,10 +456,9 @@ bool ui_open(const char *title, const char *driver)
         return false;
     SDL_SetRenderVSync(renderer, 1);
     kit = open_picture(ART_KIT_JPG, ART_KIT_PNG);
-    logo = open_picture(ART_LOGO_JPG, ART_LOGO_PNG);
     panel = open_picture(ART_PANEL_JPG, (ArtFile)0);
     spot = open_spot();
-    if (!kit || !logo || !panel || !spot)
+    if (!kit || !panel || !spot)
         return false;
     input.x = input.y = -1;
     motion.mouse_x = STAGE_W / 2.0f;
@@ -479,14 +478,13 @@ void ui_close(void)
     scene_close();
     SDL_DestroyTexture(atlas);
     SDL_DestroyTexture(kit);
-    SDL_DestroyTexture(logo);
     SDL_DestroyTexture(panel);
     SDL_DestroyTexture(spot);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     if (device)
         SDL_DestroyGPUDevice(device);
-    atlas = kit = logo = panel = spot = NULL;
+    atlas = kit = panel = spot = NULL;
     renderer = NULL;
     device = NULL;
     window = NULL;
@@ -1213,19 +1211,6 @@ void ui_part_as(KitPart part, float x, float y, float size, float degrees, SDL_F
 void ui_part(KitPart part, float x, float y, float size)
 {
     ui_part_as(part, x, y, size, 0, plain);
-}
-
-void ui_logo(float x, float y)
-{
-    enum { WIDE = 860, HIGH = 570 };
-    const SDL_FColor tint = seen(plain, 1);
-    int first;
-
-    need(logo, false, 4, 6);
-    first = vertex_count;
-    for (int i = 0; i < 4; i++)
-        corner(x + (i & 1 ? WIDE : -WIDE) / 2.0f, y + (i & 2 ? HIGH : -HIGH) / 2.0f, tint, (float)(i & 1), (float)(i >> 1));
-    quad(first, first + 1, first + 2, first + 3);
 }
 
 void ui_wide_part(KitPart part, float x, float y, float w, float size, SDL_FColor tint)
