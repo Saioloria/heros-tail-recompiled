@@ -13,9 +13,6 @@ words, the seventh of which is the hash. The number of names is at 0x0A. The US 
 `Filelist.txt`. The hashes are the same on both discs. European files that are not on the US disc are German and French
 voices.
 
-A level's file is longer than the length there: the word at 0x14 of the file says how long, and the rest follows behind it. Places in the
-file count on into that.
-
 [eurochef](https://github.com/cohaereo/eurochef) reads the files of this engine on other consoles.
 
 ## Pictures
@@ -59,26 +56,6 @@ six have 8 too.
 Most pictures are in several archives: the 5741 rows of the US disc have 2282 different ones, 2390 with all frames, and 2382
 of those are on the European disc too.
 
-## Maps
-
-A file has its maps in a table like that of the pictures: how many at 0x84, their place at 0x88. A row has 16 bytes, the hash and
-at +0x8 where the map is. The tables of the references (0x5C) and the scripts (0x7C) have such rows too. A hash that begins with 0x82 is
-a row in the table of models, one with 0x84 a row in that of the scripts.
-
-| In a map | What; the first two as how many (16 bits) and, 4 bytes on, how far from there |
-|---|---|
-| +0x10 | lamps, as eurochef calls them, none in any level |
-| +0x40 | skies: hashes of models, or of scripts that show some |
-| +0x84 | how many zones; they begin right behind it, 0x84 bytes each |
-
-| In a zone | What |
-|---|---|
-| +0x00 | its land, a row in the references |
-| +0x04 | how far from here its settings are, which have at +0x38 the number of its sky, or -1 when none is seen from it |
-
-A model begins with its kind: 0x601 is one mesh as [below](#floating-buttons), 0x603 a group with their number at +0x54 and how far
-each is from +0x5C on, 0x608 stands for another one, the row in the references at +0x58.
-
 ## Button pictures
 
 `panel.edb` (0x01000028) has the display's pictures, and the buttons of all three consoles, on both discs:
@@ -113,7 +90,7 @@ and all places in it are counted from the word itself:
 | 0x10, 0x20 | the lowest and the highest x, y, z |
 | 0x30 | middle and radius |
 | 0x54 | the list of pictures: how many, then their rows in the table, 16 bits each |
-| 0x58 | the strips, 20 bytes each: triangles, the picture's row in the table, corners at +0x0A |
+| 0x58 | the strips, 20 bytes each: triangles, picture, corners at +0x0A |
 | 0x5C | the corners, 24 bytes each: x to the left, y, z, the normal packed in 11, 11 and 10 bits, two floats for the picture |
 | 0x60 | a colour for each corner, `0xAARRGGBB` |
 | 0x64, 0x6C | a word for each index that is not 0 where a triangle has no area, and the indices, 16 bits each |
