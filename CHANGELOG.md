@@ -2,6 +2,40 @@
 
 What changed for players in each release.
 
+## v0.1.2 (2026-12-28)
+
+Many of these changes are by Saioloria. After the update the launcher translates your disc again by itself, which takes a
+moment.
+
+### Playing
+
+- Copies of the disc in which a tool has changed the game's title are recognised.
+- When the mouse turns the camera towards a rock or a wall, the camera comes closer instead of standing still. With the option
+  "Camera" at active, slow turns of the mouse are no longer lost.
+- While somebody talks in a scene, the box shows which button goes on, and the key for talking does it too. A line that is too
+  long for the box is shown in parts.
+- The pause menu has "Exit to Desktop".
+- The answer under the mouse pointer lights up.
+- The game's options show both volumes in percent. A bar that is held moves at the same speed at every frame rate, and the
+  effects are heard once, not all the time, when the mouse drags their bar.
+- On a keyboard the hint about the task list names the right key.
+
+### Picture
+
+- Keys and buttons have new, clearer pictures. "Button style" at classic brings back those of the disc.
+- F3 shows the frame rate, and pressed again also how long the last frames took.
+- Wide menus, an experiment that is off at first: in widescreen the atlas and the shop get wider, and the display goes closer
+  to the edges. It is under Enhancements.
+- In larger pictures the game's letters are whole and their edges smooth, and its boxes no longer show a paler rectangle inside.
+- The first scenes no longer flash because something in them is still missing.
+
+### Launcher
+
+- The valley, the icons, the logo and the program's icon are new.
+- Clouds no longer have hard edges on some graphics cards, and trees and the gate no longer get double outlines when the pointer
+  moves.
+- The volume at the top right says that it is the launcher's own.
+
 ## v0.1.1 (2026-12-28)
 
 - [RecompLauncher](https://recomplauncher.com) can set the game up from your disc image, change its settings, keep its saved
