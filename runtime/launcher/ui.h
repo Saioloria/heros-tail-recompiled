@@ -92,6 +92,8 @@ float ui_paragraph(UiFont font, float x, float y, float w, UiInk ink, const char
 void ui_part(KitPart part, float x, float y, float scale);
 void ui_part_as(KitPart part, float x, float y, float scale, float degrees, SDL_FColor tint);
 void ui_wide_part(KitPart part, float x, float y, float w, float scale, SDL_FColor tint);
+/* The logo with its middle at x, y. */
+void ui_logo(float x, float y);
 /* A crooked box of dark leather with a ragged edge; the same `seed` gives the same one. */
 void ui_box(float x, float y, float w, float h, UiEdge edge, int seed);
 /* The glow behind the chosen line. */

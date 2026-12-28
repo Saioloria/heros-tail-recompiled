@@ -48,6 +48,7 @@ up by showing through. `SDL_RENDER_DRIVER=software` shows that.
 ```
 python tools/launcher_art.py            # everything, about seven minutes on an M4
 python tools/launcher_art.py kit        # only the parts of the menus
+python tools/launcher_art.py logo       # only the logo
 python tools/launcher_art.py pointer    # only the mouse pointer
 ```
 
