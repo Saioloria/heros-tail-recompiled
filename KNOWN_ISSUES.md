@@ -7,6 +7,7 @@ What is broken, missing or untested, and known. If you run into something that i
   [roadmap](docs/roadmap.md) says how far it is.
 - **Hours of play in one go are untested.**
 - **On Windows the launcher and the installer were only tried by automatic tests**, not by a person.
+- **RecompLauncher:** setting up and playing from it was tried with a test that does the same, not yet in RecompLauncher itself.
 - **No player has updated through the launcher yet.** If it fails, the package from the
   [releases](https://github.com/fthomys/heros-tail-recompiled/releases) can be installed over the old one. Saved games
   and settings are kept elsewhere and stay.

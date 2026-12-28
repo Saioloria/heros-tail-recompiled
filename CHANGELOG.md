@@ -2,6 +2,15 @@
 
 What changed for players in each release.
 
+## v0.1.1 (2026-12-28)
+
+- [RecompLauncher](https://recomplauncher.com) can set the game up from your disc image, change its settings, keep its saved
+  games and start it. The Windows zip, the AppImage, the tar.gz and the macOS zip have what it needs.
+- Started from there, this program does not look for new versions itself, because RecompLauncher does.
+- The file `xbox_kernel.log` is now beside the launcher's log, and no longer in whatever folder the program was started from.
+
+Whoever plays without RecompLauncher finds nothing else changed.
+
 ## v0.1.0 (2026-12-28)
 
 The first public beta. Spyro: A Hero's Tail for the original Xbox runs on Windows, Linux and Macs with Apple silicon,
