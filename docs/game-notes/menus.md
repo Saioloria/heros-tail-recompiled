@@ -30,6 +30,7 @@ its argument:
 | | |
 |---|---|
 | 0x0001CDB0 | how the next lines look: the archive 0x01000028, the font 0x07000001, the colour, the size, 4 for the middle. White is 0x80808080 |
+| +0x3D8, +0x3EC | the size of the letters; 4 for the middle, 0 for the left |
 | +0x3DC to +0x3E8 | x, y, width and height of the box for them, on a screen of 640 by 480 |
 | 0x0001CD20 | writes a line in UTF-16 there, with [pictures of buttons](archives.md#button-pictures), and moves the box down |
 | +0x120 of its table | measures such a line: two words for the size, the line, the scale |
@@ -84,7 +85,7 @@ the menu. Rows with something to change do other things there:
 | Class | Frame | What it does |
 |---|---|---|
 | `MenuItem_OneOf` | 0x00014D60 | left and right change the value through the functions at +0xC0 and +0xC4. A does nothing |
-| `MenuItem_Level` | 0x00015980 | left and right move the bar, the function at +0xBC sets the volume. The bar begins 6 pixels inside the row's box |
+| `MenuItem_Level` | 0x00015980 | left and right move the bar, the function at +0xBC sets the volume. The function at +0x5C draws the text and the bar, which lies 24 pixels below the top of the row's box and 6 inside it on every side |
 
 ## How a menu is made
 

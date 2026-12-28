@@ -60,6 +60,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--camera-return N` | 3 | seconds without the mouse until the game turns the camera again; 0 is never |
 | `--charge-camera N` | 1 | 0 keeps the camera behind Spyro during a charge, as in the original; with 1 the mouse turns it then too |
 | `--frame-rate N` | 0 | frames a second: 0 the disc's 50 or 60, else 60 to 1000, where 1000 is without a limit. The game keeps its speed; `tools/pace.py` measures it at each |
+| `--volume-percent N` | 1 | the two volumes in the game's options have a number beside their bars; 0 leaves the bars alone, as in the original |
 | `--smooth-menus N` | 1 | small pictures and letters get [smooth edges](../architecture/renderer.md#small-pictures-and-letters) when the picture is larger than on the Xbox; 0 leaves them as blocks |
 | `--repair-textures N` | 1 | the [six textures](../game-notes/archives.md#pictures) that the original draws scrambled are put right; 0 leaves them |
 | `--skip-scenes N` | 1 | holding A or Space [skips](../architecture/runtime.md#skipping) films and scenes; 0 plays them to the end, as in the original |

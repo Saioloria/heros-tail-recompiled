@@ -121,6 +121,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
                          "Icone e testi levigati", "Gladde iconen en tekst" },
     [T_REPAIR_TEXTURES] = { "Repaired textures", "Reparierte Texturen", "Textures réparées", "Texturas reparadas", "Texture riparate",
                             "Herstelde texturen" },
+    [T_VOLUME_PERCENT] = { "Volume in percent", "Lautstärke in Prozent", "Volume en pourcentage", "Volumen en porcentaje",
+                           "Volume in percentuale", "Volume in procenten" },
     [T_SKIP_SCENES] = { "Skip scenes", "Szenen überspringen", "Passer les scènes", "Omitir escenas", "Salta scene",
                         "Scènes overslaan" },
     [T_HOLD_TO_SKIP] = { "Hold ~A to skip", "~A halten zum Überspringen", "Maintenir ~A pour passer", "Mantén ~A para omitir",

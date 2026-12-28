@@ -55,6 +55,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_CHARGE_CAMERA:    return L_ABOUT_CHARGE;
     case SETTING_SMOOTH_MENUS:     return L_ABOUT_SMOOTH;
     case SETTING_REPAIR_TEXTURES:  return L_ABOUT_REPAIR;
+    case SETTING_VOLUME_PERCENT:   return L_ABOUT_PERCENT;
     case SETTING_SKIP_SCENES:      return L_ABOUT_SCENES;
     case SETTING_SKIP_INTRO:       return L_ABOUT_INTRO;
     case SETTING_FRAME_RATE:       return L_ABOUT_RATE;
