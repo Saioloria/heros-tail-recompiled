@@ -457,27 +457,39 @@ bool controls_in_menu(void)
     return in_menu;
 }
 
-int controls_key_for(char letter)
+static uint32_t bit_of(char letter)
 {
     static const struct { char letter; uint32_t bit; } buttons[] = {
         { 'A', A }, { 'B', B }, { 'E', B }, { 'X', X }, { 'Y', Y }, { 'L', L }, { 'R', R }, { 'K', BLACK }, { 'S', BACK }
     };
-    uint32_t bit = 0;
+
+    for (size_t i = 0; i < SDL_arraysize(buttons); i++)
+        if (buttons[i].letter == letter)
+            return buttons[i].bit;
+    return 0;
+}
+
+int controls_key_in_menu(char letter)
+{
+    const uint32_t bit = bit_of(letter);
+
+    for (size_t i = 0; i < SDL_arraysize(menu); i++)
+        if (menu[i].bits & bit)
+            return menu[i].code;
+    return 0;
+}
+
+int controls_key_for(char letter)
+{
+    const uint32_t bit = bit_of(letter);
 
     if (letter == 'A' && (skip_offered() || skip_talks()))
         return SDL_SCANCODE_SPACE;
     /* START: the title takes what confirms, everything else Escape. */
     if (letter == 'T')
         return controls_at_title() ? SDL_SCANCODE_RETURN : SDL_SCANCODE_ESCAPE;
-    for (size_t i = 0; i < SDL_arraysize(buttons); i++)
-        if (buttons[i].letter == letter)
-            bit = buttons[i].bit;
-    if (!SDL_GetAtomicInt(&playing_now)) {
-        for (size_t i = 0; i < SDL_arraysize(menu); i++)
-            if (menu[i].bits & bit)
-                return menu[i].code;
-        return 0;
-    }
+    if (!SDL_GetAtomicInt(&playing_now))
+        return controls_key_in_menu(letter);
     for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
         const bool numbered = i < SDL_arraysize(on_foot);
         const size_t k = numbered ? i : i - SDL_arraysize(on_foot);

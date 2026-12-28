@@ -210,6 +210,7 @@ Functions and variables of the program, for both versions.
 
 | Europe | USA | What |
 |---|---|---|
+| 0x0001B2F0, 0x0001B4F0 | 0x0001B000, 0x0001B200 | measures and draws a character, or a [button](archives.md#buttons-in-texts) |
 | 0x00348E78 | 0x00347F10 | letter of a button to its picture ([archives.md](archives.md#button-pictures)) |
 
 ## Pictures

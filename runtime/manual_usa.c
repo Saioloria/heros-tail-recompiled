@@ -228,6 +228,16 @@ static void menu_rows(void)
     game_menu_rows(&more_options);
 }
 
+static void letter_measured(void)
+{
+    button_pictures_letter(&controls.pictures, 0x0001B000);
+}
+
+static void letter_drawn(void)
+{
+    button_pictures_letter(&controls.pictures, 0x0001B200);
+}
+
 static void text(void)
 {
     game_menu_text(&more_options);
@@ -324,6 +334,8 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x00033000, game_menu_title_confirm),
     HOOK_REPLACE(0x00013E90, game_menu_answer),
     HOOK_REPLACE(0x00017610, text),
+    HOOK_REPLACE(0x0001B000, letter_measured),
+    HOOK_REPLACE(0x0001B200, letter_drawn),
     HOOK_REPLACE(0x000C49E0, reads_000C49E0),
     HOOK_REPLACE(0x000C4B90, reads_000C4B90),
     HOOK_REPLACE(0x000C6D80, reads_000C6D80),

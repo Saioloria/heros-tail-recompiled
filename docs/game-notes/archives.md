@@ -121,6 +121,12 @@ picture, archive, width, height. Only the middle of the picture is shown, as muc
 | E | B |
 | W, K, S | white, black, BACK (32 x 24, all others 16 x 16) |
 
+Two functions look a letter up, 0x0001B2F0 to measure a character and 0x0001B4F0 to draw it, both with the place in the text as their
+first argument. They compare only the lower byte of the letter.
+
+One text tells what to press on a page while the player still walks about: 0x28000750, about the task list, with `~S` for the atlas and
+then `~X` for the tasks in it. That is so on both discs and in all languages.
+
 No text of either disc has `~W`. START has no letter and is written out, on the title, in the pause menu and in the text about a
 controller that is gone, in every language; the American Spanish and Italian explain it, as in "START (inicio)".
 

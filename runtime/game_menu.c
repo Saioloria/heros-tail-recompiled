@@ -8,6 +8,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <xbox/xboxrecomp.h>
 
+#include "button_pictures.h"
 #include "console.h"
 #include "controls.h"
 #include "engine.h"
@@ -290,6 +291,7 @@ void game_menu_text(const GameMenuAddresses *addresses)
         list_text(wanted, g_eax);
         g_eax = xbox_words_text(wanted, g_eax, console_language_of(MEM8(addresses->language)));
         g_eax = start_word_text(wanted, g_eax);
+        button_pictures_text(wanted, g_eax);
         return;
     }
     place = ours.texts[label] + number * TEXT_LENGTH * 2;

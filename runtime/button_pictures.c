@@ -7,7 +7,9 @@
 #include "gamepads.h"
 #include "gpu/gpu.h"
 #include "gpu/textures.h"
+#include "imports.h"
 #include "key_art.h"
+#include "library_host.h"
 #include "prompt_art.h"
 #include "recomp_types.h"
 #include "settings.h"
@@ -60,6 +62,9 @@ static struct { uint8_t picture; int code; Look look; uint32_t used; } places[] 
     { 0x75 }, { 0x76 }, { 0x77 }, { 0x78 }, { 0x79 }, { 0x7A }, { 0x7B }
 };
 static uint32_t file, font, now;
+/* That of the X in the atlas. The game looks only at the lower half of a letter, so a mark in the upper one says where it is meant. */
+static Look atlas_look;
+enum { TASKS_HINT = 0x28000750, IN_ATLAS = 0x100 | 'X' };
 static int times;
 
 /* The archive as it is on the disc, 0 while it is not loaded. */
@@ -238,6 +243,41 @@ static const Row *row_on(char letter, ButtonKind kind)
     return row_of(letter);
 }
 
+static void put_look(uint32_t row, Look look)
+{
+    MEM32(row + ROW_PICTURE) = PICTURE | look.picture;
+    MEM32(row + ROW_WIDTH) = look.width;
+    MEM32(row + ROW_HEIGHT) = look.height;
+}
+
+void button_pictures_text(uint32_t number, uint32_t text)
+{
+    if (number != TASKS_HINT || !text)
+        return;
+    for (uint32_t at = text; MEM16(at); at += 2)
+        if (MEM16(at) == '~' && MEM16(at + 2) == 'X')
+            MEM16(at + 2) = IN_ATLAS;
+}
+
+void button_pictures_letter(const ButtonPictureAddresses *game, uint32_t original)
+{
+    const uint32_t text = ARGUMENT(0);
+    const bool in_atlas = MEM16(text) == '~' && MEM16(text + 2) == IN_ATLAS && atlas_look.width;
+    uint32_t row = game->table;
+    Look usual;
+
+    if (!in_atlas) {
+        library_original(original);
+        return;
+    }
+    for (int i = 0; i < ROWS && MEM32(row + ROW_LETTER) != 'X'; i++)
+        row += ROW;
+    usual = (Look){ (uint8_t)MEM32(row + ROW_PICTURE), (uint8_t)MEM32(row + ROW_WIDTH), (uint8_t)MEM32(row + ROW_HEIGHT) };
+    put_look(row, atlas_look);
+    library_original(original);
+    put_look(row, usual);
+}
+
 bool button_pictures_have_start(void)
 {
     const ButtonKind kind = kind_now();
@@ -280,8 +320,8 @@ void button_pictures_choose(const ButtonPictureAddresses *game)
         code = !file ? 0 : kind == BUTTONS_KEYS ? controls_key_for(row->letter)
              : classic() ? row->drawn[kind] : code_on(letter, kind);
         look = code ? drawn_look(code, kind) : row->look[on_disc(kind)];
-        MEM32(at + ROW_PICTURE) = PICTURE | look.picture;
-        MEM32(at + ROW_WIDTH) = look.width;
-        MEM32(at + ROW_HEIGHT) = look.height;
+        put_look(at, look);
+        if (letter == 'X')
+            atlas_look = file && kind == BUTTONS_KEYS ? drawn_look(controls_key_in_menu('X'), kind) : look;
     }
 }

@@ -89,6 +89,8 @@ bool controls_touched(void);
 bool controls_in_menu(void);
 /* The key that does now what a button does, by its letter in the game's texts. 0 when there is none. */
 int controls_key_for(char letter);
+/* The same in a menu or on a page, whatever happens now. */
+int controls_key_in_menu(char letter);
 
 /* What stands on a key with the player's keyboard layout. SDL may only be asked for that on the window's thread, so
  * these are copies; the number grows when they change. On any thread. */

@@ -158,6 +158,10 @@ was used last. `button-style` says how they look:
 They are drawn while the game runs, as large as the picture is, and shown by the renderer in the place of a button of a console nobody
 uses. A change of the style, the controller or the keys is seen at once.
 
+On a keyboard a letter is another key in a menu than while one plays. The hint about the task list has
+[one of each](../game-notes/archives.md#buttons-in-texts): `button_pictures.c` marks its X in the byte the game does not look at, and gives
+that one the key of the atlas.
+
 ## Floating buttons
 
 The [coin with the Y](../game-notes/archives.md#floating-buttons) becomes what does the same now, and changes while it floats. It goes by
