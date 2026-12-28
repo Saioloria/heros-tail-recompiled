@@ -5,6 +5,7 @@ import math
 import os
 import random
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Quaternion, Vector, noise
@@ -288,10 +289,10 @@ def bark_material(name, dark, middle, light):
     at = m.place()
     long = m.n("Mapping", i_Vector=at, i_Scale=(1.25, 1.25, .20)).outputs[0]
     flow = m.noise(1.0, 4, .55, long, 1.6)
-    ridges = m.math("ABSOLUTE", m.math("SINE", m.math("MULTIPLY", flow, 25)))
-    colour = dabs(m, m.ramp(m.math("ADD", m.math("MULTIPLY", ridges, .6), m.math("MULTIPLY", m.noise(.6, 3, .5), .4)), [(.18, dark), (.50, middle), (.86, light)]), 4, .45, long)
-    colour = m.mix(m.spread(ridges, .04, .20, .9, 0), colour, tuple(part * .4 for part in dark))
-    return m.finish(shaded(m, colour, dark, light, .4), .78, 0, m.bump(m.math("ADD", ridges, m.math("MULTIPLY", m.noise(9, 4, .6), .3)), .9, .10), .22)
+    ridges = m.math("ABSOLUTE", m.math("SINE", m.math("MULTIPLY", flow, 15)))
+    colour = dabs(m, m.ramp(m.math("ADD", m.math("MULTIPLY", ridges, .45), m.math("MULTIPLY", m.noise(.6, 3, .5), .55)), [(.18, dark), (.50, middle), (.90, light)]), 4, .30, long)
+    colour = m.mix(m.spread(ridges, .04, .20, .55, 0), colour, tuple(part * .5 for part in dark))
+    return m.finish(shaded(m, colour, dark, light, .3), .78, 0, m.bump(m.math("ADD", ridges, m.math("MULTIPLY", m.noise(9, 4, .6), .3)), .55, .10), .22)
 
 
 def velvet(name, dark, middle, light):
@@ -397,6 +398,31 @@ def grid(across, down, closed=False):
     first = first if closed else first[:, :-1]
     beside = first // across * across + (first % across + 1) % across
     return np.stack([first, beside, beside + across, first + across], -1).reshape(-1, 4)
+
+
+def brilliant(name, material, size=1.0, tall=1.0, parent=None):
+    """A cut stone: flat on top, eight sides with small facets between them, a point below."""
+    def ring(r, z, count, shift=0.0):
+        return [(r * math.cos(2 * math.pi * (k + shift) / count) * size, r * math.sin(2 * math.pi * (k + shift) / count) * size, z * size * tall) for k in range(count)]
+    points = [*ring(.56, .46, 8), *ring(.83, .30, 8, .5), *ring(1, .045, 16), *ring(1, .0, 16), *ring(.54, -.50, 8, .5), (0, 0, -1.02 * size * tall)]
+    faces = [tuple(range(8))]
+    for k in range(8):
+        after, before = (k + 1) % 8, (k - 1) % 8
+        high, low = [16 + (2 * k + i) % 16 for i in range(3)], [32 + (2 * k + i) % 16 for i in range(3)]
+        faces += [(k, after, 8 + k), (k, 8 + k, high[0], 8 + before), (8 + k, high[0], high[1]), (8 + k, high[1], high[2])]
+        faces += [(high[0], low[0], low[1], high[1]), (high[1], low[1], low[2], high[2])]
+        faces += [(48 + k, low[0], low[1]), (48 + k, low[1], low[2]), (low[0], 48 + before, 56, 48 + k)]
+    data, form = bpy.data.meshes.new(name), bmesh.new()
+    data.from_pydata(points, [], faces)
+    form.from_mesh(data)
+    bmesh.ops.recalc_face_normals(form, faces=form.faces)
+    form.to_mesh(data)
+    form.free()
+    data.materials.append(material)
+    thing = link(bpy.data.objects.new(name, data), parent)
+    bevel = thing.modifiers.new("bevel", "BEVEL")
+    bevel.width, bevel.segments, bevel.limit_method = size * .012, 1, "NONE"
+    return thing
 
 
 def lathe(name, profile, material, steps=72, parent=None, at=(0, 0, 0), smooth=True, turned=(0, 0, 0)):
@@ -520,16 +546,17 @@ def horn(control, rings, material, parent, round_=40):
 
 def strips(places, material, seed, wide=.20, parent=None):
     """Hanging leaves: each begins at a point, goes out along a direction and then falls. `places` holds the
-    point, the way out, how far it falls and how bright it is."""
+    point, the way out, how far it falls and how bright it is, and maybe how flat it lies: 0 hangs, 1 goes only out."""
     own, points, faces, tone, uv, steps = random.Random(seed), [], [], [], [], 8
-    for at, out, fall, bright in places:
+    for at, out, fall, bright, *flat in places:
+        flat = flat[0] if flat else 0
         at, out = Vector(at), Vector(out)
         across = out.cross(Vector((0, 0, 1))).normalized()
         half, bend, first = wide * own.uniform(.7, 1.25), own.uniform(-.18, .18), len(points)
         for i in range(steps):
             t = i / (steps - 1)
-            middle = at + out * (fall * .34 * math.sin(min(1, t * 1.25) * math.pi / 2)) + Vector((0, 0, .10 * math.sin(t * math.pi) - fall * t ** 1.7)) + across * (bend * t * t * fall)
-            narrow = half * (1 - t ** 2.4) ** .8 * min(1, .25 + t * 5) + .004
+            middle = at + out * (fall * (.34 + .60 * flat) * math.sin(min(1, t * 1.25) * math.pi / 2)) + Vector((0, 0, .10 * (1 - .6 * flat) * math.sin(t * math.pi) - fall * (1 - .92 * flat) * t ** 1.7)) + across * (bend * t * t * fall)
+            narrow = half * (1 - t ** 2.4) ** .8 * min(1, .06 + t * 3.4) + .004
             fold = out * (.30 * narrow)
             points += [tuple(middle - across * narrow), tuple(middle + fold), tuple(middle + across * narrow)]
             tone += [bright * .75 + .25 * t] * 3
