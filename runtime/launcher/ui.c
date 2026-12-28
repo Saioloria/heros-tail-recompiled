@@ -971,6 +971,34 @@ void ui_begin(void)
     SDL_RenderClear(renderer);
 }
 
+static float window_left, window_top;
+
+bool ui_board_open(void)
+{
+    SDL_Texture *board = scene_board();
+
+    if (!board)
+        return false;
+    flush();
+    SDL_SetRenderTarget(renderer, board);
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+    SDL_RenderClear(renderer);
+    window_left = left;
+    window_top = top;
+    left = top = 0;
+    ui_push(0, 0, BOARD_FINE / scale, 0, 1);
+    return true;
+}
+
+void ui_board_close(void)
+{
+    ui_pop();
+    flush();
+    SDL_SetRenderTarget(renderer, NULL);
+    left = window_left;
+    top = window_top;
+}
+
 void ui_scene(SceneState *state)
 {
     const SDL_FRect all = { left, top, STAGE_W * scale, STAGE_H * scale };

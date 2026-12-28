@@ -205,21 +205,24 @@ static void draw_valley(void)
 static bool gate_hot;
 
 /* On the board beside the gate: the disc that is behind it, and what the gate does while it is pointed at. */
-static void draw_board(void)
+static void draw_board(bool in_the_valley)
 {
     static const float corners[8] = SCENE_BOARD;
     static float turned;
     const char *text;
 
-    if (work_chosen() < 0)
+    if (work_chosen() < 0 || (!in_the_valley && screen != SCREEN_MAIN))
         return;
-    turned = ui_towards(turned, gate_hot ? 1.0f : 0.0f, 13);
+    if (!diving)
+        turned = ui_towards(turned, gate_hot ? 1.0f : 0.0f, 13);
     text = tr(turned > 0.5f ? L_PLAY : disc_look(work_chosen())->name);
-    ui_push_between(corners, 260, 74);
-    ui_push(130, 37, SDL_min(1.0f, 226 / SDL_max(1.0f, ui_text_width(FONT_TITLE, text))), 0, 0.92f * fabsf(2 * turned - 1));
+    if (!in_the_valley)
+        ui_push_between(corners, BOARD_W, BOARD_H);
+    ui_push(BOARD_W / 2.0f, BOARD_H / 2.0f, SDL_min(1.0f, 226 / SDL_max(1.0f, ui_text_width(FONT_TITLE, text))), 0, (in_the_valley ? 1.0f : 0.92f) * fabsf(2 * turned - 1));
     ui_text(FONT_TITLE, 0, 0, ALIGN_MIDDLE, INK_BURNT, text);
     ui_pop();
-    ui_pop();
+    if (!in_the_valley)
+        ui_pop();
 }
 
 /* ---- playing and preparing ---- */
@@ -601,7 +604,15 @@ static void draw(void)
         draw_valley_alone();
         return;
     }
-    draw_valley();
+    if (ui_board_open()) {
+        draw_board(true);
+        ui_board_close();
+        draw_valley();
+    } else {
+        draw_valley();
+        if (!diving)
+            draw_board(false);
+    }
     if (diving) {
         ui_end();
         return;
@@ -610,8 +621,6 @@ static void draw(void)
         wants_image = false;
         prepare_disc(image, -1);
     }
-    if (screen == SCREEN_MAIN)
-        draw_board();
     ui_disabled(failed || measure_box_is_open() || update_box_is_open());
     switch (screen) {
     case SCREEN_DISCS:

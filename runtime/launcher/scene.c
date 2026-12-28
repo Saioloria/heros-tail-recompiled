@@ -18,17 +18,18 @@ static const ArtFile plates[PLATES] = {
 
 /* The block State in scene_shaders.h. */
 typedef struct {
-    float light[4], pointer[4], view[4], life[4], tints[4][4], gate[4], box[4];
+    float light[4], pointer[4], view[4], life[4], tints[4][4], gate[4], box[4], board[8];
 } SceneNumbers;
 
-static const float gate[4] = SCENE_GATE, box[4] = SCENE_BOX;
+static const float gate[4] = SCENE_GATE, box[4] = SCENE_BOX, board_corners[8] = SCENE_BOARD;
 
 static SDL_Renderer *renderer;
 static SDL_GPUDevice *device;
 static SDL_GPUTexture *textures[PLATES], *lit, *target;
 static SDL_GPUSampler *samplers[2];         /* smooth, exact */
 static SDL_GPUGraphicsPipeline *pipelines[2];
-static SDL_Texture *picture, *spot;
+static SDL_Texture *picture, *spot, *board;
+static int board_frames;                    /* it is written on in the frame after the one that asks for it */
 static int picture_w, picture_h;
 
 /* What the processor asks: which thing is where, and the four fields. */
@@ -88,7 +89,7 @@ static SDL_GPUTexture *upload(const unsigned char *pixels, int w, int h)
 static bool open_shaders(void)
 {
     const struct { const char *source; int samplers; SDL_GPUTextureFormat format; } passes[2] = {
-        { valley_source, PLATES, SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT },
+        { valley_source, PLATES + 1, SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT },
         { develop_source, 1, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM }
     };
     SDL_GPUSamplerCreateInfo smooth = {
@@ -292,7 +293,9 @@ bool scene_open(SDL_Renderer *of, SDL_GPUDevice *with)
             art_free(readings[i].pixels);
     }
     spot = open_spot();
-    return whole && spot && things.w == STAGE_W && things.h == STAGE_H;
+    board = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, BOARD_W * BOARD_FINE, BOARD_H * BOARD_FINE);
+    board_frames = 0;
+    return whole && spot && board && things.w == STAGE_W && things.h == STAGE_H;
 }
 
 static void drop_picture(void)
@@ -310,7 +313,8 @@ void scene_close(void)
 {
     drop_picture();
     SDL_DestroyTexture(spot);
-    spot = NULL;
+    SDL_DestroyTexture(board);
+    spot = board = NULL;
     SDL_DestroyTexture(still.awake);
     SDL_DestroyTexture(still.withered);
     SDL_DestroyTexture(still.hole);
@@ -332,6 +336,12 @@ void scene_close(void)
 bool scene_moves(void)
 {
     return device != NULL;
+}
+
+SDL_Texture *scene_board(void)
+{
+    board_frames += board && board_frames < 2;
+    return board;
 }
 
 /* From the fields at a place of the picture. */
@@ -425,9 +435,9 @@ static void add_up_light(const SceneState *state)
         .light = { state->time, state->light, state->locked, state->heat },
         .pointer = { state->x, state->y, (float)state->thing, state->glow },
         .view = { state->sway, state->dive, state->away, state->front >= SCENE_AWAKE ? 1.0f : 0.0f },
-        .life = { state->front }
+        .life = { state->front, board_frames > 1 ? 1.0f : 0.0f }
     };
-    SDL_GPUTextureSamplerBinding bindings[PLATES];
+    SDL_GPUTextureSamplerBinding bindings[PLATES + 1];
     SDL_GPUCommandBuffer *commands = SDL_AcquireGPUCommandBuffer(device);
 
     if (!commands)
@@ -436,9 +446,12 @@ static void add_up_light(const SceneState *state)
         memcpy(numbers.tints[i], colours[i], 3 * sizeof(float));
     memcpy(numbers.gate, gate, sizeof numbers.gate);
     memcpy(numbers.box, box, sizeof numbers.box);
+    memcpy(numbers.board, board_corners, sizeof numbers.board);
     for (int i = 0; i < PLATES; i++)
         bindings[i] = (SDL_GPUTextureSamplerBinding){ textures[i], samplers[i == PLATE_THINGS] };
-    draw_pass(commands, 0, lit, bindings, PLATES, &numbers);
+    bindings[PLATES] = (SDL_GPUTextureSamplerBinding){
+        SDL_GetPointerProperty(SDL_GetTextureProperties(board), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, NULL), samplers[0] };
+    draw_pass(commands, 0, lit, bindings, PLATES + 1, &numbers);
     /* The smaller levels are the glow around what is bright, and the valley out of focus. */
     SDL_GenerateMipmapsForGPUTexture(commands, lit);
     draw_pass(commands, 1, target, &(SDL_GPUTextureSamplerBinding){ lit, samplers[0] }, 1, &numbers);

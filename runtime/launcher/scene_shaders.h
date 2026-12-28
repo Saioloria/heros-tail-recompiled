@@ -22,10 +22,11 @@ static const char corner_source[] =
         vec4 light;         /* time, the light in the gate, whether its crystals are there, their heat */ \
         vec4 pointer;       /* x, y, thing, glow */ \
         vec4 view;          /* sway, dive, away, how much is awake at least */ \
-        vec4 life;          /* how far it has come from the gate */ \
+        vec4 life;          /* how far it has come from the gate, how much of the board's writing is there */ \
         vec4 tints[4];      /* the gate: deep, middle, high, its light on the land */ \
         vec4 gate;          /* the middle, the reach to the side and up */ \
         vec4 box;           /* the part of the picture with the crystals: left, top, right, bottom */ \
+        vec4 board[2];      /* its corners: top left and right, bottom left and right */ \
     }; \
     const vec2 stage = vec2(1920.0, 1080.0); \
     float time = light.x; \
@@ -62,6 +63,7 @@ static const char valley_source[] = COMMON
     layout(set = 2, binding = 8) uniform sampler2D fields;      /* the way from the gate, wind, nearness */
     layout(set = 2, binding = 9) uniform sampler2D lockeds;     /* the crystals awake: by day above, their own light below */
     layout(set = 2, binding = 10) uniform sampler2D things;
+    layout(set = 2, binding = 11) uniform sampler2D writing;
 
     float number_at(vec2 px) { return texelFetch(things, clamp(ivec2(px), ivec2(0), ivec2(1919, 1079)), 0).r * 25.5; }
     float is_thing(vec2 px) { return abs(number_at(px) - pointer.z) < 0.5 ? 1.0 : 0.0; }
@@ -104,6 +106,19 @@ static const char valley_source[] = COMMON
         c = mix(c * c * 1.1 + c * 0.25, c, 0.45);
         c += tints[2].rgb * (exp(-r * r * 7.0) * 0.55 + pow(fast, 6.0) * 6.0);
         return c * (0.62 + 0.30 * smoothstep(1.25, 0.5, r));
+    }
+    /* What is written on the board is burnt into the wood: darker at its upper edge, with light on the lower one. */
+    float burnt(vec2 px) {
+        vec2 on = (px - board[0].xy) / (board[1].zw - board[0].xy);
+        on.x = (px.x - mix(board[0].x, board[1].x, on.y)) / (board[0].z - board[0].x);
+        float high = mix(board[0].y, board[0].w, on.x);
+        float low = mix(board[1].y, board[1].w, on.x);
+        on.y = (px.y - high) / (low - high);
+        if (any(lessThan(on, vec2(0.0))) || any(greaterThan(on, vec2(1.0))))
+            return 1.0;
+        float here = textureLod(writing, on, 0.0).a;
+        float above = textureLod(writing, on - vec2(0.0, 1.6 / (low - high)), 0.0).a;
+        return mix(1.0, (1.0 - here * (0.90 + 0.06 * (1.0 - above))) * (1.0 + 0.45 * above * (1.0 - here)), life.y);
     }
     /* The pointer carries a small warm light. */
     vec3 beam(vec2 px, vec3 colour, vec3 normal) {
@@ -148,6 +163,7 @@ static const char valley_source[] = COMMON
                 day = mix(day, inside_gate(px) * light.y + vec3(0.012, 0.010, 0.040) * (1.0 - light.y), hole);
             vec2 inner = min(px - box.xy, box.zw - px);
             float there = clamp(min(inner.x, inner.y) / 26.0, 0.0, 1.0);
+            day *= burnt(px);
             if (there > 0.0 && light.z > 0.0) {
                 vec2 on = (px - box.xy) / (box.zw - box.xy) * vec2(1.0, 0.5);
                 float open = length(p * vec2(0.9, 0.7)) + (clouds(px / 38.0 + 30.0) - 0.5) * 0.9;

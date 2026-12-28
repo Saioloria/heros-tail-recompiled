@@ -72,6 +72,10 @@ void ui_shot(const char *path);
 
 /* What follows is moved, scaled around x, y of the stage, turned, and shines through; ui_pop() ends it. */
 void ui_push(float x, float y, float scale, float degrees, float alpha);
+/* What follows is written on the board in the valley, BOARD_W x BOARD_H, and has to come before ui_scene(). False where the
+ * valley cannot take it: then it is drawn over it. */
+bool ui_board_open(void);
+void ui_board_close(void);
 /* What follows is w x h and lies between these corners: top left, top right, bottom left, bottom right. */
 void ui_push_between(const float corners[8], float w, float h);
 void ui_pop(void);
