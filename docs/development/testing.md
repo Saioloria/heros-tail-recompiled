@@ -43,7 +43,7 @@ nothing then.
 | the same at a pole, in water and against a wall | `compare_moves.py europe` |
 | find objects that go too far or too fast above 60 | `compare_objects.py europe Swamp` |
 | turn quickly with the keyboard, and count full circles | `key_turns.py europe` |
-| turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe` |
+| turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe`, with `--active --slow` for the option "Camera" at active |
 | find where a level has something, such as poles | `places.py europe 0x01000039 Pole` |
 | find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
@@ -102,6 +102,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
 | `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back. With `HT_STICK_RIGHT=1` it is the right one |
 | `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py`, with the figure's [state, its speed and the stick](../game-notes/controls.md#where-the-stick-was) and the turn the mouse asked for in radians, for `mouse_turns.py` |
+| `HT_ACTIVE_CAMERA=1` | sets the game's option "Camera" to active, for `mouse_turns.py` |
 | `HT_FIGURE=1` | writes the figure's place, [state](../game-notes/controls.md#states) and speed in every frame, whatever camera there is |
 | `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |
 | `HT_PLACE=33000:239.3:-18.1:482.1,...` | puts the figure there after so many milliseconds, with a fourth number facing that way. Far away the land comes only then, so do it twice, a second apart |

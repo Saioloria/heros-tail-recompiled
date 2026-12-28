@@ -132,8 +132,12 @@ Every camera is a class of its own. These two follow the player:
 | `XItemHandler_Camera_Follow` | 0x001444E0 answers with two numbers for this frame: a zoom, and how far to turn in radians. +0x238 is the angle from straight above it wants, 1.414 by itself; it goes there by a tenth of the way and at most 1/64 radian a frame (0x0007E1D0). +0x23C is the distance |
 | `XItemHandler_Camera_FirstPerson` | 0x0013EDA0. +0x3F0 is the direction and +0x3E8 the height, both in radians, the second between -1.03 and 1.03 |
 
-Without any button or stick for 120 frames, counted at +0x38C, the follow camera goes behind the figure, unless the
-option "Camera" says passive.
+When the follow camera goes behind the figure by itself depends on the option "Camera" at 0x0034853C (USA 0x0034761C):
+
+| Option | Behind the figure |
+|---|---|
+| 0, passive, as on the disc | after 120 frames without any button or stick, counted at +0x38C |
+| 1, active | 60 frames, counted down at +0x3E8, after the last turn of more than 0.00125 radian a frame, when it is more than 0.4 radian from there, by at most 0.02 radian a frame (0x00146562). Turns of up to 0.025 radian a frame, 86 degrees a second, are left out. The right stick asks for no more than that unless it zooms too, so by itself it turns nothing |
 
 What 0x001444E0 answers does not always count. 0x00145240, the camera's frame, looks at the bits at +0x388:
 

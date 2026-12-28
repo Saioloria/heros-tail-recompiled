@@ -43,6 +43,7 @@ static const ControlAddresses controls = {
     .breath = 0x0043DCE0, .breaths = 0x0043DD08,
     .turret_angle = 0x000A9AE0, .cannon_angle = 0x0007E500, .sparx_flight = 0x00115160,
     .pads = 0x00470F68, .frame_time = 0x0034FBE4, .sparx_invert = 0x00348538, .played = 0x0043DCD8,
+    .active = 0x0034853C,
     .pictures = { .table = 0x00348E78, .archives = 0x0034FC2C }, .room = { .ray = 0x0014C8D0, .push_out = 0x00144C20 }
 };
 

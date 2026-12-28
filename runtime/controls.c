@@ -33,7 +33,7 @@ enum {
 
     FIGURE_FLAGS = 0x54C, FIGURE_HELD_STILL = 0x90, FIGURE_BUTTONS = 0x77C, FIGURE_USED_UP = 0x7A4,
 
-    FOLLOW_PITCH = 0x238, FOLLOW_FLAGS = 0x388, FOLLOW_IDLE = 0x38C, FOLLOW_GOES_BEHIND = 0x43,
+    FOLLOW_PITCH = 0x238, FOLLOW_FLAGS = 0x388, FOLLOW_IDLE = 0x38C, FOLLOW_STAYS = 0x3E8, FOLLOW_GOES_BEHIND = 0x43,
     FOLLOW_CHARGE = 0x100, FOLLOW_PULLED_BEHIND = 0x300,
     EYES_PITCH = 0x3E8, EYES_YAW = 0x3F0,
 
@@ -835,6 +835,16 @@ static float look_up(void)
 /* The pitch a camera is on its way to because of the mouse, 0 for none. */
 static float pitch_wanted;
 
+/* Where the option "Camera" is while a camera's frame has it at passive because of the mouse, else 0. */
+static uint32_t active_again;
+
+static void give_active_back(void)
+{
+    if (active_again)
+        MEM32(active_again) = 1;
+    active_again = 0;
+}
+
 /* The game lets the pitch follow slowly, but a turn at once. By hand both have to be the same. */
 void controls_ease(void)
 {
@@ -843,6 +853,8 @@ void controls_ease(void)
     static const float step_of_pitch = 0x1.015bfap-6f;
     const float step = step_of_pitch * frame_share.length;
 
+    /* The camera's frame comes here after it has looked at the turn, and before it asks for the option once more. */
+    give_active_back();
     if (pitch_wanted && MEMF(g_esp + 4 + 4 * FARTHEST) == step && MEMF(g_esp + 4 + 4 * WANTED) == pitch_wanted) {
         MEMF(g_esp + 4 + 4 * DIVISOR) = 1;
         MEMF(g_esp + 4 + 4 * FARTHEST) = 1;
@@ -887,10 +899,18 @@ void controls_follow(uint32_t original)
         MEMF(turn) += turned;
         offset = SDL_clamp(own + offset + look_up(), highest, lowest) - own;
         turn_x = turn_y = 0;
+        /* An active camera leaves out every turn of up to 0.025 radian, and a slow hand asks for less. */
+        if (camera == follow_camera && MEM32(known->active) == 1) {
+            active_again = known->active;
+            MEM32(active_again) = 0;
+        }
     }
     if (moved && (!back || SDL_GetTicks() - moved < (Uint64)back * 1000)) {
         MEM32(camera + FOLLOW_FLAGS) &= ~(uint32_t)FOLLOW_GOES_BEHIND;
         MEM32(camera + FOLLOW_IDLE) = 0;
+        /* What the game sets after a turn with the stick, in sixtieths of a second. The ball's camera has something else there. */
+        if (camera == follow_camera)
+            MEMF(camera + FOLLOW_STAYS) = 60;
         if (camera == follow_camera && setting(SETTING_CHARGE_CAMERA)
             && MEM32(camera + FOLLOW_FLAGS) & FOLLOW_PULLED_BEHIND) {
             let_go = MEM32(camera + FOLLOW_FLAGS) & FOLLOW_PULLED_BEHIND;
@@ -934,17 +954,30 @@ static void print_moves(const ControlAddresses *game, uint32_t camera)
                 MEMF(figure + FACING), turned);
 }
 
+/* HT_ACTIVE_CAMERA=1 sets the option "Camera" to active, for tools/mouse_turns.py. */
+static bool active_for_test(void)
+{
+    static int wanted = -1;
+
+    if (wanted < 0)
+        wanted = getenv("HT_ACTIVE_CAMERA") != NULL;
+    return wanted;
+}
+
 /* The figure sets these bits once and clears them when the charge ends, so they have to be back before its next frame. */
 void controls_follow_frame(const ControlAddresses *game, uint32_t original)
 {
     const uint32_t camera = g_ecx;
 
+    if (active_for_test())
+        MEM32(game->active) = 1;
     follow_camera = camera;
     let_go = 0;
     pitch_kept = 0;
     turned = 0;
     library_original(original);
     follow_camera = 0;
+    give_active_back();
     camera_room_give_back(camera);
     if (pitch_kept)
         MEMF(camera + FOLLOW_PITCH) = pitch_kept;

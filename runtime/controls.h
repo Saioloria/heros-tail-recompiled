@@ -25,6 +25,7 @@ typedef struct {
     uint32_t sparx_flight;      /* a frame of Sparx in his own levels */
     uint32_t pads;              /* points to what the controllers said */
     uint32_t frame_time, sparx_invert;
+    uint32_t active;            /* the option "Camera": 0 passive, 1 active */
     uint32_t played;            /* seconds of play, a float */
     ButtonPictureAddresses pictures;
     CameraRoomAddresses room;
