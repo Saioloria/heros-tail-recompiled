@@ -82,6 +82,11 @@ the order. A box counts for both discs unless it says otherwise.
 
 - [x] A launcher that takes the player's disc image, recognises the version and translates it
       on their machine, for any number of discs. Tried on a Mac only
+- [ ] The archives and films of both discs compared with a dump that has Redump's checksum
+      ([discs.md](game-notes/discs.md#the-copies-used-here))
+- [ ] After that, a warning in the launcher when those files differ from the known ones. So far only `default.xbe` is looked at
+- [ ] A second image of a disc that is set up already replaces it when its files differ. So far the old files stay, without a word
+- [ ] The README says how to make an image: an ordinary DVD drive cannot read the game on an Xbox disc
 - [x] A still picture of its valley for computers without a graphics card
 - [x] A compiler and the translator in the package, so players install nothing else.
       `tools/translator.py` puts them together and checks them without a game

@@ -10,8 +10,22 @@
 | Size of the image | 1,640,038,400 bytes | 915,537,920 bytes |
 
 The full hashes are in `config/<version>.json`. Both have the title ID 0x56550034, the
-XDK 1.0.5849, and the same 114 kernel imports in the same order. The SHA-1 of every
-section matches the one in the header, so nobody changed these two copies.
+XDK 1.0.5849, and the same 114 kernel imports in the same order.
+
+## The copies used here
+
+Both images were packed anew by extract-xiso 2.7.1, so they have neither the size nor the checksum of the whole disc.
+
+| | Europe | USA, Asia |
+|---|---|---|
+| Entry at Redump | [21828](http://redump.org/disc/21828/) | [33671](http://redump.org/disc/33671/) |
+| Size of the whole disc | 7,825,162,240 bytes | 7,825,162,240 bytes |
+| Its CRC-32 | `6a30fcf4` | `5d530ee2` |
+| Its SHA-1 | `a361f6d92d67766a4963e442382fdd56470a3212` | `6b3db5a5a3f09190bb44e68ff6e580f3a5974715` |
+
+Redump lists no other version for the Xbox (December 2026). `default.xbe` is the original on both: Microsoft's signature
+of the header is valid, and the SHA-1 of every section matches the one in the header. Nothing like that covers the
+archives and the films, which have not been compared with another copy yet.
 
 ## Files
 
