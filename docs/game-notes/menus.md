@@ -79,6 +79,7 @@ begins lines with 0xC, and hints have 0x213.
 | +0xB4 | bit 2 for the violet light behind it. 0x001AF470 gives it to the chosen row, unless the menu has 0x20 at +0x1A0 |
 | +0x2EC | 1 for one that cannot be chosen, 2 for one that is not drawn |
 | +0x2F0 | the value: which one of several, or 0 to 100 as a float for a bar |
+| +0x2F4 | of a bar: for how many frames in a row it has moved. The effects are heard (0x1AF0069D) whenever that is a multiple of 8 |
 
 0x001AF330 is a menu's frame. It runs the chosen row's function at +0xA4, which moves on with up and down and hands A to
 the menu. Rows with something to change do other things there:

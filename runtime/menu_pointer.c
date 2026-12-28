@@ -17,7 +17,7 @@ enum {
     ROW_NUMBER = 0x48, ROW_LOOK = 0xB4, ROW_LIT = 2, ROW_FLAGS = 0x2EC, ROW_OFF = 1,
     ROW_FRAME = 0xA4,
     CHOICE_NEXT = 0xC0,
-    BAR_VALUE = 0x2F0, BAR_CHANGED = 0xAC, BAR_SET = 0xBC, BAR_EDGE = 6,
+    BAR_VALUE = 0x2F0, BAR_MOVES = 0x2F4, BAR_CHANGED = 0xAC, BAR_SET = 0xBC, BAR_EDGE = 6,
 
     SAVING_BUTTONS = 0x1D0, SAVING_NUMBERED = 0x1C0,
 
@@ -33,6 +33,8 @@ static SDL_AtomicInt over_frame, now_frame;
 
 /* The game's thread. */
 static uint32_t frame, menu_frame, page_frame, dragged;
+/* The bar that was dragged until this frame. */
+static uint32_t let_go;
 /* The menu with a row under the pointer, which stays there until it moves. */
 static uint32_t over_menu;
 static bool held, clicked, has_moved;
@@ -55,6 +57,7 @@ bool menu_pointer_next_frame(bool down, bool pressed)
     seen = now;
     held = down;
     clicked = pressed;
+    let_go = down ? 0 : dragged;
     if (!down)
         dragged = 0;
     return menu_frame && frame - menu_frame <= 2;
@@ -194,18 +197,26 @@ static void list(const MenuAddresses *game, uint32_t menu)
     }
 }
 
-/* The bar goes to the pointer as long as the button is down. */
+/* The bar of the effects makes a sound with every eighth change in a row, and none while this is not a multiple of 8. */
+static void set_bar(uint32_t row, uint32_t moves)
+{
+    const uint32_t value = MEM32(row + BAR_VALUE);
+
+    MEM32(row + BAR_MOVES) = moves;
+    engine_call_own(BAR_SET, row, 1, &value);
+    MEM32(row + BAR_MOVES) = 0;
+}
+
+/* The bar goes to the pointer as long as the button is down. It is only heard when it is let go. */
 static void drag(uint32_t row, const MenuBox *box, float x)
 {
     const float part = (x - (float)(box->x + BAR_EDGE)) / (float)SDL_max(box->w - 2 * BAR_EDGE, 1);
     const float value = SDL_clamp(part * 100, 0.0f, 100.0f);
-    uint32_t bits;
 
     if (value == MEMF(row + BAR_VALUE))
         return;
     MEMF(row + BAR_VALUE) = value;
-    bits = MEM32(row + BAR_VALUE);
-    engine_call_own(BAR_SET, row, 1, &bits);
+    set_bar(row, 1);
     engine_call_own(BAR_CHANGED, row, 0, NULL);
 }
 
@@ -266,6 +277,9 @@ void menu_pointer_menu(const MenuAddresses *game)
         buttons_frame = frame;
     }
     menu_frame = frame;
+    for (uint32_t node = MEM32(menu + MENU_ROWS); let_go && node; node = MEM32(node + NEXT))
+        if (MEM32(node + NODE_ROW) == let_go)
+            set_bar(let_go, 0);
     menu_pointer_at(&x, &y);
     if (!has_moved && !clicked && !(held && dragged)) {
         if (menu == over_menu)

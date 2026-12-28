@@ -94,7 +94,7 @@ In menus these do not change:
 | | Key | Mouse |
 |---|---|---|
 | choose | arrows, W, A, S, D | the pointer, the wheel |
-| confirm, change a value | Enter, Space | left button; bars can be drawn |
+| confirm, change a value | Enter, Space | left button; bars can be drawn, and the one of the effects is heard once it is let go |
 | back | Escape, Backspace | right button |
 | the map: move it | W, A, S, D, arrows | hold the left button and pull |
 | status, tasks, help from the map | E, F, Enter | their labels |
