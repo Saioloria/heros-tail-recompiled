@@ -5,13 +5,16 @@
     python tools/windows_check.py --preset release         with the settings of build/release
 
 Needs the compiler of MinGW (x86_64-w64-mingw32-gcc) and a build with its compile_commands.json. Nothing is written, only
-the syntax is looked at. Windows' own headers take names such as near, far and small, which only fail there.
+the syntax is looked at. Windows' own headers take names such as near, far and small, which only fail there. Microsoft's
+compiler also wants a number, a macro or an enum where a static value begins, and not another constant. No other compiler
+says so, and it is looked for in the text.
 """
 
 import argparse
 import concurrent.futures
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -23,6 +26,9 @@ COMPILER = "x86_64-w64-mingw32-gcc"
 # What the other system's compiler was told that this one does not know, with how many words follow.
 DROPPED = {"-arch": 1, "-isysroot": 1, "-o": 1, "-MF": 1, "-MT": 1, "-MQ": 1, "-include": 1, "-Xclang": 1, "-MD": 0, "-c": 0}
 OTHER_SYSTEMS = (".m", "_mac.c", "_linux.c", "_android.c")
+COMMENTS_AND_TEXTS = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', re.S)
+CONSTANTS = re.compile(r"\bstatic const (?:float|double|int|unsigned|size_t|u?int\d+_t) ([^;\[\](){}]*);")
+STATIC = re.compile(r"\bstatic\b[^;(){}=]*=([^;]*);")
 
 
 def arguments(entry):
@@ -38,10 +44,21 @@ def arguments(entry):
     return kept
 
 
+def begins_with_constant(name):
+    """Static values made of a `static const` number that stands before them in the file."""
+    code = COMMENTS_AND_TEXTS.sub(lambda found: re.sub(r"[^\n]", " ", found[0]), Path(name).read_text(encoding="utf-8"))
+    known = {word: found.start() for found in CONSTANTS.finditer(code) for word in re.findall(r"(\w+)\s*=", found[1])}
+    for found in STATIC.finditer(code):
+        for word in re.finditer(r"(?<![.\w])[A-Za-z_]\w*(?!\s*=[^=])", found[1]):
+            if known.get(word[0], len(code)) <= found.start():
+                yield f"{code.count(chr(10), 0, found.start(1) + word.start()) + 1}: {word[0]} is no constant for Microsoft's compiler"
+
+
 def check(entry):
     command = [COMPILER, "-fsyntax-only", "-w", *arguments(entry)]
     result = subprocess.run(command, cwd=entry["directory"], capture_output=True, text=True)
-    return entry["file"], result.returncode, result.stderr
+    wrong = list(begins_with_constant(entry["file"]))
+    return entry["file"], result.returncode or len(wrong), "\n".join([result.stderr, *wrong])
 
 
 def main():
