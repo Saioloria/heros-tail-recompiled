@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="State: in development" src="https://img.shields.io/badge/state-in%20development-6b3fa0?labelColor=241535">
+  <img alt="State: public beta" src="https://img.shields.io/badge/state-public%20beta-6b3fa0?labelColor=241535">
   <br>
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-6b3fa0?labelColor=241535">
   <img alt="Platform: Linux on x86-64" src="https://img.shields.io/badge/platform-Linux%20x86--64-6b3fa0?labelColor=241535&logo=linux&logoColor=white">
@@ -36,7 +36,7 @@
 > affiliated with or endorsed by Activision, Eurocom or Microsoft
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
-Early, and nobody has played it through yet. On Windows and on a Mac with an Apple chip every level, boss
+A public beta: nobody has played it through yet. On Windows and on a Mac with an Apple chip every level, boss
 and minigame of both discs loads and runs, but each was only tried for a moment. It
 runs on Linux too, so far played there with a keyboard and a mouse.
 
@@ -62,10 +62,14 @@ What comes next, and what is planned after that, is on the [roadmap](docs/roadma
 
 ## Quick start
 
-There is no release yet, but every change makes a
-[nightly](https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly) for Windows,
-Linux and Macs with Apple silicon. It may break things that worked. The launcher asks for the
+Take the package for your system from the
+[latest release](https://github.com/fthomys/heros-tail-recompiled/releases/latest): Windows 10 and 11,
+Linux on x86-64 or a Mac with Apple silicon. That page says how to install it. The launcher asks for the
 image of your disc and does the rest.
+
+Every change also makes a
+[nightly](https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly) with the newest fixes. It may
+break things that worked.
 
 ## Something went wrong?
 
