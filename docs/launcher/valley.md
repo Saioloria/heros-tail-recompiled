@@ -37,6 +37,9 @@ The sky, what turns in the gate and the haze are drawn by the shader. A second p
 what is bright, the tone, and the valley out of focus behind a page. SDL's renderer cannot take our shaders, so both
 draw into a texture of our own, which it then shows.
 
+What the board beside the gate says is written into a picture of its own, and the shader burns it into the wood. So it leans, is lit
+and goes by on the way into the gate like everything else.
+
 Without a graphics card for the shaders the valley is a still picture, put together once from the same files. The land wakes
 up by showing through. `SDL_RENDER_DRIVER=software` shows that.
 

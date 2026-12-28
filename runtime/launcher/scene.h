@@ -41,6 +41,10 @@ void scene_close(void);
 /* Whether it moves by itself, so that every frame is another picture. */
 bool scene_moves(void);
 
+/* What is written on the board goes in here, and the valley takes it from there. NULL without the shaders. */
+enum { BOARD_W = 260, BOARD_H = 74, BOARD_FINE = 4 };
+SDL_Texture *scene_board(void);
+
 /* `stage` is where it goes, in pixels of the window. `step` are the seconds since the frame before. */
 void scene_draw(const SceneState *state, const SDL_FRect *stage, float step);
 /* The crystals in the gate burst. */
