@@ -6,10 +6,10 @@
 </p>
 
 <p align="center">
-  <img alt="State: in development, not playable yet" src="https://img.shields.io/badge/state-in%20development-6b3fa0?labelColor=241535">
+  <img alt="State: in development" src="https://img.shields.io/badge/state-in%20development-6b3fa0?labelColor=241535">
   <br>
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-6b3fa0?labelColor=241535">
-  <img alt="Platform: Linux on x86-64, builds" src="https://img.shields.io/badge/platform-Linux%20x86--64%20%28builds%29-6b3fa0?labelColor=241535&logo=linux&logoColor=white">
+  <img alt="Platform: Linux on x86-64" src="https://img.shields.io/badge/platform-Linux%20x86--64-6b3fa0?labelColor=241535&logo=linux&logoColor=white">
   <img alt="Platform: macOS on Apple silicon" src="https://img.shields.io/badge/platform-macOS%20arm64-6b3fa0?labelColor=241535&logo=apple&logoColor=white">
   <br>
   <a href="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml"><img alt="State of the last build" src="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml/badge.svg"></a>
@@ -37,7 +37,8 @@
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
 Early, and nobody has played it through yet. On Windows and on a Mac with an Apple chip every level, boss
-and minigame of both discs loads and runs, but each was only tried for a moment. The program also builds on Linux.
+and minigame of both discs loads and runs, but each was only tried for a moment. It
+runs on Linux too, so far played there with a keyboard and a mouse.
 
 ## Features
 
