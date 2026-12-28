@@ -1,13 +1,12 @@
-"""Make the program's icon: the first letter of the logo with the tail round it, or the whole logo on a shield.
+"""Make the program's icon: the logo on a shield, laid out as the console showed its games.
 
     python tools/icon_art.py            into assets/icon/: icon.ico, icon-256.png for Linux, icon.icns and icon-mac.png
-    python tools/icon_art.py --shield   the logo on a shield, laid out as the console showed its games
-    python tools/icon_art.py --keep     without rendering it again
+    python tools/icon_art.py --keep     without rendering the shield again
     python tools/icon_art.py --look     and all sizes side by side in build/launcher-art/icon.png
 
-tools/launcher_badge.py renders the letter, tools/launcher_kit.py the shield. Either stands in a glow on a dark square without a
-border. macOS puts an icon that has not the shape of its own ones on a grey tile, so there the same picture is cut to that
-shape. icon-mac.png is for a program started without its app. Needs Blender, Pillow and numpy. Only for changing the icon; the build reads the files.
+tools/launcher_kit.py renders the shield. It stands in a glow on a dark square without a border. macOS puts an icon that has not
+the shape of its own ones on a grey tile, so there the same picture is cut to that shape. icon-mac.png is for a program
+started without its app. Needs Blender, Pillow and numpy. Only for changing the icon; the build reads the files.
 """
 
 import argparse
@@ -41,9 +40,9 @@ def blur(a, radius):
     return np.asarray(Image.fromarray(bytes_of(a)).filter(ImageFilter.GaussianBlur(radius))).astype("f4") / 255
 
 
-def cut_out(name):
-    """What was rendered without what is empty round it, its colours times how solid it is."""
-    found = load(name)["Combined"]
+def crest():
+    """The shield without what is empty round it, its colours times how solid it is."""
+    found = load("crest")["Combined"]
     solid = np.clip(found[..., 3], 0, 1)
     whole = np.dstack([tone(found[..., :3] / np.maximum(solid, 1e-3)[..., None]) * solid[..., None], solid]).astype("f4")
     down, across = (np.flatnonzero(solid.max(axis) > .02) for axis in (1, 0))
@@ -51,7 +50,7 @@ def cut_out(name):
 
 
 def picture(front, wide, side=SIZE):
-    """What was cut out so wide in the middle of its ground, which fills a square of `side` in one of SIZE."""
+    """The shield so wide in the middle of its ground, which fills a square of `side` in one of SIZE."""
     high = round(front.shape[0] * wide / front.shape[1])
     left, top = (SIZE - wide) // 2, (SIZE - high) // 2
     whole = np.pad(np.clip(scaled(front, wide, high), 0, 1), ((top, SIZE - top - high), (left, SIZE - left - wide), (0, 0)))
@@ -59,11 +58,6 @@ def picture(front, wide, side=SIZE):
     back = np.stack([np.interp(np.hypot(x, y) * math.sqrt(2), GROUND[0], [colour[c] for colour in GROUND[1]]) for c in range(3)], -1)
     solid = np.asarray(Image.fromarray(bytes_of(whole[..., 3])).filter(ImageFilter.MaxFilter(11))).astype("f4") / 255
     light = np.clip(blur(solid, wide * .0113) * .80 + blur(solid, wide * .035) * .42, 0, 1) * .80
-    # The glow is around it. What is seen through a gap in it stays dark.
-    around = Image.fromarray(np.where(solid > .5, 255, 0).astype("uint8"))
-    ImageDraw.floodfill(around, (0, 0), 128)
-    gap = blur((np.asarray(around) == 0).astype("f4"), wide * .004)
-    light = light * (1 - .88 * gap)
     back += (np.array(GLOW) - back) * light[..., None]
     return back * (1 - whole[..., 3:]) + whole[..., :3]
 
@@ -118,15 +112,13 @@ def write_icns(path, images):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--shield", action="store_true")
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--look", action="store_true")
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
-    name = "crest" if args.shield else "badge"
     if not args.keep:
-        render(*(("launcher_kit.py", "crest") if args.shield else ("launcher_badge.py", "badge")))
-    front = cut_out(name)
+        render("launcher_kit.py", "crest")
+    front = crest()
     whole, close = picture(front, round(SIZE * .94)), picture(front, SIZE)
     plain = {size: small(close if size < 48 else whole, size) for size in WINDOWS}
     solid = tile(picture(front, round(TILE * .90), TILE))

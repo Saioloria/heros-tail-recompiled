@@ -44,11 +44,8 @@ def middle(name):
     return Vector(((left + wide / 2) / 100, 0, -(top + high / 2) / 100))
 
 
-def scaled_tail(m, control, thick, size=1.0, fan=True, relief=.9, scales=13, hidden=0.0, end=.10, fan_size=1.0, plates=1.0):
-    """A dragon's tail along these points: scales in rows, horn plates on its back, a fan of five spines or a horn at its end.
-    Its scales stand out by `relief`, and at least about so many `scales` go around it. It begins thin over the part `hidden`, to
-    fit behind something, and ends as thick as the part `end` of its beginning. `fan_size` and `plates` make the fan and the horn
-    plates smaller."""
+def scaled_tail(m, control, thick, size=1.0, fan=True):
+    """A dragon's tail along these points: scales in rows, horn plates on its back, a fan of five spines or a horn at its end."""
     count, path = 420, spline([Vector(point) for point in control], 420)
     length = [0.0]
     for a, b in zip(path[:-1], path[1:]):
@@ -60,8 +57,7 @@ def scaled_tail(m, control, thick, size=1.0, fan=True, relief=.9, scales=13, hid
         frames.append((ahead, side, side.cross(ahead)))
 
     def radius(s):
-        begins = .30 + .70 * min(1, s / (total * hidden)) if hidden else 1
-        return (thick * (1 - s / total) ** .85 * (1.10 - end) + thick * end) * begins
+        return thick * (1 - s / total) ** .85 + thick * .10
 
     points = [tuple(path[i] + (frames[i][1] * math.cos(2 * math.pi * k / 40) + frames[i][2] * math.sin(2 * math.pi * k / 40)) * radius(length[i]) * .97) for i in range(count) for k in range(40)]
     mesh("tail", points, grid(40, count, True), m["skin"])
@@ -77,7 +73,7 @@ def scaled_tail(m, control, thick, size=1.0, fan=True, relief=.9, scales=13, hid
         while i < count - 2 and length[i + 1] < s:
             i += 1
         r, (ahead, side, up) = radius(s), frames[i]
-        around = max(9, round(scales + 5 * r / thick))
+        around = max(9, round(13 + 5 * r / thick))
         wide = 2 * math.pi * r / around * 1.22
         at = path[i].lerp(path[i + 1], (s - length[i]) / max(1e-6, length[i + 1] - length[i]))
         for k in range(around):
@@ -85,7 +81,7 @@ def scaled_tail(m, control, thick, size=1.0, fan=True, relief=.9, scales=13, hid
             out = side * math.cos(a) + up * math.sin(a)
             forward, grow = (ahead - out * (.9 * thick / total)).normalized(), wide * (1 + own.uniform(-.05, .05))
             sides.append(faces + len(blocks) * len(shape))
-            blocks.append(np.outer(shape[:, 0] * grow, forward.cross(out)) + np.outer(shape[:, 1] * grow * 1.25, forward) + np.outer(shape[:, 2] * grow * relief, out) + np.array(at + out * r * .97))
+            blocks.append(np.outer(shape[:, 0] * grow, forward.cross(out)) + np.outer(shape[:, 1] * grow * 1.25, forward) + np.outer(shape[:, 2] * grow * .9, out) + np.array(at + out * r * .97))
             tones.append(np.full(len(shape), own.random() * .5 + .5 * max(0, out.z * .6 + .4)))
         s += wide * .62
         row += 1
@@ -96,7 +92,7 @@ def scaled_tail(m, control, thick, size=1.0, fan=True, relief=.9, scales=13, hid
             i += 1
         r, (ahead, side, up) = radius(s), frames[i]
         out = side * size                       # the back is on the outside of the curl
-        high, points = (r * .75 + .05 * thick) * plates, []
+        high, points = r * .75 + .05 * thick, []
         for level in range(14):
             t = level / 13
             wide, at = (1 - t) ** .8, path[i] + out.normalized() * (r * .9 + high * t) + ahead * (high * .75 * t * t)
@@ -117,7 +113,7 @@ def scaled_tail(m, control, thick, size=1.0, fan=True, relief=.9, scales=13, hid
             k = min(a // 8, spines - 2)
             f = a / 8 - k
             turn = math.radians(angles[k] * (1 - f) + angles[k + 1] * f) * (.55 + .45 * t)
-            reach = (long[k] * (1 - f) + long[k + 1] * f) * (1 - .30 * math.sin(math.pi * f) * t) * thick * 1.9 * fan_size
+            reach = (long[k] * (1 - f) + long[k + 1] * f) * (1 - .30 * math.sin(math.pi * f) * t) * thick * 1.9
             points.append(tuple(tip + (ahead * math.cos(turn) + side * math.sin(turn)) * reach * t - up * .12 * thick * math.sin(math.pi * f) * t))
             uv.append((a / (across - 1), t))
     fin = mesh("fin", points, grid(across, down), m["fin"], uv=uv)
@@ -754,5 +750,4 @@ def main():
         render(scene, WORK, "pointer-glow")
 
 
-if __name__ == "__main__":
-    main()
+main()

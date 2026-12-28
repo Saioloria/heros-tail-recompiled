@@ -43,10 +43,9 @@ no section stops the CI before it builds; only a pre-release, with a hyphen such
 
 ## Pictures
 
-The icon is the first letter of the logo with the dragon's tail round it, because a desktop shows it at 48 pixels or less.
-`python tools/icon_art.py` renders it and writes every size into `assets/icon/`. With `--shield` it is the whole logo on a
-shield instead, laid out like the title picture that the Xbox showed for the game, with shapes and letters of our own. On Windows
-and Linux it is a plain square. Current versions of macOS put any other shape than their own on a grey tile, so the Mac gets the same picture in that
+The icon is the logo on a shield, laid out like the title picture that the Xbox showed for the game, with shapes and letters of
+our own. `python tools/icon_art.py` renders it and writes every size into `assets/icon/`. On Windows and Linux it is a plain
+square. Current versions of macOS put any other shape than their own on a grey tile, so the Mac gets the same picture in that
 shape.
 
 The installer and the disk image look like the launcher. The launcher itself shows its valley for them, hidden, and
