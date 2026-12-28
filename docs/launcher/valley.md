@@ -28,6 +28,11 @@ Others tell the shader where things are:
 | `fields` | how far each place is from the gate over the ground, how much the wind moves it, how near it is |
 | `things` | which thing is where, for the pointer |
 
+The valley leans with the pointer. For each place on the screen the shader looks from the front to the back for the first thing
+that has moved there, so a tree covers what is behind it. What comes into view beside its edge is in no picture and is mirrored
+from next to it. Between a tree and the sky behind it `fields` is soft, which would tear the edges, so it is made firm while it
+is read.
+
 The sky, what turns in the gate and the haze are drawn by the shader. A second pass develops the result: the glow around
 what is bright, the tone, and the valley out of focus behind a page. SDL's renderer cannot take our shaders, so both
 draw into a texture of our own, which it then shows.
