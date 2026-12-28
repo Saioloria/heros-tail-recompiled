@@ -3,6 +3,8 @@
 
 /* The font that is built into the program, for the launcher and for the letters on buttons in the game. */
 
+#include <stddef.h>
+
 #include "stb_truetype.h"
 
 /* NULL when it cannot be read. */

@@ -35,10 +35,11 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
 | `stick_history.c` | what a figure remembers of [the stick](../game-notes/controls.md#where-the-stick-was), by time instead of by frames |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
-| `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
+| `button_pictures.c` | the [buttons in the game's texts](#keys-and-buttons) as they are on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters |
+| `prompt_shape.c`, `prompt_art.c` | keys and buttons as Kenney drew them, as lines and as pictures |
 | `xbox_words.c` | the four texts that [name the Xbox](../game-notes/archives.md#texts-that-name-the-console): one sentence of each becomes ours, such as "Please don't close the game." |
-| `start_word.c` | "START" in the texts as a picture too, where the button has another name or is a key. The white button's letter, which no text has, stands for it |
-| `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
+| `start_word.c` | "START" in the texts as a picture too, where the button has another name or is a key, and always with `button-style` 0. The white button's letter, which no text has, stands for it |
+| `key_art.c` | the same as on the disc: draws keys, the mouse and today's buttons from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
 | `font_places.c` | [whole letters](renderer.md#small-pictures-and-letters) in a larger picture |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |
 | `imports.c` | the kernel functions we answer instead of the toolkit, by their number in the XBE |
@@ -144,10 +145,23 @@ belongs to none of the others; the launcher has it under "System". A new setting
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
 
+## Keys and buttons
+
+A letter in the game's texts becomes the button or key that does it now. `button-pictures` says of which controller, or else it is what
+was used last. `button-style` says how they look:
+
+| | From |
+|---|---|
+| 0, the usual one | [Kenney's Input Prompts](../../CREDITS.md), whose fonts are built into the program. Letters and signs of their keys are put together for keys they do not have, such as "Strg"; what they lack altogether, such as an umlaut, comes from the launcher's font |
+| 1 | the pictures on the disc, and what `key_art.c` makes to match them |
+
+They are drawn while the game runs, as large as the picture is, and shown by the renderer in the place of a button of a console nobody
+uses. A change of the style, the controller or the keys is seen at once.
+
 ## Floating buttons
 
 The [coin with the Y](../game-notes/archives.md#floating-buttons) becomes what does the same now, and changes while it floats. It goes by
-the same choice as the flat pictures: `button-pictures`, or else what was used last.
+the same choice as the [flat pictures](#keys-and-buttons).
 
 | | From |
 |---|---|

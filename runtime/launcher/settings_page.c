@@ -52,6 +52,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_OWN_POINTER:      return L_ABOUT_POINTER;
     case SETTING_SHOULDER_BUTTONS: return L_ABOUT_SHOULDERS;
     case SETTING_BUTTON_PICTURES:  return L_ABOUT_PICTURES;
+    case SETTING_BUTTON_STYLE:     return L_ABOUT_STYLE;
     case SETTING_CHARGE_CAMERA:    return L_ABOUT_CHARGE;
     case SETTING_SMOOTH_MENUS:     return L_ABOUT_SMOOTH;
     case SETTING_REPAIR_TEXTURES:  return L_ABOUT_REPAIR;

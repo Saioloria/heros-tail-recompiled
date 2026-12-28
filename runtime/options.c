@@ -86,6 +86,7 @@ static void usage(const char *program)
            "  --button-pictures N  1 Xbox, 2 PlayStation, 3 GameCube, 4 keys, 5 Xbox One and\n"
            "                   Series, 6 Xbox 360, 7 Switch, 8 PS4, 9 PS5; 0 is\n"
            "                   what is in use\n"
+           "  --button-style N 1 draws buttons and keys as on the disc, 0 as plain signs\n"
            "  --shoulder-buttons N  1 has the game's L and R on LB and RB (L1 and R1), 0 on\n"
            "                   the triggers as on the Xbox\n"
            "  --mouse-camera N 0 leaves the camera to the game\n"

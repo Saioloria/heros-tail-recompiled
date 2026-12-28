@@ -8,6 +8,7 @@
 #include "gpu/gpu.h"
 #include "gpu/textures.h"
 #include "key_art.h"
+#include "prompt_art.h"
 #include "recomp_types.h"
 #include "settings.h"
 #include "start_word.h"
@@ -139,12 +140,19 @@ static ButtonKind on_disc(ButtonKind kind)
          : kind == BUTTONS_PLAYSTATION_4 || kind == BUTTONS_PLAYSTATION_5 ? BUTTONS_PLAYSTATION : BUTTONS_XBOX;
 }
 
-/* The picture of a key or button, made when it is needed for the first time. */
+static bool classic(void)
+{
+    return setting(SETTING_BUTTON_STYLE);
+}
+
+/* The picture of a key or button, made when it is needed for the first time. `code` is one of key_art.h, or of pads.h for a
+ * controller in the new style. */
 static Look drawn_look(int code, ButtonKind kind)
 {
     static KeyArtSource source;
     /* The first eight are the PlayStation's, the others the GameCube's. */
-    const size_t from = on_disc(kind) == BUTTONS_PLAYSTATION ? 8 : 0;
+    const size_t from = classic() && on_disc(kind) == BUTTONS_PLAYSTATION ? 8 : 0;
+    const ButtonWanted wanted = { kind, code, setting_language() == LANGUAGE_GERMAN, controls_key_name };
     size_t oldest = from;
     int width, height;
     uint32_t *pixels;
@@ -165,13 +173,14 @@ static Look drawn_look(int code, ButtonKind kind)
         source.glyph = glyph;
         source.key_name = controls_key_name;
     }
-    source.german = setting_language() == LANGUAGE_GERMAN;
+    source.german = wanted.german;
     pixels = SDL_malloc(4ull * KEY_ART_UNITS * KEY_ART_UNITS * (size_t)times * (size_t)times);
-    if (!source.plate || !source.font || !pixels) {
+    if (!source.plate || !source.font || !pixels || (!classic() && !prompt_art_make(pixels, times, &wanted, &width, &height))) {
         SDL_free(pixels);
         return rows[0].look[BUTTONS_XBOX];
     }
-    key_art_make(pixels, times, code, &source, &width, &height);
+    if (classic())
+        key_art_make(pixels, times, code, &source, &width, &height);
     textures_show(pixels_of(header_of(PICTURE | places[oldest].picture)), (uint32_t)(KEY_ART_UNITS * times), pixels);
     SDL_free(pixels);
     places[oldest].code = code;
@@ -195,28 +204,37 @@ static const Row *row_of(char letter)
     return NULL;
 }
 
-/* The button that does on the controller in use what the button with this letter does in the game, as the row of the
- * letter that place had on the Xbox. One without a picture leaves the letter as it is. */
-static const Row *row_on(char letter, ButtonKind kind)
+/* The button that does on the controller in use what the button with this letter does in the game, 0 for none. */
+static int code_on(char letter, ButtonKind kind)
 {
     static const char letters[PADS] = {
 #define LETTER(name, text, letter) [PAD_##name] = letter,
         PAD_ACTS(LETTER)
 #undef LETTER
     };
+    /* B has two letters. */
+    const char wanted = letter == 'E' ? 'B' : letter;
+
+    for (int act = 0; act < PADS; act++)
+        if (letters[act] == wanted)
+            return gamepads_code((PadAct)act, kind);
+    return 0;
+}
+
+/* That button as the row of the letter its place had on the Xbox. One without a picture leaves the letter as it is. */
+static const Row *row_on(char letter, ButtonKind kind)
+{
     static const struct { int code; char letter; } at[] = {
         { SDL_GAMEPAD_BUTTON_SOUTH + 1, 'A' }, { SDL_GAMEPAD_BUTTON_EAST + 1, 'B' }, { SDL_GAMEPAD_BUTTON_WEST + 1, 'X' },
         { SDL_GAMEPAD_BUTTON_NORTH + 1, 'Y' }, { PAD_LEFT_TRIGGER, 'L' }, { PAD_RIGHT_TRIGGER, 'R' },
         { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER + 1, 'K' }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1, 'W' }, { SDL_GAMEPAD_BUTTON_BACK + 1, 'S' },
         { SDL_GAMEPAD_BUTTON_START + 1, 'T' }
     };
-    /* B has two letters. */
-    const char wanted = letter == 'E' ? 'B' : letter;
+    const int code = kind == BUTTONS_KEYS ? 0 : code_on(letter, kind);
 
-    for (int act = 0; act < PADS && kind != BUTTONS_KEYS; act++)
-        for (size_t i = 0; letters[act] == wanted && i < SDL_arraysize(at); i++)
-            if (at[i].code == gamepads_code((PadAct)act, kind) && at[i].letter != wanted)
-                return row_of(at[i].letter);
+    for (size_t i = 0; i < SDL_arraysize(at); i++)
+        if (at[i].code == code && at[i].letter != (letter == 'E' ? 'B' : letter))
+            return row_of(at[i].letter);
     return row_of(letter);
 }
 
@@ -225,7 +243,7 @@ bool button_pictures_have_start(void)
     const ButtonKind kind = kind_now();
     const Row *row = row_on('T', kind);
 
-    return file && (kind == BUTTONS_KEYS || row->letter != 'T' || row->drawn[kind]);
+    return file && (!classic() || kind == BUTTONS_KEYS || row->letter != 'T' || row->drawn[kind]);
 }
 
 void button_pictures_choose(const ButtonPictureAddresses *game)
@@ -252,14 +270,15 @@ void button_pictures_choose(const ButtonPictureAddresses *game)
     shown_settings = changes;
     shown_names = names;
     for (uint32_t at = game->table; at < game->table + ROWS * ROW; at += ROW) {
-        const char letter = (char)MEM32(at + ROW_LETTER);
-        const Row *row = row_on(letter == START_LETTER ? 'T' : letter, kind);
+        const char said = (char)MEM32(at + ROW_LETTER), letter = said == START_LETTER ? 'T' : said;
+        const Row *row = row_on(letter, kind);
         int code;
         Look look;
 
         if (!row)
             continue;
-        code = !file ? 0 : kind == BUTTONS_KEYS ? controls_key_for(row->letter) : row->drawn[kind];
+        code = !file ? 0 : kind == BUTTONS_KEYS ? controls_key_for(row->letter)
+             : classic() ? row->drawn[kind] : code_on(letter, kind);
         look = code ? drawn_look(code, kind) : row->look[on_disc(kind)];
         MEM32(at + ROW_PICTURE) = PICTURE | look.picture;
         MEM32(at + ROW_WIDTH) = look.width;

@@ -316,6 +316,12 @@
       "Qué botones muestran los textos del juego. Automático sigue a lo que uses.", \
       "Quali pulsanti mostrano i testi del gioco. Automatico segue ciò con cui giochi.", \
       "Welke knoppen de teksten van het spel tonen. Automatisch volgt waarmee je speelt.") \
+    X(ABOUT_STYLE, "How buttons and keys are drawn: as plain signs, or as on the disc.", \
+      "Wie Knöpfe und Tasten gezeichnet sind: als klare Zeichen oder wie auf der Disc.", \
+      "Le dessin des boutons et des touches : des signes simples, ou comme sur le disque.", \
+      "Cómo se dibujan botones y teclas: como signos claros o como en el disco.", \
+      "Come sono disegnati pulsanti e tasti: segni semplici o come sul disco.", \
+      "Hoe knoppen en toetsen getekend zijn: als heldere tekens of zoals op de disc.") \
     X(ABOUT_CHARGE, "The mouse turns the camera while charging too, which the original does not allow.", \
       "Die Maus dreht die Kamera auch beim Rammen, was das Original nicht erlaubt.", \
       "La souris tourne la caméra aussi pendant la charge, ce que l'original ne permet pas.", \

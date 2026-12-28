@@ -25,6 +25,7 @@ typedef enum {
     SETTING_UPDATES,            /* UpdateChannel in launcher/update.h */
     SETTING_LOG_LEVEL,          /* LogLevel in log.h: what the launcher's log keeps */
     SETTING_BUTTON_PICTURES,    /* 0: those of the controller in use, else a ButtonKind and 1 */
+    SETTING_BUTTON_STYLE,       /* 0: Kenney's keys and buttons, 1: those of the disc and what is drawn to match them */
     SETTING_SHOULDER_BUTTONS,   /* the game's L and R are LB and RB, and not the triggers as on the Xbox */
     SETTING_MOUSE_CAMERA,       /* the mouse turns the camera */
     SETTING_MOUSE_SPEED,        /* percent */

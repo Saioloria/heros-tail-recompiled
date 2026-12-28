@@ -84,6 +84,7 @@ def write_licenses(folder, build, parts):
         "capstone.txt": dependency(build, "capstone") / "LICENSE.TXT",
         "capstone-LLVM.txt": dependency(build, "capstone") / "LICENSE_LLVM.TXT",
         "Galindo.txt": ROOT / "third_party" / "fonts" / "menu-OFL.txt",
+        "Kenney.txt": ROOT / "third_party" / "kenney" / "License.txt",
     }
     for name, path in translator.licenses(parts).items():
         if not path:

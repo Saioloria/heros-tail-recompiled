@@ -19,3 +19,5 @@ The same holds for pictures: on 2026-12-21 the owner turned down button pictures
 drawn in a style of ours ("noch näher wirklich") and took LB, RB, LT and RT made at
 run time from the disc's own buttons with letters in the game's pixel style
 (`runtime/button_art.c`).
+On 2026-12-28 the owner chose Kenney's plain keys and buttons as the usual
+look instead. The one from the disc stays behind "Button style: Classic".

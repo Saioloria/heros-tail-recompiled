@@ -54,6 +54,7 @@ static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECO
 static const Value rates[] = { { 0, T_ORIGINAL }, { 60, T_RATE_60 }, { 120, T_RATE_120 }, { 144, T_RATE_144 },
                                { 240, T_RATE_240 }, { FRAME_RATE_UNLIMITED, T_UNLIMITED } };
 static const Value shoulders[] = { { 1, T_LB_RB }, { 0, T_LT_RT } };
+static const Value styles[] = { { 0, T_STYLE_CLEAR }, { 1, T_STYLE_ORIGINAL } };
 static const Value buttons[] = {
     { 0, T_AUTOMATIC }, { 1 + BUTTONS_KEYS, T_KEYBOARD }, { 1 + BUTTONS_XBOX_TODAY, T_XBOX_ONE },
     { 1 + BUTTONS_XBOX_360, T_XBOX_360 }, { 1 + BUTTONS_XBOX, T_XBOX }, { 1 + BUTTONS_PLAYSTATION_5, T_PLAYSTATION_5 },
@@ -126,6 +127,7 @@ static const Row root[] = {
     CHOICE(T_STICK_X, SETTING_STICK_INVERT, directions, NULL),
     CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
     CHOICE(T_BUTTON_PICTURES, SETTING_BUTTON_PICTURES, buttons, NULL),
+    CHOICE(T_BUTTON_STYLE, SETTING_BUTTON_STYLE, styles, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, enhancements[] = {
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),

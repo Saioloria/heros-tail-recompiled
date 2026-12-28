@@ -48,6 +48,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_UPDATES] = { "updates", 0, 3, 0, { 0 } },
     [SETTING_LOG_LEVEL] = { "log-level", 1, 5, 3, { 3 } },
     [SETTING_BUTTON_PICTURES] = { "button-pictures", 0, BUTTON_KINDS, 0, { 0 } },
+    [SETTING_BUTTON_STYLE] = { "button-style", 0, 1, 0, { 0 } },
     [SETTING_SHOULDER_BUTTONS] = { "shoulder-buttons", 0, 1, 1, { 1 } },
     [SETTING_MOUSE_CAMERA] = { "mouse-camera", 0, 1, 1, { 1 } },
     [SETTING_MOUSE_SPEED] = { "mouse-speed", 10, 400, 100, { 100 } },

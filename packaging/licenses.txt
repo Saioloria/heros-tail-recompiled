@@ -9,6 +9,7 @@ Hero's Tail Recompiled is under the GNU General Public License 3 or later
   SPIRV-Cross: Apache 2.0 (SPIRV-Cross.txt)
   stb_truetype and stb_image: public domain
   Galindo, the launcher's font: SIL Open Font License 1.1 (Galindo.txt)
+  Input Prompts, the keys and buttons by Kenney: CC0 1.0 (Kenney.txt)
   OpenSSL, on Linux and macOS: Apache 2.0 (OpenSSL.txt)
   The AppImage's runtime, on Linux: MIT, with libraries under the terms it
   names (AppImage-runtime.txt)
