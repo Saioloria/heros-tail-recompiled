@@ -139,6 +139,8 @@ set(RUNTIME_SOURCES
     runtime/gpu/pipelines.c
     runtime/gpu/pixel_shader.c
     runtime/gpu/renderer.c
+    runtime/gpu/shape.c
+    runtime/gpu/look.c
     runtime/gpu/shader_compiler.c
     runtime/gpu/shader_cross.c
     runtime/gpu/surfaces.c

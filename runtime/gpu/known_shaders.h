@@ -19,6 +19,8 @@ typedef struct {
 void known_start(SDL_GPUDevice *device);
 /* Begins to make what is known, for this many samples a pixel. */
 void known_prepare(const char *folder, SDL_GPUSampleCount samples);
+/* Whether pipelines for the world's shape alone (shape.h) are made ahead too. Before known_prepare(). */
+void known_want_shape(int wanted);
 /* 1 when everything that is known is there for this many samples, else it is being made. */
 int known_ready(SDL_GPUSampleCount samples);
 

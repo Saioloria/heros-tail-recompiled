@@ -5,6 +5,7 @@
 
 #include <SDL3/SDL_timer.h>
 
+#include "shape.h"
 #include "surfaces.h"
 
 /* GL_NEVER is 0x200, and the order is the same. */
@@ -74,7 +75,7 @@ SDL_GPUGraphicsPipeline *pipeline_create(SDL_GPUDevice *device, const PipelineSt
         .depth_fail_op = stencil(state->stencil_zfail), .compare_op = compare(state->stencil_func)
     };
     SDL_GPUColorTargetDescription color = {
-        .format = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM,
+        .format = state->has_depth == SHAPE_ALONE ? SHAPE_KIND_FORMAT : SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM,
         .blend_state = {
             .enable_color_write_mask = true,
             .color_write_mask = (SDL_GPUColorComponentFlags)state->color_mask,
@@ -111,8 +112,8 @@ SDL_GPUGraphicsPipeline *pipeline_create(SDL_GPUDevice *device, const PipelineSt
         .target_info = {
             .color_target_descriptions = &color, .num_color_targets = 1,
             .has_depth_stencil_target = state->has_depth != 0,
-            .depth_stencil_format = state->has_depth ? surfaces_depth_format()
-                                                     : SDL_GPU_TEXTUREFORMAT_INVALID
+            .depth_stencil_format = state->has_depth == SHAPE_ALONE ? SHAPE_DEPTH_FORMAT
+                                  : state->has_depth ? surfaces_depth_format() : SDL_GPU_TEXTUREFORMAT_INVALID
         }
     };
     const uint64_t start = SDL_GetTicksNS();

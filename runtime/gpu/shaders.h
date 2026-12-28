@@ -21,7 +21,7 @@ typedef struct {
     float fog_color[4];
     float texture_scale[4][4];  /* what makes a coordinate 0 to 1 */
     float border_color[4][4];
-    float alpha_ref[4];
+    float alpha_ref[4];         /* and a WorldKind (shape.h) / 255 */
 } PixelUniforms;
 
 /* The number of instructions from `start` to the last one, 0 when the program
@@ -38,13 +38,15 @@ enum { BORDER_U = 1, BORDER_V = 2, BORDER_W = 4 };
 /* The texture is made larger with smooth edges. */
 enum { SMOOTHED = 8 };
 
+enum { ONLY_KIND = 2 };
+
 /* What a pixel shader depends on. Compared with memcmp: unused parts stay 0. */
 typedef struct {
     uint32_t color_icw[8], alpha_icw[8], color_ocw[8], alpha_ocw[8];
     uint32_t final0, final1, control, stage_program, clip_planes;
     uint32_t alpha_func;        /* 0: no test */
     uint32_t flat;
-    uint32_t every_sample;      /* runs for each sample: holes in textures get smooth edges */
+    uint32_t every_sample;      /* runs for each sample: holes in textures get smooth edges. ONLY_KIND: no colour, but what is there and its painted light */
     struct {
         uint8_t kind;           /* TEXTURE_PLAIN, TEXTURE_CUBE or TEXTURE_VOLUME */
         uint8_t opaque;         /* alpha reads 1 */

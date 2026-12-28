@@ -111,8 +111,8 @@ decided.
 - [x] The [frame rate](architecture/runtime.md#the-frame-rate-on-the-screen) on the screen with F3, and how long the last frames took
 - [ ] [Styles](architecture/runtime.md#styles), how the picture looks:
   - [x] Original, Awakened and Custom to choose from, and F10 to compare them
-  - [ ] the depth and the camera of the finished world for what is drawn over it
-  - [ ] soft shading in corners
+  - [x] the depth and the camera of the finished world for what is drawn over it
+  - [x] soft shading in corners
   - [ ] water that mirrors, with waves and foam
   - [ ] light that takes the colour of what it bounces off
   - [ ] shadows of the sun, and its rays where it can be seen

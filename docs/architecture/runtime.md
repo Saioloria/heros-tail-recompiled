@@ -221,7 +221,10 @@ A style is how the picture looks, a [profile](#graphics-profiles) how sharp it i
 | 1, Awakened | high |
 | 2, Custom | each off, low or high, as `style-light`, `style-shadows` and `style-water` say |
 
-None of the three parts is made yet: their rows are grey, and Awakened looks like the original.
+| Part | What it is |
+|---|---|
+| light | [soft shading](renderer.md#styles) in corners and under things |
+| shadows, water | not made yet, their rows are grey |
 
 Changing a part in Original or Awakened makes a Custom of it, a copy with that one change. Choosing Custom brings back the last one, or a copy
 of the style in use when there is none, which the settings' -1 says. The other styles leave it as it is. F10 leaves Custom out until there is one.

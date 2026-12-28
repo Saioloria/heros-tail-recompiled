@@ -119,7 +119,7 @@ static const Row root[] = {
     { ROW_DEFAULTS, T_DEFAULTS }
 }, style[] = {
     CHOICE(T_STYLE, SETTING_STYLE, looks, NULL),
-    CHOICE(T_LIGHT, SETTING_STYLE_LIGHT, levels, not_made),
+    CHOICE(T_LIGHT, SETTING_STYLE_LIGHT, levels, NULL),
     CHOICE(T_SHADOWS, SETTING_STYLE_SHADOWS, levels, not_made),
     CHOICE(T_WATER, SETTING_STYLE_WATER, levels, not_made),
     { ROW_DEFAULTS, T_DEFAULTS }

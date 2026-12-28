@@ -279,8 +279,8 @@ void pixel_shader_write(Text *out, const PixelState *state)
                   "    vec4 border_color[4];\n"
                   "    vec4 alpha_ref;\n"
                   "};\n"
-                  "layout(location = 0) out vec4 result;\n");
-    shader_varyings(out, "in", state->every_sample ? "sample in" : "in", (int)state->flat);
+                  "%s vec4 result;\n", state->every_sample == ONLY_KIND ? "layout(location = 0) out vec2 kind;\n" : "layout(location = 0) out");
+    shader_varyings(out, "in", state->every_sample == 1 ? "sample in" : "in", (int)state->flat);
     for (int i = 0; i < 4; i++)
         if (pixel_stage_samples(state->stage_program, i))
             text_add(out, "layout(set = 2, binding = %d) uniform %s texture%d;\n", samplers++,
@@ -305,5 +305,7 @@ void pixel_shader_write(Text *out, const PixelState *state)
     if (state->alpha_func)
         text_add(out, "    int alpha = int(result.a * 255.0 + 0.5), ref = int(alpha_ref.x);\n"
                       "    if (!(%s)) discard;\n", tests[state->alpha_func & 7]);
+    if (state->every_sample == ONLY_KIND)
+        text_add(out, "    kind = vec2(alpha_ref.y, max(color0.r, max(color0.g, color0.b)));\n");
     text_add(out, "}\n");
 }

@@ -29,6 +29,11 @@ void passes_keep(const SDL_GPUTexture *samples);
 /* A texture that is gone, whose address another one can get. */
 void passes_forget(const SDL_GPUTexture *texture);
 
+/* What is drawn between these two goes into a pass beside the others with targets of its own, which is sent before all of them.
+ * With `anew` it begins empty and what waited there is forgotten. */
+void passes_beside(SDL_GPUTexture *color, SDL_GPUTexture *depth, int anew);
+void passes_beside_ends(void);
+
 /* As SDL's functions of these names. */
 void pass_viewport(float width, float height);
 void pass_scissor(SDL_Rect area);

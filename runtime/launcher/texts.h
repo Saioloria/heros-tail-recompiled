@@ -236,6 +236,12 @@
       "El aspecto de la imagen. Original es la del disco. Awakened es nuestro propio estilo, aún en obras. F10 cambia al jugar.", \
       "L'aspetto dell'immagine. Originale è quella del disco. Awakened è il nostro stile, ancora in lavorazione. F10 cambia in gioco.", \
       "Hoe het beeld eruitziet. Origineel is dat van de disc. Awakened is onze eigen stijl, nog in de maak. F10 wisselt tijdens het spelen.") \
+    X(ABOUT_LIGHT, "Soft shading where things stand on each other. Figures keep their brightness.", \
+      "Weiche Schatten, wo Dinge aufeinander stehen. Figuren bleiben so hell, wie sie sind.", \
+      "Des ombres douces là où les choses se touchent. Les personnages gardent leur clarté.", \
+      "Sombras suaves donde las cosas se tocan. Los personajes conservan su brillo.", \
+      "Ombre morbide dove le cose si toccano. I personaggi restano luminosi come sono.", \
+      "Zachte schaduw waar dingen elkaar raken. Figuren blijven zo licht als ze zijn.") \
     X(ABOUT_LOOK_PART, "This part of the style is still being made.", \
       "Dieser Teil des Stils ist noch im Bau.", \
       "Cette partie du style est encore en chantier.", \
