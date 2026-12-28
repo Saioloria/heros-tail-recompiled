@@ -23,7 +23,7 @@ typedef struct {
     uint32_t answer, title_confirm;     /* what the options and the title's menu do with a row that was confirmed */
 } GameMenuAddresses;
 
-/* On entry of `menu_rows`: "More Options" in the options, "Exit Game" in the title's menu. */
+/* On entry of `menu_rows`: "More Options" in the options, "Exit Game" in the title's menu, "Exit to Desktop" in the pause. */
 void game_menu_rows(const GameMenuAddresses *game);
 /* In place of `answer`, `title_confirm` and `text`. */
 void game_menu_answer(void);

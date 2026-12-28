@@ -164,7 +164,8 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_MOVING] = { T_MOVING, moving, SDL_arraysize(moving) },
     [PAGE_ACTING] = { T_ACTING, acting, SDL_arraysize(acting) },
     [PAGE_LOOKING] = { T_LOOKING, looking, SDL_arraysize(looking) },
-    [PAGE_EXIT] = { T_EXIT_QUESTION, leaving, SDL_arraysize(leaving) }
+    [PAGE_EXIT] = { T_EXIT_QUESTION, leaving, SDL_arraysize(leaving) },
+    [PAGE_EXIT_PLAYING] = { T_DESKTOP_QUESTION, leaving, SDL_arraysize(leaving) }
 };
 
 /* The act whose key is being asked for, and the one whose button is; -1 for none. */

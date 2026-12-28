@@ -1,7 +1,7 @@
 #ifndef HEROS_TAIL_MORE_OPTIONS_H
 #define HEROS_TAIL_MORE_OPTIONS_H
 
-/* The pages behind "More Options" and the question behind "Exit Game": which rows they have and what those change.
+/* The pages behind "More Options" and the questions before the program ends: which rows they have and what those change.
  * game_menu.c lets the game draw them. */
 
 #include <stdbool.h>
@@ -9,7 +9,7 @@
 #include "settings.h"
 
 typedef enum { PAGE_ROOT, PAGE_DISPLAY, PAGE_GRAPHICS, PAGE_SOUND, PAGE_CONTROLS, PAGE_KEYS, PAGE_PADS,
-               PAGE_ENHANCEMENTS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING, PAGE_EXIT, PAGES } MenuPage;
+               PAGE_ENHANCEMENTS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING, PAGE_EXIT, PAGE_EXIT_PLAYING, PAGES } MenuPage;
 enum { PAGE_ROWS = 12, ROW_VALUES = 16 };
 
 typedef enum { ROW_PAGE, ROW_CHOICE, ROW_KEY, ROW_PAD, ROW_DEFAULTS, ROW_BACK, ROW_EXIT } RowKind;

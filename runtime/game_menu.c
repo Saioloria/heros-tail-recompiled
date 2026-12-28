@@ -42,20 +42,23 @@ enum {
     /* Numbers the game does not use: of our texts, those with a colon behind them, and of our rows. */
     TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, ROW_MORE = 0x5FFF, ROW_LEAVE = 0x5FFE,
 
-    LIST_MOST = 16, TEXT_LENGTH = 64
+    LIST_MOST = 16, TEXT_LENGTH = 96
 };
 
 /* Where the game finds our functions. */
 #define OURS 0xFE200000u
-enum { MAKE_CHOICE = 0x0, GET_CHOICE = 0x4, SET_CHOICE = 0x8, MAKE_ROWS = 0xC, CONFIRM = 0x10, KEEP = 0x14, FRAME = 0x18, MAKE_KEY = 0x1C };
+enum { MAKE_CHOICE = 0x0, GET_CHOICE = 0x4, SET_CHOICE = 0x8, MAKE_ROWS = 0xC, CONFIRM = 0x10, KEEP = 0x14, FRAME = 0x18, MAKE_KEY = 0x1C,
+       PAUSE_CONFIRM = 0x20 };
 
 /* Everything of ours the game reads, for good and in memory of our own: its heap is emptied with every level. */
 static struct {
     uint32_t menus, menu_table, choice_table, choice_class, key_table, key_class;
-    uint32_t rows, titles, last_line, values, options, title_rows, label;
+    uint32_t rows, titles, last_line, values, options, title_rows, pause_rows, pause_table, label;
     uint32_t texts[2];          /* a place for each text without and with a colon */
 } ours;
 static const GameMenuAddresses *game;
+/* What the pause menu does with a row that was confirmed. */
+static uint32_t pause_confirms;
 static MenuPage making;
 static int making_row;
 /* The row that waits for a key, 0 for none. */
@@ -106,11 +109,11 @@ static bool prepare(const GameMenuAddresses *addresses)
     const uint32_t texts = TEXT_NUMBERS * TEXT_LENGTH * 2;
     const uint32_t sizes[] = { PAGES * MENU_SIZE, MENU_WORDS * 4, CHOICE_WORDS * 4, 4 * 4, CHOICE_WORDS * 4, 4 * 4, PAGES * PAGE_ROWS * ROW_SIZE,
                                PAGES * ROW_SIZE, 2 * ROW_SIZE, PAGES * PAGE_ROWS * ROW_VALUES * 4, LIST_MOST * ROW_SIZE,
-                               LIST_MOST * ROW_SIZE, 4,
+                               LIST_MOST * ROW_SIZE, LIST_MOST * ROW_SIZE, MENU_WORDS * 4, 4,
                                texts, texts };
     uint32_t *const places[] = { &ours.menus, &ours.menu_table, &ours.choice_table, &ours.choice_class, &ours.key_table,
-                                 &ours.key_class, &ours.rows, &ours.titles, &ours.last_line, &ours.values, &ours.options, &ours.title_rows, &ours.label,
-                                 &ours.texts[0], &ours.texts[1] };
+                                 &ours.key_class, &ours.rows, &ours.titles, &ours.last_line, &ours.values, &ours.options, &ours.title_rows,
+                                 &ours.pause_rows, &ours.pause_table, &ours.label, &ours.texts[0], &ours.texts[1] };
     uint32_t size = 0, at;
 
     if (tried)
@@ -178,17 +181,34 @@ static void add_row(uint32_t menu, uint32_t copy, uint32_t number, MenuText text
     MEM32(menu + MENU_COUNT) = count + 1;
 }
 
+/* The menu's own table with our answer to a row in it, which needs no address of either disc. */
+static void answer_pause(uint32_t menu)
+{
+    const uint32_t table = MEM32(menu);
+
+    if (table == ours.pause_table)
+        return;
+    copy_words(ours.pause_table, table, MENU_WORDS);
+    pause_confirms = MEM32(table + IN_MENU_CONFIRM);
+    MEM32(ours.pause_table + IN_MENU_CONFIRM) = OURS + PAUSE_CONFIRM;
+    MEM32(menu) = ours.pause_table;
+}
+
 void game_menu_rows(const GameMenuAddresses *addresses)
 {
     const uint32_t menu = g_ecx;
-    const bool options = engine_is(menu, "OptionsMenu"), title = engine_is(menu, "TitleMenu");
+    const bool options = engine_is(menu, "OptionsMenu"), title = engine_is(menu, "TitleMenu"), pause = engine_is(menu, "GUI_PauseMenu");
 
-    if ((!options && !title) || !prepare(addresses))
+    if ((!options && !title && !pause) || !prepare(addresses))
         return;
-    if (options)
+    if (options) {
         add_row(menu, ours.options, ROW_MORE, T_MORE_OPTIONS);
-    else
+    } else if (title) {
         add_row(menu, ours.title_rows, ROW_LEAVE, T_EXIT_GAME);
+    } else {
+        add_row(menu, ours.pause_rows, ROW_LEAVE, T_TO_DESKTOP);
+        answer_pause(menu);
+    }
 }
 
 /* A menu that closes wakes the one below it. */
@@ -218,6 +238,17 @@ void game_menu_title_confirm(void)
         return;
     }
     open_over(g_ecx, PAGE_EXIT);
+    g_eax = 1;
+    g_esp += 4 + 4;
+}
+
+static void pause_confirm(void)
+{
+    if (MEM32(ARGUMENT(0) + ITEM_NUMBER) != ROW_LEAVE) {
+        recomp_lookup(pause_confirms)();
+        return;
+    }
+    open_over(g_ecx, PAGE_EXIT_PLAYING);
     g_eax = 1;
     g_esp += 4 + 4;
 }
@@ -408,7 +439,7 @@ static void make_rows(void)
     MEM32(menu + MENU_ROWS) = row_at(page, 0);
     MEM32(menu + MENU_COUNT) = (uint32_t)page_rows(page);
     MEM32(menu + MENU_TITLE) = ours.titles + (uint32_t)page * ROW_SIZE;
-    MEM32(menu + MENU_LAST_LINE) = ours.last_line + (page == PAGE_EXIT ? ROW_SIZE : 0);
+    MEM32(menu + MENU_LAST_LINE) = ours.last_line + (page == PAGE_EXIT || page == PAGE_EXIT_PLAYING ? ROW_SIZE : 0);
     MEM32(menu + MENU_FLAGS) |= MENU_GOES_BACK;
     making = page;
     making_row = 0;
@@ -492,6 +523,7 @@ recomp_func_t game_menu_lookup(uint32_t va)
     case KEEP:        return keep;
     case FRAME:       return menu_frame;
     case MAKE_KEY:    return make_key;
+    case PAUSE_CONFIRM: return pause_confirm;
     default:          return NULL;
     }
 }
