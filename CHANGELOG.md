@@ -6,10 +6,11 @@ What changed for players in each release.
 
 - [RecompLauncher](https://recomplauncher.com) can set the game up from your disc image, change its settings, keep its saved
   games and start it. The Windows zip, the AppImage, the tar.gz and the macOS zip have what it needs.
-- Started from there, this program does not look for new versions itself, because RecompLauncher does.
+- Installed on its own, the program looks for new versions and installs them as before. Only when RecompLauncher starts it,
+  RecompLauncher does that.
 - The file `xbox_kernel.log` is now beside the launcher's log, and no longer in whatever folder the program was started from.
 
-Whoever plays without RecompLauncher finds nothing else changed.
+Without RecompLauncher everything works as before, updates included.
 
 ## v0.1.0 (2026-12-28)
 
