@@ -45,6 +45,7 @@ typedef enum {
     SETTING_STYLE_LIGHT,        /* the player's own mix, a PartLevel for each StylePart. -1: there is none yet */
     SETTING_STYLE_SHADOWS,
     SETTING_STYLE_WATER,
+    SETTING_STYLE_GRASS,
     SETTING_STEADY,             /* automatic graphics go down when the card does not keep up */
     SETTING_AUTO_SCALE,         /* what was measured for them, 0 before that */
     SETTING_AUTO_ANTI_ALIASING,

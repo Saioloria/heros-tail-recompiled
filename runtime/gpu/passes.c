@@ -8,11 +8,12 @@ enum { PASSES = 256, READS = 12, TEXTURES = 64 };
 
 typedef enum {
     OP_VIEWPORT, OP_SCISSOR, OP_BLEND_COLOR, OP_STENCIL, OP_PIPELINE, OP_VERTEX_DATA, OP_PIXEL_DATA, OP_TEXTURES, OP_DRAW,
-    OP_DRAW_INDEXED
+    OP_DRAW_INDEXED, OP_DRAW_INSTANCES
 } OpKind;
 
 typedef struct { uint32_t kind, size; } Op;     /* and `size` bytes behind it */
 typedef struct { uint32_t vertex_offset, index_offset, wide, count; } IndexedDraw;
+typedef struct { SDL_GPUBuffer *buffer; uint32_t offset, vertices, count; } InstancesDraw;
 
 typedef struct {
     Targets targets;
@@ -193,6 +194,12 @@ void pass_draw(uint32_t vertices)
 void pass_draw_indexed(uint32_t vertex_offset, uint32_t index_offset, int wide, uint32_t index_count)
 {
     *(IndexedDraw *)add(OP_DRAW_INDEXED, sizeof(IndexedDraw)) = (IndexedDraw){ vertex_offset, index_offset, wide != 0, index_count };
+    drawing_into()->draws = 1;
+}
+
+void pass_draw_instances(SDL_GPUBuffer *buffer, uint32_t offset, uint32_t vertices, uint32_t instances)
+{
+    *(InstancesDraw *)add(OP_DRAW_INSTANCES, sizeof(InstancesDraw)) = (InstancesDraw){ buffer, offset, vertices, instances };
     drawing_into()->draws = 1;
 }
 
@@ -492,6 +499,13 @@ static void send_op(SDL_GPUCommandBuffer *buffer, SDL_GPURenderPass *pass, const
         SDL_BindGPUIndexBuffer(pass, &(SDL_GPUBufferBinding){ indices, draw->index_offset },
                                draw->wide ? SDL_GPU_INDEXELEMENTSIZE_32BIT : SDL_GPU_INDEXELEMENTSIZE_16BIT);
         SDL_DrawGPUIndexedPrimitives(pass, draw->count, 1, 0, 0, 0);
+        break;
+    }
+    case OP_DRAW_INSTANCES: {
+        const InstancesDraw *draw = data;
+
+        SDL_BindGPUVertexBuffers(pass, 0, &(SDL_GPUBufferBinding){ draw->buffer, draw->offset }, 1);
+        SDL_DrawGPUPrimitives(pass, draw->vertices, draw->count, 0, 0);
         break;
     }
     }

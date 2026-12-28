@@ -242,6 +242,12 @@
       "Sombras suaves donde las cosas se tocan. Los personajes conservan su brillo.", \
       "Ombre morbide dove le cose si toccano. I personaggi restano luminosi come sono.", \
       "Zachte schaduw waar dingen elkaar raken. Figuren blijven zo licht als ze zijn.") \
+    X(ABOUT_GRASS, "Blades that stand up from the ground and move in the wind, wherever the game has painted grass.", \
+      "Halme, die aus dem Boden ragen und sich im Wind bewegen, überall wo das Spiel Gras gemalt hat.", \
+      "Des brins qui sortent du sol et bougent au vent, partout où le jeu a peint de l'herbe.", \
+      "Briznas que salen del suelo y se mueven con el viento, donde el juego ha pintado hierba.", \
+      "Fili che spuntano dal terreno e si muovono al vento, ovunque il gioco ha dipinto erba.", \
+      "Sprieten die uit de grond komen en bewegen in de wind, overal waar het spel gras heeft geschilderd.") \
     X(ABOUT_LOOK_PART, "This part of the style is still being made.", \
       "Dieser Teil des Stils ist noch im Bau.", \
       "Cette partie du style est encore en chantier.", \

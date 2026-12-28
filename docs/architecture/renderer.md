@@ -23,6 +23,7 @@ executor's thread:
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `shape.c`, `look.c`, `look_shaders.h` | what a [style](#styles) draws over the world, and the depth and camera it needs for that |
+| `grass.c` | [blades of grass](#grass) |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
 | `timing.c` | what a slow frame spent its time on, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
 | `passes.c` | writes down the draws of a frame and arranges them in as few [passes](#passes) as possible |
@@ -112,6 +113,18 @@ one gets nothing.
 | steady | goes on with what up to 15 earlier frames found for the same place of the world. Only the camera's way is known, so where the distance does not fit, it begins anew: Spyro leaves no trail |
 | calm | takes out the noise that is left, among neighbours on the same surface |
 | shade | at the end of the pass that drew the world: the picture times twice this one. The darkest is a tone of the level's haze and not black. Where the painted light is dark already it holds back, and figures and small things, up to 1.7 units long, such as gems, stay as they are |
+
+## Grass
+
+Land with one of the [grass textures](../game-notes/graphics.md#grass-and-paths) gets blades, planted once for each mesh and kept on the card. A blade has the place, the painted
+light and the place on the texture of where it grows, so it has the colour of its ground, also with a [texture pack](texture-packs.md), and lies in
+the figures' shadow like it.
+
+- Nothing grows where other level land lies up to 0.55 units above: paths, slabs, steps. To know that, the level parts of all other
+  meshes are kept in a grid, at the place in the world that their matrix has against the land's.
+- A mesh is cut into fields of 10 units. Only those in the picture are drawn, thinner with the distance and with 7, 5 or 3 vertices a blade, up to
+  48 units.
+- It is not in the depth the corners are made from. The shade of the ground lies on the blades too.
 
 ## Surfaces
 

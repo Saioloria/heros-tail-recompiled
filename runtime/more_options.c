@@ -122,6 +122,7 @@ static const Row root[] = {
     CHOICE(T_LIGHT, SETTING_STYLE_LIGHT, levels, NULL),
     CHOICE(T_SHADOWS, SETTING_STYLE_SHADOWS, levels, not_made),
     CHOICE(T_WATER, SETTING_STYLE_WATER, levels, not_made),
+    CHOICE(T_GRASS, SETTING_STYLE_GRASS, levels, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, graphics[] = {
     CHOICE(T_PROFILE, SETTING_PROFILE, profiles, NULL),

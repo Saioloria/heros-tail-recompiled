@@ -41,6 +41,7 @@ static LauncherText about_setting(int setting_id)
     case SETTING_RATE_DISPLAY:     return L_ABOUT_RATE_DISPLAY;
     case SETTING_STYLE:            return L_ABOUT_LOOK;
     case SETTING_STYLE_LIGHT:      return L_ABOUT_LIGHT;
+    case SETTING_STYLE_GRASS:      return L_ABOUT_GRASS;
     case SETTING_STYLE_SHADOWS:
     case SETTING_STYLE_WATER:      return L_ABOUT_LOOK_PART;
     case SETTING_RENDER_SCALE:     return L_ABOUT_RESOLUTION;

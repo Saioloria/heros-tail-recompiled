@@ -47,6 +47,9 @@ void pass_textures(const SDL_GPUTextureSamplerBinding *textures, uint32_t count)
 void pass_draw(uint32_t vertices);
 void pass_draw_indexed(uint32_t vertex_offset, uint32_t index_offset, int wide, uint32_t count);
 
+/* Vertices of the pipeline's own, once for each of `count` entries of a buffer from an offset in bytes on. */
+void pass_draw_instances(SDL_GPUBuffer *buffer, uint32_t offset, uint32_t vertices, uint32_t count);
+
 /* Whether anything waits to be sent. */
 int passes_waiting(void);
 /* Sends it. With `frame_ends` samples and depth that the next frame begins by clearing are not kept. */

@@ -43,6 +43,7 @@ void texture_decode_first(const Texture *texture, const uint8_t *data, const uin
 typedef struct {
     int from_pack;
     int solid;                  /* nothing of it is transparent, whatever its format could do */
+    uint32_t id;                /* its number in packs, 0 for what cannot be on the disc */
 } TextureLook;
 
 /* The picture on the card, uploaded again when the game changed it, or what a pack has in its place. */

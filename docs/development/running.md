@@ -44,7 +44,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--anisotropy N` | 1 | textures stay sharp at an angle, 2 to 16; 1 is off |
 | `--rate-display N` | 0 | 1 shows the frame rate at the upper left of the game, 2 also [how long the frames took](../architecture/runtime.md#the-frame-rate-on-the-screen); F3 switches |
 | `--style N` | 0 | how the picture [looks](../architecture/runtime.md#styles): 0 original, 1 Awakened, 2 the player's own mix; F10 switches |
-| `--style-light N`, `--style-shadows N`, `--style-water N` | -1 | that mix: 0 off, 1 low, 2 high; -1 while there is none |
+| `--style-light N`, `--style-shadows N`, `--style-water N`, `--style-grass N` | -1 | that mix: 0 off, 1 low, 2 high; -1 while there is none |
 | `--steady N` | 1 | 0 keeps automatic graphics as they were measured, also when the game stutters |
 | `--auto-scale N`, `--auto-anti-aliasing N`, `--auto-frame-rate N` | 0, 1, 60 | what was measured for the profile "automatic"; the first is 0 until then |
 | `--texture-packs N` | 0 | 1 draws all [texture packs](../user/texture-packs.md), any larger number a single one; F9 switches |

@@ -171,7 +171,7 @@ static void use_settings(void)
         .anisotropy = setting(SETTING_ANISOTROPY),
         .texture_packs = setting(SETTING_TEXTURE_PACKS), .write_textures = setting(SETTING_WRITE_TEXTURES),
         .smooth_menus = setting(SETTING_SMOOTH_MENUS), .repair_textures = setting(SETTING_REPAIR_TEXTURES),
-        .look = { style_part(PART_LIGHT), style_part(PART_SHADOWS), style_part(PART_WATER) }
+        .look = { style_part(PART_LIGHT), style_part(PART_SHADOWS), style_part(PART_WATER), style_part(PART_GRASS) }
     };
 
     start_size(&width, &height);
@@ -442,6 +442,7 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
             else
                 handle(&event);
         }
+        styles_script();
         use_settings();
         if (window) {
             controls_window(window);

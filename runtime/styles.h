@@ -10,7 +10,7 @@ typedef enum {
 } Style;
 
 /* In the order of SETTING_STYLE_LIGHT and those after it. */
-typedef enum { PART_LIGHT, PART_SHADOWS, PART_WATER, STYLE_PARTS } StylePart;
+typedef enum { PART_LIGHT, PART_SHADOWS, PART_WATER, PART_GRASS, STYLE_PARTS } StylePart;
 typedef enum { PART_OFF, PART_LOW, PART_HIGH } PartLevel;
 
 /* What is drawn of a part now. */
@@ -19,6 +19,8 @@ PartLevel style_part(StylePart part);
 void style_choose(Style style);
 /* Goes over to the player's own mix, which becomes a copy of the style in use with this one change. */
 void style_choose_part(StylePart part, PartLevel level);
+/* HT_STYLE=50000:2:0:0:2,53000:... has these levels of light, shadows, water and grass after so many ms, for this run only. */
+void styles_script(void);
 /* To the next one, leaving out a mix nobody has made, and says which it is. */
 Style style_next(void);
 

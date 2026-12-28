@@ -70,6 +70,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_STYLE_LIGHT] = { "style-light", -1, PART_HIGH, -1, { -1 } },
     [SETTING_STYLE_SHADOWS] = { "style-shadows", -1, PART_HIGH, -1, { -1 } },
     [SETTING_STYLE_WATER] = { "style-water", -1, PART_HIGH, -1, { -1 } },
+    [SETTING_STYLE_GRASS] = { "style-grass", -1, PART_HIGH, -1, { -1 } },
     [SETTING_STEADY] = { "steady", 0, 1, 1, { 1 } },
     [SETTING_AUTO_SCALE] = { "auto-scale", 0, 8, 0, { 0 } },
     [SETTING_AUTO_ANTI_ALIASING] = { "auto-anti-aliasing", 1, 8, 1, { 1 } },
