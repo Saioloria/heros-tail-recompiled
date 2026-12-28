@@ -14,7 +14,6 @@
 #include "menu_pointer.h"
 #include "packs.h"
 #include "recomp_exit_hook.h"
-#include "rate_display.h"
 #include "saves.h"
 #include "settings.h"
 #include "styles.h"
@@ -372,8 +371,6 @@ static void handle(const SDL_Event *event)
             next_pack();
         if (!event->key.repeat && event->key.key == SDLK_F10)
             next_style();
-        if (!event->key.repeat && event->key.key == SDLK_F3)
-            setting_change(SETTING_RATE_DISPLAY, (setting(SETTING_RATE_DISPLAY) + 1) % RATE_DISPLAYS);
         break;
     case SDL_EVENT_WINDOW_EXPOSED:
         show_frame();
@@ -446,7 +443,6 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
             controls_window(window);
             measure_watch(window);
         }
-        rate_display_wants(measure_rate_wanted(window));
         if (measure_runs() && measure_step())
             window_close_game();
         show_rate();

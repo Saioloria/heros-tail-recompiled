@@ -14,7 +14,6 @@
 #include "frame_rate.h"
 #include "gamepads.h"
 #include "profiles.h"
-#include "rate_display.h"
 #include "styles.h"
 
 typedef struct {
@@ -65,7 +64,6 @@ static Setting settings[SETTINGS] = {
     [SETTING_SKIP_SCENES] = { "skip-scenes", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
     [SETTING_PROFILE] = { "profile", 0, PROFILES - 1, PROFILE_AUTOMATIC, { PROFILE_AUTOMATIC } },
-    [SETTING_RATE_DISPLAY] = { "rate-display", 0, RATE_DISPLAYS - 1, RATE_HIDDEN, { RATE_HIDDEN } },
     [SETTING_STYLE] = { "style", 0, STYLES - 1, STYLE_ORIGINAL, { STYLE_ORIGINAL } },
     [SETTING_STYLE_LIGHT] = { "style-light", -1, PART_HIGH, -1, { -1 } },
     [SETTING_STYLE_SHADOWS] = { "style-shadows", -1, PART_HIGH, -1, { -1 } },

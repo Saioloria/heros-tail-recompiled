@@ -34,7 +34,6 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
-| `rate_display.c` | the [frame rate on the screen](#the-frame-rate-on-the-screen), with F3 |
 | `stick_history.c` | what a figure remembers of [the stick](../game-notes/controls.md#where-the-stick-was), by time instead of by frames |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
 | `button_pictures.c` | the [buttons in the game's texts](#keys-and-buttons) as they are on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters |
@@ -195,21 +194,6 @@ A scene that is not over after 30 seconds of that is shown again, with a line in
 
 While somebody talks in a scene, the box says which button or key goes on: with the [text, the colour and the place](../game-notes/menus.md#what-somebody-says)
 the game has for lines that wait for A. On a keyboard it shows Space. Return, the left mouse button and the key for talking do the same.
-
-## The frame rate on the screen
-
-F3 goes from nothing to the number, then to a box with details, and back (`rate-display`). The game draws both in its own font after its interface,
-at the edge of a wide picture. The numbers come from `gpu/timing.c`, which keeps the last 4096 frames, and change twice a second.
-
-| In the box | What |
-|---|---|
-| the number | frames in the last second. Green from 97 % of the wanted rate on, yellow from 75 %, else red. Wanted is `frame-rate`, or what the screen shows if that is less |
-| the curve | four seconds, each bar the longest frame of a sixteenth of one. The line is a frame in time; from 1.3 of that on a bar is yellow, from 2.2 red |
-| `1% low` | the rate of the slowest hundredth of the last ten seconds' frames |
-| `max` | the longest frame of the last second |
-| `CPU`, `GPU wait` | how long the renderer works on a frame, and waits for the graphics card. How long the card works SDL does not tell |
-
-The box costs 0.2 to 0.3 ms a frame on an M4.
 
 ## Styles
 

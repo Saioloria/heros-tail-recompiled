@@ -4,9 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <SDL3/SDL_atomic.h>
 #include <SDL3/SDL_mutex.h>
-#include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
 
 #include "kernel.h"
@@ -15,15 +13,6 @@ static struct {
     uint64_t spent;
     uint32_t count;
 } times[TIMES];
-
-/* The last frames, one after the other round and round. */
-enum { KEPT = 4096 };
-typedef struct { uint64_t at; float took, drawing, waiting; } KeptFrame;
-static struct {
-    SDL_SpinLock lock;
-    KeptFrame frame[KEPT];
-    uint32_t count;
-} kept;
 
 uint64_t timing_start(void)
 {
@@ -57,72 +46,6 @@ void timing_moment(Moment what, uint64_t start)
                 milliseconds(SDL_GetTicksNS()), xbox_VblankCount());
 }
 
-static void keep(uint64_t now, uint64_t before)
-{
-    const KeptFrame frame = {
-        now, (float)milliseconds(now - before), (float)milliseconds(times[TIME_DRAWING].spent), (float)milliseconds(times[TIME_WAITING].spent)
-    };
-
-    SDL_LockSpinlock(&kept.lock);
-    kept.frame[kept.count++ % KEPT] = frame;
-    SDL_UnlockSpinlock(&kept.lock);
-}
-
-static int SDLCALL longer_first(const void *a, const void *b)
-{
-    const float one = *(const float *)a, other = *(const float *)b;
-
-    return (one < other) - (one > other);
-}
-
-void timing_look(TimingSeen *seen)
-{
-    enum { HUNDREDTH = 100 };
-    static const uint64_t second = SDL_NS_PER_SECOND, slice = SDL_NS_PER_SECOND / 16;
-    const uint64_t now = SDL_GetTicksNS(), newest = now / slice;
-    float *took = SDL_malloc(KEPT * sizeof *took), slowest = 0;
-    uint32_t count, frames = 0, slow;
-    float sum = 0;
-
-    memset(seen, 0, sizeof *seen);
-    if (!took)
-        return;
-    SDL_LockSpinlock(&kept.lock);
-    for (count = 0; count < SDL_min(kept.count, KEPT); count++) {
-        const KeptFrame *frame = &kept.frame[(kept.count - 1 - count) % KEPT];
-        const uint64_t age = newest - SDL_min(frame->at / slice, newest);
-
-        if (now - SDL_min(frame->at, now) > 10 * second)
-            break;
-        took[count] = frame->took;
-        /* The slice that is still going on would grow while one looks. */
-        if (age >= 1 && age <= TIMING_SLICES)
-            seen->slices[TIMING_SLICES - age] = SDL_max(seen->slices[TIMING_SLICES - age], frame->took);
-        if (now - SDL_min(frame->at, now) > second)
-            continue;
-        frames++;
-        sum += frame->took;
-        seen->longest = SDL_max(seen->longest, frame->took);
-        seen->drawing += frame->drawing;
-        seen->waiting += frame->waiting;
-    }
-    SDL_UnlockSpinlock(&kept.lock);
-    if (frames && sum > 0) {
-        seen->mean = sum / (float)frames;
-        seen->rate = 1000 / seen->mean;
-        seen->drawing /= (float)frames;
-        seen->waiting /= (float)frames;
-    }
-    slow = count / HUNDREDTH;
-    if (slow) {
-        SDL_qsort(took, count, sizeof *took, longer_first);
-        for (uint32_t i = 0; i < slow; i++)
-            slowest += took[i];
-        seen->low = 1000 * (float)slow / slowest;
-    }
-    SDL_free(took);
-}
-
 void timing_frame(void)
 {
     static const char *const names[TIMES] = { "batches", "shaders", "pipelines", "textures", "waits", "reads" };
@@ -144,8 +67,6 @@ void timing_frame(void)
                              milliseconds(times[i].spent));
         fprintf(stderr, "%s\n", line);
     }
-    if (before)
-        keep(now, before);
     before = now;
     memset(times, 0, sizeof times);
 }
