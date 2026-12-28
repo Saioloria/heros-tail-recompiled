@@ -14,7 +14,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `disc.c` | what differs from disc to disc, and which one it is |
 | `profiles.c`, `measure.c` | [graphics profiles](#graphics-profiles), and finding out what this computer can draw |
 | `sha256.c` | the hash that recognises a disc, also used by `recomp` |
-| `xbe_form.c` | hashes a `default.xbe` without the places that tools which copy discs change; also used by `recomp`. Which places those are in this game is not known yet: no changed copy has been seen |
+| `xbe_form.c` | hashes a `default.xbe` without the [places that tools which copy discs change](../game-notes/discs.md#changed-copies); also used by `recomp` |
 | `library_host.c` | loads the game library, hands it our functions and sets the hooks |
 | `manual_<version>.c` | the hooks of a disc with their addresses |
 | `manual.c` | reports calls to unknown addresses and untranslated instructions |

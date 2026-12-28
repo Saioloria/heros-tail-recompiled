@@ -27,6 +27,16 @@ Redump lists no other version for the Xbox (December 2026). `default.xbe` is the
 of the header is valid, and the SHA-1 of every section matches the one in the header. Nothing like that covers the
 archives and the films, which have not been compared with another copy yet.
 
+## Changed copies
+
+Tools that copy a disc or put it on a console's hard disk change the certificate in the header of `default.xbe`. A copy
+of the US disc seen in December 2026 differs from the original in these places and nowhere else:
+
+| Place in the certificate | On both discs | In the copy |
+|---|---|---|
+| +0x0C, the name, 40 characters of 16 bits | `Spyro A Hero's Tail` | `Spyro - A Hero's Tail` |
+| +0x9C, the media it may start from | 0x00000202 | 0x400001FF |
+
 ## Files
 
 Everything but `default.xbe` and `BadDisk_512x512.bmp` is in `Spyro/Binary/_bin_xb/`.
