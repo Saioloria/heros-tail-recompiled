@@ -48,6 +48,11 @@ seven pictures scrambled: `realm1a` 0x86000039, `realm2a` 0x86000002, 0x8600004D
 0x86000015, `realm3a` 0x86000093. Two of them are the same, so there are six: sand, stars, a red and white stripe, a dark green
 ground, a petal and a leaf. With `repair-textures` they are drawn as they lie in the file.
 
+The boxes of menus and talks in `panel.edb` are put together from pieces. The edges 0x06000004 to 0x06000007, 0x06000009,
+0x0600000A, 0x06000011 and 0x06000012 have an alpha of 8 of 15 on their inside, the middle 0x06000010 and the upper edge below a
+name, 0x06000040 to 0x06000044, have 7. So the original shows a paler rectangle inside every box. With `repair-textures` those
+six have 8 too.
+
 Most pictures are in several archives: the 5741 rows of the US disc have 2282 different ones, 2390 with all frames, and 2382
 of those are on the European disc too.
 

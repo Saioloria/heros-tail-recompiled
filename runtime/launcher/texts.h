@@ -328,12 +328,12 @@
       "Los iconos y las letras del juego son para 640x480. Así crecen con bordes suaves, no a bloques.", \
       "Icone e lettere del gioco sono fatte per 640x480. Così crescono con bordi lisci, non a blocchi.", \
       "Iconen en letters van het spel zijn gemaakt voor 640x480. Zo groeien ze met gladde randen, niet als blokjes.") \
-    X(ABOUT_REPAIR, "The original draws six textures of the disc scrambled. This way they look as they were meant.", \
-      "Das Original zeigt sechs Texturen der Disc verwürfelt. So sehen sie aus, wie sie gedacht waren.", \
-      "L'original affiche six textures du disque brouillées. Elles apparaissent ainsi comme prévu.", \
-      "El original muestra revueltas seis texturas del disco. Así se ven como debían.", \
-      "L'originale mostra sei texture del disco mescolate. Così appaiono come dovevano.", \
-      "Het origineel toont zes texturen van de disc door elkaar. Zo zien ze eruit zoals bedoeld.") \
+    X(ABOUT_REPAIR, "The original draws six textures of the disc scrambled and an edge inside its text boxes. This way both are put right.", \
+      "Das Original zeigt sechs Texturen der Disc verwürfelt und eine Kante in den Textfeldern. So stimmt beides.", \
+      "L'original affiche six textures du disque brouillées et un bord dans les cadres de texte. Ici, les deux sont corrigés.", \
+      "El original muestra revueltas seis texturas del disco y un borde en los cuadros de texto. Así se corrigen ambas cosas.", \
+      "L'originale mostra sei texture del disco mescolate e un bordo nei riquadri di testo. Così sono corretti entrambi.", \
+      "Het origineel toont zes texturen van de disc door elkaar en een rand in de tekstvakken. Zo klopt allebei.") \
     X(ABOUT_SCENES, "Holding A or Space skips films and cutscenes. In dialogue one press shows the whole line, the next one moves on.", \
       "A oder Leertaste halten überspringt Filme und Zwischenszenen. In Dialogen zeigt ein Druck den ganzen Text, der nächste geht weiter.", \
       "Maintenir A ou Espace passe les films et les scènes. Dans les dialogues, une pression affiche tout le texte, la suivante continue.", \
