@@ -193,6 +193,7 @@ foreach(file assets/launcher/sun.jpg assets/launcher/gate.jpg assets/launcher/gl
         assets/launcher/moon.jpg assets/launcher/crystal.jpg assets/launcher/normal.jpg assets/launcher/colour.jpg
         assets/launcher/masks.png assets/launcher/fields.png assets/launcher/locked.jpg assets/launcher/things.png
         assets/launcher/kit.jpg assets/launcher/kit.png assets/launcher/panel.jpg assets/launcher/pointer.png
+        assets/launcher/logo.jpg assets/launcher/logo.png
         third_party/fonts/menu.ttf
         assets/launcher/sounds/select.wav assets/launcher/sounds/back.wav assets/launcher/sounds/change.wav
         assets/launcher/sounds/switch_on.wav assets/launcher/sounds/switch_off.wav ${icon_picture})

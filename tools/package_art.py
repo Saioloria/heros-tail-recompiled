@@ -113,10 +113,11 @@ class Stage:
         self.image.paste(Image.fromarray(layer.astype("uint8")), (0, 0), mask)
 
     def part(self, name, x, y, size=1.0, turn=0.0, wide=None, light=1.0):
-        """A part of kit.jpg around x, y, its middle stretched to `wide`."""
-        left, top, w, h = PARTS[name]
-        grain = KIT.width / 1500
-        piece = KIT.crop(tuple(round(v * grain) for v in (left, top, left + w, top + h)))
+        """A part of kit.jpg, or the logo, around x, y, its middle stretched to `wide`."""
+        sheet = LOGO if name == "LOGO" else KIT
+        left, top, w, h = (0, 0, *LOGO_SIZE) if name == "LOGO" else PARTS[name]
+        grain = LOGO.width / w if name == "LOGO" else KIT.width / 1500
+        piece = sheet.crop(tuple(round(v * grain) for v in (left, top, left + w, top + h)))
         if light != 1:
             solid = piece.getchannel("A")
             piece = piece.convert("RGB").point(lambda v: 255 * (v / 255) ** (1 / light))
@@ -195,14 +196,18 @@ class Stage:
         (picture.quantize(palette=colours, dither=Image.Dither.FLOYDSTEINBERG) if dots else colours).save(OUT / name, optimize=True)
 
 
+def cut_out(name):
+    picture = Image.open(ASSETS / f"{name}.jpg").convert("RGBA")
+    picture.putalpha(Image.open(ASSETS / f"{name}.png").convert("L"))
+    return picture
+
+
 def kit():
     """The parts of the menus and where each is."""
     text = PLACES.read_text(encoding="ascii")
     names = re.findall(r"^    KIT_(\w+),$", text, re.M)
     places = [tuple(float(n) for n in row.split(",")) for row in re.findall(r"^    \{ ([\d., ]+) \}", text, re.M)]
-    sheet = Image.open(ASSETS / "kit.jpg").convert("RGBA")
-    sheet.putalpha(Image.open(ASSETS / "kit.png").convert("L"))
-    return sheet, dict(zip(names, places))
+    return cut_out("kit"), dict(zip(names, places))
 
 
 def valleys(preset, stages):
@@ -225,7 +230,7 @@ def installer(preset):
     for valley, name in ((start, "start"), (end, "end")):
         stage = Stage(INSTALLER, 2, valley)
         stage.box(478, 372, 610, 562, "white", 3)
-        stage.part("EMBLEM", 786, 196, .62)
+        stage.part("LOGO", 786, 196, .62)
         stage.save(f"installer-{name}.png", dots=True)
     stage = Stage(INSTALLER, 2, page)
     stage.box(478, 118, 1394, 774, "violet", 11)
@@ -244,7 +249,7 @@ def disk_image(preset):
     # It stands in front of the signpost, which says something in the launcher only. Nothing is to be read further down:
     # Finder lays its path and its status bar over the last 60 pixels when the player has them on.
     stage.box(536, 316, 492, 548, "white", 3)
-    stage.part("EMBLEM", 782, 180, .53)
+    stage.part("LOGO", 782, 180, .53)
     # Finder writes the names below the icons, always in black.
     stage.part("BUTTON", 782, 658, .92, wide=416, light=1.45)
     stage.part("BUTTON", GATE[0], 637, .72, wide=276, light=1.45)
@@ -262,6 +267,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     KIT, PARTS = kit()
+    LOGO, LOGO_SIZE = cut_out("logo"), (860, 570)
     for name, make in (("installer", installer), ("disk", disk_image)):
         if not args.what or name in args.what:
             make(args.preset)
