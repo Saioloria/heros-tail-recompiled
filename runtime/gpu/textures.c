@@ -70,10 +70,13 @@ typedef struct {
     uint32_t drawn;             /* the commands it was last used in */
     int known;                  /* its number for texture_packs.c, or TEXTURE_UNKNOWN, TEXTURE_ASK_AGAIN */
     int solid;
-    int scrambled;              /* one of those that textures_set_repair() is about */
+    int fault;                  /* one of those that textures_set_repair() is about */
 } Entry;
 
 enum { ENTRIES = 2048, KEEP_FRAMES = 600, LEVELS = 12 };
+
+/* What the original draws wrong. */
+enum { NO_FAULT, SCRAMBLED, PALE };
 
 /* What textures_show() was given. */
 typedef struct {
@@ -385,20 +388,40 @@ static uint32_t face_bytes(const Texture *texture)
     return texture->cube ? (bytes + 127) & ~127u : bytes;
 }
 
-/* These lie in the archives row by row, but the game says they are swizzled. */
-static int is_scrambled(const Texture *texture, const uint8_t *data)
+static int is_one_of(const uint32_t *all, size_t count, const Texture *texture, const uint8_t *data)
 {
-    static const uint32_t all[] = { 0x70A89C2E, 0xDAEFE9EE, 0x6C3BDFB1, 0x8D953BC2, 0xC302B1A0, 0xAFE8F576 };
-    uint32_t id;
+    const uint32_t id = texture_id(texture, data, level_bytes(texture, 0));
 
-    if ((texture->format != TEXTURE_FORMAT_X1R5G5B5 && texture->format != TEXTURE_FORMAT_R5G6B5) || texture->cube
-        || depth_of(texture) > 1)
-        return 0;
-    id = texture_id(texture, data, level_bytes(texture, 0));
-    for (size_t i = 0; i < SDL_arraysize(all); i++)
+    for (size_t i = 0; i < count; i++)
         if (id == all[i])
             return 1;
     return 0;
+}
+
+static int fault_of(const Texture *texture, const uint8_t *data)
+{
+    /* These lie in the archives row by row, but the game says they are swizzled. */
+    static const uint32_t scrambled[] = { 0x70A89C2E, 0xDAEFE9EE, 0x6C3BDFB1, 0x8D953BC2, 0xC302B1A0, 0xAFE8F576 };
+    /* The middle of a box with text and its upper edge below a name: a step less dark than the other edges. */
+    static const uint32_t pale[] = { 0xD245DC2F, 0xE258B574, 0x699D3B3D, 0x733D0905, 0xB9833441, 0xEADBE6B0 };
+
+    if (texture->cube || depth_of(texture) > 1)
+        return NO_FAULT;
+    if (texture->format == TEXTURE_FORMAT_X1R5G5B5 || texture->format == TEXTURE_FORMAT_R5G6B5)
+        return is_one_of(scrambled, SDL_arraysize(scrambled), texture, data) ? SCRAMBLED : NO_FAULT;
+    if (texture->format == TEXTURE_FORMAT_DXT3 && texture->width <= 128 && texture->height <= 128)
+        return is_one_of(pale, SDL_arraysize(pale), texture, data) ? PALE : NO_FAULT;
+    return NO_FAULT;
+}
+
+/* 7 of 15 becomes 8. Each block has the alpha of its 16 texels first, four bits for one. */
+static void darken(uint8_t *blocks, uint32_t bytes)
+{
+    for (uint32_t i = 0; i < bytes; i++)
+        if (!(i & 8)) {
+            blocks[i] = (uint8_t)(blocks[i] + ((blocks[i] & 0x0F) == 0x07 ? 0x01 : 0));
+            blocks[i] = (uint8_t)(blocks[i] + ((blocks[i] & 0xF0) == 0x70 ? 0x10 : 0));
+        }
 }
 
 static void upload_all(const Entry *entry, const uint8_t *data, const uint32_t *palette)
@@ -431,7 +454,7 @@ static void upload_all(const Entry *entry, const uint8_t *data, const uint32_t *
                 one.width = width;
                 one.height = height;
                 decode_blocks(&one, at, room);
-            } else if (repair && entry->scrambled) {
+            } else if (repair && entry->fault == SCRAMBLED) {
                 const Texture rows = { .format = format_of(texture->format)->twin, .pitch = 2 * width };
 
                 decode(&rows, at, width, height, 1, NULL, room);
@@ -446,8 +469,15 @@ static void upload_all(const Entry *entry, const uint8_t *data, const uint32_t *
 static void upload(const Entry *entry, const uint8_t *data, const uint32_t *palette)
 {
     const uint64_t start = timing_start();
+    const uint32_t bytes = face_bytes(&entry->key);
+    uint8_t *darker = repair && entry->fault == PALE ? malloc(bytes) : NULL;
 
-    upload_all(entry, data, palette);
+    if (darker) {
+        memcpy(darker, data, bytes);
+        darken(darker, bytes);
+    }
+    upload_all(entry, darker ? darker : data, palette);
+    free(darker);
     timing_end(TIME_TEXTURES, start);
 }
 
@@ -656,8 +686,8 @@ SDL_GPUTexture *texture_picture(const Texture *wanted, TextureLook *look)
             commands_flush();
         if (!entry->picture)
             return NULL;
-        entry->scrambled = is_scrambled(&texture, data);
-        if (entry->scrambled)
+        entry->fault = fault_of(&texture, data);
+        if (entry->fault == SCRAMBLED)
             fprintf(stderr, "[GPU] a texture of %ux%u that the game draws scrambled%s\n", texture.width, texture.height,
                     repair ? ", put right" : "");
         upload(entry, data, palette);
@@ -708,7 +738,7 @@ void textures_set_repair(int on)
 {
     /* Those that are on the card come again with the next draw. */
     for (int i = 0; i < ENTRIES && on != repair; i++)
-        if (entries[i].picture && entries[i].scrambled) {
+        if (entries[i].picture && entries[i].fault) {
             entries[i].hash = 0;
             entries[i].checked = 0;
         }
