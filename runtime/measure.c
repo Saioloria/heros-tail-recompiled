@@ -158,9 +158,9 @@ bool measure_step(void)
 }
 
 /* The rate that can be seen: the screen holds the game back with vsync. */
-static int rate_wanted(SDL_Window *window)
+int measure_rate_wanted(SDL_Window *window)
 {
-    const SDL_DisplayMode *mode = setting(SETTING_VSYNC) ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
+    const SDL_DisplayMode *mode = window && setting(SETTING_VSYNC) ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
     const int wanted = setting(SETTING_FRAME_RATE) ? setting(SETTING_FRAME_RATE) : disc->refresh;
 
     return mode && mode->refresh_rate > 1 ? SDL_min(wanted, (int)mode->refresh_rate) : wanted;
@@ -193,7 +193,7 @@ void measure_watch(SDL_Window *window)
     if (!setting(SETTING_STEADY) || profile_now() != PROFILE_AUTOMATIC || !profile_is_measured()
         || setting(SETTING_FRAME_RATE) == FRAME_RATE_UNLIMITED)
         return;
-    wanted = rate_wanted(window);
+    wanted = measure_rate_wanted(window);
     /* Loading and a slow processor make pictures late as well, but then the card has nothing to be waited for. */
     late = rate > 1 && rate < 0.93f * (float)wanted && waits > 0.10f ? late + 1 : 0;
     if (late < LATE)

@@ -8,6 +8,8 @@
 
 /* The window's thread: width over height of the picture. */
 void widescreen_set(float shape);
+/* How far the picture reaches over each side of the game's 640 pixels. */
+int widescreen_beside(void);
 
 /* In place of the game's function that makes a camera's matrices. `display` holds the engine's object that knows how
  * large the picture is. */

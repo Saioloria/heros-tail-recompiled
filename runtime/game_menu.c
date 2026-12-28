@@ -506,7 +506,7 @@ static void menu_frame(void)
         }
         refresh(menu);
     }
-    /* F9, F10 and F11 change settings behind its back. The page below this one has its frames too. */
+    /* F3, F9, F10 and F11 change settings behind its back. The page below this one has its frames too. */
     if (seen[page_of(menu)] != settings_revision())
         refresh(menu);
     seen[page_of(menu)] = settings_revision();

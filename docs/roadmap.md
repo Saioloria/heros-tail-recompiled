@@ -108,6 +108,7 @@ decided.
 
 - [x] Higher render resolutions, smooth edges, sharper textures at an angle
 - [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
+- [x] The [frame rate](architecture/runtime.md#the-frame-rate-on-the-screen) on the screen with F3, and how long the last frames took
 - [ ] [Styles](architecture/runtime.md#styles), how the picture looks:
   - [x] Original, Awakened and Custom to choose from, and F10 to compare them
   - [ ] the depth and the camera of the finished world for what is drawn over it

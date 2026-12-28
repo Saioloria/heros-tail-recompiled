@@ -71,6 +71,8 @@ static void usage(const char *program)
            "  --widescreen N   1 fills a window wider than 4:3 and shows more of the world\n"
            "  --profile N      0 original, 1 automatic, 2 low, 3 medium, 4 high, 5 ultra, 6 epic:\n"
            "                   the next three together\n"
+           "  --rate-display N 1 shows the frame rate at the upper left, 2 how long the frames took too;\n"
+           "                   F3 switches\n"
            "  --style N        how the picture looks: 0 original, 1 Awakened, 2 the next three; F10\n"
            "                   switches\n"
            "  --style-light N, --style-shadows N, --style-water N  0 off, 1 low, 2 high\n"

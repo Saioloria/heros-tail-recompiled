@@ -7,6 +7,7 @@
 #include "frame_rate.h"
 #include "game_menu.h"
 #include "menu_pointer.h"
+#include "rate_display.h"
 #include "recomp_types.h"
 #include "saves.h"
 #include "seek.h"
@@ -142,8 +143,11 @@ static void read_pads(void)
 
 static void paint(void)
 {
+    const uint32_t painter = g_ecx;
+
     font_places_fit(skipping.fonts);
     skip_paint(&skipping);
+    rate_display_paint(&skipping, painter);
 }
 
 static void line_drawn(void)

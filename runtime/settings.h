@@ -40,6 +40,7 @@ typedef enum {
     SETTING_SKIP_SCENES,        /* holding A skips films and scenes */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */
+    SETTING_RATE_DISPLAY,       /* RateDisplay in rate_display.h */
     SETTING_STYLE,              /* Style in styles.h */
     SETTING_STYLE_LIGHT,        /* the player's own mix, a PartLevel for each StylePart. -1: there is none yet */
     SETTING_STYLE_SHADOWS,
