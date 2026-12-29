@@ -169,7 +169,8 @@ Sparks, lava that shoots up, imps, lasers, dark crystals and Sparx have no light
 | a small thing that is no piece of the level, as a dark crystal | it is added |
 | a figure whose program has no lamp | its picture is orange all over: imps and birds of fire |
 
-Up to a thousand of them in a frame become a few lights. Each goes to the light that is nearest, within 5 units, or begins a new one. A light
+Up to a thousand of them in a frame become a few lights. Each goes to the light that is nearest, within 5 units, or begins a new one.
+Another colour counts as further away, so that Sparx beside a crystal does not make one beige light of the two. A light
 follows the middle of its own within a tenth of a second and changes its strength within a third, so nothing flickers when single sparks
 come and go. Twelve lights at once are the most, those of the game first, then the largest near the camera. White ones are weaker, as most
 are the flash of a hit, and beside a light of the game a glow gives none.

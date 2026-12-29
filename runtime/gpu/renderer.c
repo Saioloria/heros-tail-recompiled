@@ -473,7 +473,7 @@ static uint32_t program_name(const Nv2aRawBatch *batch)
  * level gets that light for each pixel instead, and figures more of it. What glows shines on figures and loose things too. */
 static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target, SDL_Rect clip, bool is_piece)
 {
-    enum { NONE, LOOSE, FIGURE, LAND_LIT = 0x464D8462, LOOSE_LIT = 0x483480FE, ONE = 1 };
+    enum { NONE, LOOSE, FIGURE, LAND_LIT = 0x464D8462, LOOSE_LIT = 0x483480FE, ONE = 1, ADDS = 0x8006 };
     static float constants[VERTEX_CONSTANTS][4];
     static Nv2aRawBatch changed;
     const uint32_t name = program_name(batch), blends = REG(SET_BLEND_ENABLE);
@@ -482,7 +482,8 @@ static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, const uint32_t 
                    : name == 0x6C207AB0 || name == 0xCCCB4C72 || name == LAND_LIT || name == LOOSE_LIT ? LOOSE : NONE;
     const bool in_world = !world_is_over && target->width == 640 && target->height == 480 && clip.w == 640 && sunlight_sees();
 
-    if (in_world && (blends || name == 0x31C8C6BE) && !is_piece)
+    /* The black around a dark crystal is a yellow disc that is taken away from the picture. */
+    if (in_world && ((blends && REG(SET_BLEND_EQUATION) == ADDS) || name == 0x31C8C6BE) && !is_piece)
         glows_see(batch, reg, name, REG(SET_BLEND_FUNC_DFACTOR) == ONE);
     if (!lit && (!in_world || is_piece || kind == NONE || (kind == LOOSE && blends)))
         return batch;

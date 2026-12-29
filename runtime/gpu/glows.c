@@ -186,7 +186,7 @@ static void see_body(const Nv2aRawBatch *batch, const uint32_t *reg, float (*cor
     for (int k = 0; k < 3; k++)
         color[k] *= 2 * sum[k];
     /* Unlike a spark it is seen as a thin veil around something solid. */
-    drop(at, color, 12 * size * size * SDL_min(c[11][3], 1.0f));
+    drop(at, color, 3 * size * size * SDL_min(c[11][3], 1.0f));
 }
 
 /* A disc or a flare that always faces the camera, such as the one of Sparx: it fades to its rim, or it is only added. */
@@ -256,24 +256,33 @@ void glows_see(const Nv2aRawBatch *batch, const uint32_t *reg, uint32_t program,
 
 static const float gathers = 5, too_close = 2.5f;
 
-static Glow *glow_near(const float at[3], float within)
+/* Another colour is as good as another place, or Sparx beside a dark crystal would make a beige light of the two. */
+static float apart(const Glow *glow, const float at[3], const float color[3])
+{
+    const float other = fabsf(glow->color[0] - color[0]) + fabsf(glow->color[1] - color[1]) + fabsf(glow->color[2] - color[2]);
+
+    return distance(glow->at, at) + 4 * other;
+}
+
+static Glow *glow_near(const Drop *one, float within)
 {
     Glow *best = NULL;
 
     for (int i = 0; i < MOST_GLOWS; i++)
-        if (glows[i].used && distance(glows[i].at, at) < within) {
-            within = distance(glows[i].at, at);
+        if (glows[i].used && apart(&glows[i], one->at, one->color) < within) {
+            within = apart(&glows[i], one->at, one->color);
             best = &glows[i];
         }
     return best;
 }
 
-static Glow *new_glow(const float at[3])
+static Glow *new_glow(const Drop *one)
 {
     for (int i = 0; i < MOST_GLOWS; i++)
         if (!glows[i].used) {
             glows[i] = (Glow){ .used = true };
-            memcpy(glows[i].at, at, sizeof glows[i].at);
+            memcpy(glows[i].at, one->at, sizeof glows[i].at);
+            memcpy(glows[i].color, one->color, sizeof glows[i].color);
             return &glows[i];
         }
     return NULL;
@@ -283,9 +292,9 @@ static void gather(void)
 {
     for (int i = 0; i < drop_count; i++) {
         const Drop *one = &drops[i];
-        Glow *to = glow_near(one->at, gathers);
+        Glow *to = glow_near(one, gathers);
 
-        if (!to && !(to = new_glow(one->at)))
+        if (!to && !(to = new_glow(one)))
             continue;
         for (int k = 0; k < 3; k++) {
             to->sum_at[k] += one->at[k] * one->power;
@@ -323,7 +332,7 @@ static void join(void)
             Glow *a = &glows[i], *b = &glows[j];
             const float all = a->power + b->power;
 
-            if (!a->used || !b->used || all <= 0 || distance(a->at, b->at) > too_close)
+            if (!a->used || !b->used || all <= 0 || apart(a, b->at, b->color) > too_close)
                 continue;
             for (int k = 0; k < 3; k++) {
                 a->at[k] = (a->at[k] * a->power + b->at[k] * b->power) / all;
@@ -383,9 +392,9 @@ int glows_next_frame(const Lamp *own, int own_count, Lamp *out, int room)
             continue;
         memcpy(lamp->at, glow->at, sizeof lamp->at);
         memcpy(lamp->color, glow->color, sizeof lamp->color);
-        lamp->reach = SDL_clamp(5 * powf(glow->power, 0.2f), 1.5f, 10.0f);
+        lamp->reach = SDL_clamp(4 * powf(glow->power, 0.22f), 1.5f, 10.0f);
         /* White is as bright as three colours at once, and most of it is the flash of a hit. */
-        lamp->strength = (1 - expf(-glow->power / 0.5f)) * left * (1 - 0.65f * SDL_min(lamp->color[0], SDL_min(lamp->color[1], lamp->color[2])));
+        lamp->strength = 0.7f * (1 - expf(-glow->power / 0.5f)) * left * (1 - 0.65f * SDL_min(lamp->color[0], SDL_min(lamp->color[1], lamp->color[2])));
         count = put_in_order(out, count, room, &one);
     }
     if (told < 0)

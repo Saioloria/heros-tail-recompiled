@@ -127,6 +127,9 @@ Of the minigames below an open sky: 0x01000093 99, 0x01000098 -113, 0x010000D7 -
 Half of the corners below the sky are painted brighter than 0.96 of the texture in Dragon Village, 0.38 in the Dragon Swamp and 0.27 in the Ice
 Citadel.
 
+The black around a dark crystal is no paint: a yellow disc is taken away from the picture (blend equation 0x800B, with the factors of light
+that is added), which leaves a dark violet.
+
 The professor's laboratory in Dragon Village, around x 173 and z -17, has no roof, which no camera shows.
 
 ## Shadows
