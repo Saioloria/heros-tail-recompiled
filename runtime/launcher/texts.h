@@ -242,12 +242,12 @@
       "Luz del sol sobre el terreno y las casas, y las sombras de todo lo que hay en ellos.", \
       "La luce del sole su terreno e case, e le ombre di tutto ciò che vi si trova.", \
       "Zonlicht op land en huizen, en de schaduwen van alles wat erop staat.") \
-    X(ABOUT_STYLE_LIGHT, "Fire, magic, lava and sparks light up what is around them.", \
-      "Feuer, Magie, Lava und Funken beleuchten ihre Umgebung.", \
-      "Le feu, la magie, la lave et les étincelles éclairent ce qui les entoure.", \
-      "El fuego, la magia, la lava y las chispas iluminan lo que los rodea.", \
-      "Fuoco, magia, lava e scintille illuminano ciò che li circonda.", \
-      "Vuur, magie, lava en vonken verlichten hun omgeving.") \
+    X(ABOUT_STYLE_LIGHT, "Fire, magic, lava and sparks light up what is around them, and corners get depth.", \
+      "Feuer, Magie, Lava und Funken beleuchten ihre Umgebung, und Ecken bekommen Tiefe.", \
+      "Le feu, la magie, la lave et les étincelles éclairent ce qui les entoure, et les coins gagnent en profondeur.", \
+      "El fuego, la magia, la lava y las chispas iluminan lo que los rodea, y los rincones ganan profundidad.", \
+      "Fuoco, magia, lava e scintille illuminano ciò che li circonda, e gli angoli acquistano profondità.", \
+      "Vuur, magie, lava en vonken verlichten hun omgeving, en hoeken krijgen diepte.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

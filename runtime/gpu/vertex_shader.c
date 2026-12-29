@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+#include "../bounce.h"
+
 /* Vertex programs, four dwords an instruction. The fields are described in the
  * toolkit's interpreter (nv2a_vsh_interp.c), whose results this repeats. */
 
@@ -257,11 +259,13 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
     shader_varyings(out, "out", "out", kind & VERTEX_FLAT);
     if (sunlit) {
         inputs |= 1u << 1;
-        text_add(out, "layout(std140, set = 1, binding = 2) uniform Sun { vec4 sun_place[3]; };\n"
+        text_add(out, "layout(std140, set = 1, binding = 2) uniform Sun { vec4 sun_place[3], sun_paint; };\n"
                       "layout(location = 7) out vec3 sun_at;\nlayout(location = 8) out vec4 sun_corner;\n");
     }
-    if (kind & VERTEX_PAINTED)
-        inputs |= 1u << 14;
+    if (kind & VERTEX_PAINTED) {
+        inputs |= 3u << 14;
+        text_add(out, "layout(location = 9) out vec4 painted_anew;\nlayout(location = 10) out vec3 lava;\n");
+    }
     for (int i = 0; i < 16; i++)
         if (inputs & 1u << i)
             text_add(out, "layout(location = %d) in vec4 v%d;\n", i, i);
@@ -301,7 +305,8 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                          : "vec2(lessThan(abs(fract(p.xy) - 17.0 / 32.0), vec2(0.001)))",
              sizes_points ? "o[6].x" : "point.x");
     if (kind & VERTEX_PAINTED)
-        text_add(out, "    color0.rgb = min(color0.rgb + v14.rgb, 1.0);\n");
+        text_add(out, "    painted_anew = mix(vec4(1.0), v14 * 255.0 / vec4(vec3(%d.0), %d.0), sun_paint.x);\n"
+                      "    lava = v15.rgb * sun_paint.x;\n", TONE_ONE, OPEN_ONE);
     /* Back from the pixel, before it was cut, to the world: what the program did to the corner is in it, as with trees that sway. */
     if (sunlit)
         text_add(out, "    vec4 seen = vec4((r[12].xy - c[%d].xy) / c[%d].xy * p.w, p.w, 1.0);\n"

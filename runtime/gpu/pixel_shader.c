@@ -356,8 +356,8 @@ static void write_sunlit(Text *out, const PixelState *state)
                   "        covers = figure_covers();\n"
                   "        reaches = sun_reaches(plane) * (1.0 - covers);\n"
                   "    }\n"
-                  "    float painted = dot(color0.rgb, vec3(0.3, 0.59, 0.11)) * 255.0 / 128.0;\n"
-                  "    vec3 bare = t0.rgb * color0.rgb;\n"
+                  "    float painted = dot(v0.rgb, vec3(0.3, 0.59, 0.11)) * 255.0 / 128.0;\n"
+                  "    vec3 bare = t0.rgb * v0.rgb;\n"
                   "    float warm = clamp((bare.r - bare.b) / max(bare.r, 0.01), 0.0, 1.0) * step(bare.g, bare.r);\n"
                   "    vec3 shaded = mix(sun_shade.rgb, vec3(1.12, 0.94, 0.80) * dot(sun_shade.rgb, vec3(0.3, 0.59, 0.11)), warm);\n"
                   "    shaded = mix(vec3(1.0), shaded, smoothstep(sun_light.w, sun_shade.w, painted)) * (1.0 - 0.3 * covers);\n"
@@ -375,7 +375,7 @@ static void write_sunlit(Text *out, const PixelState *state)
 static void write_lamps(Text *out, int binding)
 {
     text_add(out, "layout(std140, set = 3, binding = %d) uniform Lamps {\n"
-                  "    vec4 lamp_at[%d], lamp_color[%d], lamp_count;\n"
+                  "    vec4 lamp_at[%d], lamp_color[%d], lamp_count, ground, ground_size;\n"
                   "};\n"
                   "vec3 lamps_shine(vec3 plane) {\n"
                   "    vec3 sum = vec3(0.0), normal = normalize(sun_corner.xyz);\n"
@@ -390,6 +390,32 @@ static void write_lamps(Text *out, int binding)
                   "    }\n"
                   "    return sum;\n"
                   "}\n", binding, LAMPS, LAMPS);
+}
+
+/* How open the ground is at a place, from the four texels around it. Each has several floors, of which the one at this height counts.
+ * Where there is none, as on walls, it is what the corners say. */
+static void write_ground(Text *out)
+{
+    text_add(out, "layout(location = 9) in vec4 painted_anew;\nlayout(location = 10) in vec3 lava;\n"
+                  "float openness() {\n"
+                  "    float up = smoothstep(0.35, 0.7, normalize(sun_corner.xyz).y) * ground.w, sum = 0.0, all = 0.0;\n"
+                  "    if (up <= 0.0)\n"
+                  "        return painted_anew.a;\n"
+                  "    vec2 place = (sun_at.xz - ground.xy) * ground.z - 0.5, corner = floor(place), f = place - corner;\n"
+                  "    for (int i = 0; i < 4; i++) {\n"
+                  "        ivec2 move = ivec2(i & 1, i >> 1), texel = clamp(ivec2(corner) + move, ivec2(0), ivec2(ground_size.zw) - 1);\n"
+                  "        vec4 height = texelFetch(ground_heights, texel, 0), open = texelFetch(ground_open, texel, 0) * (255.0 / 128.0);\n"
+                  "        vec4 off = abs(ground_size.x + height * ground_size.y - sun_at.y) + vec4(equal(height, vec4(0.0))) * 1e6;\n"
+                  "        float least = min(min(off.x, off.y), min(off.z, off.w));\n"
+                  "        vec4 is = vec4(lessThanEqual(off, vec4(least)));\n"
+                  "        float weight = (move.x == 1 ? f.x : 1.0 - f.x) * (move.y == 1 ? f.y : 1.0 - f.y) * (1.0 - smoothstep(1.0, 2.0, least));\n"
+                  "        float here = dot(is, open) / dot(is, vec4(1.0));\n"
+                  "        weight *= step(0.004, here);\n"
+                  "        sum += weight * here;\n"
+                  "        all += weight;\n"
+                  "    }\n"
+                  "    return mix(painted_anew.a, mix(1.0, sum / max(all, 1e-4), ground.w), step(0.0001, all) * min(all * 4.0, 1.0) * min(up / ground.w, 1.0));\n"
+                  "}\n");
 }
 
 /* What would be brighter than the picture can show comes near to that limit and keeps its colour. */
@@ -434,8 +460,13 @@ void pixel_shader_write(Text *out, const PixelState *state)
                                                                 : "sampler2D", i);
     if (state->sun)
         text_add(out, "layout(location = 7) in vec3 sun_at;\nlayout(location = 8) in vec4 sun_corner;\n");
-    if (state->sun & LAMPS_SHINE)
+    if (state->sun & LAMPS_SHINE) {
+        const int first = samplers + (state->sun & SUN_SHINES ? 2 : 0);
+
+        text_add(out, "layout(set = 2, binding = %d) uniform sampler2D ground_heights;\nlayout(set = 2, binding = %d) uniform sampler2D ground_open;\n", first, first + 1);
         write_lamps(out, state->sun & SUN_SHINES ? 2 : 1);
+        write_ground(out);
+    }
     if (state->sun & SUN_SHINES) {
         text_add(out, "layout(set = 2, binding = %d) uniform sampler2D sun_map;\n"
                       "layout(set = 2, binding = %d) uniform sampler2D sun_figures;\n", samplers, samplers + 1);
@@ -450,6 +481,8 @@ void pixel_shader_write(Text *out, const PixelState *state)
                   "    vec4 v0 = color0, v1 = color1, fog = vec4(fog_color.rgb, fog_amount);\n");
     for (int i = 0; i < 4; i++)
         write_texture(out, state, i);
+    if (state->sun & LAMPS_SHINE)
+        text_add(out, "    v0.rgb = min(v0.rgb * painted_anew.rgb * openness() + lava, 1.0);\n");
     if (state->sun & LIGHT_ALONE)
         text_add(out, "    t0.rgb = vec3(0.5);\n");
     if (state->sun & SUN_SHINES)

@@ -1,18 +1,35 @@
 #ifndef HEROS_TAIL_BOUNCE_H
 #define HEROS_TAIL_BOUNCE_H
 
-/* The light that the lava of a level gives what is around it. The land gets it once for each corner when the level is loaded, what
- * moves is asked for where it is. */
+/* Worked out once for each corner of a level when it is loaded: how open it is, the colour that what stands around gives it, and the
+ * light of lava. What moves is asked for where it is, for the lava alone. */
+
+#include <SDL3/SDL_atomic.h>
 
 #include "land.h"
 
 typedef struct Bounce Bounce;
 
-/* NULL when the level has no lava, or there is no memory. */
-Bounce *bounce_make(const Land *land);
+/* How open the ground is, seen from above: a corner of a meadow can be far from the rock that stands on it. Up to four floors lie
+ * over each other at a place, each with its height from 1 to 65535, 0 for none, and its openness, 128 for what stays as it is. */
+enum { FLOORS = 4 };
+typedef struct {
+    uint32_t width, height;
+    float x, z, texel, low, span;       /* where the first texel begins, how large it is; height 0 and how far 65535 is above it */
+    uint16_t (*heights)[FLOORS];
+    uint8_t (*open)[FLOORS];
+} Ground;
+
+/* On several threads. NULL when there is no memory, or once `stopped` is no longer 0. */
+Bounce *bounce_make(const Land *land, SDL_AtomicInt *stopped);
 void bounce_free(Bounce *bounce);
-/* For each corner what is added to its paint, red, green and blue, 128 for the full brightness of a texture. */
-const uint8_t (*bounce_paint(const Bounce *bounce))[4];
+/* For each corner its tone, red, green and blue, and its openness, by which its paint is multiplied, and then the light of lava, which
+ * is added. What is painted black stays black that way, as the land around dark crystals. */
+typedef struct { uint8_t tone[3], open, lava[3], unused; } BounceCorner;
+enum { TONE_ONE = 100, OPEN_ONE = 128, LAVA_ONE = 128 };          /* what stays as it is, and the full brightness of a texture */
+const BounceCorner *bounce_paint(const Bounce *bounce);
+/* NULL when it has none. */
+const Ground *bounce_ground(const Bounce *bounce);
 /* What reaches a place, 1 for the full brightness of a texture, added to `light`, and to `from` where it comes from. Any thread. */
 void bounce_at(const Bounce *bounce, const float at[3], float light[3], float from[3]);
 

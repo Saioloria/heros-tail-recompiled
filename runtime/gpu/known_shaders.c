@@ -156,7 +156,7 @@ static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t 
         memcpy(vertex->program, program[start], bytes);
         vertex->length = length;
         vertex->kind = (uint32_t)kind;
-        vertex->about = (VertexShader){ vertex_program_inputs(program, start) | (kind & VERTEX_SUNLIT ? 1u << 1 : 0) | (kind & VERTEX_PAINTED ? 1u << 14 : 0), vertex_program_is_flat(program, start), hash };
+        vertex->about = (VertexShader){ vertex_program_inputs(program, start) | (kind & VERTEX_SUNLIT ? 1u << 1 : 0) | (kind & VERTEX_PAINTED ? 3u << 14 : 0), vertex_program_is_flat(program, start), hash };
         record.kind = (uint32_t)kind;
         memcpy(record.program, program[start], bytes);
         if (keep_it)
@@ -226,7 +226,7 @@ static SDL_GPUShader *make_pixel(uint64_t name)
         return NULL;
     if (claim(&pixel->place)) {
         const int sunlit = (pixel->state.sun & SUN_SHINES) != 0;
-        uint32_t samplers = sunlit ? 2 : 0;
+        uint32_t samplers = (sunlit ? 2 : 0) + (pixel->state.sun & LAMPS_SHINE ? 2 : 0);
         Text source = { 0 };
 
         for (int i = 0; i < 4; i++)

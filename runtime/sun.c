@@ -55,10 +55,13 @@ typedef struct {
     const struct Sun *sun;
     Land land;
     SunLevel *made;             /* NULL when it did not work */
+    bool lit;                   /* its corners are to be painted anew */
+    SunPaint *paint;
 } Work;
 
 static char disc_folder[1100];
-static SDL_AtomicInt finished;
+/* The sun comes first. The thread goes on with the land until it is finished, and then lets go of it. */
+static SDL_AtomicInt ready, finished, stopped;
 static Work *working, *shown;
 
 void sun_use_disc(const char *game_folder)
@@ -91,9 +94,9 @@ static int SDLCALL make(void *data)
                 land_close(&work->land, rooms[i].x, rooms[i].z, rooms[i].around, rooms[i].low, rooms[i].high);
         corners = sun_map_corners(&work->land);
         if (corners && work->sun && sun_map_make(&work->land, work->sun->direction, work->sun->height, &map))
-            work->made = sunlight_make(&map, corners, bounce_make(&work->land), sun_map_share(&work->land, &map, (const uint8_t (*)[4])corners), work->sun->kind == NIGHT);
+            work->made = sunlight_make(&map, corners, sun_map_share(&work->land, &map, (const uint8_t (*)[4])corners), work->sun->kind == NIGHT);
         else if (corners)
-            work->made = sunlight_make(NULL, corners, bounce_make(&work->land), (SunShare){ 1, 0 }, false);
+            work->made = sunlight_make(NULL, corners, (SunShare){ 1, 0 }, false);
         fprintf(stderr, "[SUN] 0x%08X:0x%08X: %u triangles, a map of %u x %u after %.0f ms\n", work->level, work->part, work->land.triangle_count,
                 map.width, map.height, (double)(SDL_GetTicksNS() - start) / 1e6);
     } else if (work->part || !file) {
@@ -101,6 +104,9 @@ static int SDLCALL make(void *data)
     }
     sun_map_free(&map);
     SDL_free(file);
+    SDL_SetAtomicInt(&ready, 1);
+    if (work->made && work->lit)
+        work->paint = sunlight_paint_make(bounce_make(&work->land, &stopped));
     SDL_SetAtomicInt(&finished, 1);
     return 0;
 }
@@ -162,14 +168,15 @@ static void place_pieces(uint32_t file, bool anew)
     }
 }
 
-static void begin(uint32_t level, uint32_t part, const struct Sun *sun)
+static void begin(uint32_t level, uint32_t part, const struct Sun *sun, bool lit)
 {
     SDL_Thread *thread;
 
     working = SDL_calloc(1, sizeof *working);
     if (!working)
         return;
-    *working = (Work){ .level = level, .part = part, .sun = sun };
+    *working = (Work){ .level = level, .part = part, .sun = sun, .lit = lit };
+    SDL_SetAtomicInt(&stopped, 0);
     thread = SDL_CreateThread(make, "sun", working);
     if (!thread)
         make(working);
@@ -183,15 +190,27 @@ void sun_frame(const LevelAddresses *game)
     /* The part is 0 until the level is loaded. Most levels have only one, and their map is made meanwhile. */
     const struct Sun *sun = sun_of(level, part);
     const uint32_t file = part ? file_of(game, level) : 0;
-    const bool shines = sun && style_part(SETTING_STYLE_SUN);
+    const bool shines = sun && style_part(SETTING_STYLE_SUN), lights = style_part(SETTING_STYLE_LIGHT) != PART_OFF;
     bool anew = false;
 
-    if (SDL_GetAtomicInt(&finished)) {
-        SDL_SetAtomicInt(&finished, 0);
+    if (SDL_GetAtomicInt(&ready)) {
+        SDL_SetAtomicInt(&ready, 0);
         drop(&shown);
         shown = working;
-        working = NULL;
         sunlight_show(shown->made);
+        anew = true;
+    }
+    if (SDL_GetAtomicInt(&finished)) {
+        SDL_SetAtomicInt(&finished, 0);
+        if (shown != working) {
+            sunlight_paint_free(working->paint);
+            drop(&working);
+        } else if (shown->paint) {
+            sunlight_paint_anew(shown->paint);
+        }
+        working = NULL;
+    }
+    if (shown && !working && shown->land.triangles) {
         /* Only the meshes are needed from now on. */
         SDL_free(shown->land.triangles);
         SDL_free(shown->land.corners);
@@ -199,14 +218,17 @@ void sun_frame(const LevelAddresses *game)
         shown->land.triangles = NULL;
         shown->land.corners = NULL;
         shown->land.glows = NULL;
-        anew = true;
     }
-    if (shown && (shown->level != level || (part && shown->part != part) || (shines && !shown->sun))) {
+    if (shown && (shown->level != level || (part && shown->part != part) || (shines && !shown->sun) || (lights && !shown->lit))) {
         sunlight_show(NULL);
-        drop(&shown);
+        if (shown == working)
+            SDL_SetAtomicInt(&stopped, 1);
+        else
+            drop(&shown);
+        shown = NULL;
     }
     if (shown && shown->made && file)
         place_pieces(file, anew);
-    if (!shown && !working && level && (shines || style_part(SETTING_STYLE_LIGHT)))
-        begin(level, part, shines ? sun : NULL);
+    if (!shown && !working && level && (shines || lights))
+        begin(level, part, shines ? sun : NULL, lights);
 }

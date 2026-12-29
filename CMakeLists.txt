@@ -103,6 +103,7 @@ set(RUNTIME_SOURCES
     runtime/land.c
     runtime/bounce.c
     runtime/light.c
+    runtime/rays.c
     runtime/sun.c
     runtime/sun_map.c
     runtime/stick_history.c

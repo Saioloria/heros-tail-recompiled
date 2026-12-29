@@ -27,6 +27,7 @@ typedef struct {
 /* The blocks "Sun" of both, for what the sun shines on (sunlight.h). */
 typedef struct {
     float place[3][4];          /* rows that make a place in the world of x, y and w on the screen, and 1 */
+    float paint[4];             /* how much of what is painted anew counts, 0 to 1 */
 } SunVertex;
 
 enum { SUN_AREAS = 8 };
@@ -43,16 +44,18 @@ typedef struct {
     float figures[4];           /* how many of those, texels to a side, from where on farther counts, and one over until where */
 } SunPixel;
 
-/* The block "Lamps", for the light of fire and magic (lamps.h). */
+/* The block "Lamps", for the light of fire and magic (lamps.h) and how open the ground is (bounce.h). */
 enum { LAMPS = 12 };
 typedef struct {
     float at[LAMPS][4];         /* a place in the world, and 1 / how far its light goes, squared */
     float color[LAMPS][4];      /* and 1 / the distance squared at which half of it is left */
     float count[4];
+    float ground[4];            /* where its texels begin, x and z, how many to a unit, and how much of it counts */
+    float ground_size[4];       /* height 0 and how far 1 is above it, and how many texels */
 } LampPixel;
 
-/* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1, PAINTED what is
- * added to the paint as input 14, which the programs read but mix in by a constant that is 0. */
+/* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1, PAINTED how
+ * the paint is changed (bounce.h) as inputs 14 and 15, the first of which the programs read but mix in by a constant that is 0. */
 enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2, VERTEX_PAINTED = 4 };
 
 /* The number of instructions from `start` to the last one, 0 when the program

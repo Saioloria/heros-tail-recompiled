@@ -181,11 +181,32 @@ into the second. Loose things only become brighter. Nothing gets darker by any o
 ### Lava
 
 Lakes of lava stand still, so `bounce.c` works out their light once, when the level is loaded: lava is cut into pieces of 3 units, and each
-corner within 16 units gets its share, by distance and by where the two surfaces look. Nothing is looked at in between, so it also goes through thin rock.
-The shader adds it to the paint, as input 14, so the paint in the game's memory stays what it is and whatever the game does to it shows. For what
-moves the same is worked out in every frame, where it is.
+corner within 16 units gets its share, by distance and by where the two surfaces look. Nothing is looked at in between, so it also goes through
+thin rock. For what moves the same is worked out in every frame, where it is. It is weak on purpose: walls beside lava are painted orange already.
 
-It is weak on purpose: walls beside lava are painted orange already.
+### Corners and the colour around them
+
+Corners and niches are a little darker, and what stands beside bright ground takes some of its colour. That is worked out when a level is loaded
+and fixed to the world, so it cannot flicker, and costs next to nothing while one plays:
+
+| Step | Where |
+|---|---|
+| from every corner of the level 72 rays go out evenly in all directions, of which those on its outer side count. What they meet within 9 units closes the corner, the more the nearer it is, and gives it its colour. All corners use the same directions, so there is no noise | `rays.c`, `bounce.c` |
+| the ground gets the same at every unit. Its corners can be far from the rock that stands on it. Up to four floors over each other are kept for each place | `bounce.c` |
+| this runs on half of the cores after the sun is ready, 0.1 to 3 s, and comes in within one and a half seconds. When the level changes it stops | `sun.c` |
+| the shader multiplies the paint by openness and tone, and adds the light of lava. Walls and ceilings take the openness from their corners, the ground from the two pictures of it | `vertex_shader.c`, `pixel_shader.c` |
+
+| Rule | Why |
+|---|---|
+| the colour from around changes the tone of a corner, never how bright it is | else it would fill what the openness makes darker |
+| everything is multiplied, except lava | what the game paints or makes black stays black |
+| nothing gets darker than 45 % | niches stay friendly |
+| what is open becomes brighter by two fifths of what the corners lose on the mean | the level stays about as bright, and a meadow is not bleached |
+| a corner that sees the back of something is left alone | it lies in the ground or in another thing |
+| leaves and grass throw nothing | they would make the ground patchy |
+| figures and loose things are left alone | they must never get darker |
+
+The programs of the land read a second colour as input 14 but mix it in by a constant that is 0, so the changes to the paint come in as inputs 14 and 15.
 
 ## Depth
 

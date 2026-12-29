@@ -12,7 +12,7 @@
 
 struct SunLevel {
     uint8_t (*corners)[4];
-    Bounce *bounce;
+    SunPaint *paint;
     SDL_GPUTexture *texture;
     SunMap map;                 /* without its texels */
     SunShare share;
@@ -23,8 +23,9 @@ typedef struct { SunPlace *list; uint32_t count; } Places;
 
 static SDL_GPUDevice *device;
 static SDL_GPUSampler *sampler;
+static SDL_GPUTexture *nothing;            /* one texel, until there is a ground */
 static SDL_Mutex *lock;
-static struct { SunLevel *level; Places places; bool level_changed, places_changed; } next;
+static struct { SunLevel *level; Places places; SunPaint *paint; bool level_changed, places_changed; } next;
 static SunLevel *now;
 static Places places;
 static int strength;
@@ -35,7 +36,9 @@ static bool camera_known, camera_fresh, land_seen;         /* the last two in th
 static SunVertex vertex;
 static double world[4][3];                  /* from the screen */
 static bool full, on_land;                  /* the last batch asked for */
-static const uint8_t (*painted)[4];
+static const BounceCorner *painted;
+static float paint_strength;
+static Uint64 seen_since;                   /* what is painted anew comes in slowly */
 /* Cloud City has no land that is the world's own, so what is placed there tells where the camera is. Some of it swings, though, and
  * only what agreed with the others in the last frame is believed. */
 typedef struct { uint32_t first; float at[3]; double eye[3], camera[4][3]; } Witness;
@@ -99,13 +102,13 @@ static bool undo(double m[4][3], double out[4][3])
 
 /* ---- the level ---- */
 
-static SDL_GPUTexture *upload(const SunMap *map)
+static SDL_GPUTexture *upload(SDL_GPUTextureFormat format, uint32_t width, uint32_t height, const void *pixels, uint32_t each)
 {
     const SDL_GPUTextureCreateInfo info = {
-        .type = SDL_GPU_TEXTURETYPE_2D, .format = SDL_GPU_TEXTUREFORMAT_R16_UNORM, .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER,
-        .width = map->width, .height = map->height, .layer_count_or_depth = 1, .num_levels = 1
+        .type = SDL_GPU_TEXTURETYPE_2D, .format = format, .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER,
+        .width = width, .height = height, .layer_count_or_depth = 1, .num_levels = 1
     };
-    const uint32_t size = map->width * map->height * (uint32_t)sizeof *map->nearness;
+    const uint32_t size = width * height * each;
     const SDL_GPUTransferBufferCreateInfo room = { .usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, .size = size };
     SDL_GPUTexture *texture = SDL_GPUTextureSupportsFormat(device, info.format, info.type, info.usage) ? SDL_CreateGPUTexture(device, &info) : NULL;
     SDL_GPUTransferBuffer *transfer = texture ? SDL_CreateGPUTransferBuffer(device, &room) : NULL;
@@ -113,12 +116,12 @@ static SDL_GPUTexture *upload(const SunMap *map)
     void *memory = commands ? SDL_MapGPUTransferBuffer(device, transfer, false) : NULL;
 
     if (memory) {
-        const SDL_GPUTextureTransferInfo source = { .transfer_buffer = transfer, .pixels_per_row = map->width, .rows_per_layer = map->height };
-        const SDL_GPUTextureRegion target = { .texture = texture, .w = map->width, .h = map->height, .d = 1 };
+        const SDL_GPUTextureTransferInfo source = { .transfer_buffer = transfer, .pixels_per_row = width, .rows_per_layer = height };
+        const SDL_GPUTextureRegion target = { .texture = texture, .w = width, .h = height, .d = 1 };
         SDL_GPUCopyPass *copy;
         SDL_GPUFence *fence;
 
-        memcpy(memory, map->nearness, size);
+        memcpy(memory, pixels, size);
         SDL_UnmapGPUTransferBuffer(device, transfer);
         copy = SDL_BeginGPUCopyPass(commands);
         SDL_UploadToGPUTexture(copy, &source, &target, false);
@@ -129,7 +132,7 @@ static SDL_GPUTexture *upload(const SunMap *map)
             SDL_ReleaseGPUFence(device, fence);
         }
     } else {
-        fprintf(stderr, "[SUN] no room on the card for a map of %u x %u: %s\n", map->width, map->height, SDL_GetError());
+        fprintf(stderr, "[SUN] no room on the card for a map of %u x %u: %s\n", width, height, SDL_GetError());
         if (commands)
             SDL_CancelGPUCommandBuffer(commands);
         SDL_ReleaseGPUTexture(device, texture);
@@ -139,17 +142,58 @@ static SDL_GPUTexture *upload(const SunMap *map)
     return texture;
 }
 
-SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], Bounce *bounce, SunShare share, bool night)
+struct SunPaint { Bounce *bounce; SDL_GPUTexture *heights, *open; };
+
+SunPaint *sunlight_paint_make(Bounce *bounce)
+{
+    SunPaint *paint = device && bounce ? SDL_calloc(1, sizeof *paint) : NULL;
+    const Ground *ground = paint ? bounce_ground(bounce) : NULL;
+
+    if (!paint) {
+        bounce_free(bounce);
+        return NULL;
+    }
+    paint->bounce = bounce;
+    if (ground) {
+        paint->heights = upload(SDL_GPU_TEXTUREFORMAT_R16G16B16A16_UNORM, ground->width, ground->height, ground->heights, sizeof *ground->heights);
+        paint->open = upload(SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, ground->width, ground->height, ground->open, sizeof *ground->open);
+    }
+    return paint;
+}
+
+static void let_go(SDL_GPUTexture *texture, bool was_drawn)
+{
+    if (texture && was_drawn)
+        commands_release(texture);
+    else if (texture)
+        SDL_ReleaseGPUTexture(device, texture);
+}
+
+static void forget_paint(SunPaint *paint, bool was_drawn)
+{
+    if (!paint)
+        return;
+    let_go(paint->heights, was_drawn);
+    let_go(paint->open, was_drawn);
+    bounce_free(paint->bounce);
+    SDL_free(paint);
+}
+
+void sunlight_paint_free(SunPaint *paint)
+{
+    forget_paint(paint, false);
+}
+
+SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night)
 {
     SunLevel *level = device ? SDL_calloc(1, sizeof *level) : NULL;
 
     if (level)
-        *level = (SunLevel){ corners, bounce, map ? upload(map) : NULL, map ? *map : (SunMap){ 0 }, share, night };
+        *level = (SunLevel){ corners, NULL, map ? upload(SDL_GPU_TEXTUREFORMAT_R16_UNORM, map->width, map->height, map->nearness, 2) : NULL, map ? *map : (SunMap){ 0 }, share, night };
     if (level && corners && (!map || level->texture))
         return level;
     SDL_free(level);
     SDL_free(corners);
-    bounce_free(bounce);
     return NULL;
 }
 
@@ -157,12 +201,9 @@ static void forget(SunLevel *level, bool was_drawn)
 {
     if (!level)
         return;
-    if (was_drawn && level->texture)
-        commands_release(level->texture);
-    else if (level->texture)
-        SDL_ReleaseGPUTexture(device, level->texture);
+    let_go(level->texture, was_drawn);
     SDL_free(level->corners);
-    bounce_free(level->bounce);
+    forget_paint(level->paint, was_drawn);
     SDL_free(level);
 }
 
@@ -180,9 +221,19 @@ void sunlight_show(SunLevel *level)
     SDL_LockMutex(lock);
     forget(next.level, false);
     SDL_free(next.places.list);
+    forget_paint(next.paint, false);
+    next.paint = NULL;
     next.level = level;
     next.places = (Places){ 0 };
     next.level_changed = next.places_changed = true;
+    SDL_UnlockMutex(lock);
+}
+
+void sunlight_paint_anew(SunPaint *paint)
+{
+    SDL_LockMutex(lock);
+    forget_paint(next.paint, false);
+    next.paint = paint;
     SDL_UnlockMutex(lock);
 }
 
@@ -207,11 +258,13 @@ void sunlight_start(SDL_GPUDevice *gpu)
     lock = SDL_CreateMutex();
     sampler = SDL_CreateGPUSampler(gpu, &info);
     device = gpu;
+    nothing = upload(SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, 1, 1, &(const uint32_t){ 0 }, 4);
 }
 
-void sunlight_set(int wanted)
+void sunlight_set(int wanted, int painted_anew)
 {
     strength = wanted;
+    paint_strength = painted_anew > 1 ? 1.0f : painted_anew ? 0.55f : 0.0f;
 }
 
 static float mean(const float color[3])
@@ -290,6 +343,12 @@ void sunlight_next_frame(void)
         camera_known = land_seen = false;
         heard_count = steady_count = 0;
     }
+    if (next.paint && now) {
+        forget_paint(now->paint, true);
+        now->paint = next.paint;
+        next.paint = NULL;
+        seen_since = SDL_GetTicks();
+    }
     if (next.places_changed) {
         SDL_free(places.list);
         places = next.places;
@@ -298,6 +357,7 @@ void sunlight_next_frame(void)
     }
     SDL_UnlockMutex(lock);
     compare_witnesses();
+    vertex.paint[0] = paint_strength * SDL_min((float)(SDL_GetTicks() - seen_since) / 1500.0f, 1.0f);
     pixel.figures[0] = 0;
     memcpy(pixel.figure_whole, (const float[4]){ 1, 1, 0, 0 }, sizeof pixel.figure_whole);
     camera_fresh = land_seen = false;
@@ -427,16 +487,35 @@ const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
         for (int i = 0; i < 4; i++)
             vertex.place[j][i] = (float)world[i][j];
     full = place->full;
-    painted = now->bounce ? bounce_paint(now->bounce) + place->corner + (address - place->first) / CORNER : NULL;
+    painted = now->paint ? bounce_paint(now->paint->bounce) + place->corner + (address - place->first) / CORNER : &as_painted;
     return (const uint8_t (*)[4])now->corners + place->corner + (address - place->first) / CORNER;
 }
 
 const Bounce *sunlight_bounce(void)
 {
-    return now ? now->bounce : NULL;
+    return now && now->paint ? now->paint->bounce : NULL;
 }
 
-const uint8_t (*sunlight_paint(void))[4]
+void sunlight_ground(SDL_GPUTextureSamplerBinding out[GROUND_PICTURES])
+{
+    const SunPaint *paint = now ? now->paint : NULL;
+
+    out[0] = (SDL_GPUTextureSamplerBinding){ paint && paint->heights ? paint->heights : nothing, sampler };
+    out[1] = (SDL_GPUTextureSamplerBinding){ paint && paint->open ? paint->open : nothing, sampler };
+}
+
+void sunlight_ground_place(float place[4], float size[4])
+{
+    const Ground *ground = now && now->paint && now->paint->heights && now->paint->open ? bounce_ground(now->paint->bounce) : NULL;
+
+    memset(place, 0, 4 * sizeof *place);
+    if (!ground)
+        return;
+    memcpy(place, (const float[4]){ ground->x, ground->z, 1 / ground->texel, vertex.paint[0] }, 4 * sizeof *place);
+    memcpy(size, (const float[4]){ ground->low, ground->span, (float)ground->width, (float)ground->height }, 4 * sizeof *size);
+}
+
+const BounceCorner *sunlight_paint(void)
 {
     return painted;
 }

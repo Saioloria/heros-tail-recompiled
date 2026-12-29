@@ -599,7 +599,7 @@ static void draw(const Nv2aRawBatch *sent)
     PixelState pixel_state;
     PixelUniforms pixel_uniforms;
     VertexUniforms vertex_uniforms;
-    SDL_GPUTextureSamplerBinding textures[4 + SUN_PICTURES];
+    SDL_GPUTextureSamplerBinding textures[4 + SUN_PICTURES + GROUND_PICTURES];
     SDL_GPUGraphicsPipeline *pipeline;
     const VertexShader *vertex;
     VertexRange range;
@@ -609,7 +609,8 @@ static void draw(const Nv2aRawBatch *sent)
     uint32_t texture_count;
     Sampled sampled = { 0 };
     WideChange change;
-    const uint8_t (*piece)[4], (*paint)[4];
+    const uint8_t (*piece)[4];
+    const BounceCorner *paint;
     const Nv2aRawBatch *batch = sent;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
@@ -657,6 +658,10 @@ static void draw(const Nv2aRawBatch *sent)
         if (sunlight_pixel()->figures[0] > 0)
             sampled.drawn[sampled.drawn_count++] = textures[texture_count + 1].texture;
         texture_count += SUN_PICTURES;
+    }
+    if (pixel_state.sun & LAMPS_SHINE) {
+        sunlight_ground(textures + texture_count);
+        texture_count += GROUND_PICTURES;
     }
     /* A card may leave out what lies behind only where no pixel can be dropped, and the sun is dear for what nobody sees. */
     if (pixel_state.sun && !sampled.holes && !REG(SET_BLEND_ENABLE) && sunlight_is_full(batch))
@@ -1163,7 +1168,7 @@ static void change_picture(void)
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
     textures_set_repair(wanted.repair_textures);
     smooth_menus = wanted.smooth_menus;
-    sunlight_set(wanted.sun);
+    sunlight_set(wanted.sun, wanted.light);
     lamps_strength(wanted.light);
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
     curtain = SDL_GetAtomicInt(&curtain_wanted);

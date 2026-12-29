@@ -48,6 +48,7 @@ void lamps_next_frame(void)
     memcpy(lamps, next.lamps, sizeof lamps);
     SDL_UnlockSpinlock(&lock);
     count = own_count + glows_next_frame(lamps, own_count, lamps + own_count, MOST_LAMPS - own_count);
+    sunlight_ground_place(pixel.ground, pixel.ground_size);
     pixel.count[0] = (float)count;
     for (int i = 0; i < count; i++) {
         const Lamp *lamp = &lamps[i];

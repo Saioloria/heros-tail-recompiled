@@ -44,7 +44,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--anisotropy N` | 1 | textures stay sharp at an angle, 2 to 16; 1 is off |
 | `--style N` | 1 | the [look of the game](../architecture/runtime.md#the-style): 0 as on the disc, 1 Awakened, 2 one's own mix of its parts; F10 switches. A `settings.ini` with the profile Original that does not name a style gets 0 |
 | `--style-sun N` | 2 | [sun and shadows](../architecture/renderer.md#sun-and-shadows) in the style Custom: 0 off, 1 low, 2 high. Given as an option it chooses that style |
-| `--style-light N` | 2 | the same for the [light](../architecture/renderer.md#light) of fire, magic, lava and whatever else glows |
+| `--style-light N` | 2 | the same for the [light](../architecture/renderer.md#light) of fire, magic, lava and whatever else glows, and corners |
 | `--rate-display N` | 0 | 1 shows the frame rate at the upper left of the game, 2 also [how long the frames took](../architecture/runtime.md#the-frame-rate-on-the-screen); F3 switches |
 | `--steady N` | 1 | 0 keeps automatic graphics as they were measured, also when the game stutters |
 | `--auto-scale N`, `--auto-anti-aliasing N`, `--auto-frame-rate N` | 0, 1, 60 | what was measured for the profile "automatic"; the first is 0 until then |

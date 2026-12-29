@@ -7,8 +7,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* `mask` is 0 for a triangle without holes, else the place of its picture in `masks` and 1. */
-typedef struct { float at[3][3], on[3][2]; uint32_t mask; } LandTriangle;
+/* `mask` is 0 for a triangle without holes, else the place of its picture in `masks` and 1. `outside` is roughly where it looks,
+ * `color` how it is painted on the mean, 1 for the full brightness of a texture. */
+typedef struct { float at[3][3], on[3][2], outside[3], color[3]; uint32_t mask; } LandTriangle;
 /* Where a picture is solid, `width` times `height` bytes, and its mean colour. */
 typedef struct { uint32_t picture, width, height; uint8_t *solid; float color[3]; } LandMask;
 typedef struct { float at[3], normal[3]; uint32_t color; uint8_t sky, glows; } LandCorner;

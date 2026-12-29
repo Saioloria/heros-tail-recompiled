@@ -134,15 +134,18 @@ static bool glows(const float color[3])
     return color[0] > 0.6f && color[2] < 0.16f && color[1] > 0.1f * color[0] && color[1] < 0.72f * color[0];
 }
 
-static void add_glow(const LandTriangle *triangle, const float picture[3], LandCorner *const corners[3], Land *land)
+static void add_colors(LandTriangle *triangle, const float picture[3], LandCorner *const corners[3], Land *land)
 {
     LandGlow glow;
 
     for (int k = 0; k < 3; k++) {
-        glow.color[k] = 0;
-        for (int i = 0; i < 3; i++)
-            glow.color[k] += picture[k] * (float)(corners[i]->color >> (16 - 8 * k) & 0xFF) / (3 * 128.0f);
+        triangle->color[k] = triangle->outside[k] = 0;
+        for (int i = 0; i < 3; i++) {
+            triangle->color[k] += picture[k] * (float)(corners[i]->color >> (16 - 8 * k) & 0xFF) / (3 * 128.0f);
+            triangle->outside[k] += corners[i]->normal[k];
+        }
     }
+    memcpy(glow.color, triangle->color, sizeof glow.color);
     /* The shore of a lake is painted darker, but it is lava all the same. */
     for (int i = 0; i < 3; i++)
         corners[i]->glows |= glows(picture);
@@ -245,7 +248,7 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
                 to->on[k][0] = number(file, corners + CORNER * of[k] + CORNER_ON);
                 to->on[k][1] = number(file, corners + CORNER * of[k] + CORNER_ON + 4);
             }
-            add_glow(to, land->masks[picture].color, (LandCorner *const[3]){ &land->corners[first_corner + of[0]], &land->corners[first_corner + of[1]],
+            add_colors(to, land->masks[picture].color, (LandCorner *const[3]){ &land->corners[first_corner + of[0]], &land->corners[first_corner + of[1]],
                      &land->corners[first_corner + of[2]] }, land);
         }
         at += triangles + 2;

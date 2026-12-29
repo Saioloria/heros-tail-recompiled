@@ -17,26 +17,32 @@ typedef struct SunLevel SunLevel;
  * alpha, and the matrix they are drawn with. */
 typedef struct { uint32_t first, count, corner; bool full; float matrix[4][3]; } SunPlace;
 
-/* Any thread, takes the corners and the light of the lava, which may be NULL. By night it is the moon. Without a map there is no sun,
- * but the pieces are known all the same. NULL when there is no room on the card. */
-SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], Bounce *bounce, SunShare share, bool night);
+/* Any thread, takes the corners. By night it is the moon. Without a map there is no sun, but the pieces are known all the same.
+ * NULL when there is no room on the card. */
+SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night);
 /* Any thread. Takes the level, NULL for none. Its pieces are unknown until they are placed. */
 void sunlight_show(SunLevel *level);
+/* Any thread, takes what is painted anew in the level that is shown, which comes later. It does not appear at once. */
+typedef struct SunPaint SunPaint;
+void sunlight_paint_anew(SunPaint *paint);
+/* Any thread but the renderer's, takes it. NULL for none, or when there is no memory. */
+SunPaint *sunlight_paint_make(Bounce *bounce);
+void sunlight_paint_free(SunPaint *paint);
 /* Any thread, takes the list. */
 void sunlight_place(SunPlace *places, uint32_t count);
 
 /* The rest is for the renderer's thread. */
 void sunlight_start(SDL_GPUDevice *device);
-/* 0 is off, 2 the strongest. */
-void sunlight_set(int strength);
+/* 0 is off, 2 the strongest: the sun, and what is painted anew. */
+void sunlight_set(int strength, int painted);
 void sunlight_next_frame(void);
 /* Whether there is a sun in this level and it is wanted. */
 bool sunlight_shines(void);
 /* What the shader gets as input 1 for each corner of a batch that is a piece of the level, else NULL. */
 const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4];
-/* For each corner of that batch what is added to its paint, or NULL. */
-const uint8_t (*sunlight_paint(void))[4];
-/* The light of this level's lava, or NULL. */
+/* For each corner of that batch how it is painted anew. */
+const BounceCorner *sunlight_paint(void);
+/* What is painted anew in this level, or NULL. */
 const Bounce *sunlight_bounce(void);
 /* Of that batch: nothing in its corners lets an alpha test fail. */
 bool sunlight_is_full(const Nv2aRawBatch *batch);
@@ -44,6 +50,10 @@ const SunVertex *sunlight_vertex(void);
 /* A piece in this frame has told where the camera is, so what the above says about places is true. */
 bool sunlight_sees(void);
 const SunPixel *sunlight_pixel(void);
+/* The heights of the ground and how open it is, and what the shader needs to know of them. */
+enum { GROUND_PICTURES = 2 };
+void sunlight_ground(SDL_GPUTextureSamplerBinding out[GROUND_PICTURES]);
+void sunlight_ground_place(float ground[4], float size[4]);
 /* The map of the level and that of the figures. */
 enum { SUN_PICTURES = 2 };
 void sunlight_pictures(SDL_GPUTextureSamplerBinding out[SUN_PICTURES]);
