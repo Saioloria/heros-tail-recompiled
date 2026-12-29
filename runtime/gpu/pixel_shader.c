@@ -273,7 +273,6 @@ static void write_sun(Text *out)
                   "    vec4 sun_across, sun_down, sun_toward, sun_direction, sun_light, sun_shade, sun_size;\n"
                   "    vec4 figure_across, figure_down, figure_away, figure_whole, figure_area[8], figures;\n"
                   "};\n"
-                  "layout(location = 7) in vec3 sun_at;\nlayout(location = 8) in vec4 sun_corner;\n"
                   "vec4 sun_lights(vec4 found, vec2 move, vec2 f, vec2 rise, float height, inout float sum, inout float all) {\n"
                   "    vec4 u = move.x - f.x + vec4(0.0, 1.0, 1.0, 0.0), v = move.y - f.y + vec4(1.0, 1.0, 0.0, 0.0);\n"
                   "    vec4 weight = max(1.0 - u * u / 9.0, 0.0) * max(1.0 - v * v / 9.0, 0.0);\n"
@@ -371,6 +370,38 @@ static void write_sunlit(Text *out, const PixelState *state)
         text_add(out, "    t1.rgb = mix(t1.rgb, vec3(1.0), open);\n");
 }
 
+/* As the game's own programs do it at the corners, but these lie too far apart. At a hard edge their normals are turned halfway to the
+ * other side, which would leave a dark rim: there the surface itself says where it looks. Close to its source the light is whiter. */
+static void write_lamps(Text *out, int binding)
+{
+    text_add(out, "layout(std140, set = 3, binding = %d) uniform Lamps {\n"
+                  "    vec4 lamp_at[%d], lamp_color[%d], lamp_count;\n"
+                  "};\n"
+                  "vec3 lamps_shine(vec3 plane) {\n"
+                  "    vec3 sum = vec3(0.0), normal = normalize(sun_corner.xyz);\n"
+                  "    plane /= max(length(plane), 1e-9);\n"
+                  "    normal = normalize(mix(plane, normal, smoothstep(0.55, 0.85, dot(plane, normal))));\n"
+                  "    for (int i = 0; i < int(lamp_count.x); i++) {\n"
+                  "        vec3 to = lamp_at[i].xyz - sun_at, color = lamp_color[i].rgb;\n"
+                  "        float square = dot(to, to), fades = max(1.0 - square * lamp_at[i].w, 0.0);\n"
+                  "        fades *= fades / (1.0 + square * lamp_color[i].w);\n"
+                  "        color += (max(color.r, max(color.g, color.b)) - color) * (0.12 + 0.3 * fades * fades);\n"
+                  "        sum += color * fades * (0.6 + 0.4 * dot(normal, to) / (sqrt(square) + 0.5));\n"
+                  "    }\n"
+                  "    return sum;\n"
+                  "}\n", binding, LAMPS, LAMPS);
+}
+
+/* What would be brighter than the picture can show comes near to that limit and keeps its colour. */
+static void write_lamplit(Text *out)
+{
+    text_add(out, "    if (lamp_count.x > 0.0) {\n"
+                  "        vec3 shine = lamps_shine(cross(dFdx(sun_at), dFdy(sun_at))), was = t0.rgb * v0.rgb * 2.0, more = t0.rgb * shine * 2.0;\n"
+                  "        float room = max(1.0 - max(was.r, max(was.g, was.b)), 0.02), most = max(more.r, max(more.g, more.b));\n"
+                  "        v0.rgb += shine * (most > 0.0 ? room * (1.0 - exp(-most / room)) / most : 1.0);\n"
+                  "    }\n");
+}
+
 void pixel_shader_write(Text *out, const PixelState *state)
 {
     static const char *const tests[8] = {
@@ -401,7 +432,11 @@ void pixel_shader_write(Text *out, const PixelState *state)
                      state->texture[i].kind == TEXTURE_CUBE     ? "samplerCube"
                      : state->texture[i].kind == TEXTURE_VOLUME ? "sampler3D"
                                                                 : "sampler2D", i);
-    if (state->sun) {
+    if (state->sun)
+        text_add(out, "layout(location = 7) in vec3 sun_at;\nlayout(location = 8) in vec4 sun_corner;\n");
+    if (state->sun & LAMPS_SHINE)
+        write_lamps(out, state->sun & SUN_SHINES ? 2 : 1);
+    if (state->sun & SUN_SHINES) {
         text_add(out, "layout(set = 2, binding = %d) uniform sampler2D sun_map;\n"
                       "layout(set = 2, binding = %d) uniform sampler2D sun_figures;\n", samplers, samplers + 1);
         write_sun(out);
@@ -415,8 +450,10 @@ void pixel_shader_write(Text *out, const PixelState *state)
                   "    vec4 v0 = color0, v1 = color1, fog = vec4(fog_color.rgb, fog_amount);\n");
     for (int i = 0; i < 4; i++)
         write_texture(out, state, i);
-    if (state->sun)
+    if (state->sun & SUN_SHINES)
         write_sunlit(out, state);
+    if (state->sun & LAMPS_SHINE)
+        write_lamplit(out);
     /* r0 starts with the first texture's alpha. */
     text_add(out, "    vec4 r0 = vec4(0.0, 0.0, 0.0, t0.a);\n");
     for (uint32_t i = 0; i < stages && i < 8; i++)

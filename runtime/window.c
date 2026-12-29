@@ -171,7 +171,7 @@ static void use_settings(void)
         .anisotropy = setting(SETTING_ANISOTROPY),
         .texture_packs = setting(SETTING_TEXTURE_PACKS), .write_textures = setting(SETTING_WRITE_TEXTURES),
         .smooth_menus = setting(SETTING_SMOOTH_MENUS), .repair_textures = setting(SETTING_REPAIR_TEXTURES),
-        .sun = style_part(SETTING_STYLE_SUN)
+        .sun = style_part(SETTING_STYLE_SUN), .light = style_part(SETTING_STYLE_LIGHT)
     };
 
     start_size(&width, &height);

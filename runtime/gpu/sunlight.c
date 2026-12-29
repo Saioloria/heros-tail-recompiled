@@ -142,8 +142,8 @@ SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share
     SunLevel *level = device ? SDL_calloc(1, sizeof *level) : NULL;
 
     if (level)
-        *level = (SunLevel){ corners, upload(map), *map, share, night };
-    if (level && level->texture)
+        *level = (SunLevel){ corners, map ? upload(map) : NULL, map ? *map : (SunMap){ 0 }, share, night };
+    if (level && corners && (!map || level->texture))
         return level;
     SDL_free(level);
     SDL_free(corners);
@@ -154,9 +154,9 @@ static void forget(SunLevel *level, bool was_drawn)
 {
     if (!level)
         return;
-    if (was_drawn)
+    if (was_drawn && level->texture)
         commands_release(level->texture);
-    else
+    else if (level->texture)
         SDL_ReleaseGPUTexture(device, level->texture);
     SDL_free(level->corners);
     SDL_free(level);
@@ -299,7 +299,7 @@ void sunlight_next_frame(void)
     camera_fresh = land_seen = false;
     /* Those that no land asked for. */
     kept_count = 0;
-    if (!now)
+    if (!now || !now->texture)
         return;
     read_light();
     memcpy(pixel.across, now->map.across, sizeof pixel.across);
@@ -391,14 +391,19 @@ static bool hear(const SunPlace *place, double drawn[4][3])
     return true;
 }
 
-const uint8_t (*sunlight_on(const Nv2aRawBatch *batch))[4]
+bool sunlight_shines(void)
+{
+    return strength && now && now->texture;
+}
+
+const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
 {
     enum { CORNER = 24, FLOATS = 2 };
     const uint32_t address = batch->attributes[0].offset & 0x7FFFFFFF;
     const SunPlace *first, *place;
     double drawn[4][3];
 
-    if (!strength || !now || batch->inline_data || batch->attributes[0].stride != CORNER || batch->attributes[0].type != FLOATS
+    if (!now || batch->inline_data || batch->attributes[0].stride != CORNER || batch->attributes[0].type != FLOATS
         || !(first = find(address)))
         return NULL;
     read_matrix(batch->constants, drawn);
@@ -478,7 +483,7 @@ void sunlight_figure(const Nv2aRawBatch *batch)
 {
     Kept *to;
 
-    if (!strength || !now || batch->inline_data || kept_count == MOST_FIGURES)
+    if (!sunlight_shines() || batch->inline_data || kept_count == MOST_FIGURES)
         return;
     if (!kept && !(kept = SDL_calloc(MOST_FIGURES, sizeof *kept)))
         return;

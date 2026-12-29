@@ -10,6 +10,7 @@
 #include "guest.h"
 #include "hash.h"
 #include "known_shaders.h"
+#include "lamps.h"
 #include "nv2a.h"
 #include "nv2a_backend.h"
 #include "passes.h"
@@ -37,7 +38,7 @@ static struct {
     float constants[VERTEX_CONSTANTS][4];
     VertexUniforms vertex;
     PixelUniforms pixel;
-    int sun_vertex_sent, sun_pixel_sent;
+    int sun_vertex_sent, sun_pixel_sent, lamps_sent;
     SunVertex sun_vertex;
 } bound;
 
@@ -302,7 +303,7 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
             picture = surface == target ? surface_copy(surface)
                     : surface_scale(surface) > surface_scale(target) ? surface_average(surface) : surface_picture(surface);
             /* Only the shadows of figures are swizzled. */
-            if (i == 1 && surface->swizzled && state->sun)
+            if (i == 1 && surface->swizzled && state->sun & SUN_SHINES)
                 state->sun |= SUN_FIGURES;
             if (surface != target)
                 sampled->drawn[sampled->drawn_count++] = picture;
@@ -363,7 +364,7 @@ static void begin_pass(const Targets *targets, const Surface *surface)
     bound.blend_color.a = -1.0f;
     bound.stencil_ref = 0;
     /* A pass can be sent in another order and has to bring everything itself. */
-    bound.constants_sent = bound.vertex_sent = bound.pixel_sent = bound.sun_vertex_sent = bound.sun_pixel_sent = 0;
+    bound.constants_sent = bound.vertex_sent = bound.pixel_sent = bound.sun_vertex_sent = bound.sun_pixel_sent = bound.lamps_sent = 0;
     bound.pass = passes_number();
 }
 
@@ -413,7 +414,7 @@ static void send_uniforms(const Nv2aRawBatch *batch, const VertexUniforms *verte
     }
 }
 
-static void send_sun(void)
+static void send_sun(uint32_t sun)
 {
     const SunVertex *vertex = sunlight_vertex();
 
@@ -423,18 +424,59 @@ static void send_sun(void)
         bound.sun_vertex_sent = 1;
     }
     /* The same for a whole frame. */
-    if (!bound.sun_pixel_sent)
+    if (sun & SUN_SHINES && !bound.sun_pixel_sent) {
         pass_pixel_data(1, sunlight_pixel(), sizeof(SunPixel));
-    bound.sun_pixel_sent = 1;
+        bound.sun_pixel_sent = 1;
+    }
+    if (sun & LAMPS_SHINE && !bound.lamps_sent) {
+        pass_pixel_data(sun & SUN_SHINES ? 2 : 1, lamps_pixel(), sizeof(LampPixel));
+        bound.lamps_sent = 1;
+    }
 }
 
 /* Light that is only added has none of its own to take away. */
-static const uint8_t (*sun_shines(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target))[4]
+static const uint8_t (*piece_of(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target))[4]
 {
     enum { ONE = 1 };
 
-    return target->width == 640 && target->height == 480 && !(REG(SET_BLEND_ENABLE) && REG(SET_BLEND_FUNC_DFACTOR) == ONE)
-           ? sunlight_on(batch) : NULL;
+    return (sunlight_shines() || lamps_on()) && target->width == 640 && target->height == 480
+           && !(REG(SET_BLEND_ENABLE) && REG(SET_BLEND_FUNC_DFACTOR) == ONE) ? sunlight_piece(batch) : NULL;
+}
+
+static uint32_t program_name(const Nv2aRawBatch *batch)
+{
+    static uint32_t revision, name;
+    static bool known;
+
+    if (!known || revision != batch->program_revision)
+        name = (uint32_t)hash_bytes(batch->program[batch->program_start], 16ull * vertex_program_length(batch->program, batch->program_start), 0);
+    revision = batch->program_revision;
+    known = true;
+    return name;
+}
+
+/* The game has other programs while one of its lights shines on a batch, with two of them in the constants 14 to 19. A piece of the
+ * level gets that light for each pixel instead, and figures more of it. */
+static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, bool is_piece)
+{
+    static const uint32_t lit[] = { 0x464D8462, 0x483480FE, 0x7E462041, 0x75A29284 };
+    static float constants[VERTEX_CONSTANTS][4];
+    static Nv2aRawBatch changed;
+    const uint32_t name = program_name(batch);
+    bool is_lit = false;
+
+    for (size_t i = 0; i < SDL_arraysize(lit); i++)
+        is_lit |= lit[i] == name;
+    if (!is_lit)
+        return batch;
+    memcpy(constants, batch->constants, sizeof constants);
+    for (int k = 0; k < 3; k++) {
+        constants[96 + 15][k] *= is_piece ? 0 : lamps_figures();
+        constants[96 + 19][k] *= is_piece ? 0 : lamps_figures();
+    }
+    changed = *batch;
+    changed.constants = (const float (*)[4])constants;
+    return &changed;
 }
 
 /* HT_GPU_BATCHES=FILE lists what the frame after each screenshot draws. */
@@ -530,7 +572,7 @@ static void draw_figures(const Nv2aRawBatch *land)
     }
 }
 
-static void draw(const Nv2aRawBatch *batch)
+static void draw(const Nv2aRawBatch *sent)
 {
     const uint32_t *reg = nv2a_registers();
     PipelineState state;
@@ -547,7 +589,8 @@ static void draw(const Nv2aRawBatch *batch)
     uint32_t texture_count;
     Sampled sampled = { 0 };
     WideChange change;
-    const uint8_t (*sunlit)[4];
+    const uint8_t (*piece)[4];
+    const Nv2aRawBatch *batch = sent;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
         missing("the fixed vertex pipeline");
@@ -568,8 +611,10 @@ static void draw(const Nv2aRawBatch *batch)
     memset(&state, 0, sizeof state);
     memset(&pixel_uniforms, 0, sizeof pixel_uniforms);
     pixel_state_read(&pixel_state, reg);
-    sunlit = sun_shines(batch, reg, color);
-    pixel_state.sun = sunlit ? SUN_SHINES : 0;
+    piece = piece_of(batch, reg, color);
+    pixel_state.sun = piece ? (sunlight_shines() ? SUN_SHINES : 0) | (lamps_on() ? LAMPS_SHINE : 0) : 0;
+    if (lamps_on())
+        batch = with_lamps(sent, piece != NULL);
     vertex = vertex_shader(batch, (pixel_state.flat ? VERTEX_FLAT : 0) | (pixel_state.sun ? VERTEX_SUNLIT : 0));
     if (!vertex)
         return;
@@ -578,7 +623,7 @@ static void draw(const Nv2aRawBatch *batch)
         sunlight_figure(batch);
     surface_refresh(color);
     texture_count = read_textures(batch, reg, color, vertex->on_screen, &pixel_state, &pixel_uniforms, textures, &sampled);
-    if (pixel_state.sun) {
+    if (pixel_state.sun & SUN_SHINES) {
         if (pixel_state.sun & SUN_FIGURES)
             draw_figures(batch);
         if (sunlight_figures_wait())
@@ -601,7 +646,7 @@ static void draw(const Nv2aRawBatch *batch)
     read_pipeline(&state, reg, depth != NULL);
     /* After the textures: they can flush, and the vertices have to stay in the
      * buffers that are bound. */
-    if (!vertices_write(batch, vertex->inputs, sunlit, &state, &range))
+    if (!vertices_write(batch, vertex->inputs, piece, &state, &range))
         return;
     pipeline = known_draw(vertex, pixel_shader(&pixel_state), &state, !can_be_late(color, vertex));
     if (!pipeline) {
@@ -626,7 +671,7 @@ static void draw(const Nv2aRawBatch *batch)
     }
     send_uniforms(batch, &vertex_uniforms, &pixel_uniforms);
     if (pixel_state.sun)
-        send_sun();
+        send_sun(pixel_state.sun);
     if (texture_count)
         pass_textures(textures, texture_count);
     pass_draw_indexed(range.vertex_offset, range.index_offset, range.wide, range.index_count);
@@ -1095,6 +1140,7 @@ static void change_picture(void)
     textures_set_repair(wanted.repair_textures);
     smooth_menus = wanted.smooth_menus;
     sunlight_set(wanted.sun);
+    lamps_strength(wanted.light);
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
     curtain = SDL_GetAtomicInt(&curtain_wanted);
 }
@@ -1152,6 +1198,7 @@ static void present(uint32_t address, uint32_t pitch)
     texture_packs_next_frame();
     surfaces_next_frame();
     sunlight_next_frame();
+    lamps_next_frame();
     SDL_AddAtomicInt(&frames_drawn, 1);
     change_picture();
     timing_moment(MOMENT_DRAWN, start);

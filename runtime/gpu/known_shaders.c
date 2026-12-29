@@ -232,7 +232,7 @@ static SDL_GPUShader *make_pixel(uint64_t name)
         for (int i = 0; i < 4; i++)
             samplers += (uint32_t)pixel_stage_samples(pixel->state.stage_program, i);
         pixel_shader_write(&source, &pixel->state);
-        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, sunlit ? 2 : pixel->state.sun ? 0 : 1);
+        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, pixel->state.sun == SUN_SEES ? 0 : 1u + (uint32_t)sunlit + (pixel->state.sun & LAMPS_SHINE ? 1 : 0));
         text_free(&source);
         made(&pixel->place);
     }

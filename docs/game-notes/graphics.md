@@ -72,6 +72,40 @@ A figure has the light of the ground it stands on. `XExtRenderInfo_MapLight` wor
 | 0x0002B050 | near healed land that light goes over to white: from 90 units on, wholly from 30. Healed is a `MorphEnvControl` with bit 0 at +0x3FC |
 | 0x0002AC80 | adds one lamp from the side of the camera and above, as bright as the mean + 0.1. A second and a third one are handed over without any light |
 
+## Lights
+
+A script can bring a light along, an `EXItemAnimator_DynLight`. Of what was looked at, the breaths of fire, lightning and ice have one, and a flash
+when Spyro is lost. Water, lava, sparks and lasers have none. The scene that is played, at `[0x00471560]`, has at +0x7C where they are kept:
+
+| Offset | What |
+|---|---|
+| +0x04 | eight pointers to blocks of 16 lights |
+| +0x24 | how many there are, 128 at most |
+
+| In a light, 0x44 bytes | What |
+|---|---|
+| +0x00 | where it is in the world |
+| +0x20, +0x30 | its colour as four floats, and as bytes, red in the lowest |
+| +0x38 | how far it reaches: 10 for a breath, 20 for the flash |
+| +0x3C | 1 for one that only has a direction, at +0x10 |
+| +0x40, +0x41 | whether it changed, and whether it is in use |
+
+Whatever a light reaches is drawn with [other programs](#vertex-programs), which take two of them:
+
+| Constant | What |
+|---|---|
+| 14, 18 | where it is, as seen from the thing that is drawn |
+| 15, 19 | its colour |
+| 17 | 1 / how far it reaches, x for the first one and y for the second |
+
+A corner gets the colour times max(0, cosine to its normal) times (1 - distance / reach), added to its paint.
+
+| Breath | Colour |
+|---|---|
+| fire | 1, 0.42, 0 |
+| lightning | 1, 0.5, 1 |
+| ice | 0.02, 0.98, 0.98 |
+
 ## The light of the land
 
 No level has a lamp or a sun. Its light is painted: each corner has a colour, with shade and the glow of lava already in it, and the vertex
@@ -123,4 +157,6 @@ Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testi
 | `CCCB4C72` | land that a shadow can fall on: as `6C207AB0`, with the constants 25 to 27 for the shadow texture |
 | `EE54264C` | the same for what sways: up to eight places for each corner, mixed by the constants 44 and 48 |
 | `6F90C3EC`, `18E2AC76` | figures: four bones for each corner, and lamps that shine on the normal |
+| `483480FE`, `464D8462` | as `6C207AB0` and `CCCB4C72`, while a [light](#lights) shines on them |
+| `7E462041`, `75A29284` | the same for figures |
 | `EC13D694` | characters into the shadow texture. Each corner moves with one bone: three rows, the first of them the constant with the number z + w * (third byte of input 5) / 255, with z and w of the constant 8. Then the matrix 0 to 3 |

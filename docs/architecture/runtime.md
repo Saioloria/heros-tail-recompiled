@@ -36,6 +36,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `rate_display.c` | the [frame rate on the screen](#the-frame-rate-on-the-screen), with F3 |
 | `style.c`, `style_parts.h` | the [style Awakened](#the-style), with F10 |
 | `land.c`, `sun_map.c`, `sun.c` | the shape of a level from its file, the map of its [sun](renderer.md#sun-and-shadows), and where that stands |
+| `light.c` | reads the game's [lights](renderer.md#light) |
 | `stick_history.c` | what a figure remembers of [the stick](../game-notes/controls.md#where-the-stick-was), by time instead of by frames |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
 | `button_pictures.c` | the [buttons in the game's texts](#keys-and-buttons) as they are on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters |
@@ -267,6 +268,7 @@ The parts stand in `style_parts.h`. A new one needs a line there, its name in `m
 | Part | What |
 |---|---|
 | `style-sun` | [sun and shadows](renderer.md#sun-and-shadows) |
+| `style-light` | the [light](renderer.md#light) of fire and magic |
 
 ## Widescreen
 

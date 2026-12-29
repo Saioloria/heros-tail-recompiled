@@ -16,7 +16,8 @@ typedef struct SunLevel SunLevel;
  * alpha, and the matrix they are drawn with. */
 typedef struct { uint32_t first, count, corner; bool full; float matrix[4][3]; } SunPlace;
 
-/* Any thread, takes the corners. By night it is the moon. NULL when there is no room on the card. */
+/* Any thread, takes the corners. By night it is the moon. Without a map there is no sun, but the pieces are known all the same.
+ * NULL when there is no room on the card. */
 SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night);
 /* Any thread. Takes the level, NULL for none. Its pieces are unknown until they are placed. */
 void sunlight_show(SunLevel *level);
@@ -28,8 +29,10 @@ void sunlight_start(SDL_GPUDevice *device);
 /* 0 is off, 2 the strongest. */
 void sunlight_set(int strength);
 void sunlight_next_frame(void);
-/* What the shader gets as input 1 for each corner when the sun shines on a batch, else NULL. */
-const uint8_t (*sunlight_on(const Nv2aRawBatch *batch))[4];
+/* Whether there is a sun in this level and it is wanted. */
+bool sunlight_shines(void);
+/* What the shader gets as input 1 for each corner of a batch that is a piece of the level, else NULL. */
+const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4];
 /* Of that batch: nothing in its corners lets an alpha test fail. */
 bool sunlight_is_full(const Nv2aRawBatch *batch);
 const SunVertex *sunlight_vertex(void);

@@ -83,13 +83,16 @@ static int SDLCALL make(void *data)
 
     if (file && land_read(file, size, work->part, &work->land)) {
         work->part = work->land.part;
-        if (work->sun->kind == SHELL)
+        if (work->sun && work->sun->kind == SHELL)
             land_open(&work->land);
         for (size_t i = 0; i < SDL_arraysize(rooms); i++)
             if (rooms[i].level == work->level)
                 land_close(&work->land, rooms[i].x, rooms[i].z, rooms[i].around, rooms[i].low, rooms[i].high);
-        if (sun_map_make(&work->land, work->sun->direction, work->sun->height, &map) && (corners = sun_map_corners(&work->land)))
+        corners = sun_map_corners(&work->land);
+        if (corners && work->sun && sun_map_make(&work->land, work->sun->direction, work->sun->height, &map))
             work->made = sunlight_make(&map, corners, sun_map_share(&work->land, &map, (const uint8_t (*)[4])corners), work->sun->kind == NIGHT);
+        else if (corners)
+            work->made = sunlight_make(NULL, corners, (SunShare){ 1, 0 }, false);
         fprintf(stderr, "[SUN] 0x%08X:0x%08X: %u triangles, a map of %u x %u after %.0f ms\n", work->level, work->part, work->land.triangle_count,
                 map.width, map.height, (double)(SDL_GetTicksNS() - start) / 1e6);
     } else if (work->part || !file) {
@@ -178,7 +181,8 @@ void sun_frame(const LevelAddresses *game)
     const uint32_t level = map ? MEM32(map + LEVEL_HASH) : 0, part = map ? MEM32(map + LEVEL_PART) : 0;
     /* The part is 0 until the level is loaded. Most levels have only one, and their map is made meanwhile. */
     const struct Sun *sun = sun_of(level, part);
-    const uint32_t file = sun && part ? file_of(game, level) : 0;
+    const uint32_t file = part ? file_of(game, level) : 0;
+    const bool shines = sun && style_part(SETTING_STYLE_SUN);
     bool anew = false;
 
     if (SDL_GetAtomicInt(&finished)) {
@@ -194,12 +198,12 @@ void sun_frame(const LevelAddresses *game)
         shown->land.corners = NULL;
         anew = true;
     }
-    if (shown && (shown->level != level || (part && shown->part != part))) {
+    if (shown && (shown->level != level || (part && shown->part != part) || (shines && !shown->sun))) {
         sunlight_show(NULL);
         drop(&shown);
     }
     if (shown && shown->made && file)
         place_pieces(file, anew);
-    if (!shown && !working && sun && style_part(SETTING_STYLE_SUN))
-        begin(level, part, sun);
+    if (!shown && !working && level && (shines || style_part(SETTING_STYLE_LIGHT)))
+        begin(level, part, shines ? sun : NULL);
 }

@@ -21,6 +21,7 @@ executor's thread:
 | `disc_textures.c`, `texture_packs.c` | the pictures in the game's archives, and [packs](texture-packs.md) in their place |
 | `wide.c` | [flat things](#widescreen) in a picture wider than 4:3 |
 | `sunlight.c` | what the [sun](#sun-and-shadows) shines on, and the figures as it sees them |
+| `lamps.c` | the [light of fire and magic](#light) |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
@@ -136,6 +137,25 @@ look as in the original: those below the ground, Swamp Attack at night, the titl
 | `NIGHT`: Stormy Beach and the minigame 0x010000BF | the light is that of a moon, cooler than what it falls on |
 | `SHELL`: Cloud City | the sky is a shell around the level and part of it. It is left out, or it would keep the sun away |
 | `rooms`: the laboratory in Dragon Village | a room that has no roof, which the camera never shows. The sun stays out |
+
+## Light
+
+With the part [`style-light`](runtime.md#the-style) fire and magic light up what is around them. The game has [lights of its own](../game-notes/graphics.md#lights)
+for that, but they are weak and only worked out at the corners, which lie several units apart on the land.
+
+| Step | Where |
+|---|---|
+| the game's list of lights is read once a frame. Each comes within a tenth of a second and fades within half a second, whatever the game does | `light.c` |
+| land and what is placed on it gets them for each pixel, three times as bright and twice as far. The place and the normal are those [the sun](#sun-and-shadows) uses, so a level below the ground is read from the disc too, without a map of shadows | `lamps.c`, `pixel_shader.c` |
+| the game's own light is taken out of those draws | `renderer.c` |
+| figures and loose things keep the game's light, half as much again | `renderer.c` |
+
+| Rule | Why |
+|---|---|
+| where the normal of a corner and the surface differ by more than 30 to 55 degrees, the surface counts | at a ledge the normals are turned halfway to the other side, which would leave a dark rim |
+| what is turned away still gets a little | light comes back from everything around, and a rock beside a fire is not black behind |
+| the brighter a place already is, the less is added | it keeps its colour and its pattern |
+| light that reaches further than a breath is not made stronger | it is a flash over the whole place |
 
 ## Depth
 

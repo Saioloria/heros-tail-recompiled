@@ -10,7 +10,7 @@ as one.
 | [discs.md](discs.md) | the two discs, how they differ, their files |
 | [program.md](program.md) | what the program is made of, its sections, traces of the developers |
 | [archives.md](archives.md) | the files in the archives, pictures, maps, the buttons of all three consoles |
-| [graphics.md](graphics.md) | what a frame is made of, the camera, light and shadows, the vertex programs |
+| [graphics.md](graphics.md) | what a frame is made of, the camera, lights and shadows, the vertex programs |
 | [levels.md](levels.md) | the list of maps, how a new game begins, the classes |
 | [menus.md](menus.md) | the interface: menus, their rows and where they are |
 | [saved-games.md](saved-games.md) | the file, on the Xbox and on the PlayStation 2 |

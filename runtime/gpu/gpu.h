@@ -27,6 +27,7 @@ typedef struct {
     float squeeze;              /* the width of 4:3 over the picture's, 1 when it has that shape */
     int smooth_menus;           /* small pictures and letters that lie flat get smooth edges when they are drawn larger */
     int sun;                    /* light and shadows of the sun: 0 off, 1 little, 2 much */
+    int light;                  /* fire and magic light up what is around them: 0 off, 1 little, 2 much */
     int repair_textures;        /* the pictures that the game draws scrambled or too pale are put right */
 } GpuPicture;
 

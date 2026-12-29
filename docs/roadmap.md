@@ -111,6 +111,10 @@ decided.
 - [x] The [frame rate](architecture/runtime.md#the-frame-rate-on-the-screen) on the screen with F3, and how long the last frames took
 - [x] A [style](architecture/runtime.md#the-style) of our own beside the original one, "Awakened", made of parts and switched with F10
 - [x] [Sun and shadows](architecture/renderer.md#sun-and-shadows) in it, for the levels below an open sky
+- [ ] [Light](architecture/renderer.md#light) in it
+  - [x] fire, lightning and ice light up what is around them
+  - [ ] so does everything else that glows
+  - [ ] corners are darker, and bright ground gives its colour to what is beside it
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,
       next on a [ROG Ally](test/test-ally.md)

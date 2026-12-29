@@ -17,6 +17,7 @@
 #include "skip.h"
 #include "start_map.h"
 #include "startup.h"
+#include "light.h"
 #include "style.h"
 #include "sun.h"
 #include "volume_bars.h"
@@ -153,6 +154,7 @@ static void read_pads(void)
     skip_frame(&skipping);
     seek_level(&levels);
     sun_frame(&level);
+    light_frame(0x00471560);
 }
 
 static void paint(void)

@@ -43,6 +43,14 @@ typedef struct {
     float figures[4];           /* how many of those, texels to a side, from where on farther counts, and one over until where */
 } SunPixel;
 
+/* The block "Lamps", for the light of fire and magic (lamps.h). */
+enum { LAMPS = 12 };
+typedef struct {
+    float at[LAMPS][4];         /* a place in the world, and 1 / how far its light goes, squared */
+    float color[LAMPS][4];      /* and 1 / the distance squared at which half of it is left */
+    float count[4];
+} LampPixel;
+
 /* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1. */
 enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2 };
 
@@ -62,6 +70,8 @@ enum { SMOOTHED = 8 };
 
 /* The sun shines on it, and its second texture has the shadows of figures. */
 enum { SUN_SHINES = 1, SUN_FIGURES = 2 };
+/* Fire and magic shine on it. */
+enum { LAMPS_SHINE = 8 };
 /* Instead of all that: a figure as the sun sees it, which is only how far away it is. */
 enum { SUN_SEES = 4 };
 
@@ -71,7 +81,7 @@ typedef struct {
     uint32_t final0, final1, control, stage_program, clip_planes;
     uint32_t alpha_func;        /* 0: no test */
     uint32_t flat;
-    uint32_t sun;               /* SUN_SHINES, SUN_FIGURES or SUN_SEES */
+    uint32_t sun;               /* SUN_SHINES, SUN_FIGURES and LAMPS_SHINE, or SUN_SEES */
     uint32_t every_sample;      /* runs for each sample: holes in textures get smooth edges */
     struct {
         uint8_t kind;           /* TEXTURE_PLAIN, TEXTURE_CUBE or TEXTURE_VOLUME */
