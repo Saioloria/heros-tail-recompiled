@@ -25,7 +25,7 @@ executor's thread:
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
-| `timing.c` | what a slow frame spent its time on, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
+| `timing.c` | what a slow frame spent its time on and which frames wait for shaders, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
 | `passes.c` | writes down the draws of a frame and arranges them in as few [passes](#passes) as possible |
 | `commands.c` | the memory of vertices and uploads, and sends everything to the card |
 

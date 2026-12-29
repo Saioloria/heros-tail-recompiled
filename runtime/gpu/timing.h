@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 /* Where the time of a frame goes. With HT_SLOW_FRAMES=25 every frame that takes longer than
- * 25 ms is logged with what it did; tools/slow_frames.py reads that. */
+ * 25 ms is logged with what it did, and every one that lacks something whose shaders are new. */
 typedef enum {
     TIME_DRAWING,               /* all of the renderer, with the others in it */
     TIME_SHADERS, TIME_PIPELINES, TIME_TEXTURES,
@@ -26,6 +26,8 @@ void timing_moment(Moment what, uint64_t start);
 uint64_t timing_start(void);
 void timing_end(TimeOf what, uint64_t start);
 void timing_frame(void);
+/* So many draws were left out of this frame, and whether the last picture stays for it. Before timing_frame(). */
+void timing_left_out(int draws, int stays);
 
 /* What somebody sees who looks at the frame rate. */
 enum { TIMING_SLICES = 64 };

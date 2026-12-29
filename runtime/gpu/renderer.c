@@ -550,7 +550,7 @@ static void list_batch(const Nv2aRawBatch *batch, const uint32_t *reg)
     }
 }
 
-/* Something was left out of this frame. */
+/* How many draws were left out of this frame. */
 static int lacks;
 
 /* The figures once more, now as the sun sees them: each pixel keeps the nearest to it. */
@@ -679,7 +679,7 @@ static void draw(const Nv2aRawBatch *sent)
         return;
     pipeline = known_draw(vertex, pixel_shader(&pixel_state), &state, !can_be_late(color, vertex));
     if (!pipeline) {
-        lacks = 1;
+        lacks++;
         return;
     }
     targets.color = surface_target(color, 1);
@@ -1197,8 +1197,10 @@ static void present(uint32_t address, uint32_t pitch)
     Surface *surface = surface_at(address, pitch, (vertical & 0xFFFF) + (vertical >> 16));
     char path[sizeof screenshot_path];
     const uint64_t start = timing_start();
-    const int waits = waits_for_rest();
+    const int left_out = lacks, waits = waits_for_rest();
 
+    if (left_out)
+        timing_left_out(left_out, waits);
     if (batch_list) {
         fclose(batch_list);
         batch_list = NULL;

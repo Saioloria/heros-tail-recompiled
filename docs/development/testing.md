@@ -118,7 +118,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas, the shop and the extras |
 | `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
-| `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
+| `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did, and those that lack something whose shaders are not made yet |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |
 | `HT_SOUND_WAV=FILE` | records the sound in the channels of the sound mode, before any muting; the toolkit's `RECOMP_AUDIO_WAV` records the stereo |
 | `HT_HOME` | another folder with `work/` and `gen/`, for `recomp`, `run.py` and `pace.py`: tests of a translation while someone plays |

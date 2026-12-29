@@ -123,18 +123,31 @@ void timing_look(TimingSeen *seen)
     SDL_free(took);
 }
 
+static double slow_limit(void)
+{
+    static double limit = -1;
+
+    if (limit < 0)
+        limit = getenv("HT_SLOW_FRAMES") ? atof(getenv("HT_SLOW_FRAMES")) : 0;
+    return limit;
+}
+
+void timing_left_out(int draws, int stays)
+{
+    if (slow_limit() > 0)
+        fprintf(stderr, "[SLOW] at %.2f s %d draws wait for their shaders, %s\n", milliseconds(SDL_GetTicksNS()) / 1000, draws,
+                stays ? "the last picture stays" : "shown without them");
+}
+
 void timing_frame(void)
 {
     static const char *const names[TIMES] = { "batches", "shaders", "pipelines", "textures", "waits", "reads" };
     static uint64_t before;
     static uint32_t number;
-    static double limit = -1;
     const uint64_t now = SDL_GetTicksNS();
 
-    if (limit < 0)
-        limit = getenv("HT_SLOW_FRAMES") ? atof(getenv("HT_SLOW_FRAMES")) : 0;
     number++;
-    if (limit > 0 && before && milliseconds(now - before) > limit) {
+    if (slow_limit() > 0 && before && milliseconds(now - before) > slow_limit()) {
         char line[300];
         int used = snprintf(line, sizeof line, "[SLOW] frame %u at %.2f s: %.1f ms", number, milliseconds(now) / 1000,
                             milliseconds(now - before));
