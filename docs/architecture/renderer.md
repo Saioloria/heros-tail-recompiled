@@ -263,6 +263,7 @@ own make them:
 
 The first start makes about 920 pipelines of 140 shaders, 10 s on an M4 with three threads. Without the intro the first level begins
 after 20 s there, and nothing had to wait, neither at the title nor in the level. Later starts find them in the driver's own cache.
+What takes longer than 0.4 s is shown at the top of the game, in its own letters and with a percentage.
 
 `shaders.bin` holds the states of the graphics chip, not finished shaders, so it stays good when
 the driver changes. One from another layout of those states is started again, and a pipeline whose two shaders no longer hand

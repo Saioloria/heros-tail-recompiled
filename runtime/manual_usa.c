@@ -11,6 +11,7 @@
 #include "recomp_types.h"
 #include "saves.h"
 #include "seek.h"
+#include "shader_notice.h"
 #include "shop.h"
 #include "skip.h"
 #include "start_map.h"
@@ -162,6 +163,7 @@ static void paint(void)
         wide_pages_were_drawn();
     rate_display_paint(&skipping, painter);
     style_paint(&skipping, painter);
+    shader_notice_paint(&skipping, painter);
 }
 
 static void page_map(void)

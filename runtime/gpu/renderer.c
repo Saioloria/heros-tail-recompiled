@@ -1140,6 +1140,11 @@ uint32_t gpu_waited(void)
     return commands_waited();
 }
 
+uint32_t gpu_shaders_left(uint32_t *all)
+{
+    return device ? known_left(all) : (*all = 0);
+}
+
 int gpu_picture_scale(void)
 {
     int scale;

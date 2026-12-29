@@ -24,6 +24,8 @@ int known_ready(SDL_GPUSampleCount samples);
 /* One the game may need. It is made ahead of it after known_prepare(), or else after known_more(). */
 void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const PixelState *pixel, const PipelineState *state);
 void known_more(void);
+/* How many of all that are made ahead are still missing, with those the game waits for. Any thread. */
+uint32_t known_left(uint32_t *all);
 
 /* For the renderer's thread. Nothing is made yet: these only give the two names. */
 const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind);

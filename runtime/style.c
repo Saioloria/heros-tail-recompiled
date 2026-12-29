@@ -64,6 +64,6 @@ void style_paint(const SkipAddresses *game, uint32_t painter)
     const int left = SDL_GetAtomicInt(&shown_until) - (int)SDL_GetTicks();
 
     if (left > 0 && SDL_GetAtomicInt(&shown_until))
-        rate_display_say(game, painter, menu_text((MenuText)style_text((Style)setting(SETTING_STYLE)), console_language_of(MEM8(game->language))), NAME_Y,
+        rate_display_say(game, painter, menu_text((MenuText)style_text((Style)setting(SETTING_STYLE)), console_language_of(MEM8(game->language))), NAME_Y, 1.5f,
                          0x80 * SDL_min(left, FADE) / FADE);
 }

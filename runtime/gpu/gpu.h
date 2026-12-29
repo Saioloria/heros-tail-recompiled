@@ -46,6 +46,9 @@ uint32_t gpu_frames(void);
 int gpu_draws_as(int scale, int samples);
 uint32_t gpu_waited(void);
 
+/* How many pipelines of so many are still to be made. Any thread. */
+uint32_t gpu_shaders_left(uint32_t *all);
+
 /* Writes the next finished frame to a BMP file. */
 void gpu_screenshot(const char *path);
 

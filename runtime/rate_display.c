@@ -99,10 +99,10 @@ static void write_at(const SkipAddresses *game, uint32_t painter, const char *wh
     write_as(game, painter, what, x, y, size, color, bare, LEFT, 0x80);
 }
 
-void rate_display_say(const SkipAddresses *game, uint32_t painter, const char *what, int y, int strength)
+void rate_display_say(const SkipAddresses *game, uint32_t painter, const char *what, int y, float size, int strength)
 {
     if (can_write(game, painter))
-        write_as(game, painter, what, 0, y, big, WHITE, true, CENTRED, (uint32_t)strength);
+        write_as(game, painter, what, 0, y, size, WHITE, true, CENTRED, (uint32_t)strength);
 }
 
 /* Of the line written last. */

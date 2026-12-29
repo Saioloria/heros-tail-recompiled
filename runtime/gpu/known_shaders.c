@@ -485,14 +485,27 @@ void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const 
 void known_more(void)
 {
     SDL_LockMutex(lock);
-    if (later_done == later_count) {
-        ahead_since = SDL_GetTicksNS();
-        ahead_told = 0;
+    if (games_queued < games_count) {
+        if (later_done == later_count) {
+            ahead_since = SDL_GetTicksNS();
+            ahead_told = 0;
+        }
+        while (games_queued < games_count)
+            queue(games[games_queued++]);
+        SDL_BroadcastCondition(changed);
     }
-    while (games_queued < games_count)
-        queue(games[games_queued++]);
-    SDL_BroadcastCondition(changed);
     SDL_UnlockMutex(lock);
+}
+
+uint32_t known_left(uint32_t *all)
+{
+    uint32_t left;
+
+    SDL_LockMutex(lock);
+    *all = later_count;
+    left = later_count - later_done + soon_count - soon_done + working;
+    SDL_UnlockMutex(lock);
+    return left;
 }
 
 /* ---- the file ---- */

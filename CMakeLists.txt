@@ -56,6 +56,7 @@ set(RUNTIME_SOURCES
     runtime/camera_room.c
     runtime/controls.c
     runtime/seek.c
+    runtime/shader_notice.c
     runtime/measure.c
     runtime/profiles.c
     runtime/rate_display.c

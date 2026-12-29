@@ -15,7 +15,8 @@ void rate_display_wants(int rate);
 /* After the interface was drawn by this painter. */
 void rate_display_paint(const SkipAddresses *game, uint32_t painter);
 
-/* A line in the middle of the screen in the same font, for others that say something for a moment. `strength` is up to 0x80. */
-void rate_display_say(const SkipAddresses *game, uint32_t painter, const char *what, int y, int strength);
+/* A line in the middle of the screen in the same font, for others that say something for a moment. `size` is 1 for the game's usual letters,
+ * `strength` is up to 0x80. */
+void rate_display_say(const SkipAddresses *game, uint32_t painter, const char *what, int y, float size, int strength);
 
 #endif
