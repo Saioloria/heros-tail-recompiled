@@ -1238,7 +1238,11 @@ void ui_logo(float x, float y)
 
 void ui_discord(float x, float y, float side)
 {
-    draw_around(discord, x, y, side, side);
+    const float ring = kit_places[KIT_RING][2], hole = 0.70f;
+
+    /* The logo stays as it is, only the ring is ours. */
+    draw_around(discord, x, y, side * hole, side * hole);
+    ui_part(KIT_RING, x, y, side / ring);
 }
 
 void ui_wide_part(KitPart part, float x, float y, float w, float size, SDL_FColor tint)

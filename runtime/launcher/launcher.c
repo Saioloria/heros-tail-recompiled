@@ -419,7 +419,7 @@ static void draw_gate(void)
 
 static void draw_discord(void)
 {
-    enum { SIDE = 78, W = 220, X = STAGE_W - 26 - W / 2, Y = 958, TEXT_Y = Y + 58 };
+    enum { SIDE = 104, W = 220, X = STAGE_W - 26 - W / 2, Y = 946, TEXT_Y = Y + 70 };
     static const char name[] = "Project Discord";
     const UiTouch touch = ui_touch(X - W / 2, Y - SIDE / 2, W, TEXT_Y + 18 - (Y - SIDE / 2), name, false);
 

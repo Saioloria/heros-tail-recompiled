@@ -94,7 +94,7 @@ void ui_part_as(KitPart part, float x, float y, float scale, float degrees, SDL_
 void ui_wide_part(KitPart part, float x, float y, float w, float scale, SDL_FColor tint);
 /* The logo with its middle at x, y. */
 void ui_logo(float x, float y);
-/* Discord's, with its middle at x, y. */
+/* Discord's in a ring of ours, with its middle at x, y. */
 void ui_discord(float x, float y, float side);
 /* A crooked box of dark leather with a ragged edge; the same `seed` gives the same one. */
 void ui_box(float x, float y, float w, float h, UiEdge edge, int seed);

@@ -1,7 +1,9 @@
 """Make the picture that leads to Discord in the launcher: python tools/launcher_discord.py
 
-Draws third_party/simple-icons/discord.svg, which is Discord's own symbol unchanged, in white on a tile of Discord's blue into
-assets/launcher/discord.png. Needs nothing but Python. Only for changing the picture; the build reads the file.
+Draws third_party/simple-icons/discord.svg, which is Discord's own symbol unchanged, in white on a disc of Discord's blue into
+assets/launcher/discord.png. Discord allows neither other shapes nor other colours of it (https://discord.com/branding), so what
+makes it fit the launcher is only the ring that ui_discord() lays around it. Needs nothing but Python. Only for changing the
+picture; the build reads the file.
 """
 
 import math
@@ -12,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SYMBOL, OUT = ROOT / "third_party" / "simple-icons" / "discord.svg", ROOT / "assets" / "launcher" / "discord.png"
-SIDE, ROUND, WIDE, FINE = 192, .24, .66, 6         # pixels, the corners and the symbol as shares of them, samples a pixel each way
+SIDE, WIDE, FINE = 192, .62, 6       # pixels, the symbol as a share of them, samples a pixel each way
 BLUE, WHITE = (0x58, 0x65, 0xF2), (255, 255, 255)
 TOKEN = re.compile(r"[A-Za-z]|[-+]?(?:\d+\.\d*|\.\d+|\d+)")
 COUNT = {"m": 2, "l": 2, "h": 1, "v": 1, "c": 6, "s": 4, "a": 7, "z": 0}
@@ -97,11 +99,8 @@ def covered(lines, side):
     return [[value / FINE ** 2 for value in row] for row in rows]
 
 
-def tile():
-    radius, points = SIDE * ROUND, []
-    for turn, (x, y) in enumerate(((SIDE - radius, SIDE - radius), (radius, SIDE - radius), (radius, radius), (SIDE - radius, radius))):
-        points += [(x + radius * math.cos((turn + i / 24) * math.pi / 2), y + radius * math.sin((turn + i / 24) * math.pi / 2)) for i in range(25)]
-    return [points]
+def disc():
+    return [[(SIDE / 2 * (1 + math.cos(i * math.pi / 60)), SIDE / 2 * (1 + math.sin(i * math.pi / 60))) for i in range(120)]]
 
 
 def write_png(path, rows):
@@ -119,7 +118,7 @@ def main():
     scale = SIDE * WIDE / (max(xs) - min(xs))
     middle = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     placed = [[(SIDE / 2 + (x - middle[0]) * scale, SIDE / 2 + (y - middle[1]) * scale) for x, y in line] for line in lines]
-    symbol, ground = covered(placed, SIDE), covered(tile(), SIDE)
+    symbol, ground = covered(placed, SIDE), covered(disc(), SIDE)
     write_png(OUT, [[(*(round(b + (w - b) * inside) for b, w in zip(BLUE, WHITE)), round(255 * solid)) for inside, solid in zip(*both)]
                     for both in zip(symbol, ground)])
 
