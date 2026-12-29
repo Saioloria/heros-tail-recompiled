@@ -1307,10 +1307,8 @@ void gpu_prepare(const char *game_folder, const char *user_folder, const void *x
     }
     known_prepare(user_folder, surfaces_supported((uint32_t)wanted.samples));
     if (xbe) {
-#if HT_AWAKENED
         /* F10 changes to the style with all its parts at any time. */
         shader_list_learn(1, 1);
         known_more();
-#endif
     }
 }

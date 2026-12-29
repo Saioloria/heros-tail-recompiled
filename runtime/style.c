@@ -23,12 +23,7 @@ bool style_is_part(int id)
 
 PartStrength style_part(SettingId part)
 {
-#if HT_AWAKENED
     const Style style = (Style)setting(SETTING_STYLE);
-#else
-    /* The setting stays as it is, for a build that has the others. */
-    const Style style = STYLE_ORIGINAL;
-#endif
 
     return style == STYLE_AWAKENED ? PART_HIGH : style == STYLE_CUSTOM ? (PartStrength)setting(part) : PART_OFF;
 }

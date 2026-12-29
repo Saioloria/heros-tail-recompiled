@@ -17,8 +17,6 @@ if(RECOMP_ABI_CHECK)
 endif()
 
 option(HT_WARNINGS_AS_ERRORS "A warning in our own code ends the build, as in the CI" OFF)
-# Releases are built without it until it is done (docs/development/packages.md#release).
-option(HT_AWAKENED "The style Awakened, with its pages and its key" ON)
 
 # Visual C++'s runtime inside the programs: a player's Windows may not have it.
 if(MSVC)
@@ -237,7 +235,6 @@ target_include_directories(${target} SYSTEM PRIVATE "${TOOLKIT_DIR}/templates/ru
 add_dependencies(${target} version_info)
 target_link_libraries(${target} PRIVATE xboxrecomp SDL3::SDL3 glslang SPIRV
     glslang-default-resource-limits spirv-cross-c)
-target_compile_definitions(${target} PRIVATE HT_AWAKENED=$<BOOL:${HT_AWAKENED}>)
 # Outside Windows the library takes g_recomp_regs from the program by name.
 set_target_properties(${target} PROPERTIES ENABLE_EXPORTS ON)
 if(WIN32)

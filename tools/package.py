@@ -11,7 +11,6 @@ translator goes in as well (tools/translator.py), nothing of the game does.
 """
 
 import argparse
-import json
 import os
 import re
 import shutil
@@ -132,20 +131,10 @@ def stage(folder, build, version, clang):
     (folder / "README.txt").write_text(filled("README.txt", VERSION=version), encoding="utf-8")
     # By it the launcher knows that it can look for updates, and where.
     (folder / "version.txt").write_text(version + "\n", encoding="utf-8")
-    write_manifest(folder / MANIFEST, build)
+    shutil.copyfile(ROOT / MANIFEST, folder / MANIFEST)
     translator.build(folder / "translator", clang, recomp)
     write_licenses(folder / "licenses", build, folder / "translator")
     translator.check(folder / "translator", folder / program.name)
-
-
-def write_manifest(path, build):
-    """Without the settings this build does not offer."""
-    text = (ROOT / MANIFEST).read_text(encoding="utf-8")
-    if "HT_AWAKENED:BOOL=OFF" in (build / "CMakeCache.txt").read_text(encoding="utf-8"):
-        manifest = json.loads(text)
-        manifest["settings"] = [setting for setting in manifest["settings"] if setting["id"] != "style"]
-        text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
-    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def pack_linux(dist, folder, base):
