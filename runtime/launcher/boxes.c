@@ -316,6 +316,8 @@ UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, 
     }
     if (dot)
         ui_part_as(KIT_DOT_ON, LINES_X - 24, y, 1.15f, 0, icon == KIT_DOT_ON ? plain : (SDL_FColor){ 0.24f, 0.20f, 0.34f, 0.95f });
+    else if ((int)icon == BOX_DISCORD)
+        ui_discord(LINES_X - 24, y, touch.hot ? 50 : 46);
     else if (with_icon)
         ui_part_as(icon, LINES_X - 24, y, touch.hot ? 0.66f : 0.60f, 0, off ? dim : plain);
     ui_text_in(FONT_ROW, LINES_X + 14, y, LINES_W * (value ? 0.56f : 0.90f), ALIGN_LEFT, off ? INK_FADED : INK_WHITE, caption);

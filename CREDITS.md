@@ -18,6 +18,7 @@ their own disc.
 | [stb_image](https://github.com/nothings/stb) 2.34 and stb_truetype 1.28 by Sean Barrett and contributors: read the launcher's pictures and font | `third_party/stb/` | public domain or MIT |
 | [Galindo](https://fonts.google.com/specimen/Galindo) by Brian J. Bonislawsky (Astigmatic): the launcher's font, and the letters on buttons that float in the game | `third_party/fonts/menu.ttf` | OFL-1.1 |
 | [Input Prompts](https://kenney.nl/assets/input-prompts) 1.5 by Kenney: the keys and buttons in the game's texts and those that float in the game | `third_party/kenney/`, five of its fonts | CC0-1.0 |
+| [Simple Icons](https://simpleicons.org): the shape of Discord's logo in the launcher. The logo itself is Discord's ([LEGAL.md](LEGAL.md)) | `third_party/simple-icons/`, `assets/launcher/discord.png` | CC0-1.0 |
 | [Titan One](https://fonts.google.com/specimen/Titan+One) by Rodrigo Fuenzalida: the letters of the logo in the launcher and the icon, only for making the pictures | `third_party/fonts/title.ttf` | OFL-1.1 |
 
 OpenSSL (Apache-2.0) is linked on Linux and macOS.

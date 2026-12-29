@@ -50,6 +50,8 @@ BoxChange box_switch(float y, const char *caption, const char *value, bool on, b
 /* A line that can be chosen, with something at its end. KIT_DOT_ON and KIT_DOT_OFF as an icon show which one of several is
  * the chosen one. */
 UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, UiInk ink, bool off);
+/* Discord's logo as the icon of a line. */
+enum { BOX_DISCORD = KIT_PARTS };
 /* A name over the lines that belong together. */
 void box_heading(float y, const char *text);
 /* The two halves of a line that a page draws the end of by itself: its name and the light behind it. */

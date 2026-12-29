@@ -417,9 +417,23 @@ static void draw_gate(void)
         go();
 }
 
+static void draw_discord(void)
+{
+    enum { SIDE = 78, W = 220, X = STAGE_W - 26 - W / 2, Y = 958, TEXT_Y = Y + 58 };
+    static const char name[] = "Project Discord";
+    const UiTouch touch = ui_touch(X - W / 2, Y - SIDE / 2, W, TEXT_Y + 18 - (Y - SIDE / 2), name, false);
+
+    if (touch.hot)
+        ui_glow(X, Y, 2.1f * SIDE, 1.6f * SIDE, 1);
+    ui_discord(X, Y, SIDE * (touch.hot ? 1.06f : 1));
+    ui_text(FONT_SMALL, X, TEXT_Y, ALIGN_MIDDLE, touch.hot ? INK_GOLD : INK_WHITE, name);
+    if (touch.chosen)
+        show_page("https://" DISCORD);
+}
+
 static void draw_main(void)
 {
-    enum { X = 92, W = 520, ROW = 62, TOP = 448, DISCORD_W = 250 };
+    enum { X = 92, W = 520, ROW = 62, TOP = 448 };
     /* The last one is only there with a newer version. The others stay where they are, also when it comes later. */
     const struct { LauncherText text; Screen leads; } rows[] = {
         { go_text(), SCREEN_MAIN }, { L_DISCS, SCREEN_DISCS }, { L_SAVES, SCREEN_SAVES },
@@ -462,8 +476,7 @@ static void draw_main(void)
     box_hints(X + W / 2, TOP + h - 48, ALIGN_MIDDLE, &hint, 1);
     draw_gate();
     draw_stones();
-    if (box_button(STAGE_W - 26 - DISCORD_W / 2, STAGE_H - 94, DISCORD_W, "Discord"))
-        show_page("https://" DISCORD);
+    draw_discord();
     ui_push(X + W / 2 + 10, TOP - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
     ui_logo(0, 0);
     ui_pop();
@@ -479,7 +492,7 @@ static void draw_tools(void)
     static const struct { KitPart icon; LauncherText text, about; } rows[] = {
         { KIT_ICON_LOG, L_OPEN_LOG, L_ABOUT_LOG }, { KIT_ICON_FOLDER, L_USER_FOLDER, L_ABOUT_FOLDER }, { KIT_ICON_STAR, L_PROJECT_PAGE, L_ABOUT_PROJECT },
         /* A name and an address, the same in every language */
-        { KIT_ICON_PAD, LAUNCHER_TEXT_COUNT, LAUNCHER_TEXT_COUNT }
+        { (KitPart)BOX_DISCORD, LAUNCHER_TEXT_COUNT, LAUNCHER_TEXT_COUNT }
     };
     const BoxTab tab = { KIT_ICON_TOOLS, tr(L_TOOLS), false };
 

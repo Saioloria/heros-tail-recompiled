@@ -50,7 +50,7 @@ static SDL_Renderer *renderer;
 static SDL_GPUDevice *device;
 /* The atlas has the letters in its upper half and the dark around them, in the same places, in the lower one. In the last
  * rows of the upper half everything is solid, for what has no picture. */
-static SDL_Texture *atlas, *kit, *logo, *panel, *spot;
+static SDL_Texture *atlas, *kit, *logo, *panel, *discord, *spot;
 static int atlas_w, atlas_h, rim;
 enum { SOLID_ROWS = 4 };
 static SDL_FPoint solid_at;
@@ -333,7 +333,7 @@ static bool fit_window(void)
     return pack_fonts();
 }
 
-/* A picture with what is solid of it beside it, multiplied by that, or one that is solid everywhere. */
+/* A picture with what is solid of it beside it, or one that says so itself, multiplied by that. */
 static SDL_Texture *open_picture(ArtFile colour, ArtFile solid)
 {
     int w, h, solid_w = 0, solid_h = 0;
@@ -341,9 +341,12 @@ static SDL_Texture *open_picture(ArtFile colour, ArtFile solid)
     SDL_Texture *texture = NULL;
 
     if (pixels && (!solid || (alpha && solid_w == w && solid_h == h))) {
-        for (size_t i = 0; alpha && i < (size_t)w * h; i++)
+        for (size_t i = 0; i < (size_t)w * h; i++) {
+            const int much = alpha ? alpha[i] : pixels[4 * i + 3];
+
             for (int k = 0; k < 4; k++)
-                pixels[4 * i + k] = (unsigned char)((k < 3 ? pixels[4 * i + k] : 255) * alpha[i] / 255);
+                pixels[4 * i + k] = (unsigned char)((k < 3 ? pixels[4 * i + k] : 255) * much / 255);
+        }
         texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
         if (texture)
             SDL_UpdateTexture(texture, NULL, pixels, 4 * w);
@@ -458,8 +461,9 @@ bool ui_open(const char *title, const char *driver)
     kit = open_picture(ART_KIT_JPG, ART_KIT_PNG);
     logo = open_picture(ART_LOGO_JPG, ART_LOGO_PNG);
     panel = open_picture(ART_PANEL_JPG, (ArtFile)0);
+    discord = open_picture(ART_DISCORD_PNG, (ArtFile)0);
     spot = open_spot();
-    if (!kit || !logo || !panel || !spot)
+    if (!kit || !logo || !panel || !discord || !spot)
         return false;
     input.x = input.y = -1;
     motion.mouse_x = STAGE_W / 2.0f;
@@ -1215,17 +1219,26 @@ void ui_part(KitPart part, float x, float y, float size)
     ui_part_as(part, x, y, size, 0, plain);
 }
 
-void ui_logo(float x, float y)
+static void draw_around(SDL_Texture *picture, float x, float y, float w, float h)
 {
-    enum { WIDE = 860, HIGH = 570 };
     const SDL_FColor tint = seen(plain, 1);
     int first;
 
-    need(logo, false, 4, 6);
+    need(picture, false, 4, 6);
     first = vertex_count;
     for (int i = 0; i < 4; i++)
-        corner(x + (i & 1 ? WIDE : -WIDE) / 2.0f, y + (i & 2 ? HIGH : -HIGH) / 2.0f, tint, (float)(i & 1), (float)(i >> 1));
+        corner(x + (i & 1 ? w : -w) / 2, y + (i & 2 ? h : -h) / 2, tint, (float)(i & 1), (float)(i >> 1));
     quad(first, first + 1, first + 2, first + 3);
+}
+
+void ui_logo(float x, float y)
+{
+    draw_around(logo, x, y, 860, 570);
+}
+
+void ui_discord(float x, float y, float side)
+{
+    draw_around(discord, x, y, side, side);
 }
 
 void ui_wide_part(KitPart part, float x, float y, float w, float size, SDL_FColor tint)
