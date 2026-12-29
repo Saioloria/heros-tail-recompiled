@@ -151,6 +151,7 @@ set(RUNTIME_SOURCES
     runtime/gpu/renderer.c
     runtime/gpu/shader_compiler.c
     runtime/gpu/shader_cross.c
+    runtime/gpu/shader_list.c
     runtime/gpu/surfaces.c
     runtime/gpu/text.c
     runtime/gpu/texture_packs.c

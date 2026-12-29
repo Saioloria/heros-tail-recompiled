@@ -84,11 +84,22 @@ def source(ins, which):
     return ("-" if negative else "") + base + ("" if letters == "xyzw" else "." + letters)
 
 
+def sources(vector):
+    return {1: (0,), 2: (0, 1), 3: (0, 2), 4: (0, 1, 2), 13: (0,)}.get(vector, (0, 1) if vector else ())
+
+
+def inputs(words):
+    """The attributes of a vertex that a program reads."""
+    kinds = ((2, 26), (2, 11), (3, 28))
+    return {field(ins, 1, 9, 4) for ins in words
+            for which in (*sources(field(ins, 1, 21, 4)), *((2,) if field(ins, 1, 25, 3) else ())) if field(ins, *kinds[which], 2) == 2}
+
+
 def show(ins):
     vector, scalar = field(ins, 1, 21, 4), field(ins, 1, 25, 3)
     temp, vector_mask, scalar_mask = field(ins, 3, 20, 4), field(ins, 3, 24, 4), field(ins, 3, 16, 4)
     output, output_mask, from_scalar = field(ins, 3, 3, 8), field(ins, 3, 12, 4), field(ins, 3, 2, 1)
-    reads = {1: (0,), 2: (0, 1), 3: (0, 2), 4: (0, 1, 2), 13: (0,)}.get(vector, (0, 1) if vector else ())
+    reads = sources(vector)
     parts = []
     if vector:
         targets = [f"r{temp}{mask(vector_mask)}"] if vector_mask else []

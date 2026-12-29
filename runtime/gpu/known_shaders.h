@@ -7,8 +7,8 @@
 #include "pipelines.h"
 #include "shaders.h"
 
-/* Every shader and pipeline that was needed, each made only once and on threads of our own. What an earlier start needed, from
- * shaders.bin in the user folder, is made ahead of the game. */
+/* Every shader and pipeline that was needed, each made only once and on threads of our own. What shader_list.h knows of and what
+ * an earlier start needed, from shaders.bin in the user folder, is made ahead of the game. */
 
 typedef struct {
     uint32_t inputs;
@@ -19,8 +19,11 @@ typedef struct {
 void known_start(SDL_GPUDevice *device);
 /* Begins to make what is known, for this many samples a pixel. */
 void known_prepare(const char *folder, SDL_GPUSampleCount samples);
-/* 1 when everything that is known is there for this many samples, else it is being made. */
+/* 1 when everything the game has used so far is there for this many samples, else it is being made. */
 int known_ready(SDL_GPUSampleCount samples);
+/* One the game may need. It is made ahead of it after known_prepare(), or else after known_more(). */
+void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const PixelState *pixel, const PipelineState *state);
+void known_more(void);
 
 /* For the renderer's thread. Nothing is made yet: these only give the two names. */
 const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind);

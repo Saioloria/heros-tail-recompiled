@@ -25,6 +25,7 @@ executor's thread:
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
+| `shader_list.c`, `listed_draws.h` | what the game is known to draw with, for somebody who never played |
 | `timing.c` | what a slow frame spent its time on and which frames wait for shaders, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
 | `passes.c` | writes down the draws of a frame and arranges them in as few [passes](#passes) as possible |
 | `commands.c` | the memory of vertices and uploads, and sends everything to the card |
@@ -254,11 +255,28 @@ own make them:
 
 | When | What |
 |---|---|
-| the game starts | everything that `shaders.bin` in the user folder remembers: each shader and pipeline the game has ever needed |
+| the game starts | everything on the [list](#the-list), first as it is on the disc, then as the style lights it. Then what `shaders.bin` in the user folder remembers: each pipeline this player needed that is not on the list. Then the style with all its parts, for F10 |
+| the style changes | what the list has for its parts |
 | something of the world is new | it is left out until its shaders are there, mostly for one to three frames. What lies on top or is drawn into a texture is waited for. A frame that lacks something is not shown, or a scene would flash when its sky comes a frame late: the last picture stays, for a tenth of a second at most |
-| the number of samples changes | every pipeline is needed anew. The picture stays as it is until all are there |
+| the number of samples changes | every pipeline is needed anew. The picture stays as it is until those are there that the game has used so far |
+| [the computer is measured](runtime.md#graphics-profiles) | nothing ahead, it would count as slow frames |
 
-The file holds the states of the graphics chip, not finished shaders, so it stays good when
+The first start makes about 920 pipelines of 140 shaders, 10 s on an M4 with three threads. Without the intro the first level begins
+after 20 s there, and nothing had to wait, neither at the title nor in the level. Later starts find them in the driver's own cache.
+
+`shaders.bin` holds the states of the graphics chip, not finished shaders, so it stays good when
 the driver changes. One from another layout of those states is started again, and a pipeline whose two shaders no longer hand
-over the same is passed over. It comes from
-the player's disc and is never published.
+over the same is passed over. It has vertex programs from
+the player's disc in it and is never published.
+
+### The list
+
+`listed_draws.h` has each combination of vertex program, combiners, textures, inputs, blending and depth the game was seen with,
+304 on both discs together. It has settings of the chip and the names of vertex programs, which are hashes. The programs themselves
+are the game's and come from the player's `default.xbe` ([where](../game-notes/graphics.md#vertex-programs)).
+
+It says how the disc draws. What the renderer changes for a style or for smooth letters, `shader_list.c` works out with the rules of
+`draw()` in `renderer.c`, and both have to change together: a new part of a style needs no new recording, but its rule there.
+
+`tools/shader_list.py` writes the list from the `shaders.bin` of runs. As the game writes down only what the list lacks, the file of
+a run with an empty user folder is the test: with nothing in it but its first 16 bytes, nothing was missing.

@@ -17,6 +17,7 @@
 #include "passes.h"
 #include "pipelines.h"
 #include "shader_compiler.h"
+#include "shader_list.h"
 #include "shaders.h"
 #include "sunlight.h"
 #include "surfaces.h"
@@ -1151,6 +1152,7 @@ int gpu_picture_scale(void)
 
 static void change_picture(void)
 {
+    static int sun = -1, light = -1;
     GpuPicture wanted;
     SDL_GPUSampleCount samples;
 
@@ -1170,6 +1172,12 @@ static void change_picture(void)
     smooth_menus = wanted.smooth_menus;
     sunlight_set(wanted.sun, wanted.light);
     lamps_strength(wanted.light);
+    if (sun != wanted.sun || light != wanted.light) {
+        sun = wanted.sun;
+        light = wanted.light;
+        shader_list_learn(sun, light);
+        known_more();
+    }
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
     curtain = SDL_GetAtomicInt(&curtain_wanted);
 }
@@ -1275,13 +1283,22 @@ int gpu_start(const char *driver)
     return 1;
 }
 
-void gpu_prepare(const char *game_folder, const char *user_folder)
+void gpu_prepare(const char *game_folder, const char *user_folder, const void *xbe, size_t xbe_size)
 {
-    uint32_t samples;
+    GpuPicture wanted;
 
     texture_packs_start(device, game_folder, user_folder);
     SDL_LockMutex(picture.lock);
-    samples = (uint32_t)picture.wanted.samples;
+    wanted = picture.wanted;
     SDL_UnlockMutex(picture.lock);
-    known_prepare(user_folder, surfaces_supported(samples));
+    if (xbe) {
+        shader_list_open(xbe, xbe_size);
+        shader_list_learn(wanted.sun, wanted.light);
+    }
+    known_prepare(user_folder, surfaces_supported((uint32_t)wanted.samples));
+    if (xbe) {
+        /* F10 changes to the style with all its parts at any time. */
+        shader_list_learn(1, 1);
+        known_more();
+    }
 }

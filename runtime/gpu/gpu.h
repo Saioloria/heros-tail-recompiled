@@ -4,6 +4,7 @@
 /* The renderer: takes what the game sends to the NV2A and draws it with SDL's
  * GPU interface (Direct3D 12, Vulkan or Metal). */
 
+#include <stddef.h>
 #include <stdint.h>
 
 typedef struct SDL_GPUDevice SDL_GPUDevice;
@@ -13,8 +14,9 @@ typedef struct SDL_GPUTexture SDL_GPUTexture;
  * "direct3d12", "metal" or NULL. 0 when there is no usable graphics card. */
 int gpu_start(const char *driver);
 SDL_GPUDevice *gpu_device(void);
-/* Starts making the shaders earlier starts needed, and what draws texture packs. */
-void gpu_prepare(const char *game_folder, const char *user_folder);
+/* Starts making the shaders the game needs, and what draws texture packs. The vertex programs come from `xbe`, the disc's
+ * default.xbe. Without it only what earlier starts needed is made. */
+void gpu_prepare(const char *game_folder, const char *user_folder, const void *xbe, size_t xbe_size);
 
 /* How pictures are drawn. The first time before the game starts, then whenever
  * it should change, which the next frame does. */

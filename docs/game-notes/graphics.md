@@ -151,6 +151,9 @@ other surfaces without a depth offset and would flicker.
 What is flat has a program of a few instructions that takes pixels. All others end with Direct3D's own transform to the
 screen, which reads its constants -38 and -37.
 
+`default.xbe` has 528 of them on both discs. Each lies behind a word with 0x2078 in its lower half and the number of
+instructions in its upper half, 16 bytes for each instruction, just as the chip gets them. 31 were seen in use.
+
 Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testing.md#environment)).
 
 | Program | Draws |

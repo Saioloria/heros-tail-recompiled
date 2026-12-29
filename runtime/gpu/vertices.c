@@ -185,6 +185,21 @@ static uint32_t list_entry(uint32_t primitive, uint32_t count, uint32_t i)
     }
 }
 
+void vertices_add_input(PipelineState *state, uint32_t location, SDL_GPUVertexElementFormat format)
+{
+    const uint32_t at = state->attribute_count++;
+
+    state->attribute[at].location = location;
+    state->attribute[at].format = format;
+    state->attribute[at].offset = state->stride;
+    switch (format) {
+    case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4: state->stride += 16; break;
+    case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3: state->stride += 12; break;
+    case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2: case SDL_GPU_VERTEXELEMENTFORMAT_SHORT4_NORM: state->stride += 8; break;
+    default: state->stride += 4; break;
+    }
+}
+
 const BounceCorner as_painted = { { TONE_ONE, TONE_ONE, TONE_ONE }, OPEN_ONE, { 0 }, 0 };
 
 int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], const BounceCorner *paint, PipelineState *state,
@@ -219,13 +234,9 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*o
             sources[length] = (Source){ i == 14 ? paint->tone : paint->lava, paint == &as_painted ? 0 : sizeof *paint, TYPE_BYTE, 4, 0 };
         else if (!find_source(batch, i, last, &sources[length]))
             return 0;
-        state->attribute[length].location = (uint32_t)i;
-        state->attribute[length].format = card_format(&sources[length], &sources[length].bytes);
-        state->attribute[length].offset = state->stride;
-        state->stride += sources[length].bytes;
+        vertices_add_input(state, (uint32_t)i, card_format(&sources[length], &sources[length].bytes));
         length++;
     }
-    state->attribute_count = length;
     if (!length || !commands_reserve(count * state->stride,
                                      range->index_count * (range->wide ? 4u : 2u)))
         return 0;

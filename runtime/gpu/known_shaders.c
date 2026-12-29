@@ -26,12 +26,14 @@ typedef struct {
     VertexShader about;
     uint32_t length, kind, (*program)[4];
     SDL_GPUShader *shader;
+    int kept;                           /* is in the file */
 } Vertex;
 
 typedef struct {
     Place place;
     PixelState state;
     SDL_GPUShader *shader;
+    int kept;
 } Pixel;
 
 typedef struct {
@@ -40,6 +42,7 @@ typedef struct {
     PipelineState state;
     SDL_GPUGraphicsPipeline *pipeline;
     int asked;                          /* the threads were told */
+    int used;                           /* the game drew with it, on the one with one sample */
 } Pipeline;
 
 typedef struct { void *places; uint32_t each, size, count; } Table;
@@ -57,8 +60,10 @@ static SDL_Condition *changed;
 static uint32_t soon[PIPELINE_PLACES], later[PIPELINE_PLACES];
 static uint32_t soon_count, soon_done, later_count, later_done, working;
 
-/* The pipelines of the game, each once whatever its samples, for when those change. */
-static uint32_t games[PIPELINE_PLACES], games_count;
+/* The pipelines of the game, each once whatever its samples, for when those change. The first `games_queued` are in `later`
+ * with `ahead_samples`, and the first `later_needed` there are what the game has used. */
+static uint32_t games[PIPELINE_PLACES], games_count, games_queued, later_needed;
+static SDL_GPUSampleCount ahead_samples = (SDL_GPUSampleCount)-1;
 static uint64_t ahead_since;
 static int ahead_told;
 
@@ -139,12 +144,11 @@ static void made(Place *place)
 
 /* ---- names ---- */
 
-static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind, int keep_it)
+static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind)
 {
     const uint64_t hash = hash_bytes(program[start], 16ull * length, (uint64_t)kind) | 1;
     const size_t bytes = 16ull * length;
     Vertex *vertex;
-    VertexRecord record;
     int is_new;
 
     SDL_LockMutex(lock);
@@ -157,10 +161,6 @@ static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t 
         vertex->length = length;
         vertex->kind = (uint32_t)kind;
         vertex->about = (VertexShader){ vertex_program_inputs(program, start) | (kind & VERTEX_SUNLIT ? 1u << 1 : 0) | (kind & VERTEX_PAINTED ? 3u << 14 : 0), vertex_program_is_flat(program, start), hash };
-        record.kind = (uint32_t)kind;
-        memcpy(record.program, program[start], bytes);
-        if (keep_it)
-            keep(RECORD_VERTEX, &record, sizeof record.kind + bytes);
     }
     SDL_UnlockMutex(lock);
     return vertex;
@@ -168,10 +168,10 @@ static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t 
 
 const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind)
 {
-    return &vertex_of(program, start, length, kind, 1)->about;
+    return &vertex_of(program, start, length, kind)->about;
 }
 
-static uint64_t pixel_of(const PixelState *state, int keep_it)
+static Pixel *pixel_of(const PixelState *state)
 {
     const uint64_t hash = hash_bytes(state, sizeof *state, 0) | 1;
     Pixel *pixel;
@@ -179,18 +179,15 @@ static uint64_t pixel_of(const PixelState *state, int keep_it)
 
     SDL_LockMutex(lock);
     pixel = place_of(&pixels, hash, &is_new);
-    if (is_new) {
+    if (is_new)
         pixel->state = *state;
-        if (keep_it)
-            keep(RECORD_PIXEL, state, sizeof *state);
-    }
     SDL_UnlockMutex(lock);
-    return hash;
+    return pixel;
 }
 
 uint64_t known_pixel(const PixelState *state)
 {
-    return pixel_of(state, 1);
+    return pixel_of(state)->place.hash;
 }
 
 /* ---- making ---- */
@@ -253,7 +250,7 @@ static uint64_t simple(uint64_t name)
     if (!found || !state.every_sample)
         return name;
     state.every_sample = 0;
-    return pixel_of(&state, 0);
+    return pixel_of(&state)->place.hash;
 }
 
 static void make(Pipeline *known)
@@ -329,6 +326,25 @@ static uint64_t name_of(uint64_t vertex, uint64_t pixel, const PipelineState *st
     return hash_bytes(state, sizeof *state, hash_bytes(both, sizeof both, 0)) | 1;
 }
 
+/* With its two shaders, where the file does not have them. Called with the lock held. */
+static void keep_pipeline(const PipelineRecord *record)
+{
+    Vertex *vertex = (Vertex *)find(&vertices, record->vertex);
+    Pixel *pixel = (Pixel *)find(&pixels, record->pixel);
+
+    if (!vertex->kept) {
+        VertexRecord program = { .kind = vertex->kind };
+
+        memcpy(program.program, vertex->program, 16ull * vertex->length);
+        keep(RECORD_VERTEX, &program, sizeof program.kind + 16ull * vertex->length);
+        vertex->kept = 1;
+    }
+    if (!pixel->kept)
+        keep(RECORD_PIXEL, &pixel->state, sizeof pixel->state);
+    pixel->kept = 1;
+    keep(RECORD_PIPELINE, record, sizeof *record);
+}
+
 /* One of the game is in `games` under its state with one sample. Called with the lock held. */
 static Pipeline *pipeline_of(uint64_t vertex, uint64_t pixel, const PipelineState *state, int keep_it)
 {
@@ -353,7 +369,7 @@ static Pipeline *pipeline_of(uint64_t vertex, uint64_t pixel, const PipelineStat
         else {
             games[games_count++] = (uint32_t)(known - pipeline_places);
             if (keep_it)
-                keep(RECORD_PIPELINE, &record, sizeof record);
+                keep_pipeline(&record);
         }
     }
     return known;
@@ -384,6 +400,12 @@ SDL_GPUGraphicsPipeline *known_draw(const VertexShader *vertex, uint64_t pixel, 
             soon[soon_count++] = (uint32_t)(known - pipeline_places);
             SDL_BroadcastCondition(changed);
         }
+        if (!known->used) {
+            PipelineState single = *state;
+
+            single.samples = SDL_GPU_SAMPLECOUNT_1;
+            known->used = pipeline_of(vertex->name, pixel, &single, 1)->used = 1;
+        }
         SDL_UnlockMutex(lock);
         last.vertex = vertex->name;
         last.pixel = pixel;
@@ -412,32 +434,65 @@ SDL_GPUGraphicsPipeline *known_pipeline(const PipelineState *state)
     return known->pipeline;
 }
 
+/* Called with the lock held. */
+static void queue(uint32_t place)
+{
+    const Pipeline *game = &pipeline_places[place];
+    PipelineState state = game->state;
+    const Pipeline *known;
+
+    state.samples = ahead_samples;
+    known = pipeline_of(game->vertex, game->pixel, &state, 0);
+    if (known->place.stage == NOT_MADE)
+        later[later_count++] = (uint32_t)(known - pipeline_places);
+}
+
 int known_ready(SDL_GPUSampleCount samples)
 {
-    static SDL_GPUSampleCount asked = (SDL_GPUSampleCount)-1;
-    int ready;
+    int ready = 1;
 
     SDL_LockMutex(lock);
-    if (asked != samples) {
-        asked = samples;
+    if (ahead_samples != samples) {
+        ahead_samples = samples;
         ahead_since = SDL_GetTicksNS();
         ahead_told = 0;
         later_count = later_done = 0;
-        for (uint32_t i = 0; i < games_count; i++) {
-            const Pipeline *game = &pipeline_places[games[i]];
-            PipelineState state = game->state;
-            Pipeline *known;
-
-            state.samples = samples;
-            known = pipeline_of(game->vertex, game->pixel, &state, 0);
-            if (known->place.stage == NOT_MADE)
-                later[later_count++] = (uint32_t)(known - pipeline_places);
-        }
+        games_queued = games_count;
+        for (uint32_t i = 0; i < games_queued; i++)
+            if (pipeline_places[games[i]].used)
+                queue(games[i]);
+        later_needed = later_count;
+        for (uint32_t i = 0; i < games_queued; i++)
+            if (!pipeline_places[games[i]].used)
+                queue(games[i]);
         SDL_BroadcastCondition(changed);
     }
-    ready = later_done == later_count && !working;
+    for (uint32_t i = 0; i < later_needed; i++)
+        ready &= pipeline_places[later[i]].place.stage == MADE;
     SDL_UnlockMutex(lock);
     return ready;
+}
+
+void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const PixelState *pixel, const PipelineState *state)
+{
+    const uint64_t vertex = vertex_of(program, 0, length, kind)->place.hash, name = pixel_of(pixel)->place.hash;
+
+    SDL_LockMutex(lock);
+    pipeline_of(vertex, name, state, 0);
+    SDL_UnlockMutex(lock);
+}
+
+void known_more(void)
+{
+    SDL_LockMutex(lock);
+    if (later_done == later_count) {
+        ahead_since = SDL_GetTicksNS();
+        ahead_told = 0;
+    }
+    while (games_queued < games_count)
+        queue(games[games_queued++]);
+    SDL_BroadcastCondition(changed);
+    SDL_UnlockMutex(lock);
 }
 
 /* ---- the file ---- */
@@ -473,12 +528,12 @@ static size_t read_records(const uint8_t *data, size_t size)
 
             memcpy(program, body + 4, record.bytes - 4);
             if (vertex_program_length((const uint32_t (*)[4])program, 0) == record.bytes / 16)
-                vertex_of((const uint32_t (*)[4])program, 0, record.bytes / 16, body[0], 0);
+                vertex_of((const uint32_t (*)[4])program, 0, record.bytes / 16, body[0])->kept = 1;
         } else if (record.kind == RECORD_PIXEL) {
             PixelState state;
 
             memcpy(&state, body, sizeof state);
-            pixel_of(&state, 0);
+            pixel_of(&state)->kept = 1;
         } else {
             PipelineRecord pipeline;
 

@@ -24,6 +24,9 @@ extern const BounceCorner as_painted;
 int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], const BounceCorner *paint, PipelineState *state,
                    VertexRange *range);
 
+/* The next input of a pipeline, as vertices_write() lays them out: in the order of their locations, without gaps. */
+void vertices_add_input(PipelineState *state, uint32_t location, SDL_GPUVertexElementFormat format);
+
 /* From where to where the positions of a batch go along an axis, 0 when they are no plain numbers. */
 int vertices_span(const Nv2aRawBatch *batch, int attribute, int axis, float *low, float *high);
 

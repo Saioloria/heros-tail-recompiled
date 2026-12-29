@@ -123,7 +123,8 @@ static int boot(void)
     fprintf(stderr, "[BOOT] %s version, game %s, console %s\n", disc->name, options.game_dir, console_folder());
     settings_print();
     if (gpu_device())
-        gpu_prepare(options.game_dir, options.user_dir);
+        /* What is made on the side would count as slow frames. */
+        gpu_prepare(options.game_dir, options.user_dir, measure_runs() ? NULL : xbe, xbe_size);
     sun_use_disc(options.game_dir);
     library_run();
 
