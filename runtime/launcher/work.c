@@ -297,7 +297,7 @@ static void take_measure(const char *line)
 {
     const char *found = strstr(line, "[MEASURE] ");
     WorkTrial trial;
-    int step, steps, good;
+    int step, steps, good, at;
     float time;
 
     if (!found)
@@ -306,8 +306,13 @@ static void take_measure(const char *line)
         trial.fps = (int)(1000 / SDL_max(time, 0.1f));
         trial.good = good != 0;
         measured.steps = steps;
-        if (measured.count < (int)SDL_arraysize(measured.trials))
-            measured.trials[measured.count++] = trial;
+        /* The chosen one is tried again, for longer. */
+        for (at = 0; at < measured.count; at++)
+            if (measured.trials[at].scale == trial.scale && measured.trials[at].samples == trial.samples)
+                break;
+        if (at < (int)SDL_arraysize(measured.trials))
+            measured.trials[at] = trial;
+        measured.count = SDL_clamp(at + 1, measured.count, (int)SDL_arraysize(measured.trials));
     } else {
         sscanf(found, "[MEASURE] done %d %d %d", &measured.scale, &measured.samples, &measured.rate);
     }

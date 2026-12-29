@@ -139,6 +139,34 @@ void timing_left_out(int draws, int stays)
                 stays ? "the last picture stays" : "shown without them");
 }
 
+uint32_t timing_since(uint64_t start, float *mean, float *slowest)
+{
+    float *took = SDL_malloc(KEPT * sizeof *took);
+    uint32_t count = 0, slow;
+
+    *mean = *slowest = 0;
+    if (!took)
+        return 0;
+    SDL_LockSpinlock(&kept.lock);
+    for (; count < SDL_min(kept.count, KEPT); count++) {
+        const KeptFrame *frame = &kept.frame[(kept.count - 1 - count) % KEPT];
+
+        if (frame->at < start)
+            break;
+        took[count] = frame->took;
+    }
+    SDL_UnlockSpinlock(&kept.lock);
+    slow = (count + 9) / 10;
+    SDL_qsort(took, count, sizeof *took, longer_first);
+    for (uint32_t i = 0; i < count; i++) {
+        *mean += took[i] / (float)count;
+        if (i < slow)
+            *slowest += took[i] / (float)slow;
+    }
+    SDL_free(took);
+    return count;
+}
+
 void timing_frame(void)
 {
     static const char *const names[TIMES] = { "batches", "shaders", "pipelines", "textures", "waits", "reads" };

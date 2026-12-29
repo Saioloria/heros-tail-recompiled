@@ -231,15 +231,19 @@ profile "Custom" until the three fit a profile again.
 | Ultra | 6x | 4x | 16x | |
 | Epic | 8x | 8x | 16x | |
 
-For Automatic the game draws its own title without a window, as fast as it can (`--measure`). The title is about as much work as
-a level. Each step waits until its shaders are made and then counts frames for half a second. One that is too slow is measured
-once more, because something else may have used the card.
+For Automatic the game draws its own title without a window, as fast as it can (`--measure`). In the look of the disc the title is about as much work as
+a level. With the [style](#the-style) levels are half as much work again and the title is not, so while it is measured it gets a sun and lights too,
+and what it takes then counts four fifths: at 6x with 2 samples that is 17 ms on an M4, where five levels take 9 to 13.
+
+Each step waits until its shaders are made, runs half a second for nothing and then counts frames for one second. One that is too slow is measured
+once more, because something else may have used the card. The best step has to last for three seconds in the end, or the one below it is tried the
+same way. All of it takes 15 to 20 seconds.
 
 | What | How it is chosen |
 |---|---|
-| the picture | the best step of `profile_steps[]` that needs at most 55 % of the time of a frame at 60 a second. The rest is for heavier places, for a computer that gets warm and for the system. The steps go from cheap to dear, so half of the rest falls away with each one tried |
+| the picture | the best step of `profile_steps[]` whose frames need at most 40 % of the time there is at 60 a second, and the slowest tenth of them at most 60 %. The rest is for heavier places, for a computer that gets warm and for the system. The steps go from cheap to dear, so half of the rest falls away with each one tried |
 | its limit | one pixel of the picture for each of the screen, but at least twice the Xbox's |
-| the frame rate | 240, 144 or 120 when the screen has it and the chosen step stays below the same 55 % there, else 60 |
+| the frame rate | 240, 144 or 120 when the screen has it and the chosen step stays below the same limits there, else 60 |
 
 The [launcher](../launcher/window.md#measuring) starts it and shows its lines: `[MEASURE] step` with number, how many at most, scale,
 samples, ms a frame and whether that is fast enough, then `[MEASURE] done` with scale, samples, frame rate and what was reached.

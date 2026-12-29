@@ -26,7 +26,7 @@ to another page meanwhile.
 
 Once a new player has a disc and the valley is awake, a box shows how the computer is tried out for the profile
 [Automatic](../architecture/runtime.md#graphics-profiles): each step with its resolution, smooth edges and pictures a second as it
-comes in, the chosen one in gold at the end. It takes a few seconds and can be cancelled; then it comes again with the next start.
+comes in, the chosen one in gold at the end. It takes 15 to 20 seconds and can be cancelled; then it comes again with the next start.
 "Measure again" in the settings under Graphics does the same at any time and chooses that profile.
 
 The valley stands almost still meanwhile, because both use the same graphics card. While the remaster works, nothing can be

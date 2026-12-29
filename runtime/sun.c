@@ -9,6 +9,7 @@
 #include "gpu/disc_textures.h"
 #include "gpu/sunlight.h"
 #include "land.h"
+#include "measure.h"
 #include "recomp_types.h"
 #include "style.h"
 #include "sun_map.h"
@@ -50,8 +51,10 @@ static const struct { uint32_t level; float x, z, around, low, high; } rooms[] =
     { 0x01000037, 173, -17, 21, -10, 16.5f }        /* the professor's laboratory in Dragon Village */
 };
 
-/* The title and the shop are loaded beside whatever is played, and look as on the disc. */
-static const uint32_t as_ever[] = { 0x01000029, 0x0100003D };
+/* The title and the shop are loaded beside whatever is played, and look as on the disc. Only while the computer is measured the
+ * title gets a sun, or it would be far less work than a level. */
+enum { TITLE = 0x01000029, SHOP = 0x0100003D };
+static const struct Sun title_sun = { TITLE, 0, -34, 52, DAY };
 
 typedef struct {
     uint32_t level, part;
@@ -67,6 +70,7 @@ typedef struct {
 static char disc_folder[1100];
 /* The sun comes first. The thread goes on with the land until it is finished, and then lets go of it. */
 static SDL_AtomicInt ready, finished, stopped;
+static SDL_AtomicInt all_lit;             /* nothing that is loaded waits for its light */
 static Work *working, *shown[SUN_LEVELS];
 
 void sun_use_disc(const char *game_folder)
@@ -76,6 +80,8 @@ void sun_use_disc(const char *game_folder)
 
 static const struct Sun *sun_of(uint32_t level, uint32_t part)
 {
+    if (level == TITLE)
+        return &title_sun;
     for (size_t i = 0; i < SDL_arraysize(suns); i++)
         if (suns[i].level == level && (!suns[i].part || suns[i].part == part))
             return &suns[i];
@@ -179,9 +185,8 @@ static void want(Wanted *wanted, int *count, uint32_t level, uint32_t part)
     for (int i = 0; i < *count; i++)
         if (wanted[i].level == level)
             return;
-    for (size_t i = 0; i < SDL_arraysize(as_ever); i++)
-        if (as_ever[i] == level)
-            return;
+    if (level == SHOP || (level == TITLE && !measure_runs()))
+        return;
     if (level && *count < SUN_LEVELS)
         wanted[(*count)++] = (Wanted){ level, part, style_part(SETTING_STYLE_SUN) ? sun_of(level, part) : NULL };
 }
@@ -293,4 +298,10 @@ void sun_frame(const LevelAddresses *game)
     for (int i = 0; i < count && !working && free_slot >= 0; i++)
         if (!known[i] && (wanted[i].sun || lights))
             begin(&wanted[i], free_slot, lights);
+    SDL_SetAtomicInt(&all_lit, count && !working);
+}
+
+bool sun_is_ready(void)
+{
+    return SDL_GetAtomicInt(&all_lit);
 }

@@ -39,5 +39,7 @@ typedef struct {
 } TimingSeen;
 /* Any thread. */
 void timing_look(TimingSeen *seen);
+/* How many frames there were since a time of SDL_GetTicksNS(), how long they took in ms, and how long the slowest tenth of them. Any thread. */
+uint32_t timing_since(uint64_t start, float *mean, float *slowest);
 
 #endif
