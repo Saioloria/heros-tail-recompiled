@@ -29,16 +29,17 @@ void lamps_strength(int wanted)
     strength = wanted;
 }
 
-/* The game's light ends at its reach and is weak long before, so ours goes further. */
-static float further(void)
+/* The game's light ends at its reach and is weak long before, so ours goes further. A breath fades sooner than what glows, or it would
+ * fill a whole cave evenly. */
+static float further(int i)
 {
-    return strength > 1 ? 2.0f : 1.6f;
+    return strength < 2 ? 1.6f : i < own_count ? 1.7f : 2.0f;
 }
 
 void lamps_next_frame(void)
 {
     /* What reaches further than a breath, as the flash when Spyro is lost, is bright enough. */
-    const float gain = strength > 1 ? 3.0f : 1.5f, ordinary = 10.5f;
+    const float ordinary = 10.5f;
 
     memset(&pixel, 0, sizeof pixel);
     if (!strength)
@@ -52,7 +53,8 @@ void lamps_next_frame(void)
     pixel.count[0] = (float)count;
     for (int i = 0; i < count; i++) {
         const Lamp *lamp = &lamps[i];
-        const float reach = SDL_max(lamp->reach * further(), 0.1f), half = SDL_max(lamp->reach * 0.45f, 0.1f);
+        const float reach = SDL_max(lamp->reach * further(i), 0.1f), half = SDL_max(lamp->reach * (i < own_count ? 0.28f : 0.45f), 0.1f);
+        const float gain = strength < 2 ? 1.5f : i < own_count ? 2.4f : 3.0f;
 
         memcpy(pixel.at[i], lamp->at, sizeof lamp->at);
         pixel.at[i][3] = 1 / (reach * reach);

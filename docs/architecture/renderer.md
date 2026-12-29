@@ -146,7 +146,7 @@ for that, but they are weak and only worked out at the corners, which lie severa
 | Step | Where |
 |---|---|
 | the game's list of lights is read once a frame. Each comes within a tenth of a second and fades within half a second, whatever the game does | `light.c` |
-| land and what is placed on it gets them for each pixel, three times as bright and twice as far. The place and the normal are those [the sun](#sun-and-shadows) uses, so a level below the ground is read from the disc too, without a map of shadows | `lamps.c`, `pixel_shader.c` |
+| land and what is placed on it gets them for each pixel, 2.4 times as bright and 1.7 times as far. The place and the normal are those [the sun](#sun-and-shadows) uses, so a level below the ground is read from the disc too, without a map of shadows | `lamps.c`, `pixel_shader.c` |
 | the game's own light is taken out of those draws | `renderer.c` |
 | figures and loose things keep the game's light, half as much again | `renderer.c` |
 
@@ -156,6 +156,7 @@ for that, but they are weak and only worked out at the corners, which lie severa
 | what is turned away still gets a little | light comes back from everything around, and a rock beside a fire is not black behind |
 | the brighter a place already is, the less is added | it keeps its colour and its pattern |
 | light that reaches further than a breath is not made stronger | it is a flash over the whole place |
+| a breath loses half of its light at 0.28 of its reach, what glows at 0.45 | a cave would be lit evenly up to its corners and look flat |
 
 ### What glows
 
