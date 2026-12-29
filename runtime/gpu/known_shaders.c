@@ -442,6 +442,16 @@ int known_ready(SDL_GPUSampleCount samples)
 
 /* ---- the file ---- */
 
+/* Another version may have joined two shaders that no longer hand over the same. Called with the lock held. */
+static bool still_fit(uint64_t vertex, uint64_t pixel)
+{
+    const Vertex *first = (const Vertex *)find(&vertices, vertex);
+    const Pixel *second = (const Pixel *)find(&pixels, pixel);
+    const uint32_t sun = second->state.sun, needs = (sun & (SUN_SHINES | LAMPS_SHINE) ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
+
+    return first->place.hash == vertex && second->place.hash == pixel && (first->kind & needs) == needs;
+}
+
 /* What an earlier start wrote, as far as it is whole. Returns how many bytes of it are. */
 static size_t read_records(const uint8_t *data, size_t size)
 {
@@ -475,7 +485,8 @@ static size_t read_records(const uint8_t *data, size_t size)
             memcpy(&pipeline, body, sizeof pipeline);
             pipeline.state.samples = SDL_GPU_SAMPLECOUNT_1;
             SDL_LockMutex(lock);
-            pipeline_of(pipeline.vertex, pipeline.pixel, &pipeline.state, 0);
+            if (still_fit(pipeline.vertex, pipeline.pixel))
+                pipeline_of(pipeline.vertex, pipeline.pixel, &pipeline.state, 0);
             SDL_UnlockMutex(lock);
         }
         at += sizeof record + record.bytes;

@@ -258,5 +258,6 @@ own make them:
 | the number of samples changes | every pipeline is needed anew. The picture stays as it is until all are there |
 
 The file holds the states of the graphics chip, not finished shaders, so it stays good when
-the driver changes. One from another layout of those states is started again. It comes from
+the driver changes. One from another layout of those states is started again, and a pipeline whose two shaders no longer hand
+over the same is passed over. It comes from
 the player's disc and is never published.
