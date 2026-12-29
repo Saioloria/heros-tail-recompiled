@@ -2,6 +2,22 @@
 
 What changed for players in each release.
 
+## v0.1.3 (2026-12-29)
+
+### Playing
+
+- The game no longer stops for a moment to make shaders, as it did when something appeared for the first time, such as in a new
+  level. They are made ahead from the first start on, while the game already runs.
+- While that takes longer than a moment, "Compiling shaders" and a percentage stand at the top of the picture. That is mostly
+  at the first start.
+
+### Graphics
+
+- The automatic graphics choose more carefully, so that the game stays smooth in heavier places too. Each step is tried for
+  longer, the slowest pictures count as well, and the chosen one has to last at the end. The test takes about 15 to 25 seconds
+  now.
+- Whoever was tested before keeps the old result. "Measure again" in the launcher's settings, under Graphics, makes a new one.
+
 ## v0.1.2 (2026-12-28)
 
 Many of these changes are by Saioloria. After the update the launcher translates your disc again by itself, which takes a
