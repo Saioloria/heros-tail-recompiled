@@ -33,7 +33,7 @@
   <a href="CREDITS.md">Credits</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="LEGAL.md">Legal</a> ·
-  <a href="https://github.com/fthomys/heros-tail-recompiled/issues">Issues</a>
+  <a href="#something-went-wrong">Issues</a>
 </p>
 
 <!-- Until the project is listed there.
