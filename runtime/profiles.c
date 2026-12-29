@@ -2,6 +2,8 @@
 
 #include <SDL3/SDL_stdinc.h>
 
+#include "style.h"
+
 static const struct { int scale, samples, anisotropy; } looks[PROFILES] = {
     [PROFILE_ORIGINAL] = { 1, 1, 1 }, [PROFILE_LOW] = { 2, 1, 4 }, [PROFILE_MEDIUM] = { 3, 2, 8 }, [PROFILE_HIGH] = { 4, 4, 16 },
     [PROFILE_ULTRA] = { 6, 4, 16 }, [PROFILE_EPIC] = { 8, 8, 16 }
@@ -64,6 +66,7 @@ void profile_choose(Profile profile)
     if (profile == PROFILE_ORIGINAL) {
         setting_change(SETTING_WIDESCREEN, 0);
         setting_change(SETTING_FRAME_RATE, 0);
+        setting_change(SETTING_STYLE, STYLE_ORIGINAL);
     } else if (profile == PROFILE_AUTOMATIC && profile_is_measured()) {
         setting_change(SETTING_WIDESCREEN, 1);
         setting_change(SETTING_FRAME_RATE, setting(SETTING_AUTO_FRAME_RATE));
@@ -75,6 +78,8 @@ void profile_override(Profile profile)
     int scale, samples, anisotropy;
 
     setting_override(SETTING_PROFILE, profile);
+    if (profile == PROFILE_ORIGINAL)
+        setting_override(SETTING_STYLE, STYLE_ORIGINAL);
     if (profile == PROFILE_CUSTOM)
         return;
     look_of(profile, &scale, &samples, &anisotropy);

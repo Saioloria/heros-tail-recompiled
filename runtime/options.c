@@ -9,6 +9,7 @@
 #include "library_host.h"
 #include "profiles.h"
 #include "settings.h"
+#include "style.h"
 
 static void set_default(const char *name, const char *value)
 {
@@ -74,6 +75,7 @@ static void usage(const char *program)
            "  --rate-display N 1 shows the frame rate at the upper left, 2 how long the frames took too;\n"
            "                   F3 switches\n"
            "  --steady N       0 keeps automatic graphics from going down when it stutters\n"
+           "  --style N        0 as on the disc, 1 Awakened, 2 the player's own mix; F10 switches\n"
            "  --render-scale N pictures are drawn N times larger than on the Xbox, 1 to 8,\n"
            "                   0 for as large as the window\n"
            "  --anti-aliasing N  smooth edges with 2, 4 or 8 samples a pixel, 1 is off\n"
@@ -165,6 +167,8 @@ static int override(const char *arg, const char *value)
     if (end == value || *end || !setting_allows(id, (int)number))
         return 0;
     setting_override(id, (int)number);
+    if (style_is_part(id))
+        setting_override(SETTING_STYLE, STYLE_CUSTOM);
     if (id == SETTING_PROFILE)
         profile_override((Profile)number);
     return 1;

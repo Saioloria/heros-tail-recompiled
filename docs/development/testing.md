@@ -48,6 +48,7 @@ nothing then.
 | find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
 | compare the objects of every level on both discs, for saved games | `save_layout.py` |
+| compare the [style](../architecture/runtime.md#the-style) Awakened with the original: picture, brightness, time a frame | `compare_styles.py europe 0x01000039`, with nothing else running |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
 | find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |

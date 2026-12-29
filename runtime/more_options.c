@@ -12,6 +12,7 @@
 #include "packs.h"
 #include "profiles.h"
 #include "rate_display.h"
+#include "style.h"
 
 typedef struct { int value, text; } Value;
 
@@ -26,6 +27,7 @@ typedef struct {
 
 #define KEY(act) { ROW_KEY, T_ACTS + KEY_##act, KEY_##act }
 #define PAD(act, text) { ROW_PAD, text, PAD_##act }
+#define PART(name, text) CHOICE(T_STYLE_##name, SETTING_STYLE_##name, strengths, NULL),
 #define CHOICE(text, setting, values, ...) { ROW_CHOICE, text, setting, values, SDL_arraysize(values), __VA_ARGS__ }
 
 static const Value on_off[] = { { 0, T_OFF }, { 1, T_ON } };
@@ -57,6 +59,8 @@ static const Value rates[] = { { 0, T_ORIGINAL }, { 60, T_RATE_60 }, { 120, T_RA
                                { 240, T_RATE_240 }, { FRAME_RATE_UNLIMITED, T_UNLIMITED } };
 static const Value shoulders[] = { { 1, T_LB_RB }, { 0, T_LT_RT } };
 static const Value styles[] = { { 0, T_STYLE_CLEAR }, { 1, T_STYLE_ORIGINAL } };
+static const Value looks[] = { { STYLE_ORIGINAL, T_ORIGINAL }, { STYLE_AWAKENED, T_AWAKENED }, { STYLE_CUSTOM, T_OWN_STYLE } };
+static const Value strengths[] = { { PART_OFF, T_OFF }, { PART_LOW, T_LITTLE }, { PART_HIGH, T_MUCH } };
 static const Value buttons[] = {
     { 0, T_AUTOMATIC }, { 1 + BUTTONS_KEYS, T_KEYBOARD }, { 1 + BUTTONS_XBOX_TODAY, T_XBOX_ONE },
     { 1 + BUTTONS_XBOX_360, T_XBOX_360 }, { 1 + BUTTONS_XBOX, T_XBOX }, { 1 + BUTTONS_PLAYSTATION_5, T_PLAYSTATION_5 },
@@ -101,7 +105,8 @@ static bool not_wide(void)
 }
 
 static const Row root[] = {
-    { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
+    { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_AWAKENED, PAGE_AWAKENED },
+    { ROW_PAGE, T_SOUND, PAGE_SOUND },
     { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
     { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS },
     CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL)
@@ -122,6 +127,10 @@ static const Row root[] = {
 #ifdef _WIN32
     CHOICE(T_RENDERER, SETTING_GRAPHICS, renderers, NULL),
 #endif
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, awakened[] = {
+    CHOICE(T_STYLE, SETTING_STYLE, looks, NULL),
+    STYLE_PARTS(PART)
     { ROW_DEFAULTS, T_DEFAULTS }
 }, sound[] = {
     CHOICE(T_SPEAKERS, SETTING_SOUND_MODE, speakers, NULL),
@@ -168,6 +177,7 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_ROOT] = { T_MORE_OPTIONS, root, SDL_arraysize(root) },
     [PAGE_DISPLAY] = { T_DISPLAY, display, SDL_arraysize(display) },
     [PAGE_GRAPHICS] = { T_GRAPHICS, graphics, SDL_arraysize(graphics) },
+    [PAGE_AWAKENED] = { T_AWAKENED, awakened, SDL_arraysize(awakened) },
     [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
     [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) },
     [PAGE_KEYS] = { T_KEYS, all_keys, SDL_arraysize(all_keys) },
@@ -250,7 +260,8 @@ int row_value(MenuPage page, int row)
 
     if (found->kind == ROW_KEY || found->kind == ROW_PAD)
         return 0;
-    now = found->target == SETTING_PROFILE ? (int)profile_now() : setting((SettingId)found->target);
+    now = found->target == SETTING_PROFILE ? (int)profile_now()
+        : style_is_part(found->target) ? (int)style_part((SettingId)found->target) : setting((SettingId)found->target);
     if (found->target == SETTING_TEXTURE_PACKS)
         return packs_choice();
     for (int i = 1; i < found->count; i++)
@@ -271,6 +282,8 @@ void row_choose(MenuPage page, int row, int value)
             setting_change((SettingId)(SETTING_PADS + act), PAD_USUAL);
     if (found->target == SETTING_PROFILE)
         profile_choose((Profile)found->values[value].value);
+    else if (style_is_part(found->target))
+        style_change_part((SettingId)found->target, (PartStrength)found->values[value].value);
     else if (found->target == SETTING_TEXTURE_PACKS)
         packs_choose(value);
     else
@@ -306,7 +319,7 @@ void row_wait(MenuPage page, int row, bool waits)
 static bool can_be_had(int code)
 {
     return code > 0 && code != SDL_SCANCODE_ESCAPE && code != SDL_SCANCODE_F3 && code != SDL_SCANCODE_F9
-           && code != SDL_SCANCODE_F11 && code != SDL_SCANCODE_PRINTSCREEN;
+           && code != SDL_SCANCODE_F10 && code != SDL_SCANCODE_F11 && code != SDL_SCANCODE_PRINTSCREEN;
 }
 
 int row_act(MenuPage page, int row)

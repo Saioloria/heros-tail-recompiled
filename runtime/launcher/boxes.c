@@ -61,6 +61,8 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
 {
     const float t = grow(&popped, 0.18f);
     const int before = open;
+    /* More than eight stand closer together. */
+    const float tab_h = SDL_min((float)TAB_H, (HIGH - 130.0f) / (float)count);
 
     about = NULL;
     changes = removes = waits = false;
@@ -70,8 +72,8 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
     ui_part(icon, TABS_X + 58, TOP - 4, 1.12f);
     ui_text_in(FONT_TITLE, TABS_X + 118, TOP + 6, TABS_W - 160, ALIGN_LEFT, INK_WHITE, title);
     for (int i = 0; i < count; i++) {
-        const float y = TOP + 112 + i * TAB_H;
-        const UiTouch touch = tabs[i].off ? (UiTouch){ 0 } : ui_touch(TABS_X + 18, y - TAB_H / 2.0f, TABS_W - 36, TAB_H, tabs[i].text, false);
+        const float y = TOP + 112 + (float)i * tab_h;
+        const UiTouch touch = tabs[i].off ? (UiTouch){ 0 } : ui_touch(TABS_X + 18, y - tab_h / 2, TABS_W - 36, tab_h, tabs[i].text, false);
         float size;
 
         if (touch.chosen || touch.keyed)

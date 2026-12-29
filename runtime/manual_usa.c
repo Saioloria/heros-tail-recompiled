@@ -15,6 +15,7 @@
 #include "skip.h"
 #include "start_map.h"
 #include "startup.h"
+#include "style.h"
 #include "volume_bars.h"
 #include "wide_pages.h"
 #include "widescreen.h"
@@ -154,6 +155,7 @@ static void paint(void)
     if (MEM32(painter) == skipping.painter)
         wide_pages_were_drawn();
     rate_display_paint(&skipping, painter);
+    style_paint(&skipping, painter);
 }
 
 static void page_map(void)

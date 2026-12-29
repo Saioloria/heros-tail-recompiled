@@ -15,6 +15,7 @@
 #include "gamepads.h"
 #include "profiles.h"
 #include "rate_display.h"
+#include "style.h"
 
 typedef struct {
     const char *name;
@@ -28,6 +29,7 @@ typedef struct {
 #define KEY_ROWS(name, text, first, second) \
     [SETTING_KEYS + 2 * KEY_##name] = { "key-" text, 0, KEY_CODES - 1, first, { first } }, \
     [SETTING_KEYS + 2 * KEY_##name + 1] = { "key-" text "-2", 0, KEY_CODES - 1, second, { second } },
+#define PART_ROW(name, text) [SETTING_STYLE_##name] = { "style-" text, PART_OFF, PART_HIGH, PART_HIGH, { PART_HIGH } },
 #define PAD_ROW(name, text, letter) [SETTING_PADS + PAD_##name] = { "pad-" text, 0, PAD_CODES - 1, PAD_USUAL, { PAD_USUAL } },
 
 /* As on the Xbox until the computer was measured for the profile (profiles.h). */
@@ -39,6 +41,8 @@ static Setting settings[SETTINGS] = {
     [SETTING_ANTI_ALIASING] = { "anti-aliasing", 1, 8, 1, { 1 } },
     [SETTING_ANISOTROPY] = { "anisotropy", 1, 16, 1, { 1 } },
     [SETTING_TEXTURE_PACKS] = { "texture-packs", 0, 0x7FFFFFFF, 0, { 0 } },
+    [SETTING_STYLE] = { "style", 0, STYLES - 1, STYLE_AWAKENED, { STYLE_AWAKENED } },
+    STYLE_PARTS(PART_ROW)
     [SETTING_WRITE_TEXTURES] = { "write-textures", 0, 1, 0, { 0 } },
     [SETTING_GRAPHICS] = { "graphics", 0, 2, 0, { 0 } },
     [SETTING_VSYNC] = { "vsync", 0, 1, 1, { 1 } },
@@ -78,7 +82,7 @@ static Setting settings[SETTINGS] = {
 static char path[1200];
 static SDL_Mutex *lock;
 static SDL_AtomicInt revision;
-static bool has_profile;
+static bool has_profile, has_style;
 
 int settings_find(const char *name)
 {
@@ -190,6 +194,17 @@ static void find_profile(void)
     SDL_SetAtomicInt(&settings[SETTING_PROFILE].value, PROFILE_ORIGINAL);
 }
 
+/* The profile Original has no style of ours, also in a file from before there were styles. */
+static void find_style(void)
+{
+    if (has_style || settings[SETTING_PROFILE].saved != PROFILE_ORIGINAL)
+        return;
+    has_style = true;
+    settings[SETTING_STYLE].saved = STYLE_ORIGINAL;
+    if (!settings[SETTING_STYLE].overridden)
+        SDL_SetAtomicInt(&settings[SETTING_STYLE].value, STYLE_ORIGINAL);
+}
+
 void settings_load(const char *folder)
 {
     char line[256], name[64];
@@ -222,11 +237,13 @@ void settings_load(const char *folder)
         }
         settings[id].saved = value;
         has_profile |= id == SETTING_PROFILE;
+        has_style |= id == SETTING_STYLE;
         if (!settings[id].overridden)
             SDL_SetAtomicInt(&settings[id].value, value);
     }
     fclose(file);
     find_profile();
+    find_style();
 }
 
 const char *setting_graphics(void)

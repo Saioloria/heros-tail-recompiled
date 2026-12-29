@@ -99,6 +99,7 @@ set(RUNTIME_SOURCES
     runtime/volume_bars.c
     runtime/xbox_words.c
     runtime/startup.c
+    runtime/style.c
     runtime/stick_history.c
     runtime/font_places.c
     runtime/frame_rate.c

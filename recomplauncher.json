@@ -177,6 +177,18 @@
       "defaults": {"texture-packs": "0"}
     },
     {
+      "id": "style",
+      "label": "Style",
+      "help": "Awakened is a look of our own over the game's. F10 switches while you play.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "Original", "set": {"style": "0"}},
+        {"label": "Awakened", "set": {"style": "1"}},
+        {"label": "Custom", "set": {"style": "2"}}
+      ],
+      "defaults": {"style": "1"}
+    },
+    {
       "id": "renderer",
       "label": "Renderer",
       "help": "For Windows. Change it if the picture has faults.",

@@ -14,9 +14,10 @@
 
 /* The pages of the menu in the game (more_options.c) with all their rows, so that both say the same, and what only the
  * launcher has. */
-typedef enum { TAB_DISPLAY, TAB_GRAPHICS, TAB_SOUND, TAB_CONTROLS, TAB_KEYS, TAB_PADS, TAB_ENHANCEMENTS, TAB_SYSTEM, TABS } Tab;
+typedef enum { TAB_DISPLAY, TAB_GRAPHICS, TAB_AWAKENED, TAB_SOUND, TAB_CONTROLS, TAB_KEYS, TAB_PADS, TAB_ENHANCEMENTS, TAB_SYSTEM, TABS } Tab;
 static const struct { KitPart icon; MenuPage page; } tabs[TABS] = {
-    { KIT_ICON_DISPLAY, PAGE_DISPLAY }, { KIT_ICON_GRAPHICS, PAGE_GRAPHICS }, { KIT_ICON_SOUND, PAGE_SOUND }, { KIT_ICON_CONTROLS, PAGE_CONTROLS },
+    { KIT_ICON_DISPLAY, PAGE_DISPLAY }, { KIT_ICON_GRAPHICS, PAGE_GRAPHICS }, { KIT_EGG_OPEN, PAGE_AWAKENED },
+    { KIT_ICON_SOUND, PAGE_SOUND }, { KIT_ICON_CONTROLS, PAGE_CONTROLS },
     { KIT_ICON_KEYS, PAGE_KEYS }, { KIT_ICON_PAD, PAGE_PADS }, { KIT_ICON_STAR, PAGE_ENHANCEMENTS }, { KIT_ICON_SYSTEM, PAGE_ROOT }
 };
 static int open_tab;
@@ -59,6 +60,9 @@ static LauncherText about_setting(int setting_id)
     case SETTING_REPAIR_TEXTURES:  return L_ABOUT_REPAIR;
     case SETTING_VOLUME_PERCENT:   return L_ABOUT_PERCENT;
     case SETTING_SKIP_SCENES:      return L_ABOUT_SCENES;
+#define PART(name, text) case SETTING_STYLE_##name: return L_ABOUT_STYLE_##name;
+    STYLE_PARTS(PART)
+    case SETTING_STYLE:            return L_ABOUT_AWAKENED;
     case SETTING_WIDE_MENUS:       return L_ABOUT_WIDE_MENUS;
     case SETTING_SKIP_INTRO:       return L_ABOUT_INTRO;
     case SETTING_FRAME_RATE:       return L_ABOUT_RATE;

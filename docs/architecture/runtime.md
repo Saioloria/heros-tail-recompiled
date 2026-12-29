@@ -34,6 +34,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `startup.c` | the way past the logos and the legal text |
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
 | `rate_display.c` | the [frame rate on the screen](#the-frame-rate-on-the-screen), with F3 |
+| `style.c`, `style_parts.h` | the [style Awakened](#the-style), with F10 |
 | `stick_history.c` | what a figure remembers of [the stick](../game-notes/controls.md#where-the-stick-was), by time instead of by frames |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
 | `button_pictures.c` | the [buttons in the game's texts](#keys-and-buttons) as they are on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters |
@@ -218,7 +219,7 @@ profile "Custom" until the three fit a profile again.
 
 | Profile | Resolution | Smooth edges | Sharp textures | Also |
 |---|---|---|---|---|
-| Original | 640x480 | off | off | widescreen off, the disc's frame rate |
+| Original | 640x480 | off | off | widescreen off, the disc's frame rate, the [style](#the-style) Original |
 | Automatic | as measured | as measured | 16x | widescreen on, the frame rate as measured |
 | Low | 2x | off | 4x | |
 | Medium | 3x | 2x | 8x | |
@@ -244,6 +245,23 @@ While Automatic is played, `measure_watch()` looks at each second. After four in
 with the game waiting for the graphics card for a tenth of the time, Automatic goes one step down and stays there: first to 60
 pictures a second, then in the picture. Loading or a slow processor do not count, as nobody waits for the card then. `steady` 0 turns
 this off.
+
+## The style
+
+`style` says how the game looks. Awakened is ours, on from the start, and made of parts that each have a setting of their own.
+
+| `style` | The parts |
+|---|---|
+| 0, Original | all off: the picture is that of the game, and nothing of ours runs |
+| 1, Awakened | all high |
+| 2, Custom | each as its own `style-` setting says: 0 off, 1 low, 2 high |
+
+Changing a part while another style is in use makes Custom out of what is seen, with that part changed. Custom keeps its mix while
+another style is in use. F10 goes on to the next style and shows its name for a moment; it leaves Custom out as long as that is the same as
+Awakened. The rows are on the page "Awakened" of More Options and of the launcher.
+
+The parts stand in `style_parts.h`. A new one needs a line there, its name in `menu_texts.c` and a sentence for the launcher in
+`launcher/texts.h`; the setting, its option on the command line and the rows follow from that. `style_part()` answers how strong it is now.
 
 ## Widescreen
 

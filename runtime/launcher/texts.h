@@ -230,6 +230,12 @@
       "Arriba a la izquierda del juego: los fotogramas por segundo, o también lo que tardaron los últimos. F3 cambia al jugar.", \
       "In alto a sinistra nel gioco: le immagini al secondo, o anche quanto sono durate le ultime. F3 cambia in gioco.", \
       "Linksboven in het spel: de beeldsnelheid, of ook hoe lang de laatste beelden duurden. F3 wisselt tijdens het spelen.") \
+    X(ABOUT_AWAKENED, "The look of the game: as on the disc, awakened with everything there is, or your own mix. F10 switches while you play.", \
+      "Wie das Spiel aussieht: wie auf der Disc, erwacht mit allem, was es gibt, oder deine eigene Mischung. F10 wechselt beim Spielen.", \
+      "L'allure du jeu : comme sur le disque, éveillée avec tout ce qu'il y a, ou votre propre mélange. F10 change en jeu.", \
+      "El aspecto del juego: como en el disco, despertado con todo lo que hay, o tu propia mezcla. F10 cambia al jugar.", \
+      "L'aspetto del gioco: come sul disco, risvegliato con tutto ciò che c'è, o la tua combinazione. F10 cambia in gioco.", \
+      "Hoe het spel eruitziet: zoals op de disc, ontwaakt met alles wat er is, of je eigen mix. F10 wisselt tijdens het spelen.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

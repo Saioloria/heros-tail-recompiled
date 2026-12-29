@@ -109,6 +109,7 @@ decided.
 - [x] Higher render resolutions, smooth edges, sharper textures at an angle
 - [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
 - [x] The [frame rate](architecture/runtime.md#the-frame-rate-on-the-screen) on the screen with F3, and how long the last frames took
+- [x] A [style](architecture/runtime.md#the-style) of our own beside the original one, "Awakened", made of parts and switched with F10
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,
       next on a [ROG Ally](test/test-ally.md)
@@ -130,7 +131,7 @@ decided.
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
       that it looks like the original team's work:
   - [x] how the game builds its options written down in the [game notes](game-notes/menus.md#how-a-menu-is-made)
-  - [x] pages for Display, Graphics, Sound, Controls, Keys and Enhancements
+  - [x] pages for Display, Graphics, Awakened, Sound, Controls, Keys and Enhancements
   - [ ] pages for Performance and System once there is something for them
   - [x] the game's own pages, fonts, cursor, movements, sounds and button pictures, loaded from the player's copy
         while it runs

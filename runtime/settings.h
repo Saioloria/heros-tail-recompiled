@@ -3,6 +3,7 @@
 
 #include "keys.h"
 #include "pads.h"
+#include "style_parts.h"
 
 /* What the player can change, kept in settings.ini in the user folder. Each can
  * be read and changed at any time on any thread. */
@@ -15,6 +16,10 @@ typedef enum {
     SETTING_ANTI_ALIASING,      /* samples a pixel */
     SETTING_ANISOTROPY,
     SETTING_TEXTURE_PACKS,      /* 0 none, 1 all, else the key of one, see packs.h */
+    SETTING_STYLE,              /* Style in style.h, and behind it how strong each part is in the player's own */
+#define PART(name, text) SETTING_STYLE_##name,
+    STYLE_PARTS(PART)
+#undef PART
     SETTING_WRITE_TEXTURES,     /* what the game draws as PNG files, to make packs from */
     SETTING_GRAPHICS,           /* 0: what suits the system, 1: Vulkan, 2: Direct3D 12 */
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */

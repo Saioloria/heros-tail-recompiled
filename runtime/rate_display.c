@@ -14,7 +14,7 @@
 
 /* docs/game-notes/menus.md#text-on-the-screen, in the game's 640 by 480 */
 enum {
-    PAINTER_BOX = 0x3DC, PAINTER_MEASURE = 0x120, FONTS = 0x01000028, FONT = 0x07000001, LEFT = 0,
+    PAINTER_BOX = 0x3DC, PAINTER_MEASURE = 0x120, FONTS = 0x01000028, FONT = 0x07000001, LEFT = 0, CENTRED = 4,
     EDGE = 8, PAD = 9, GRAPH_HEIGHT = 34, GRAPH_TOP = 36, TEXT_TOP = GRAPH_TOP + GRAPH_HEIGHT + 5, LONGEST = 64
 };
 enum { LINE_NUMBER, LINE_UNIT, LINE_MEAN, LINE_FRAMES, LINE_WORK, LINE_PICTURE, LINE_CARD, LINES };
@@ -58,8 +58,21 @@ static uint32_t bits(float number)
     return (union { float f; uint32_t u; }){ number }.u;
 }
 
+static bool can_write(const SkipAddresses *game, uint32_t painter)
+{
+    /* Others come here in the same frame, among them the one for the hologram above a shop pad. */
+    if (!MEM32(game->fonts) || MEM32(painter) != game->painter)
+        return false;
+    if (!line) {
+        line = xbox_HeapAlloc(LONGEST * 2 + 16, 16);
+        box = line + LONGEST * 2;
+    }
+    return line != 0;
+}
+
 /* Without the box behind it, it gets a dark edge. */
-static void write_at(const SkipAddresses *game, uint32_t painter, const char *what, int x, int y, float size, uint32_t color, bool bare)
+static void write_as(const SkipAddresses *game, uint32_t painter, const char *what, int x, int y, float size, uint32_t color, bool bare,
+                     uint32_t place, uint32_t strength)
 {
     /* The last one is the line, the others are its dark edge. */
     static const int edge[][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { 1, 1 }, { 0, 0 } };
@@ -70,15 +83,26 @@ static void write_at(const SkipAddresses *game, uint32_t painter, const char *wh
         MEM16(line + 2 * length) = (uint16_t)character;
     MEM16(line + 2 * length) = 0;
     for (size_t i = first; i < SDL_arraysize(edge); i++) {
-        const uint32_t ink = 0x80000000u | (i + 1 < SDL_arraysize(edge) ? 0 : color);
+        const uint32_t ink = strength << 24 | (i + 1 < SDL_arraysize(edge) ? 0 : color);
 
-        engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, ink, bits(size), LEFT });
+        engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, ink, bits(size), place });
         MEM32(painter + PAINTER_BOX) = (uint32_t)(x + edge[i][0]);
         MEM32(painter + PAINTER_BOX + 4) = (uint32_t)(y + edge[i][1]);
         MEM32(painter + PAINTER_BOX + 8) = 640;
         MEM32(painter + PAINTER_BOX + 12) = 40;
         engine_call(game->write, painter, 1, &line);
     }
+}
+
+static void write_at(const SkipAddresses *game, uint32_t painter, const char *what, int x, int y, float size, uint32_t color, bool bare)
+{
+    write_as(game, painter, what, x, y, size, color, bare, LEFT, 0x80);
+}
+
+void rate_display_say(const SkipAddresses *game, uint32_t painter, const char *what, int y, int strength)
+{
+    if (can_write(game, painter))
+        write_as(game, painter, what, 0, y, big, WHITE, true, CENTRED, (uint32_t)strength);
 }
 
 /* Of the line written last. */
@@ -170,14 +194,7 @@ void rate_display_paint(const SkipAddresses *game, uint32_t painter)
     const int left = EDGE - widescreen_beside(), inside = details ? left + PAD : left, width = layout->bar * TIMING_SLICES + 2 * PAD;
     int x;
 
-    /* Others come here in the same frame, among them the one for the hologram above a shop pad. */
-    if (display == RATE_HIDDEN || !MEM32(game->fonts) || MEM32(painter) != game->painter)
-        return;
-    if (!line) {
-        line = xbox_HeapAlloc(LONGEST * 2 + 16, 16);
-        box = line + LONGEST * 2;
-    }
-    if (!line)
+    if (display == RATE_HIDDEN || !can_write(game, painter))
         return;
     if (now / 62 != slice) {
         slice = now / 62;
