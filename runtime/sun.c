@@ -16,7 +16,7 @@
 /* docs/game-notes/archives.md */
 enum {
     ARCHIVE_FILE = 0x14, FILE_BEGINS = 0x47454F4D, FILE_REFERENCES = 0x5C, FILE_MODELS = 0x64, REFERENCE_ROW = 16, MODEL_ROW = 20, LOADED = 0x0C,
-    LEVEL_HASH = 0xDC, LEVEL_PART = 0xE0
+    LEVEL_HASH = 0xDC, LEVEL_PART = 0xE0, LEVEL_ARCHIVE = 0xE4, NOT_LOADED = 0xFFFFFFFF, MOST_MAPS = 200
 };
 
 /* The sun stands on the side to which the walls are painted a little brighter, in degrees: 0 along x, 90 along z. A level that is
@@ -50,6 +50,9 @@ static const struct { uint32_t level; float x, z, around, low, high; } rooms[] =
     { 0x01000037, 173, -17, 21, -10, 16.5f }        /* the professor's laboratory in Dragon Village */
 };
 
+/* The title and the shop are loaded beside whatever is played, and look as on the disc. */
+static const uint32_t as_ever[] = { 0x01000029, 0x0100003D };
+
 typedef struct {
     uint32_t level, part;
     const struct Sun *sun;
@@ -57,12 +60,14 @@ typedef struct {
     SunLevel *made;             /* NULL when it did not work */
     bool lit;                   /* its corners are to be painted anew */
     SunPaint *paint;
+    uint64_t pieces;            /* tells whether other ones are loaded than when they were placed last */
+    int slot;
 } Work;
 
 static char disc_folder[1100];
 /* The sun comes first. The thread goes on with the land until it is finished, and then lets go of it. */
 static SDL_AtomicInt ready, finished, stopped;
-static Work *working, *shown;
+static Work *working, *shown[SUN_LEVELS];
 
 void sun_use_disc(const char *game_folder)
 {
@@ -141,26 +146,25 @@ static uint32_t loaded(uint32_t file, PieceTable table, uint32_t row)
 }
 
 /* In the same frame in which a piece was loaded, or it would be seen without the sun first. */
-static void place_pieces(uint32_t file, bool anew)
+static void place_pieces(Work *work, uint32_t file)
 {
-    static uint64_t before;
     uint64_t state = file;
     SunPlace *places;
 
-    for (uint32_t i = 0; i < shown->land.mesh_count; i++)
-        state = state * 31 + loaded(file, shown->land.meshes[i].table, shown->land.meshes[i].row);
-    if (state == before && !anew)
+    for (uint32_t i = 0; i < work->land.mesh_count; i++)
+        state = state * 31 + loaded(file, work->land.meshes[i].table, work->land.meshes[i].row);
+    if (state == work->pieces)
         return;
-    before = state;
-    places = SDL_malloc(shown->land.mesh_count * sizeof *places);
+    work->pieces = state;
+    places = SDL_malloc(work->land.mesh_count * sizeof *places);
     if (!places)
         return;
-    for (uint32_t i = 0, count = 0; i <= shown->land.mesh_count; i++) {
-        const LandMesh *mesh = &shown->land.meshes[i];
+    for (uint32_t i = 0, count = 0; i <= work->land.mesh_count; i++) {
+        const LandMesh *mesh = &work->land.meshes[i];
         uint32_t at;
 
-        if (i == shown->land.mesh_count) {
-            sunlight_place(places, count);
+        if (i == work->land.mesh_count) {
+            sunlight_place(work->slot, places, count);
         } else if ((at = loaded(file, mesh->table, mesh->row)) != 0) {
             places[count] = (SunPlace){ .first = at + mesh->offset, .count = mesh->count, .corner = mesh->corner, .full = mesh->full };
             memcpy(places[count++].matrix, mesh->matrix, sizeof mesh->matrix);
@@ -168,14 +172,51 @@ static void place_pieces(uint32_t file, bool anew)
     }
 }
 
-static void begin(uint32_t level, uint32_t part, const struct Sun *sun, bool lit)
+typedef struct { uint32_t level, part; const struct Sun *sun; } Wanted;
+
+static void want(Wanted *wanted, int *count, uint32_t level, uint32_t part)
+{
+    for (int i = 0; i < *count; i++)
+        if (wanted[i].level == level)
+            return;
+    for (size_t i = 0; i < SDL_arraysize(as_ever); i++)
+        if (as_ever[i] == level)
+            return;
+    if (level && *count < SUN_LEVELS)
+        wanted[(*count)++] = (Wanted){ level, part, style_part(SETTING_STYLE_SUN) ? sun_of(level, part) : NULL };
+}
+
+/* The level that is played comes first, then those the game has loaded beside it: the next one, and the passage to it. */
+static int find_wanted(const LevelAddresses *game, Wanted *wanted)
+{
+    const uint32_t played = MEM32(game->maps + 4 * MEM32(game->number)), maps = SDL_min(MEM32(game->map_count), (uint32_t)MOST_MAPS);
+    int count = 0;
+
+    /* The part is 0 until the level is loaded. Most levels have only one, and their map is made meanwhile. */
+    if (played)
+        want(wanted, &count, MEM32(played + LEVEL_HASH), MEM32(played + LEVEL_PART));
+    for (uint32_t i = 0; i < maps; i++) {
+        const uint32_t map = MEM32(game->maps + 4 * i);
+
+        if (map && MEM32(map + LEVEL_ARCHIVE) != NOT_LOADED && MEM32(map + LEVEL_ARCHIVE) == MEM32(map + LEVEL_HASH))
+            want(wanted, &count, MEM32(map + LEVEL_HASH), MEM32(map + LEVEL_PART));
+    }
+    return count;
+}
+
+static bool is_made_as(const Work *work, const Wanted *wanted, bool lights)
+{
+    return work->level == wanted->level && (!wanted->part || work->part == wanted->part) && (work->sun || !wanted->sun) && (work->lit || !lights);
+}
+
+static void begin(const Wanted *wanted, int slot, bool lit)
 {
     SDL_Thread *thread;
 
     working = SDL_calloc(1, sizeof *working);
     if (!working)
         return;
-    *working = (Work){ .level = level, .part = part, .sun = sun, .lit = lit };
+    *working = (Work){ .level = wanted->level, .part = wanted->part, .sun = wanted->sun, .lit = lit, .slot = slot };
     SDL_SetAtomicInt(&stopped, 0);
     thread = SDL_CreateThread(make, "sun", working);
     if (!thread)
@@ -183,52 +224,73 @@ static void begin(uint32_t level, uint32_t part, const struct Sun *sun, bool lit
     SDL_DetachThread(thread);
 }
 
-void sun_frame(const LevelAddresses *game)
+/* Only the meshes are needed once all is made. */
+static void slim(Land *land)
 {
-    const uint32_t map = MEM32(game->maps + 4 * MEM32(game->number));
-    const uint32_t level = map ? MEM32(map + LEVEL_HASH) : 0, part = map ? MEM32(map + LEVEL_PART) : 0;
-    /* The part is 0 until the level is loaded. Most levels have only one, and their map is made meanwhile. */
-    const struct Sun *sun = sun_of(level, part);
-    const uint32_t file = part ? file_of(game, level) : 0;
-    const bool shines = sun && style_part(SETTING_STYLE_SUN), lights = style_part(SETTING_STYLE_LIGHT) != PART_OFF;
-    bool anew = false;
+    SDL_free(land->triangles);
+    SDL_free(land->corners);
+    SDL_free(land->glows);
+    land->triangles = NULL;
+    land->corners = NULL;
+    land->glows = NULL;
+}
 
+static void take_what_is_made(void)
+{
     if (SDL_GetAtomicInt(&ready)) {
         SDL_SetAtomicInt(&ready, 0);
-        drop(&shown);
-        shown = working;
-        sunlight_show(shown->made);
-        anew = true;
+        shown[working->slot] = working;
+        sunlight_show(working->slot, working->made);
     }
     if (SDL_GetAtomicInt(&finished)) {
         SDL_SetAtomicInt(&finished, 0);
-        if (shown != working) {
+        if (shown[working->slot] != working) {
             sunlight_paint_free(working->paint);
             drop(&working);
-        } else if (shown->paint) {
-            sunlight_paint_anew(shown->paint);
+            return;
         }
+        if (working->paint)
+            sunlight_paint_anew(working->slot, working->paint);
+        slim(&working->land);
         working = NULL;
     }
-    if (shown && !working && shown->land.triangles) {
-        /* Only the meshes are needed from now on. */
-        SDL_free(shown->land.triangles);
-        SDL_free(shown->land.corners);
-        SDL_free(shown->land.glows);
-        shown->land.triangles = NULL;
-        shown->land.corners = NULL;
-        shown->land.glows = NULL;
+}
+
+void sun_frame(const LevelAddresses *game)
+{
+    const bool lights = style_part(SETTING_STYLE_LIGHT) != PART_OFF;
+    Wanted wanted[SUN_LEVELS];
+    int count = find_wanted(game, wanted), free_slot = -1;
+    bool known[SUN_LEVELS] = { false };
+
+    if (!lights && !style_part(SETTING_STYLE_SUN))
+        count = 0;
+    take_what_is_made();
+    for (int slot = 0; slot < SUN_LEVELS; slot++) {
+        Work *work = shown[slot];
+        int is = 0;
+
+        while (work && is < count && !is_made_as(work, &wanted[is], lights))
+            is++;
+        if (work && is == count) {
+            sunlight_show(slot, NULL);
+            if (work == working)
+                SDL_SetAtomicInt(&stopped, 1);
+            else
+                drop(&shown[slot]);
+            work = shown[slot] = NULL;
+        }
+        if (work) {
+            const uint32_t file = wanted[is].part ? file_of(game, work->level) : 0;
+
+            known[is] = true;
+            if (work->made && file)
+                place_pieces(work, file);
+        } else if (!working || working->slot != slot) {
+            free_slot = slot;
+        }
     }
-    if (shown && (shown->level != level || (part && shown->part != part) || (shines && !shown->sun) || (lights && !shown->lit))) {
-        sunlight_show(NULL);
-        if (shown == working)
-            SDL_SetAtomicInt(&stopped, 1);
-        else
-            drop(&shown);
-        shown = NULL;
-    }
-    if (shown && shown->made && file)
-        place_pieces(file, anew);
-    if (!shown && !working && level && (shines || lights))
-        begin(level, part, shines ? sun : NULL, lights);
+    for (int i = 0; i < count && !working && free_slot >= 0; i++)
+        if (!known[i] && (wanted[i].sun || lights))
+            begin(&wanted[i], free_slot, lights);
 }

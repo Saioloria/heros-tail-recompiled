@@ -103,7 +103,7 @@ its light is [painted](../game-notes/graphics.md#the-light-of-the-land) into the
 | which pieces are in memory, and where, in the frame they are loaded | `sun.c` |
 | a batch is known by the address of its corners. Its place in the world comes back from its place on the screen, so that trees may sway | `sunlight.c` |
 
-The colour of a corner is multiplied before the texture, so fog, glow and texture packs work as ever. Whatever is not part of the level's file,
+The colour of a corner is multiplied before the texture, so fog, glow and texture packs work as ever. Whatever is not part of a level's file,
 such as figures, gems and doors, is left alone and never gets darker.
 
 | Rule | Why |
@@ -138,6 +138,20 @@ look as in the original: those below the ground, Swamp Attack at night, the titl
 | `NIGHT`: Stormy Beach and the minigame 0x010000BF | the light is that of a moon, cooler than what it falls on |
 | `SHELL`: Cloud City | the sky is a shell around the level and part of it. It is left out, or it would keep the sun away |
 | `rooms`: the laboratory in Dragon Village | a room that has no roof, which the camera never shows. The sun stays out |
+
+### Two levels at once
+
+The levels are joined by [passages](../game-notes/levels.md#passages), and what is seen beyond a seam belongs to another map. So `sun.c` follows every
+map the game has loaded, the one that is played first and up to four, and makes the same for each, one after the other. Every one has a slot in
+`sunlight.c` with its own map of the sun, corners, ground and lava. A batch belongs to the level in whose pieces its corners lie, and
+the shader gets that level's numbers.
+
+| Rule | Why |
+|---|---|
+| a neighbour that comes or goes leaves the others alone | it is loaded while one plays |
+| the light of fire and what glows is the same for all | it falls across the seam |
+| the shadows of figures are drawn once in a frame, for the first land that shows them, and count in every level with a sun | a figure stands in one place |
+| the title and the shop are left out | they are loaded beside whatever is played, and look as on the disc |
 
 ## Light
 

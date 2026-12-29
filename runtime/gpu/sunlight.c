@@ -1,6 +1,7 @@
 #include "sunlight.h"
 
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -25,9 +26,10 @@ static SDL_GPUDevice *device;
 static SDL_GPUSampler *sampler;
 static SDL_GPUTexture *nothing;            /* one texel, until there is a ground */
 static SDL_Mutex *lock;
-static struct { SunLevel *level; Places places; SunPaint *paint; bool level_changed, places_changed; } next;
-static SunLevel *now;
-static Places places;
+static struct { SunLevel *level; Places places; SunPaint *paint; bool level_changed, places_changed; } next[SUN_LEVELS];
+/* What is painted anew comes in slowly, so each remembers since when it is seen. */
+typedef struct { SunLevel *level; Places places; Uint64 seen_since; float paint; SunPixel pixel; } Shown;
+static Shown shown[SUN_LEVELS], *here = shown;             /* the one of the last batch asked for */
 static int strength;
 
 /* From the world to the screen, of this frame or the last one: x, y and w for each axis and the origin. */
@@ -38,14 +40,12 @@ static double world[4][3];                  /* from the screen */
 static bool full, on_land;                  /* the last batch asked for */
 static const BounceCorner *painted;
 static float paint_strength;
-static Uint64 seen_since;                   /* what is painted anew comes in slowly */
 /* Cloud City has no land that is the world's own, so what is placed there tells where the camera is. Some of it swings, though, and
  * only what agreed with the others in the last frame is believed. */
 typedef struct { uint32_t first; float at[3]; double eye[3], camera[4][3]; } Witness;
 enum { WITNESSES = 256 };
 static Witness heard[WITNESSES], steady[WITNESSES];
 static int heard_count, steady_count;
-static SunPixel pixel;
 static int kept_count;                      /* figures of this frame */
 
 /* ---- matrices ---- */
@@ -214,38 +214,38 @@ static int SDLCALL by_first(const void *a, const void *b)
     return x < y ? -1 : x > y;
 }
 
-void sunlight_show(SunLevel *level)
+void sunlight_show(int slot, SunLevel *level)
 {
     if (!device)
         return;
     SDL_LockMutex(lock);
-    forget(next.level, false);
-    SDL_free(next.places.list);
-    forget_paint(next.paint, false);
-    next.paint = NULL;
-    next.level = level;
-    next.places = (Places){ 0 };
-    next.level_changed = next.places_changed = true;
+    forget(next[slot].level, false);
+    SDL_free(next[slot].places.list);
+    forget_paint(next[slot].paint, false);
+    next[slot].paint = NULL;
+    next[slot].level = level;
+    next[slot].places = (Places){ 0 };
+    next[slot].level_changed = next[slot].places_changed = true;
     SDL_UnlockMutex(lock);
 }
 
-void sunlight_paint_anew(SunPaint *paint)
+void sunlight_paint_anew(int slot, SunPaint *paint)
 {
     SDL_LockMutex(lock);
-    forget_paint(next.paint, false);
-    next.paint = paint;
+    forget_paint(next[slot].paint, false);
+    next[slot].paint = paint;
     SDL_UnlockMutex(lock);
 }
 
-void sunlight_place(SunPlace *list, uint32_t count)
+void sunlight_place(int slot, SunPlace *list, uint32_t count)
 {
     for (uint32_t i = 0; i < count; i++)
         list[i].first &= 0x7FFFFFFF;
     SDL_qsort(list, count, sizeof *list, by_first);
     SDL_LockMutex(lock);
-    SDL_free(next.places.list);
-    next.places = (Places){ list, count };
-    next.places_changed = true;
+    SDL_free(next[slot].places.list);
+    next[slot].places = (Places){ list, count };
+    next[slot].places_changed = true;
     SDL_UnlockMutex(lock);
 }
 
@@ -275,26 +275,26 @@ static float mean(const float color[3])
 /* A level that is painted dark would go black below the same shadow, and one with little land in the sun would be all shadow. The
  * darker the paint, the milder is the shadow, and both are made brighter until the whole level is as bright as it was, or a fifth
  * less where the paint is bright. */
-static void read_light(void)
+static void read_light(const SunLevel *level, SunPixel *pixel)
 {
     static const float day[3] = { 1.13f, 1.04f, 0.90f }, moon[3] = { 0.96f, 1.06f, 1.18f }, shade[3] = { 0.54f, 0.55f, 0.78f }, brightest = 1.35f;
-    const float *const light = now->night ? moon : day;
-    const float amount = strength > 1 ? 1.0f : 0.55f, bright = SDL_clamp((now->share.brightness - 0.25f) / 0.6f, 0.0f, 1.0f);
+    const float *const light = level->night ? moon : day;
+    const float amount = strength > 1 ? 1.0f : 0.55f, bright = SDL_clamp((level->share.brightness - 0.25f) / 0.6f, 0.0f, 1.0f);
     float lift;
 
     for (int i = 0; i < 3; i++) {
-        pixel.light[i] = 1 + (light[i] - 1) * amount;
-        pixel.shade[i] = 1 + (shade[i] - 1) * amount * (0.55f + 0.45f * bright);
+        pixel->light[i] = 1 + (light[i] - 1) * amount;
+        pixel->shade[i] = 1 + (shade[i] - 1) * amount * (0.55f + 0.45f * bright);
     }
-    lift = (1 - 0.22f * bright) / (now->share.lit * mean(pixel.light) + (1 - now->share.lit) * mean(pixel.shade));
+    lift = (1 - 0.22f * bright) / (level->share.lit * mean(pixel->light) + (1 - level->share.lit) * mean(pixel->shade));
     lift = SDL_clamp(lift, 1.0f, brightest);
     for (int i = 0; i < 3; i++) {
-        pixel.light[i] *= lift;
-        pixel.shade[i] *= lift;
+        pixel->light[i] *= lift;
+        pixel->shade[i] *= lift;
     }
     /* From where to where paint counts as dark. */
-    pixel.light[3] = 0.05f + 0.07f * bright;
-    pixel.shade[3] = 0.25f + 0.25f * bright;
+    pixel->light[3] = 0.05f + 0.07f * bright;
+    pixel->shade[3] = 0.25f + 0.25f * bright;
 }
 
 static bool agree(const double a[3], const double b[3])
@@ -332,67 +332,94 @@ static void compare_witnesses(void)
     heard_count = 0;
 }
 
+/* Called with the lock held. */
+static void take_next(int slot)
+{
+    Shown *const to = &shown[slot];
+
+    if (next[slot].level_changed) {
+        forget(to->level, true);
+        to->level = next[slot].level;
+        next[slot].level = NULL;
+        next[slot].level_changed = false;
+    }
+    if (next[slot].paint && to->level) {
+        forget_paint(to->level->paint, true);
+        to->level->paint = next[slot].paint;
+        next[slot].paint = NULL;
+        to->seen_since = SDL_GetTicks();
+    }
+    if (next[slot].places_changed) {
+        SDL_free(to->places.list);
+        to->places = next[slot].places;
+        next[slot].places = (Places){ 0 };
+        next[slot].places_changed = false;
+    }
+}
+
+static void read_level(Shown *to)
+{
+    const SunMap *map = &to->level->map;
+    SunPixel *pixel = &to->pixel;
+
+    read_light(to->level, pixel);
+    memcpy(pixel->across, map->across, sizeof pixel->across);
+    memcpy(pixel->down, map->down, sizeof pixel->down);
+    memcpy(pixel->toward, map->toward, sizeof pixel->toward);
+    memcpy(pixel->direction, map->direction, sizeof map->direction);
+    pixel->size[0] = 1.0f / (float)map->width;
+    pixel->size[1] = 1.0f / (float)map->height;
+    pixel->size[2] = map->span;
+    pixel->size[3] = map->texel;
+}
+
 void sunlight_next_frame(void)
 {
+    bool any = false;
+
     SDL_LockMutex(lock);
-    if (next.level_changed) {
-        forget(now, true);
-        now = next.level;
-        next.level = NULL;
-        next.level_changed = false;
+    for (int i = 0; i < SUN_LEVELS; i++) {
+        take_next(i);
+        any |= shown[i].level != NULL;
+    }
+    SDL_UnlockMutex(lock);
+    /* From one level to another through the atlas there are none for a while. A neighbour that comes or goes changes nothing. */
+    if (!any) {
         camera_known = land_seen = false;
         heard_count = steady_count = 0;
     }
-    if (next.paint && now) {
-        forget_paint(now->paint, true);
-        now->paint = next.paint;
-        next.paint = NULL;
-        seen_since = SDL_GetTicks();
-    }
-    if (next.places_changed) {
-        SDL_free(places.list);
-        places = next.places;
-        next.places = (Places){ 0 };
-        next.places_changed = false;
-    }
-    SDL_UnlockMutex(lock);
     compare_witnesses();
-    vertex.paint[0] = paint_strength * SDL_min((float)(SDL_GetTicks() - seen_since) / 1500.0f, 1.0f);
-    pixel.figures[0] = 0;
-    memcpy(pixel.figure_whole, (const float[4]){ 1, 1, 0, 0 }, sizeof pixel.figure_whole);
     camera_fresh = land_seen = false;
     /* Those that no land asked for. */
     kept_count = 0;
-    if (!now || !now->texture)
-        return;
-    read_light();
-    memcpy(pixel.across, now->map.across, sizeof pixel.across);
-    memcpy(pixel.down, now->map.down, sizeof pixel.down);
-    memcpy(pixel.toward, now->map.toward, sizeof pixel.toward);
-    memcpy(pixel.direction, now->map.direction, sizeof now->map.direction);
-    pixel.size[0] = 1.0f / (float)now->map.width;
-    pixel.size[1] = 1.0f / (float)now->map.height;
-    pixel.size[2] = now->map.span;
-    pixel.size[3] = now->map.texel;
+    for (int i = 0; i < SUN_LEVELS; i++) {
+        Shown *const to = &shown[i];
+
+        to->paint = paint_strength * SDL_min((float)(SDL_GetTicks() - to->seen_since) / 1500.0f, 1.0f);
+        to->pixel.figures[0] = 0;
+        memcpy(to->pixel.figure_whole, (const float[4]){ 1, 1, 0, 0 }, sizeof to->pixel.figure_whole);
+        if (to->level && to->level->texture)
+            read_level(to);
+    }
 }
 
 /* ---- the land ---- */
 
 /* The first place with these corners; others follow it. */
-static const SunPlace *find(uint32_t address)
+static const SunPlace *find(const Places *places, uint32_t address)
 {
     enum { CORNER = 24 };
-    uint32_t low = 0, high = places.count;
+    uint32_t low = 0, high = places->count;
 
     while (low < high) {
         const uint32_t middle = (low + high) / 2;
 
-        if (places.list[middle].first + CORNER * places.list[middle].count <= address)
+        if (places->list[middle].first + CORNER * places->list[middle].count <= address)
             low = middle + 1;
         else
             high = middle;
     }
-    return low < places.count && places.list[low].first <= address ? &places.list[low] : NULL;
+    return low < places->count && places->list[low].first <= address ? &places->list[low] : NULL;
 }
 
 static bool is_land(const SunPlace *place)
@@ -403,14 +430,14 @@ static bool is_land(const SunPlace *place)
 
 /* Of all places where these corners are drawn, the one that fits the camera best. That can be the last frame's: some batches come
  * before the land, whose matrix is the camera's own. NULL when it cannot be told yet. */
-static const SunPlace *place_of(const SunPlace *first, double drawn[4][3])
+static const SunPlace *place_of(const Places *places, const SunPlace *first, double drawn[4][3])
 {
-    const SunPlace *best = NULL, *after = first + 1;
+    const SunPlace *best = NULL, *after = first + 1, *const end = places->list + places->count;
     double least = 0;
 
-    if (after == places.list + places.count || after->first != first->first)
+    if (after == end || after->first != first->first)
         return first;
-    for (const SunPlace *each = first; camera_known && each < places.list + places.count && each->first == first->first; each++) {
+    for (const SunPlace *each = first; camera_known && each < end && each->first == first->first; each++) {
         double off = 0;
 
         for (int i = 0; i < 4; i++)
@@ -455,28 +482,43 @@ static bool hear(const SunPlace *place, double drawn[4][3])
     return true;
 }
 
+int sunlight_slot(void)
+{
+    return (int)(here - shown);
+}
+
+static bool shines_in(const Shown *level)
+{
+    return strength && level->level && level->level->texture;
+}
+
 bool sunlight_shines(void)
 {
-    return strength && now && now->texture;
+    return shines_in(here);
 }
 
 const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
 {
     enum { CORNER = 24, FLOATS = 2 };
     const uint32_t address = batch->attributes[0].offset & 0x7FFFFFFF;
-    const SunPlace *first, *place;
+    const SunPlace *first = NULL, *place;
     double drawn[4][3];
+    int slot = 0;
 
-    if (!now || batch->inline_data || batch->attributes[0].stride != CORNER || batch->attributes[0].type != FLOATS
-        || !(first = find(address)))
+    if (batch->inline_data || batch->attributes[0].stride != CORNER || batch->attributes[0].type != FLOATS)
         return NULL;
+    while (slot < SUN_LEVELS && !(shown[slot].level && (first = find(&shown[slot].places, address))))
+        slot++;
+    if (!first)
+        return NULL;
+    here = &shown[slot];
     read_matrix(batch->constants, drawn);
     on_land = is_land(first);
     if (on_land) {
         memcpy(camera, drawn, sizeof camera);
         camera_known = camera_fresh = land_seen = true;
     }
-    place = place_of(first, drawn);
+    place = place_of(&here->places, first, drawn);
     if (!place)
         return NULL;
     if (!on_land && !land_seen && !hear(place, drawn))
@@ -487,18 +529,21 @@ const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
         for (int i = 0; i < 4; i++)
             vertex.place[j][i] = (float)world[i][j];
     full = place->full;
-    painted = now->paint ? bounce_paint(now->paint->bounce) + place->corner + (address - place->first) / CORNER : &as_painted;
-    return (const uint8_t (*)[4])now->corners + place->corner + (address - place->first) / CORNER;
+    vertex.paint[0] = here->paint;
+    painted = here->level->paint ? bounce_paint(here->level->paint->bounce) + place->corner + (address - place->first) / CORNER : &as_painted;
+    return (const uint8_t (*)[4])here->level->corners + place->corner + (address - place->first) / CORNER;
 }
 
-const Bounce *sunlight_bounce(void)
+const Bounce *sunlight_bounce(int slot)
 {
-    return now && now->paint ? now->paint->bounce : NULL;
+    const SunLevel *level = shown[slot].level;
+
+    return level && level->paint ? level->paint->bounce : NULL;
 }
 
 void sunlight_ground(SDL_GPUTextureSamplerBinding out[GROUND_PICTURES])
 {
-    const SunPaint *paint = now ? now->paint : NULL;
+    const SunPaint *paint = here->level ? here->level->paint : NULL;
 
     out[0] = (SDL_GPUTextureSamplerBinding){ paint && paint->heights ? paint->heights : nothing, sampler };
     out[1] = (SDL_GPUTextureSamplerBinding){ paint && paint->open ? paint->open : nothing, sampler };
@@ -506,12 +551,13 @@ void sunlight_ground(SDL_GPUTextureSamplerBinding out[GROUND_PICTURES])
 
 void sunlight_ground_place(float place[4], float size[4])
 {
-    const Ground *ground = now && now->paint && now->paint->heights && now->paint->open ? bounce_ground(now->paint->bounce) : NULL;
+    const SunPaint *paint = here->level ? here->level->paint : NULL;
+    const Ground *ground = paint && paint->heights && paint->open ? bounce_ground(paint->bounce) : NULL;
 
     memset(place, 0, 4 * sizeof *place);
     if (!ground)
         return;
-    memcpy(place, (const float[4]){ ground->x, ground->z, 1 / ground->texel, vertex.paint[0] }, 4 * sizeof *place);
+    memcpy(place, (const float[4]){ ground->x, ground->z, 1 / ground->texel, here->paint }, 4 * sizeof *place);
     memcpy(size, (const float[4]){ ground->low, ground->span, (float)ground->width, (float)ground->height }, 4 * sizeof *size);
 }
 
@@ -530,7 +576,7 @@ bool sunlight_is_full(const Nv2aRawBatch *batch)
 
 bool sunlight_sees(void)
 {
-    return now && camera_fresh;
+    return camera_fresh;
 }
 
 const SunVertex *sunlight_vertex(void)
@@ -540,7 +586,7 @@ const SunVertex *sunlight_vertex(void)
 
 const SunPixel *sunlight_pixel(void)
 {
-    return &pixel;
+    return &here->pixel;
 }
 
 /* ---- figures ---- */
@@ -574,15 +620,18 @@ SDL_GPUTexture *sunlight_figures_target(void)
 
 void sunlight_pictures(SDL_GPUTextureSamplerBinding out[SUN_PICTURES])
 {
-    out[0] = (SDL_GPUTextureSamplerBinding){ now->texture, sampler };
+    out[0] = (SDL_GPUTextureSamplerBinding){ here->level->texture, sampler };
     out[1] = (SDL_GPUTextureSamplerBinding){ sunlight_figures_target(), sampler };
 }
 
 void sunlight_figure(const Nv2aRawBatch *batch)
 {
+    bool any = false;
     Kept *to;
 
-    if (!sunlight_shines() || batch->inline_data || kept_count == MOST_FIGURES)
+    for (int i = 0; i < SUN_LEVELS; i++)
+        any |= shines_in(&shown[i]);
+    if (!any || batch->inline_data || kept_count == MOST_FIGURES)
         return;
     if (!kept && !(kept = SDL_calloc(MOST_FIGURES, sizeof *kept)))
         return;
@@ -693,10 +742,10 @@ static void widen(float area[4], const float by[4])
 }
 
 /* Where the shader looks for this figure. Those that overlap are one. */
-static void add_area(const SunFigure *figure)
+static void add_area(const SunFigure *figure, SunPixel *to)
 {
     static const float soft = 4.0f / SUN_FIGURES_SIDE;
-    const int count = (int)pixel.figures[0];
+    const int count = (int)to->figures[0];
     float low[2], high[2], area[4] = { 0.01f, 0.01f, 0.99f, 0.99f };
     int at = 0;
 
@@ -708,15 +757,15 @@ static void add_area(const SunFigure *figure)
     }
     if (area[0] >= area[2] || area[1] >= area[3])
         return;
-    while (at < count && (area[0] > pixel.figure_area[at][2] || area[2] < pixel.figure_area[at][0] || area[1] > pixel.figure_area[at][3]
-                          || area[3] < pixel.figure_area[at][1]))
+    while (at < count && (area[0] > to->figure_area[at][2] || area[2] < to->figure_area[at][0] || area[1] > to->figure_area[at][3]
+                          || area[3] < to->figure_area[at][1]))
         at++;
     if (at == count && count < SUN_AREAS) {
-        pixel.figures[0] = (float)(count + 1);
-        memcpy(pixel.figure_area[at], area, sizeof area);
+        to->figures[0] = (float)(count + 1);
+        memcpy(to->figure_area[at], area, sizeof area);
     }
-    widen(pixel.figure_area[SDL_min(at, SUN_AREAS - 1)], area);
-    widen(pixel.figure_whole, area);
+    widen(to->figure_area[SDL_min(at, SUN_AREAS - 1)], area);
+    widen(to->figure_whole, area);
 }
 
 bool sunlight_figures_wait(void)
@@ -727,7 +776,9 @@ bool sunlight_figures_wait(void)
 int sunlight_figures(const Nv2aRawBatch *land)
 {
     enum { ABOVE = 52 };
-    const float *toward = now->map.direction, step = 2 * around / SUN_FIGURES_SIDE;
+    const SunMap *map = &here->level->map;
+    SunPixel *const pixel = &here->pixel;
+    const float *toward = map->direction, step = 2 * around / SUN_FIGURES_SIDE;
     double look[4][3], back[3][3], eye[3], middle[3];
     const int count = kept_count;
     float axes[3][3];
@@ -739,25 +790,25 @@ int sunlight_figures(const Nv2aRawBatch *land)
         return 0;
     eye[1] -= ABOVE;
     for (int i = 0; i < 3; i++) {
-        axes[0][i] = now->map.across[i] * now->map.texel;
-        axes[1][i] = now->map.down[i] * now->map.texel;
+        axes[0][i] = map->across[i] * map->texel;
+        axes[1][i] = map->down[i] * map->texel;
         axes[2][i] = toward[i];
     }
     /* In whole texels, or the edges of the shadows would crawl while the figure walks. */
     for (int i = 0; i < 3; i++)
         middle[i] = floor(along(axes[i], eye) / step) * step;
     for (int i = 0; i < 3; i++) {
-        pixel.figure_across[i] = axes[0][i] / (2 * around);
-        pixel.figure_down[i] = axes[1][i] / (2 * around);
-        pixel.figure_away[i] = -axes[2][i] / (2 * depth);
+        pixel->figure_across[i] = axes[0][i] / (2 * around);
+        pixel->figure_down[i] = axes[1][i] / (2 * around);
+        pixel->figure_away[i] = -axes[2][i] / (2 * depth);
     }
-    pixel.figure_across[3] = (float)(0.5 - middle[0] / (2 * around));
-    pixel.figure_down[3] = (float)(0.5 - middle[1] / (2 * around));
-    pixel.figure_away[3] = (float)(0.5 + middle[2] / (2 * depth));
-    pixel.figures[1] = SUN_FIGURES_SIDE;
+    pixel->figure_across[3] = (float)(0.5 - middle[0] / (2 * around));
+    pixel->figure_down[3] = (float)(0.5 - middle[1] / (2 * around));
+    pixel->figure_away[3] = (float)(0.5 + middle[2] / (2 * depth));
+    pixel->figures[1] = SUN_FIGURES_SIDE;
     /* The colours hold it in steps of 0.19 units: a sharp limit would draw them on the ground around the feet. */
-    pixel.figures[2] = 0.1f / (2 * depth);
-    pixel.figures[3] = 2 * depth / 0.4f;
+    pixel->figures[2] = 0.1f / (2 * depth);
+    pixel->figures[3] = 2 * depth / 0.4f;
     for (int n = 0; n < count; n++) {
         float (*c)[4] = kept[n].figure.constants;
         double drawn[4][3];
@@ -776,7 +827,11 @@ int sunlight_figures(const Nv2aRawBatch *land)
             c[96 + i][2] = (float)(-(along(axes[2], place) - (i == 3 ? middle[2] : 0)) / (2 * depth) + (i == 3 ? 0.5 : 0));
             c[96 + i][3] = i == 3;
         }
-        add_area(&kept[n].figure);
+        add_area(&kept[n].figure, pixel);
     }
+    /* A figure in a passage throws its shadow into the next level too. */
+    for (int i = 0; i < SUN_LEVELS; i++)
+        if (&shown[i] != here)
+            memcpy(shown[i].pixel.figure_across, pixel->figure_across, sizeof *pixel - offsetof(SunPixel, figure_across));
     return count;
 }

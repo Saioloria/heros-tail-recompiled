@@ -60,9 +60,34 @@ The game's mode for playing has a list of 35 maps of its own, pairs of a map's h
 | 63 | `0x010000B4` | Sparx MiniGame (MR4_Spx) |
 | 2 | `0x0100015C` | Credits |
 
-The other 27 were for the developers or belong to no level: Titles (19, 0x01000029), Shop (10, 0x0100003D),
+Seven more are [passages](#passages). The other 20 were for the developers or belong to no level: Titles (19, 0x01000029), Shop (10, 0x0100003D),
 Rock Golem (26, 0x0100001A, called Boss1), Playroom (6), Model Viewer (7), Platform Area (16), TestBeach (17), Ball
-Gadget Test Level (18), eight named `test_` and two letters, and eleven without a name.
+Gadget Test Level (18), eight named `test_` and two letters, and four without a name.
+
+## Passages
+
+Levels that are joined lie in one world: their places need no conversion. Most seams have a map without a name between them:
+
+| Place | Hash | Between |
+|---|---|---|
+| 23 | `0x0100006D` | Dragon Village and Dragon Swamp |
+| 28 | `0x01000150` | The Beach and Sunken City, a shaft |
+| 29 | `0x01000151` | loaded with Cloud City, touches no other map |
+| 42 | `0x01000154` | Volcano Ascent and Volcano Descent 1, a shaft |
+| 43 | `0x01000156` | Volcano Descent 3 and Mine & Foundry |
+| 44 | `0x01000155` | Mine & Foundry and Professors Laboratory |
+| 24 | `0x01000082` | touches no other map, and was not seen loaded |
+
+These share corners without one: Dragon Village and Gnasty Gnorc, Frostbite Village with Mountain Pass, Ice Citadel and Red's Chamber, Stormy Beach and
+Volcano Ascent, Professors Laboratory and MechaRed. Watery Tomb has The Beach loaded beside it.
+
+A `MapChangePopup` near a seam has the next map loaded, one or two seconds before it can be seen. The level that is played, `[0x0043BCC0]`, stays the same
+in a passage. In a map's object, for one that is loaded:
+
+| Offset | What |
+|---|---|
+| +0xE4 | the hash of its archive, 0xFFFFFFFF while it is not loaded |
+| +0xE8 | the same as +0xE0 |
 
 ## A new game
 

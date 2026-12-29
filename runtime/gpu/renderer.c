@@ -40,7 +40,7 @@ static struct {
     float constants[VERTEX_CONSTANTS][4];
     VertexUniforms vertex;
     PixelUniforms pixel;
-    int sun_vertex_sent, sun_pixel_sent, lamps_sent;
+    int sun_vertex_sent, sun_pixel_sent, lamps_sent, sun_slot;
     SunVertex sun_vertex;
 } bound;
 
@@ -425,7 +425,10 @@ static void send_sun(uint32_t sun)
         pass_vertex_data(2, vertex, sizeof *vertex);
         bound.sun_vertex_sent = 1;
     }
-    /* The same for a whole frame. */
+    /* The same for all of a level in a frame. */
+    if (bound.sun_slot != sunlight_slot())
+        bound.sun_pixel_sent = bound.lamps_sent = 0;
+    bound.sun_slot = sunlight_slot();
     if (sun & SUN_SHINES && !bound.sun_pixel_sent) {
         pass_pixel_data(1, sunlight_pixel(), sizeof(SunPixel));
         bound.sun_pixel_sent = 1;
@@ -440,9 +443,11 @@ static void send_sun(uint32_t sun)
 static const uint8_t (*piece_of(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target))[4]
 {
     enum { ONE = 1 };
+    const bool counts = target->width == 640 && target->height == 480 && !(REG(SET_BLEND_ENABLE) && REG(SET_BLEND_FUNC_DFACTOR) == ONE);
+    const uint8_t (*piece)[4] = counts ? sunlight_piece(batch) : NULL;
 
-    return (sunlight_shines() || lamps_on()) && target->width == 640 && target->height == 480
-           && !(REG(SET_BLEND_ENABLE) && REG(SET_BLEND_FUNC_DFACTOR) == ONE) ? sunlight_piece(batch) : NULL;
+    /* A passage below ground has no sun, though the level beside it has one. */
+    return sunlight_shines() || lamps_on() ? piece : NULL;
 }
 
 /* HT_LIGHT_ALONE=1 leaves out the textures of the land. */

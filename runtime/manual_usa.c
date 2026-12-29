@@ -138,7 +138,7 @@ static const LevelChange levels = {
     .ready = 0x000200C0, .go = 0x000203B0, .mode = 0x0043A9E8, .maps = 0x00446008, .number = 0x0043ACF0
 };
 
-static const LevelAddresses level = { .archives = 0x0034ECA4, .maps = 0x00446008, .number = 0x0043ACF0 };
+static const LevelAddresses level = { .archives = 0x0034ECA4, .maps = 0x00446008, .map_count = 0x00446000, .number = 0x0043ACF0 };
 
 static void read_pads(void)
 {

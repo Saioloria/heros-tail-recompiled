@@ -13,6 +13,8 @@
 #include "shaders.h"
 
 typedef struct SunLevel SunLevel;
+/* So many levels are known at once, each in a slot of its own: what is seen through a passage belongs to another one. */
+enum { SUN_LEVELS = 4 };
 /* Corners in the game's memory, which ones of the level's they are, whether they are painted without
  * alpha, and the matrix they are drawn with. */
 typedef struct { uint32_t first, count, corner; bool full; float matrix[4][3]; } SunPlace;
@@ -21,29 +23,31 @@ typedef struct { uint32_t first, count, corner; bool full; float matrix[4][3]; }
  * NULL when there is no room on the card. */
 SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night);
 /* Any thread. Takes the level, NULL for none. Its pieces are unknown until they are placed. */
-void sunlight_show(SunLevel *level);
+void sunlight_show(int slot, SunLevel *level);
 /* Any thread, takes what is painted anew in the level that is shown, which comes later. It does not appear at once. */
 typedef struct SunPaint SunPaint;
-void sunlight_paint_anew(SunPaint *paint);
+void sunlight_paint_anew(int slot, SunPaint *paint);
 /* Any thread but the renderer's, takes it. NULL for none, or when there is no memory. */
 SunPaint *sunlight_paint_make(Bounce *bounce);
 void sunlight_paint_free(SunPaint *paint);
 /* Any thread, takes the list. */
-void sunlight_place(SunPlace *places, uint32_t count);
+void sunlight_place(int slot, SunPlace *places, uint32_t count);
 
 /* The rest is for the renderer's thread. */
 void sunlight_start(SDL_GPUDevice *device);
 /* 0 is off, 2 the strongest: the sun, and what is painted anew. */
 void sunlight_set(int strength, int painted);
 void sunlight_next_frame(void);
-/* Whether there is a sun in this level and it is wanted. */
-bool sunlight_shines(void);
-/* What the shader gets as input 1 for each corner of a batch that is a piece of the level, else NULL. */
+/* What the shader gets as input 1 for each corner of a batch that is a piece of a level, else NULL. */
 const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4];
+/* What follows is about the level of the last batch that was a piece of one. This is its slot. */
+int sunlight_slot(void);
+/* Whether there is a sun in it and it is wanted. */
+bool sunlight_shines(void);
 /* For each corner of that batch how it is painted anew. */
 const BounceCorner *sunlight_paint(void);
-/* What is painted anew in this level, or NULL. */
-const Bounce *sunlight_bounce(void);
+/* What is painted anew in the level of a slot, or NULL. */
+const Bounce *sunlight_bounce(int slot);
 /* Of that batch: nothing in its corners lets an alpha test fail. */
 bool sunlight_is_full(const Nv2aRawBatch *batch);
 const SunVertex *sunlight_vertex(void);
