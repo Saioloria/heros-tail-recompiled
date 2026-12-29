@@ -301,7 +301,7 @@ static void lay(Ground *ground, const LandTriangle *triangle)
             const float g = ((x - p[0][0]) * (p[2][2] - p[0][2]) - (p[2][0] - p[0][0]) * (z - p[0][2])) / area;
             const float h = ((p[1][0] - p[0][0]) * (z - p[0][2]) - (x - p[0][0]) * (p[1][2] - p[0][2])) / area;
             const float y = p[0][1] + g * (p[1][1] - p[0][1]) + h * (p[2][1] - p[0][1]);
-            const uint16_t height = (uint16_t)SDL_clamp((y - ground->low) / ground->span * 65535, 1.0f, 65535.0f);
+            const uint16_t height = (uint16_t)SDL_clamp((y - ground->low) / ground->span * 65535, 2.0f, 65535.0f);
             uint16_t *floors;
 
             if (g < inside || h < inside || g + h > 1 - inside || row < 0 || column < 0 || row >= (int)ground->height || column >= (int)ground->width)
@@ -361,6 +361,27 @@ static void soften(Work *work, uint32_t number)
     }
 }
 
+static void mark_even(Work *work, uint32_t number)
+{
+    Ground *ground = work->ground;
+    const uint32_t x = number % ground->width, z = number / ground->width, next[4] = { number, number + 1, number + ground->width, number + ground->width + 1 };
+    uint16_t low = 65535, high = 0;
+
+    ground->heights[number][0] &= 0xFFFE;
+    if (x + 1 >= ground->width || z + 1 >= ground->height)
+        return;
+    for (int i = 0; i < 4; i++) {
+        const uint16_t here = ground->heights[next[i]][0] & 0xFFFE;
+
+        if (!here || ground->heights[next[i]][1] || !ground->open[next[i]][0])
+            return;
+        low = SDL_min(low, here);
+        high = SDL_max(high, here);
+    }
+    if ((float)(high - low) * ground->span / 65535 < 0.8f)
+        ground->heights[number][0] |= 1;
+}
+
 static void make_ground(Work *work)
 {
     enum { WIDEST = 4096, MOST_PLACES = 350000 };
@@ -406,6 +427,7 @@ static void make_ground(Work *work)
             memcpy(before, ground->open, count * sizeof *before);
             run(work, soften, (uint32_t)count);
         }
+        run(work, mark_even, (uint32_t)count);
         work->out = corners;
     } else {
         SDL_free(ground->heights);

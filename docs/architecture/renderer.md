@@ -194,7 +194,7 @@ and fixed to the world, so it cannot flicker, and costs next to nothing while on
 | from every corner of the level 72 rays go out evenly in all directions, of which those on its outer side count. What they meet within 9 units closes the corner, the more the nearer it is, and gives it its colour. All corners use the same directions, so there is no noise | `rays.c`, `bounce.c` |
 | the ground gets the same at every unit. Its corners can be far from the rock that stands on it. Up to four floors over each other are kept for each place | `bounce.c` |
 | this runs on half of the cores after the sun is ready, 0.1 to 3 s, and comes in within one and a half seconds. When the level changes it stops | `sun.c` |
-| the shader multiplies the paint by openness and tone, and adds the light of lava. Walls and ceilings take the openness from their corners, the ground from the two pictures of it | `vertex_shader.c`, `pixel_shader.c` |
+| the shader multiplies the paint by openness and tone, and adds the light of lava. Walls and ceilings take the openness from their corners, the ground from the two pictures of it. Where there is a single floor that goes on evenly, a bit in its height says so, and two looks are enough instead of eight | `vertex_shader.c`, `pixel_shader.c` |
 
 | Rule | Why |
 |---|---|

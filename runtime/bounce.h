@@ -11,7 +11,8 @@
 typedef struct Bounce Bounce;
 
 /* How open the ground is, seen from above: a corner of a meadow can be far from the rock that stands on it. Up to four floors lie
- * over each other at a place, each with its height from 1 to 65535, 0 for none, and its openness, 128 for what stays as it is. */
+ * over each other at a place, each with its height from 1 to 65535, 0 for none, and its openness, 128 for what stays as it is. The lowest bit of the first height
+ * says that here and in the three texels after it there is one floor only, which goes on evenly. */
 enum { FLOORS = 4 };
 typedef struct {
     uint32_t width, height;

@@ -383,7 +383,9 @@ static void write_lamps(Text *out, int binding)
                   "    normal = normalize(mix(plane, normal, smoothstep(0.55, 0.85, dot(plane, normal))));\n"
                   "    for (int i = 0; i < int(lamp_count.x); i++) {\n"
                   "        vec3 to = lamp_at[i].xyz - sun_at, color = lamp_color[i].rgb;\n"
-                  "        float square = dot(to, to), fades = max(1.0 - square * lamp_at[i].w, 0.0);\n"
+                  "        float square = dot(to, to), fades = 1.0 - square * lamp_at[i].w;\n"
+                  "        if (fades <= 0.0)\n"
+                  "            continue;\n"
                   "        fades *= fades / (1.0 + square * lamp_color[i].w);\n"
                   "        color += (max(color.r, max(color.g, color.b)) - color) * (0.12 + 0.3 * fades * fades);\n"
                   "        sum += color * fades * (0.6 + 0.4 * dot(normal, to) / (sqrt(square) + 0.5));\n"
@@ -393,7 +395,8 @@ static void write_lamps(Text *out, int binding)
 }
 
 /* How open the ground is at a place, from the four texels around it. Each has several floors, of which the one at this height counts.
- * Where there is none, as on walls, it is what the corners say. */
+ * Where there is none, as on walls, it is what the corners say. The lowest bit of a height says that there is one floor only, which goes
+ * on evenly: then one look at all four is enough. */
 static void write_ground(Text *out)
 {
     text_add(out, "layout(location = 9) in vec4 painted_anew;\nlayout(location = 10) in vec3 lava;\n"
@@ -402,6 +405,12 @@ static void write_ground(Text *out)
                   "    if (up <= 0.0)\n"
                   "        return painted_anew.a;\n"
                   "    vec2 place = (sun_at.xz - ground.xy) * ground.z - 0.5, corner = floor(place), f = place - corner;\n"
+                  "    vec4 first = texelFetch(ground_heights, clamp(ivec2(corner), ivec2(0), ivec2(ground_size.zw) - 1), 0);\n"
+                  "    if (mod(floor(first.x * 65535.0 + 0.5), 2.0) > 0.5 && abs(ground_size.x + first.x * ground_size.y - sun_at.y) < 1.2) {\n"
+                  "        vec4 open = textureGather(ground_open, (corner + 1.0) / ground_size.zw) * (255.0 / 128.0);\n"
+                  "        float here = mix(mix(open.w, open.z, f.x), mix(open.x, open.y, f.x), f.y);\n"
+                  "        return mix(painted_anew.a, mix(1.0, here, ground.w), min(up / ground.w, 1.0));\n"
+                  "    }\n"
                   "    for (int i = 0; i < 4; i++) {\n"
                   "        ivec2 move = ivec2(i & 1, i >> 1), texel = clamp(ivec2(corner) + move, ivec2(0), ivec2(ground_size.zw) - 1);\n"
                   "        vec4 height = texelFetch(ground_heights, texel, 0), open = texelFetch(ground_open, texel, 0) * (255.0 / 128.0);\n"
