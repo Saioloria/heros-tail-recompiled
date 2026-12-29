@@ -18,6 +18,7 @@
 #include "start_map.h"
 #include "startup.h"
 #include "style.h"
+#include "sun.h"
 #include "volume_bars.h"
 #include "wide_pages.h"
 #include "widescreen.h"
@@ -142,6 +143,8 @@ static const LevelChange levels = {
     .ready = 0x00020470, .go = 0x00020760, .mode = 0x0043B9B8, .maps = 0x00446FD8, .number = 0x0043BCC0
 };
 
+static const LevelAddresses level = { .archives = 0x0034FC2C, .maps = 0x00446FD8, .number = 0x0043BCC0 };
+
 static void read_pads(void)
 {
     frame_rate_frame(&frame_rate);
@@ -149,6 +152,7 @@ static void read_pads(void)
     controls_read(&controls);
     skip_frame(&skipping);
     seek_level(&levels);
+    sun_frame(&level);
 }
 
 static void paint(void)

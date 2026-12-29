@@ -37,7 +37,7 @@ void pass_stencil(uint8_t reference);
 /* `tests` says that it looks at the depth or the stencil, or writes them. */
 void pass_pipeline(SDL_GPUGraphicsPipeline *pipeline, int tests);
 void pass_vertex_data(uint32_t slot, const void *data, uint32_t size);
-void pass_pixel_data(const void *data, uint32_t size);
+void pass_pixel_data(uint32_t slot, const void *data, uint32_t size);
 void pass_textures(const SDL_GPUTextureSamplerBinding *textures, uint32_t count);
 void pass_draw(uint32_t vertices);
 void pass_draw_indexed(uint32_t vertex_offset, uint32_t index_offset, int wide, uint32_t count);

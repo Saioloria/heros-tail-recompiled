@@ -100,6 +100,9 @@ set(RUNTIME_SOURCES
     runtime/xbox_words.c
     runtime/startup.c
     runtime/style.c
+    runtime/land.c
+    runtime/sun.c
+    runtime/sun_map.c
     runtime/stick_history.c
     runtime/font_places.c
     runtime/frame_rate.c
@@ -139,6 +142,7 @@ set(RUNTIME_SOURCES
     runtime/gpu/passes.c
     runtime/gpu/pipelines.c
     runtime/gpu/pixel_shader.c
+    runtime/gpu/sunlight.c
     runtime/gpu/renderer.c
     runtime/gpu/shader_compiler.c
     runtime/gpu/shader_cross.c

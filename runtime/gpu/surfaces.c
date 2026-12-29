@@ -182,7 +182,7 @@ static void fill(SDL_GPUTexture *filled, uint32_t width, uint32_t height, SDL_GP
     pass_viewport((float)width, (float)height);
     pass_scissor((SDL_Rect){ 0, 0, (int)width, (int)height });
     pass_pipeline(known_pipeline(&state), 0);
-    pass_pixel_data(size, sizeof size);
+    pass_pixel_data(0, size, sizeof size);
     pass_textures(&(SDL_GPUTextureSamplerBinding){ picture, sampler }, 1);
     pass_draw(3);
 }

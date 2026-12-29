@@ -1,0 +1,45 @@
+#ifndef HEROS_TAIL_LAND_H
+#define HEROS_TAIL_LAND_H
+
+/* Everything in a level that stands still: its land and what is placed on it (docs/game-notes/archives.md#maps). It is read from
+ * the level's file on the disc, as the game only has the pieces in memory that are near. */
+
+#include <stdbool.h>
+#include <stdint.h>
+
+/* `mask` is 0 for a triangle without holes, else the place of its picture in `masks` and 1. */
+typedef struct { float at[3][3], on[3][2]; uint32_t mask; } LandTriangle;
+/* Where a picture is solid, `width` times `height` bytes. */
+typedef struct { uint32_t picture, width, height; uint8_t *solid; } LandMask;
+typedef struct { float at[3], normal[3]; uint32_t color; uint8_t sky; } LandCorner;
+
+/* The tables of a file whose rows say where a piece is once it is loaded. */
+typedef enum { PIECE_REFERENCE, PIECE_MODEL, PIECE_TABLES } PieceTable;
+/* A mesh in one place: the piece it belongs to, how far in that its corners begin, which ones of `corners` and
+ * `triangles` are its own, and its matrix as rows for x, y, z and 1. */
+typedef struct {
+    PieceTable table;
+    uint32_t row, offset, corner, count, triangle, triangles;
+    bool full;                  /* the paint of no corner is seen through */
+    float matrix[4][3];
+} LandMesh;
+
+typedef struct {
+    uint32_t level, part;
+    bool sky;                   /* some of it lies below one */
+    LandTriangle *triangles;
+    LandMask *masks;
+    LandMesh *meshes;
+    LandCorner *corners;
+    uint32_t triangle_count, mask_count, mesh_count, corner_count, triangle_room, mask_room, mesh_room, corner_room;
+} Land;
+
+/* One map of a level's file, or its only one. False when there is nothing. Any thread. */
+bool land_read(const uint8_t *file, uint32_t size, uint32_t part, Land *land);
+/* Takes away whatever encloses a whole level as its sky, which would leave it in the dark. */
+void land_open(Land *land);
+/* No sky is seen from there. */
+void land_close(Land *land, float x, float z, float around, float low, float high);
+void land_free(Land *land);
+
+#endif

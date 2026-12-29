@@ -170,7 +170,8 @@ static void use_settings(void)
         .scale = setting(SETTING_RENDER_SCALE), .samples = setting(SETTING_ANTI_ALIASING),
         .anisotropy = setting(SETTING_ANISOTROPY),
         .texture_packs = setting(SETTING_TEXTURE_PACKS), .write_textures = setting(SETTING_WRITE_TEXTURES),
-        .smooth_menus = setting(SETTING_SMOOTH_MENUS), .repair_textures = setting(SETTING_REPAIR_TEXTURES)
+        .smooth_menus = setting(SETTING_SMOOTH_MENUS), .repair_textures = setting(SETTING_REPAIR_TEXTURES),
+        .sun = style_part(SETTING_STYLE_SUN)
     };
 
     start_size(&width, &height);

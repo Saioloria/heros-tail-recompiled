@@ -261,6 +261,116 @@ static void write_smoothed(Text *out)
                   "}\n");
 }
 
+/* How much of the sun reaches a place: the share of 6 by 6 texels of the map that nothing nearer to the sun covers, those in the
+ * middle counting most, so that an edge fades evenly wherever it lies between them. The map knows where there is none or nothing
+ * throws a shadow, and one look is enough. Where the middle and the corners agree, five are.
+ * Each is compared with the plane of the surface below it, or a slope would shade itself in stripes; tufts have the normal of the
+ * ground and take that. A flat piece of something round that is turned away already would shade itself with a hard edge, while
+ * the light still fades: what is that near does not count there. */
+static void write_sun(Text *out)
+{
+    text_add(out, "layout(std140, set = 3, binding = 1) uniform Sun {\n"
+                  "    vec4 sun_across, sun_down, sun_toward, sun_direction, sun_light, sun_shade, sun_size;\n"
+                  "    vec4 figure_across, figure_down, figure_away, figure_whole, figure_area[8], figures;\n"
+                  "};\n"
+                  "layout(location = 7) in vec3 sun_at;\nlayout(location = 8) in vec4 sun_corner;\n"
+                  "vec4 sun_lights(vec4 found, vec2 move, vec2 f, vec2 rise, float height, inout float sum, inout float all) {\n"
+                  "    vec4 u = move.x - f.x + vec4(0.0, 1.0, 1.0, 0.0), v = move.y - f.y + vec4(1.0, 1.0, 0.0, 0.0);\n"
+                  "    vec4 weight = max(1.0 - u * u / 9.0, 0.0) * max(1.0 - v * v / 9.0, 0.0);\n"
+                  "    vec4 lit = clamp(1.0 - (found - (height + u * rise.x + v * rise.y)) * sun_size.z / sun_size.w, 0.0, 1.0);\n"
+                  "    weight *= weight;\n"
+                  "    sum += dot(weight, lit);\n"
+                  "    all += dot(weight, vec4(1.0));\n"
+                  "    return lit;\n"
+                  "}\n"
+                  "float sun_reaches(vec3 plane) {\n"
+                  "    vec3 normal = normalize(sun_corner.xyz);\n"
+                  "    float facing = dot(normal, sun_direction.xyz);\n"
+                  "    plane *= (dot(plane, normal) < 0.0 ? -1.0 : 1.0) / max(length(plane), 1e-9);\n"
+                  "    float turned = facing - dot(plane, sun_direction.xyz);\n"
+                  "    if (dot(plane, normal) < 0.5 || facing - turned < 0.15)\n"
+                  "        plane = normal;\n"
+                  "    if (facing <= 0.0)\n"
+                  "        return 0.0;\n"
+                  "    vec3 slope = vec3(dot(plane, sun_across.xyz), dot(plane, sun_down.xyz), dot(plane, sun_toward.xyz));\n"
+                  "    float texel = sun_size.w / sun_size.z;\n"
+                  "    vec2 rise = vec2(slope.x, slope.y) * sun_size.w * sun_size.w / (slope.z * sun_size.z * sun_size.z);\n"
+                  "    rise = -clamp(rise, vec2(-4.0 * texel), vec2(4.0 * texel));\n"
+                  "    vec4 at = vec4(sun_at, 1.0);\n"
+                  "    vec2 place = vec2(dot(sun_across, at), dot(sun_down, at)) - 0.5, corner = floor(place), f = place - corner;\n"
+                  "    float height = dot(sun_toward, at) + 1.5 * texel + clamp(turned * 3.0, 0.0, 1.2) / sun_size.z, sum = 0.0, all = 0.0;\n"
+                  "    vec4 found = textureGather(sun_map, (corner + 1.0) * sun_size.xy);\n"
+                  "    vec4 bits = mod(floor(found * 65535.0 + 0.5), 4.0), even = mod(bits, 2.0);\n"
+                  "    vec4 lit = sun_lights(found, vec2(0.0), f, rise, height, sum, all);\n"
+                  "    if (dot(even, vec4(1.0)) > 3.5)\n"
+                  "        return dot(lit, vec4(0.25)) * smoothstep(0.0, 0.6, facing);\n"
+                  "    float least = min(min(lit.x, lit.y), min(lit.z, lit.w));\n"
+                  "    if (least > 0.99 && dot(min(bits, 1.0), vec4(1.0)) > 3.5)\n"
+                  "        return smoothstep(0.0, 0.6, facing);\n"
+                  "    float most = max(max(lit.x, lit.y), max(lit.z, lit.w));\n"
+                  "    const vec2 around[8] = vec2[8](vec2(-2.0), vec2(2.0, -2.0), vec2(-2.0, 2.0), vec2(2.0), vec2(-2.0, 0.0), vec2(2.0, 0.0),\n"
+                  "                                   vec2(0.0, -2.0), vec2(0.0, 2.0));\n"
+                  "    for (int i = 0; i < 8; i++) {\n"
+                  "        if (i == 4 && most - least < 0.01)\n"
+                  "            return least * smoothstep(0.0, 0.6, facing);\n"
+                  "        lit = sun_lights(textureGather(sun_map, (corner + around[i] + 1.0) * sun_size.xy), around[i], f, rise, height, sum, all);\n"
+                  "        least = min(least, min(min(lit.x, lit.y), min(lit.z, lit.w)));\n"
+                  "        most = max(most, max(max(lit.x, lit.y), max(lit.z, lit.w)));\n"
+                  "    }\n"
+                  "    return sum / all * smoothstep(0.0, 0.6, facing);\n"
+                  "}\n");
+    /* The same with 4 by 4 texels, for whatever is farther from the sun than a figure. */
+    text_add(out, "float figure_covers() {\n"
+                  "    vec4 at = vec4(sun_at, 1.0);\n"
+                  "    vec2 on = vec2(dot(figure_across, at), dot(figure_down, at)), edge = abs(on - 0.5);\n"
+                  "    if (any(lessThan(on, figure_whole.xy)) || any(greaterThan(on, figure_whole.zw)))\n"
+                  "        return 0.0;\n"
+                  "    int area = 0;\n"
+                  "    while (area < int(figures.x) && (any(lessThan(on, figure_area[area].xy)) || any(greaterThan(on, figure_area[area].zw))))\n"
+                  "        area++;\n"
+                  "    if (area >= int(figures.x))\n"
+                  "        return 0.0;\n"
+                  "    vec2 place = on * figures.y - 0.5, corner = floor(place), f = place - corner;\n"
+                  "    float away = min(dot(figure_away, at), 0.98) - figures.z, sum = 0.0, all = 0.0;\n"
+                  "    for (int y = -1; y <= 1; y += 2)\n"
+                  "        for (int x = -1; x <= 1; x += 2) {\n"
+                  "            vec2 move = vec2(x, y);\n"
+                  "            vec4 found = textureGather(sun_figures, (corner + move + 1.0) / figures.y);\n"
+                  "            vec4 u = move.x - f.x + vec4(0.0, 1.0, 1.0, 0.0), v = move.y - f.y + vec4(1.0, 1.0, 0.0, 0.0);\n"
+                  "            vec4 weight = max(1.0 - u * u / 4.0, 0.0) * max(1.0 - v * v / 4.0, 0.0);\n"
+                  "            sum += dot(weight, clamp((away - found) * figures.w, 0.0, 1.0));\n"
+                  "            all += dot(weight, vec4(1.0));\n"
+                  "        }\n"
+                  "    return sum / all * (1.0 - smoothstep(0.42, 0.49, max(edge.x, edge.y)));\n"
+                  "}\n");
+}
+
+/* The colour the land is painted in, lit or shaded. What is painted dark is mostly a shadow already and gets no second one, what
+ * sees no sky stays as it is, and what is warm stays warm: a cool shade over orange is grey. White sand and snow are as bright as
+ * they can be without the sun, and lava has its own light. */
+static void write_sunlit(Text *out, const PixelState *state)
+{
+    /* Below a roof nothing changes, and the looks at the maps are saved. */
+    text_add(out, "    vec3 plane = cross(dFdx(sun_at), dFdy(sun_at));\n"
+                  "    float covers = 0.0, reaches = 0.0, open = smoothstep(0.05, 0.25, sun_corner.w);\n"
+                  "    if (open > 0.0) {\n"
+                  "        covers = figure_covers();\n"
+                  "        reaches = sun_reaches(plane) * (1.0 - covers);\n"
+                  "    }\n"
+                  "    float painted = dot(color0.rgb, vec3(0.3, 0.59, 0.11)) * 255.0 / 128.0;\n"
+                  "    vec3 bare = t0.rgb * color0.rgb;\n"
+                  "    float warm = clamp((bare.r - bare.b) / max(bare.r, 0.01), 0.0, 1.0) * step(bare.g, bare.r);\n"
+                  "    vec3 shaded = mix(sun_shade.rgb, vec3(1.12, 0.94, 0.80) * dot(sun_shade.rgb, vec3(0.3, 0.59, 0.11)), warm);\n"
+                  "    shaded = mix(vec3(1.0), shaded, smoothstep(sun_light.w, sun_shade.w, painted)) * (1.0 - 0.3 * covers);\n"
+                  "    vec3 light = mix(sun_light.rgb, vec3(1.0), smoothstep(0.9, 1.25, max(bare.r, max(bare.g, bare.b)) * 2.0));\n"
+                  "    float glows = smoothstep(0.25, 0.38, bare.r) * (1.0 - smoothstep(0.03, 0.08, bare.b))\n"
+                  "                  * (1.0 - smoothstep(0.55, 0.75, bare.g / max(bare.r, 0.01)));\n"
+                  "    v0.rgb *= mix(vec3(1.0), mix(shaded, light, reaches), open * (1.0 - glows));\n");
+    /* Below the sky figures have the shadow above, elsewhere that of the game. */
+    if (state->sun & SUN_FIGURES)
+        text_add(out, "    t1.rgb = mix(t1.rgb, vec3(1.0), open);\n");
+}
+
 void pixel_shader_write(Text *out, const PixelState *state)
 {
     static const char *const tests[8] = {
@@ -270,6 +380,10 @@ void pixel_shader_write(Text *out, const PixelState *state)
     uint32_t stages = state->control & 0xFF;
     int samplers = 0, smoothed = 0;
 
+    if (state->sun == SUN_SEES) {
+        text_add(out, "#version 450\nlayout(location = 0) out vec4 result;\nvoid main() { result = vec4(1.0 - gl_FragCoord.z); }\n");
+        return;
+    }
     text_add(out, "#version 450\n"
                   "layout(std140, set = 3, binding = 0) uniform Draw {\n"
                   "    vec4 factor0[8], factor1[8];\n"
@@ -287,6 +401,11 @@ void pixel_shader_write(Text *out, const PixelState *state)
                      state->texture[i].kind == TEXTURE_CUBE     ? "samplerCube"
                      : state->texture[i].kind == TEXTURE_VOLUME ? "sampler3D"
                                                                 : "sampler2D", i);
+    if (state->sun) {
+        text_add(out, "layout(set = 2, binding = %d) uniform sampler2D sun_map;\n"
+                      "layout(set = 2, binding = %d) uniform sampler2D sun_figures;\n", samplers, samplers + 1);
+        write_sun(out);
+    }
     for (int i = 0; i < 4; i++)
         smoothed |= state->texture[i].border & SMOOTHED;
     if (smoothed)
@@ -296,6 +415,8 @@ void pixel_shader_write(Text *out, const PixelState *state)
                   "    vec4 v0 = color0, v1 = color1, fog = vec4(fog_color.rgb, fog_amount);\n");
     for (int i = 0; i < 4; i++)
         write_texture(out, state, i);
+    if (state->sun)
+        write_sunlit(out, state);
     /* r0 starts with the first texture's alpha. */
     text_add(out, "    vec4 r0 = vec4(0.0, 0.0, 0.0, t0.a);\n");
     for (uint32_t i = 0; i < stages && i < 8; i++)

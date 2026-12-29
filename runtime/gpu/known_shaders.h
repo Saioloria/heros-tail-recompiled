@@ -23,7 +23,7 @@ void known_prepare(const char *folder, SDL_GPUSampleCount samples);
 int known_ready(SDL_GPUSampleCount samples);
 
 /* For the renderer's thread. Nothing is made yet: these only give the two names. */
-const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat);
+const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind);
 uint64_t known_pixel(const PixelState *state);
 /* The pipeline of the two with this state, whose own shaders stay NULL. One that is new takes a while: with `wait` it is
  * made now, else this is NULL until it is there. Also NULL when the card refuses it. */

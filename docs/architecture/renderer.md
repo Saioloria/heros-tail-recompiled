@@ -20,6 +20,7 @@ executor's thread:
 | `textures.c` | swizzled, palette, compressed and 3D textures; uploads them again when a hash says the game changed them |
 | `disc_textures.c`, `texture_packs.c` | the pictures in the game's archives, and [packs](texture-packs.md) in their place |
 | `wide.c` | [flat things](#widescreen) in a picture wider than 4:3 |
+| `sunlight.c` | what the [sun](#sun-and-shadows) shines on, and the figures as it sees them |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
@@ -85,6 +86,56 @@ The surfaces keep the game's 640 by 480 pixels and are stretched to the window. 
 | not flat, in a clip narrower than the screen: the shop's windows | the clip is squeezed, and the batch goes with its middle |
 | the same while a [wide page](runtime.md#wide-menus) is open | the clip and the middle go outwards first. Letters in the window of the abilities go with the one they belong to |
 | anything in a small clip at the corner 0, 0: [drawn for later](../game-notes/graphics.md#a-frame) | nothing |
+
+## Sun and shadows
+
+With the part [`style-sun`](runtime.md#the-style) land, houses, trees and rocks are lit from one side and throw shadows. The game has no lamps:
+its light is [painted](../game-notes/graphics.md#the-light-of-the-land) into the corners. So the sun is worked out from the level's shape.
+
+| Step | Where |
+|---|---|
+| the shape of the whole level, from its file on the disc. The game only has the pieces in memory that are near, and shadows would appear with each one that is loaded | `land.c` |
+| a map of how near to the sun the first thing is that its light meets, 0.08 to 0.15 units a texel, up to 8192 by 8192 with 16 bits. It is fixed to the world, so nothing in it depends on the camera | `sun_map.c` |
+| how much of the sky each corner sees, in 24 directions. Below 5 % the sun changes nothing, from 25 % on everything: caves and houses stay as they are | `sun_map.c` |
+| all of this on a thread of its own, 30 to 350 ms on an M4. A level with a single map begins it behind the loading screen, others when the map is known | `sun.c` |
+| which pieces are in memory, and where, in the frame they are loaded | `sun.c` |
+| a batch is known by the address of its corners. Its place in the world comes back from its place on the screen, so that trees may sway | `sunlight.c` |
+
+The colour of a corner is multiplied before the texture, so fog, glow and texture packs work as ever. Whatever is not part of the level's file,
+such as figures, gems and doors, is left alone and never gets darker.
+
+| Rule | Why |
+|---|---|
+| an edge is the weighted share of 6 by 6 texels, each compared with the plane of the surface | soft without a grid, and slopes do not shade themselves in stripes |
+| the lowest bit of a texel says that no edge is near, the next one that nothing near throws a shadow on what lies there. One look at the map is enough then, which holds for nearly nine tenths of the land. Where the middle and the four corners agree, five are enough | the looks are most of the cost |
+| the figures are looked for only in the rectangle around each, eight at most. The processor moves their corners as the game's program does to find it, 40 microseconds for 17 of them | the same |
+| below a roof neither map is looked at | the same |
+| land without holes in it is drawn without the alpha test | the card leaves out what lies behind something |
+| a flat piece of something round that is turned away already does not count what is close to it | a hard edge would run where the light still fades |
+| what is painted dark gets less shadow | it is mostly a shadow already, and a second one makes a hole |
+| shade over warm colours stays warm | a cool one turns orange into grey |
+| tufts and flowers take the light of the ground and throw no shadow | each blade would be lit by itself |
+| lava gets neither light nor shade | it glows by itself |
+| sand and snow that are nearly white already get no more light | they would lose their pattern |
+| a level that is painted dark gets a milder shadow, and both light and shade are raised by how much of its land the sun reaches | the Dragon Swamp has 18 % in the sun and would go black. Dark levels stay as bright on the whole as they were, bright ones lose up to a fifth |
+
+Figures throw their shadow from the same side. The game draws them into [a texture](../game-notes/graphics.md#shadows) as seen from above.
+`sunlight.c` keeps those batches, and the first land with that texture says where it looks from. Then they are drawn once more as the sun sees
+them, with how far away they are instead of a colour. Below the sky that takes the place of the game's own shadow, elsewhere the game's stays. Very near to the figure the shadow begins gradually, as
+the distance is kept in 8 bits and a sharp limit would show as a line at the feet.
+
+Where the camera is comes from the land, whose matrix is the camera's own. In Cloud City everything is placed, and some of it swings. There each
+thing says where the camera would be if it stood as in the file, and the next frame believes those that agreed with most others. Until one of
+them is drawn, the game's own shadows stay.
+
+`suns` in `sun.c` has the direction for each level. It is the side to which walls are painted a little brighter. Levels that are not listed
+look as in the original: those below the ground, Swamp Attack at night, the title and the credits.
+
+| In the lists of `sun.c` | What it does |
+|---|---|
+| `NIGHT`: Stormy Beach and the minigame 0x010000BF | the light is that of a moon, cooler than what it falls on |
+| `SHELL`: Cloud City | the sky is a shell around the level and part of it. It is left out, or it would keep the sun away |
+| `rooms`: the laboratory in Dragon Village | a room that has no roof, which the camera never shows. The sun stays out |
 
 ## Depth
 

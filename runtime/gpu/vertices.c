@@ -185,7 +185,7 @@ static uint32_t list_entry(uint32_t primitive, uint32_t count, uint32_t i)
     }
 }
 
-int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, PipelineState *state,
+int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], PipelineState *state,
                    VertexRange *range)
 {
     uint32_t first = UINT32_MAX, last = 0, count, length = 0;
@@ -211,7 +211,9 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, PipelineState *st
     for (int i = 0; i < 16; i++) {
         if (!(inputs & 1u << i))
             continue;
-        if (!find_source(batch, i, last, &sources[length]))
+        if (own && i == 1)
+            sources[length] = (Source){ own[0], sizeof own[0], TYPE_BYTE, 4, 0 };
+        else if (!find_source(batch, i, last, &sources[length]))
             return 0;
         state->attribute[length].location = (uint32_t)i;
         state->attribute[length].format = card_format(&sources[length], &sources[length].bytes);
@@ -265,6 +267,33 @@ int vertices_span(const Nv2aRawBatch *batch, int attribute, int axis, float *low
         *high = i && *high > x ? *high : x;
     }
     return 1;
+}
+
+uint32_t vertices_numbers(const Nv2aRawBatch *batch, int attribute, float (*out)[4], uint32_t room)
+{
+    uint32_t last = 0;
+    Source source;
+
+    for (uint32_t i = 0; i < batch->count; i++)
+        last = batch->indices[i] > last ? batch->indices[i] : last;
+    if (!batch->count || last >= room || !find_source(batch, attribute, last, &source) || source.type == TYPE_SHORT_NORMALIZED)
+        return 0;
+    card_format(&source, &source.bytes);
+    for (uint32_t i = 0; i <= last; i++) {
+        const uint8_t *in = source.data + (size_t)i * source.stride;
+
+        memcpy(out[i], (const float[4]){ 0, 0, 0, 1 }, sizeof out[i]);
+        if (source.type == TYPE_D3DCOLOR || source.type == TYPE_BYTE) {
+            uint8_t bytes[4];
+
+            convert(&source, bytes, in);
+            for (int j = 0; j < 4; j++)
+                out[i][j] = (float)bytes[j] / 255;
+        } else {
+            convert(&source, (uint8_t *)out[i], in);
+        }
+    }
+    return last + 1;
 }
 
 void vertices_list(FILE *file, const Nv2aRawBatch *batch, uint32_t inputs)

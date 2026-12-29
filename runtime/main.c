@@ -23,6 +23,7 @@
 #include "settings.h"
 #include "sha256.h"
 #include "sound_mix.h"
+#include "sun.h"
 #include "switch2.h"
 #include "threads.h"
 #include "version.h"
@@ -123,6 +124,7 @@ static int boot(void)
     settings_print();
     if (gpu_device())
         gpu_prepare(options.game_dir, options.user_dir);
+    sun_use_disc(options.game_dir);
     library_run();
 
     fprintf(stderr, "[BOOT] the game returned\n");

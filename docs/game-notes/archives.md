@@ -13,6 +13,9 @@ words, the seventh of which is the hash. The number of names is at 0x0A. The US 
 `Filelist.txt`. The hashes are the same on both discs. European files that are not on the US disc are German and French
 voices.
 
+A level's file is longer than the length there: the word at 0x14 of the file says how long, and the rest follows behind it. Places in the
+file count on into that.
+
 [eurochef](https://github.com/cohaereo/eurochef) reads the files of this engine on other consoles.
 
 ## Pictures
@@ -56,6 +59,50 @@ six have 8 too.
 Most pictures are in several archives: the 5741 rows of the US disc have 2282 different ones, 2390 with all frames, and 2382
 of those are on the European disc too.
 
+## Maps
+
+A file has tables of its pieces and its maps, each with the number of rows (16 bits), and 4 bytes on how far from there the rows begin:
+
+| Table | Rows |
+|---|---|
+| 0x5C | 16 bytes, pieces of land and what other models stand for |
+| 0x64 | 20 bytes, models |
+| 0x84 | 16 bytes, maps, beginning with their hash such as 0x0500000A or 0x85000000 |
+
+In each row the place in the file is at +0x08, and in memory at +0x0C the address once the piece is loaded, else 0. Models are loaded with the
+file. Land comes when the figure is near, and goes again. A level can have several maps, of which the game plays the one whose hash is at
+[+0xE0](levels.md) of the level.
+
+| In a map | What, first how many (16 bits) |
+|---|---|
+| +0x48 | placed things. 4 bytes on stands how far from there they begin, less 4 |
+| +0x84 | zones, right behind it, 0x84 bytes each |
+
+| In a zone | What |
+|---|---|
+| +0x00 | the row of its land |
+| +0x04 | how far from here its settings are. At +0x38 they have the number of the sky that is seen from it, or -1 for none. Cloud City names none, as its sky is a placed model |
+
+| In a placed thing, 60 bytes | What |
+|---|---|
+| +0x00 | where it is: x, y, z |
+| +0x10 | its angles about x, y and z in radians. The turn about y comes first, then x, then z |
+| +0x1C | its size along each axis |
+| +0x2C | its model, 0x82 and the row in the table of models |
+
+Land is in the coordinates of the world and needs no matrix. A model begins with its kind. In memory a pointer stands in its place:
+
+| In the file | Europe | USA | What |
+|---|---|---|---|
+| 0x601 | 0x00339788 | 0x003388B0 | one mesh, as [below](#floating-buttons) |
+| 0x603 | 0x003397C4 | 0x003388EC | a group: their number at +0x54, from +0x5C on how far each is from there |
+| 0x608 | 0x003398A0 | 0x003389C8 | stands for another one, the row in the table at 0x5C is at +0x58 |
+
+A mesh has a normal at each corner, on land too, though its [program](graphics.md#vertex-programs) does not read it. The corners of the land are
+6.4 units apart (half of the ground in Dragon Village has longer edges), where Spyro is about 1.5 high.
+
+Both discs have the same maps but for a few triangles in the Dragon Swamp, Sunken City and three minigames.
+
 ## Button pictures
 
 `panel.edb` (0x01000028) has the display's pictures, and the buttons of all three consoles, on both discs:
@@ -68,7 +115,7 @@ of those are on the European disc too.
 | none | 0x06000080, a plate of stone like that of L1 with nothing on it |
 
 A loaded archive is found through the list at `[0x0034FC2C]`, pairs of a hash and an object, their number before it. The
-object's word at +0x14 is where the file lies, as it is on the disc.
+object's word at +0x14 is where the file lies, as it is on the disc. The American list is at `[0x0034ECA4]`.
 
 ## Floating buttons
 
@@ -90,7 +137,7 @@ and all places in it are counted from the word itself:
 | 0x10, 0x20 | the lowest and the highest x, y, z |
 | 0x30 | middle and radius |
 | 0x54 | the list of pictures: how many, then their rows in the table, 16 bits each |
-| 0x58 | the strips, 20 bytes each: triangles, picture, corners at +0x0A |
+| 0x58 | the strips, 20 bytes each: triangles, the picture's row in the table, corners at +0x0A, and at +0x0C how it is drawn: 0x08 seen through, 0x04 light that is only added, else solid but for the holes in its picture |
 | 0x5C | the corners, 24 bytes each: x to the left, y, z, the normal packed in 11, 11 and 10 bits, two floats for the picture |
 | 0x60 | a colour for each corner, `0xAARRGGBB` |
 | 0x64, 0x6C | a word for each index that is not 0 where a triangle has no area, and the indices, 16 bits each |

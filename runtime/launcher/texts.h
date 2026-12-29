@@ -236,6 +236,12 @@
       "El aspecto del juego: como en el disco, despertado con todo lo que hay, o tu propia mezcla. F10 cambia al jugar.", \
       "L'aspetto del gioco: come sul disco, risvegliato con tutto ciò che c'è, o la tua combinazione. F10 cambia in gioco.", \
       "Hoe het spel eruitziet: zoals op de disc, ontwaakt met alles wat er is, of je eigen mix. F10 wisselt tijdens het spelen.") \
+    X(ABOUT_STYLE_SUN, "Sunlight on land and houses, and the shadows of everything that stands on it.", \
+      "Sonnenlicht auf Land und Häusern, und die Schatten von allem, was darauf steht.", \
+      "La lumière du soleil sur le décor et les maisons, et les ombres de tout ce qui s'y trouve.", \
+      "Luz del sol sobre el terreno y las casas, y las sombras de todo lo que hay en ellos.", \
+      "La luce del sole su terreno e case, e le ombre di tutto ciò che vi si trova.", \
+      "Zonlicht op land en huizen, en de schaduwen van alles wat erop staat.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

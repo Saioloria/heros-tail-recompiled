@@ -24,4 +24,7 @@ typedef int (*DiscTextureTake)(void *data, const DiscTexture *texture);
 int disc_textures_each(const char *game_folder, DiscTextureTake take, void *data, SDL_AtomicInt *done,
                        SDL_AtomicInt *total);
 
+/* A whole archive by its hash, for SDL_free(). NULL when the disc has none or it cannot be read. */
+uint8_t *disc_archive(const char *game_folder, uint32_t hash, uint32_t *size);
+
 #endif

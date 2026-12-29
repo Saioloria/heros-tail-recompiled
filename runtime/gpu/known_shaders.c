@@ -24,7 +24,7 @@ typedef struct {
 typedef struct {
     Place place;
     VertexShader about;
-    uint32_t length, flat, (*program)[4];
+    uint32_t length, kind, (*program)[4];
     SDL_GPUShader *shader;
 } Vertex;
 
@@ -66,7 +66,7 @@ typedef enum { RECORD_VERTEX, RECORD_PIXEL, RECORD_PIPELINE, RECORDS } RecordKin
 
 typedef struct { char name[8]; uint32_t pixel_bytes, pipeline_bytes; } Header;
 typedef struct { uint32_t kind, bytes; } Record;
-typedef struct { uint32_t flat, program[VERTEX_PROGRAM_SLOTS][4]; } VertexRecord;
+typedef struct { uint32_t kind, program[VERTEX_PROGRAM_SLOTS][4]; } VertexRecord;
 typedef struct { uint64_t vertex, pixel; PipelineState state; } PipelineRecord;    /* without its shaders */
 
 static const Header header = { "HTSHADE2", sizeof(PixelState), sizeof(PipelineState) };
@@ -139,9 +139,9 @@ static void made(Place *place)
 
 /* ---- names ---- */
 
-static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat, int keep_it)
+static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind, int keep_it)
 {
-    const uint64_t hash = hash_bytes(program[start], 16ull * length, (uint64_t)flat) | 1;
+    const uint64_t hash = hash_bytes(program[start], 16ull * length, (uint64_t)kind) | 1;
     const size_t bytes = 16ull * length;
     Vertex *vertex;
     VertexRecord record;
@@ -155,20 +155,20 @@ static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t 
             abort();
         memcpy(vertex->program, program[start], bytes);
         vertex->length = length;
-        vertex->flat = (uint32_t)flat;
-        vertex->about = (VertexShader){ vertex_program_inputs(program, start), vertex_program_is_flat(program, start), hash };
-        record.flat = (uint32_t)flat;
+        vertex->kind = (uint32_t)kind;
+        vertex->about = (VertexShader){ vertex_program_inputs(program, start) | (kind & VERTEX_SUNLIT ? 1u << 1 : 0), vertex_program_is_flat(program, start), hash };
+        record.kind = (uint32_t)kind;
         memcpy(record.program, program[start], bytes);
         if (keep_it)
-            keep(RECORD_VERTEX, &record, sizeof record.flat + bytes);
+            keep(RECORD_VERTEX, &record, sizeof record.kind + bytes);
     }
     SDL_UnlockMutex(lock);
     return vertex;
 }
 
-const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int flat)
+const VertexShader *known_vertex(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind)
 {
-    return &vertex_of(program, start, length, flat, 1)->about;
+    return &vertex_of(program, start, length, kind, 1)->about;
 }
 
 static uint64_t pixel_of(const PixelState *state, int keep_it)
@@ -207,8 +207,8 @@ static SDL_GPUShader *make_vertex(uint64_t name)
     if (claim(&vertex->place)) {
         Text source = { 0 };
 
-        vertex_shader_write(&source, (const uint32_t (*)[4])vertex->program, 0, (int)vertex->flat);
-        vertex->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, 2);
+        vertex_shader_write(&source, (const uint32_t (*)[4])vertex->program, 0, (int)vertex->kind);
+        vertex->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, vertex->kind & VERTEX_SUNLIT ? 3 : 2);
         text_free(&source);
         made(&vertex->place);
     }
@@ -225,13 +225,14 @@ static SDL_GPUShader *make_pixel(uint64_t name)
     if (pixel->place.hash != name)
         return NULL;
     if (claim(&pixel->place)) {
-        uint32_t samplers = 0;
+        const int sunlit = (pixel->state.sun & SUN_SHINES) != 0;
+        uint32_t samplers = sunlit ? 2 : 0;
         Text source = { 0 };
 
         for (int i = 0; i < 4; i++)
             samplers += (uint32_t)pixel_stage_samples(pixel->state.stage_program, i);
         pixel_shader_write(&source, &pixel->state);
-        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, 1);
+        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, sunlit ? 2 : pixel->state.sun ? 0 : 1);
         text_free(&source);
         made(&pixel->place);
     }

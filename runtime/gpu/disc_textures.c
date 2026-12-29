@@ -220,3 +220,34 @@ int disc_textures_each(const char *game_folder, DiscTextureTake take, void *data
     SDL_free(archives);
     return count > 0;
 }
+
+uint8_t *disc_archive(const char *game_folder, uint32_t hash, uint32_t *size)
+{
+    enum { WHOLE = 0x14, LARGEST_FILE = 64 << 20 };
+    Archive *archives = SDL_calloc(MOST_ARCHIVES, sizeof *archives);
+    const int count = archives ? read_places(game_folder, archives) : 0;
+    uint8_t head[WHOLE + 4], *data = NULL;
+    SDL_IOStream *file = NULL;
+    char path[1200];
+
+    for (int i = 0; i < count && !data; i++) {
+        if (archives[i].hash != hash)
+            continue;
+        snprintf(path, sizeof path, "%s/" BUILD_DATA "/Filelist.%03u", game_folder, (unsigned)archives[i].list);
+        file = SDL_IOFromFile(path, "rb");
+        if (!file || !read_at(file, &archives[i], 0, head, sizeof head) || memcmp(head, "MOEG", 4))
+            break;
+        /* Of a level the list only has the length of what is loaded first. */
+        *size = SDL_max(archives[i].length, read32(head + WHOLE));
+        data = *size <= LARGEST_FILE ? SDL_malloc(*size) : NULL;
+        if (data && (SDL_SeekIO(file, (Sint64)archives[i].start, SDL_IO_SEEK_SET) < 0 || SDL_ReadIO(file, data, *size) != *size)) {
+            SDL_free(data);
+            data = NULL;
+        }
+        break;
+    }
+    if (file)
+        SDL_CloseIO(file);
+    SDL_free(archives);
+    return data;
+}

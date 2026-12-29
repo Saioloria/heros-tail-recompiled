@@ -72,6 +72,36 @@ A figure has the light of the ground it stands on. `XExtRenderInfo_MapLight` wor
 | 0x0002B050 | near healed land that light goes over to white: from 90 units on, wholly from 30. Healed is a `MorphEnvControl` with bit 0 at +0x3FC |
 | 0x0002AC80 | adds one lamp from the side of the camera and above, as bright as the mean + 0.1. A second and a third one are handed over without any light |
 
+## The light of the land
+
+No level has a lamp or a sun. Its light is painted: each corner has a colour, with shade and the glow of lava already in it, and the vertex
+program only hands it on. It can blend in a second one, input 14, by the constant 68, which no frame looked at did.
+
+Walls are painted a little brighter on one side, in degrees, 0 along x and 90 along z:
+
+| Level | Side | | Level | Side |
+|---|---|---|---|---|
+| Dragon Village | -34 | | Frostbite Village | -112 |
+| Dragon Swamp | 76 | | Mountain Pass | -110 |
+| Dragon Shores | 114 | | Ice Citadel | 127 |
+| The Beach | -60 | | Stormy Beach | -91 |
+| Watery Tomb | -42 | | Volcano Ascent | -87 |
+
+Of the minigames below an open sky: 0x01000093 99, 0x01000098 -113, 0x010000D7 -177, 0x010000BE -120, 0x0100009A 31, 0x010000BF -95,
+0x010000A3 -13. Cloud City has no such side. Swamp Attack plays at night.
+
+Half of the corners below the sky are painted brighter than 0.96 of the texture in Dragon Village, 0.38 in the Dragon Swamp and 0.27 in the Ice
+Citadel.
+
+The professor's laboratory in Dragon Village, around x 173 and z -17, has no roof, which no camera shows.
+
+## Shadows
+
+Figures are drawn into the shadow texture as seen from straight above, from 52 units over the figure that is played and a few units beside
+it, so that their shadows lean a little to one side. With the constants 25 to 27 the land finds its place on it: two rows for the place and
+one for what to divide them by. They begin at the middle of the thing that is drawn, as its matrix does. The square is about 54 units wide on the
+ground.
+
 ## Depth
 
 Everything that is tested against depth uses the W buffer (`SET_CONTROL0`, bit 16), 24 bits deep: it holds the
@@ -90,4 +120,7 @@ Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testi
 |---|---|
 | `6C207AB0` | the world and characters: constants 0 to 3 are the columns of the matrix from the model to the screen, 13 the fog |
 | `B9F392BB` | everything flat: positions are pixels, and the depth is the third number. Input 2 is the colour, 3 the place on the texture |
-| `EC13D694` | characters into the shadow texture |
+| `CCCB4C72` | land that a shadow can fall on: as `6C207AB0`, with the constants 25 to 27 for the shadow texture |
+| `EE54264C` | the same for what sways: up to eight places for each corner, mixed by the constants 44 and 48 |
+| `6F90C3EC`, `18E2AC76` | figures: four bones for each corner, and lamps that shine on the normal |
+| `EC13D694` | characters into the shadow texture. Each corner moves with one bone: three rows, the first of them the constant with the number z + w * (third byte of input 5) / 255, with z and w of the constant 8. Then the matrix 0 to 3 |

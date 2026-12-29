@@ -236,10 +236,11 @@ void shader_varyings(Text *out, const char *direction, const char *coordinates, 
         text_add(out, "layout(location = %d) %s vec4 coord%d;\n", 3 + i, coordinates, i);
 }
 
-void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start, int flat)
+void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start, int kind)
 {
     uint32_t count = vertex_program_length(program, start);
     uint32_t inputs = vertex_program_inputs(program, start);
+    const int sunlit = kind & VERTEX_SUNLIT;
     int sizes_points = 0;
 
     for (uint32_t i = 0; i < count; i++) {
@@ -253,7 +254,12 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                   "layout(std140, set = 1, binding = 1) uniform Draw {\n"
                   "    vec4 screen;\n    vec4 fog;\n    vec4 point;\n    vec4 wide;\n};\n"
                   "out gl_PerVertex { invariant vec4 gl_Position; float gl_PointSize; };\n");
-    shader_varyings(out, "out", "out", flat);
+    shader_varyings(out, "out", "out", kind & VERTEX_FLAT);
+    if (sunlit) {
+        inputs |= 1u << 1;
+        text_add(out, "layout(std140, set = 1, binding = 2) uniform Sun { vec4 sun_place[3]; };\n"
+                      "layout(location = 7) out vec3 sun_at;\nlayout(location = 8) out vec4 sun_corner;\n");
+    }
     for (int i = 0; i < 16; i++)
         if (inputs & 1u << i)
             text_add(out, "layout(location = %d) in vec4 v%d;\n", i, i);
@@ -289,8 +295,14 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                   "    color1 = clamp(o[4], 0.0, 1.0);\n"
                   "    fog_amount = fog_factor(o[5].x);\n"
                   "    coord0 = o[9];\n    coord1 = o[10];\n"
-                  "    coord2 = o[11];\n    coord3 = o[12];\n"
-                  "}\n", is_moved(program, start, count) ? "vec2(1.0)"
+                  "    coord2 = o[11];\n    coord3 = o[12];\n", is_moved(program, start, count) ? "vec2(1.0)"
                          : "vec2(lessThan(abs(fract(p.xy) - 17.0 / 32.0), vec2(0.001)))",
              sizes_points ? "o[6].x" : "point.x");
+    /* Back from the pixel, before it was cut, to the world: what the program did to the corner is in it, as with trees that sway. */
+    if (sunlit)
+        text_add(out, "    vec4 seen = vec4((r[12].xy - c[%d].xy) / c[%d].xy * p.w, p.w, 1.0);\n"
+                      "    sun_at = vec3(dot(sun_place[0], seen), dot(sun_place[1], seen), dot(sun_place[2], seen));\n"
+                      "    sun_corner = vec4(v1.xyz * 2.0 - 1.0, v1.w);\n",
+                 VIEWPORT_OFFSET, VIEWPORT_OFFSET - 1);
+    text_add(out, "}\n");
 }

@@ -24,13 +24,35 @@ typedef struct {
     float alpha_ref[4];
 } PixelUniforms;
 
+/* The blocks "Sun" of both, for what the sun shines on (sunlight.h). */
+typedef struct {
+    float place[3][4];          /* rows that make a place in the world of x, y and w on the screen, and 1 */
+} SunVertex;
+
+enum { SUN_AREAS = 8 };
+
+typedef struct {
+    float across[4], down[4], toward[4];    /* rows from a place in the world to its texel on the map and its nearness to the sun */
+    float direction[4];
+    float light[4], shade[4];   /* and from where to where paint counts as dark */
+    float size[4];              /* 1 / width, 1 / height, how far nearness goes and how large a texel is in the world */
+    /* The same for the map of figures, with places from 0 to 1 and how far from the sun. */
+    float figure_across[4], figure_down[4], figure_away[4];
+    float figure_whole[4];      /* from where to where on it there are any, and then one by one */
+    float figure_area[SUN_AREAS][4];
+    float figures[4];           /* how many of those, texels to a side, from where on farther counts, and one over until where */
+} SunPixel;
+
+/* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1. */
+enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2 };
+
 /* The number of instructions from `start` to the last one, 0 when the program
  * has no end, and the attributes it reads as a mask. */
 uint32_t vertex_program_length(const uint32_t (*program)[4], uint32_t start);
 uint32_t vertex_program_inputs(const uint32_t (*program)[4], uint32_t start);
 /* Whether it takes positions on the screen, without Direct3D's transform from the camera to there. */
 int vertex_program_is_flat(const uint32_t (*program)[4], uint32_t start);
-void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start, int flat);
+void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start, int kind);
 
 enum { TEXTURE_PLAIN, TEXTURE_CUBE, TEXTURE_VOLUME };
 enum { BORDER_U = 1, BORDER_V = 2, BORDER_W = 4 };
@@ -38,12 +60,18 @@ enum { BORDER_U = 1, BORDER_V = 2, BORDER_W = 4 };
 /* The texture is made larger with smooth edges. */
 enum { SMOOTHED = 8 };
 
+/* The sun shines on it, and its second texture has the shadows of figures. */
+enum { SUN_SHINES = 1, SUN_FIGURES = 2 };
+/* Instead of all that: a figure as the sun sees it, which is only how far away it is. */
+enum { SUN_SEES = 4 };
+
 /* What a pixel shader depends on. Compared with memcmp: unused parts stay 0. */
 typedef struct {
     uint32_t color_icw[8], alpha_icw[8], color_ocw[8], alpha_ocw[8];
     uint32_t final0, final1, control, stage_program, clip_planes;
     uint32_t alpha_func;        /* 0: no test */
     uint32_t flat;
+    uint32_t sun;               /* SUN_SHINES, SUN_FIGURES or SUN_SEES */
     uint32_t every_sample;      /* runs for each sample: holes in textures get smooth edges */
     struct {
         uint8_t kind;           /* TEXTURE_PLAIN, TEXTURE_CUBE or TEXTURE_VOLUME */
@@ -53,7 +81,7 @@ typedef struct {
     } texture[4];
 } PixelState;
 
-/* Fills everything but `every_sample` and `texture`. */
+/* Fills everything but `sun`, `every_sample` and `texture`. */
 void pixel_state_read(PixelState *state, const uint32_t *reg);
 /* Whether texture stage `stage` samples a texture. The samplers are bound in
  * the order of the stages, without gaps. */

@@ -145,10 +145,11 @@ void pass_vertex_data(uint32_t slot, const void *data, uint32_t size)
     memcpy(to + 2, data, size);
 }
 
-void pass_pixel_data(const void *data, uint32_t size)
+void pass_pixel_data(uint32_t slot, const void *data, uint32_t size)
 {
     uint32_t *to = add(OP_PIXEL_DATA, 8 + size);
 
+    to[0] = slot;
     to[1] = size;
     memcpy(to + 2, data, size);
 }
@@ -451,7 +452,7 @@ static void send_op(SDL_GPUCommandBuffer *buffer, SDL_GPURenderPass *pass, const
         SDL_PushGPUVertexUniformData(buffer, words[0], words + 2, words[1]);
         break;
     case OP_PIXEL_DATA:
-        SDL_PushGPUFragmentUniformData(buffer, 0, words + 2, words[1]);
+        SDL_PushGPUFragmentUniformData(buffer, words[0], words + 2, words[1]);
         break;
     case OP_TEXTURES:
         SDL_BindGPUFragmentSamplers(pass, 0, data, (op->size - (uint32_t)sizeof *op) / (uint32_t)sizeof(SDL_GPUTextureSamplerBinding));
