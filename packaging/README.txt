@@ -15,6 +15,7 @@ you can play, and the image is not needed any more.
 If something goes wrong, "Open the log" under "Tools" shows what happened. That
 file helps when you report it at
 https://github.com/fthomys/heros-tail-recompiled/issues
+or on Discord, https://discord.gg/myfKsuTnYE
 
 Starting it
   Windows  The Start menu entry of the installer, or heros-tail-recompiled.exe.

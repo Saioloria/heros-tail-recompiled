@@ -10,7 +10,7 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 | Saved games | a tab for each of the three places: level, playing time and dates, importing a game, and what was saved over there, to be brought back. What it takes the place of goes to the backups ([saved-games.md](../architecture/saved-games.md)) |
 | Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language, the updates and what the log keeps |
 | Textures | the texture packs with their size, choosing and deleting one; the [remaster](remaster.md); writing out the game's own textures |
-| Tools | the log, the user folder, the project's page |
+| Tools | the log, the user folder, the project's page, its Discord server |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
 
 In the valley, the gate plays the disc that is named on the board beside it; the board says so while the gate is pointed

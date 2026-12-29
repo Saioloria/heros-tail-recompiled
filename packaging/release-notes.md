@@ -17,4 +17,5 @@ The programs are not signed. Windows: "More info", then "Run anyway". macOS: ope
 Settings, Privacy & Security.
 
 The launcher asks for the disc image and prepares it once, which takes some minutes. If something goes wrong, "Open the
-log" under "Tools" shows what happened; please add that file to a report.
+log" under "Tools" shows what happened; please add that file to a report, as an
+[issue](https://github.com/fthomys/heros-tail-recompiled/issues/new) or on [Discord](https://discord.gg/myfKsuTnYE).

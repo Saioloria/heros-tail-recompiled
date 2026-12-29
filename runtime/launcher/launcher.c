@@ -20,6 +20,7 @@
 #include "work.h"
 
 #define GITHUB "https://github.com/fthomys/heros-tail-recompiled"
+#define DISCORD "discord.gg/myfKsuTnYE"
 
 static Screen screen, screen_next = SCREENS;
 static int main_focus;
@@ -474,16 +475,19 @@ static void draw_main(void)
 static void draw_tools(void)
 {
     static const struct { KitPart icon; LauncherText text, about; } rows[] = {
-        { KIT_ICON_LOG, L_OPEN_LOG, L_ABOUT_LOG }, { KIT_ICON_FOLDER, L_USER_FOLDER, L_ABOUT_FOLDER }, { KIT_ICON_STAR, L_PROJECT_PAGE, L_ABOUT_PROJECT }
+        { KIT_ICON_LOG, L_OPEN_LOG, L_ABOUT_LOG }, { KIT_ICON_FOLDER, L_USER_FOLDER, L_ABOUT_FOLDER }, { KIT_ICON_STAR, L_PROJECT_PAGE, L_ABOUT_PROJECT },
+        /* A name and an address, the same in every language */
+        { KIT_ICON_PAD, LAUNCHER_TEXT_COUNT, LAUNCHER_TEXT_COUNT }
     };
     const BoxTab tab = { KIT_ICON_TOOLS, tr(L_TOOLS), false };
 
     boxes_open(KIT_ICON_TOOLS, tr(L_TOOLS), &tab, 1, 0, tr(L_TOOLS));
     for (size_t i = 0; i < SDL_arraysize(rows); i++) {
-        const UiTouch touch = box_line(LINES_Y + 30 + i * 84, rows[i].icon, tr(rows[i].text), NULL, INK_WHITE, false);
+        const bool discord = rows[i].text == LAUNCHER_TEXT_COUNT;
+        const UiTouch touch = box_line(LINES_Y + 30 + i * 84, rows[i].icon, discord ? "Discord" : tr(rows[i].text), NULL, INK_WHITE, false);
 
         if (touch.hot)
-            box_about(tr(rows[i].about));
+            box_about(discord ? DISCORD : tr(rows[i].about));
         if (!touch.chosen)
             continue;
         if (i == 0)
@@ -491,7 +495,7 @@ static void draw_tools(void)
         else if (i == 1)
             show_path(work_user_folder());
         else
-            show_page(GITHUB);
+            show_page(discord ? "https://" DISCORD : GITHUB);
     }
     boxes_close();
 }

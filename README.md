@@ -21,6 +21,10 @@
 </p>
 
 <p align="center">
+  <a href="https://discord.gg/myfKsuTnYE"><img alt="Join our Discord server" src="https://img.shields.io/badge/Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="36"></a>
+</p>
+
+<p align="center">
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/roadmap.md">Roadmap</a> ·
   <a href="KNOWN_ISSUES.md">Known issues</a> ·
@@ -84,9 +88,10 @@ break things that worked.
 
 ## Something went wrong?
 
-Have a look at the [known issues](KNOWN_ISSUES.md) first. If it is not there, open an
-[issue](https://github.com/fthomys/heros-tail-recompiled/issues/new) with the log and a few
-words on what happened. Never attach files of the game.
+Have a look at the [known issues](KNOWN_ISSUES.md) first. If it is not there, choose
+**Tools**, **Open the log** in the launcher and send that file with a few words on what
+happened, as an [issue](https://github.com/fthomys/heros-tail-recompiled/issues/new) or on
+[Discord](https://discord.gg/myfKsuTnYE). Never attach files of the game.
 
 What a line in the log means:
 [docs/development/troubleshooting.md](docs/development/troubleshooting.md)
