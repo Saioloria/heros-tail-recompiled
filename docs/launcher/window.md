@@ -5,7 +5,7 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 
 | Page | What it holds |
 |---|---|
-| Main | playing, or choosing a disc image while there is no disc; the ways to the other pages; a [newer version](updates.md) when there is one; the build |
+| Main | playing, or choosing a disc image while there is no disc; the ways to the other pages; a [newer version](updates.md) when there is one; the Discord server of the project at the bottom right; the build |
 | Discs | a tab for each disc somebody has: playing it, translating it again, how far it is while it is translated, cancelling. The last tab adds one |
 | Saved games | a tab for each of the three places: level, playing time and dates, importing a game, and what was saved over there, to be brought back. What it takes the place of goes to the backups ([saved-games.md](../architecture/saved-games.md)) |
 | Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language, the updates and what the log keeps |

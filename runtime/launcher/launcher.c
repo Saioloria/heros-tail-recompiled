@@ -419,7 +419,7 @@ static void draw_gate(void)
 
 static void draw_main(void)
 {
-    enum { X = 92, W = 520, ROW = 62, TOP = 448 };
+    enum { X = 92, W = 520, ROW = 62, TOP = 448, DISCORD_W = 250 };
     /* The last one is only there with a newer version. The others stay where they are, also when it comes later. */
     const struct { LauncherText text; Screen leads; } rows[] = {
         { go_text(), SCREEN_MAIN }, { L_DISCS, SCREEN_DISCS }, { L_SAVES, SCREEN_SAVES },
@@ -462,6 +462,8 @@ static void draw_main(void)
     box_hints(X + W / 2, TOP + h - 48, ALIGN_MIDDLE, &hint, 1);
     draw_gate();
     draw_stones();
+    if (box_button(STAGE_W - 26 - DISCORD_W / 2, STAGE_H - 94, DISCORD_W, "Discord"))
+        show_page("https://" DISCORD);
     ui_push(X + W / 2 + 10, TOP - 206 + 5 * sinf(ui_now() * 0.9f), 0.76f, 0.9f * sinf(ui_now() * 0.6f), 1);
     ui_logo(0, 0);
     ui_pop();
