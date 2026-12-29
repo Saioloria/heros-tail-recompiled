@@ -447,7 +447,7 @@ static bool still_fit(uint64_t vertex, uint64_t pixel)
 {
     const Vertex *first = (const Vertex *)find(&vertices, vertex);
     const Pixel *second = (const Pixel *)find(&pixels, pixel);
-    const uint32_t sun = second->state.sun, needs = (sun & (SUN_SHINES | LAMPS_SHINE) ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
+    const uint32_t sun = second->state.sun, needs = (sun & SUN_SHINES || sun & LAMPS_SHINE ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
 
     return first->place.hash == vertex && second->place.hash == pixel && (first->kind & needs) == needs;
 }

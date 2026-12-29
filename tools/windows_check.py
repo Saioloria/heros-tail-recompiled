@@ -6,13 +6,14 @@
 
 Needs the compiler of MinGW (x86_64-w64-mingw32-gcc) and a build with its compile_commands.json. Nothing is written, only
 the syntax is looked at. Windows' own headers take names such as near, far and small, which only fail there. Microsoft's
-compiler also wants a number, a macro or an enum where a static value begins, and not another constant, and it warns of a
-union without a name that takes the result of a call, which ends the build there. No other compiler says so, and both are
-looked for in the text.
+compiler also wants a number, a macro or an enum where a static value begins, and not another constant. It warns of a union
+without a name that takes the result of a call, and of values from two enums joined by | or &, which ends the build there.
+No other compiler says so, and all three are looked for in the text.
 """
 
 import argparse
 import concurrent.futures
+import functools
 import json
 import os
 import re
@@ -30,6 +31,8 @@ OTHER_SYSTEMS = (".m", "_mac.c", "_linux.c", "_android.c")
 COMMENTS_AND_TEXTS = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', re.S)
 CONSTANTS = re.compile(r"\bstatic const (?:float|double|int|unsigned|size_t|u?int\d+_t) ([^;\[\](){}]*);")
 UNNAMED = re.compile(r"\((?:union|struct) \{[^}]*\}\)\{[^}]*\(")
+ENUM = re.compile(r"\benum\b[^{};()]*\{([^}]*)\}")
+JOINED = re.compile(r"(?<![\w.>])([A-Z][A-Z0-9_]+) [|&] ([A-Z][A-Z0-9_]+)\b(?!\()")
 STATIC = re.compile(r"\bstatic\b[^;(){}=]*=([^;]*);")
 
 
@@ -46,9 +49,31 @@ def arguments(entry):
     return kept
 
 
+def without_comments(name):
+    return COMMENTS_AND_TEXTS.sub(lambda found: re.sub(r"[^\n]", " ", found[0]), Path(name).read_text(encoding="utf-8"))
+
+
+def enums_of(code, name):
+    """Each value of an enum with the enums that have one of that name."""
+    known = {}
+    for found in ENUM.finditer(code):
+        for word in re.findall(r"(?:^|,)\s*([A-Z][A-Z0-9_]*)", found[1]):
+            known.setdefault(word, set()).add((str(name), found.start()))
+    return known
+
+
+@functools.cache
+def enums_of_headers():
+    known = {}
+    for header in sorted((ROOT / "runtime").rglob("*.h")):
+        for word, enums in enums_of(without_comments(header), header).items():
+            known.setdefault(word, set()).update(enums)
+    return known
+
+
 def only_there(name):
     """What only Microsoft's compiler minds: static values made of a `static const` number that stands before them, unnamed types."""
-    code = COMMENTS_AND_TEXTS.sub(lambda found: re.sub(r"[^\n]", " ", found[0]), Path(name).read_text(encoding="utf-8"))
+    code = without_comments(name)
     known = {word: found.start() for found in CONSTANTS.finditer(code) for word in re.findall(r"(\w+)\s*=", found[1])}
     for found in STATIC.finditer(code):
         for word in re.finditer(r"(?<![.\w])[A-Za-z_]\w*(?!\s*=[^=])", found[1]):
@@ -56,6 +81,11 @@ def only_there(name):
                 yield f"{code.count(chr(10), 0, found.start(1) + word.start()) + 1}: {word[0]} is no constant for Microsoft's compiler"
     for found in UNNAMED.finditer(code):
         yield f"{code.count(chr(10), 0, found.start()) + 1}: Microsoft's compiler warns of a type without a name here"
+    own, shared = enums_of(code, name), enums_of_headers()
+    for found in JOINED.finditer(code):
+        first, second = (own.get(word) or shared.get(word) for word in found.groups())
+        if first and second and not first & second:
+            yield f"{code.count(chr(10), 0, found.start()) + 1}: {found[1]} and {found[2]} are of different enums, of which Microsoft's compiler warns"
 
 
 def check(entry):
