@@ -14,9 +14,18 @@
 
 /* The pages of the menu in the game (more_options.c) with all their rows, so that both say the same, and what only the
  * launcher has. */
-typedef enum { TAB_DISPLAY, TAB_GRAPHICS, TAB_AWAKENED, TAB_SOUND, TAB_CONTROLS, TAB_KEYS, TAB_PADS, TAB_ENHANCEMENTS, TAB_SYSTEM, TABS } Tab;
+typedef enum {
+    TAB_DISPLAY, TAB_GRAPHICS,
+#if HT_AWAKENED
+    TAB_AWAKENED,
+#endif
+    TAB_SOUND, TAB_CONTROLS, TAB_KEYS, TAB_PADS, TAB_ENHANCEMENTS, TAB_SYSTEM, TABS
+} Tab;
 static const struct { KitPart icon; MenuPage page; } tabs[TABS] = {
-    { KIT_ICON_DISPLAY, PAGE_DISPLAY }, { KIT_ICON_GRAPHICS, PAGE_GRAPHICS }, { KIT_EGG_OPEN, PAGE_AWAKENED },
+    { KIT_ICON_DISPLAY, PAGE_DISPLAY }, { KIT_ICON_GRAPHICS, PAGE_GRAPHICS },
+#if HT_AWAKENED
+    { KIT_EGG_OPEN, PAGE_AWAKENED },
+#endif
     { KIT_ICON_SOUND, PAGE_SOUND }, { KIT_ICON_CONTROLS, PAGE_CONTROLS },
     { KIT_ICON_KEYS, PAGE_KEYS }, { KIT_ICON_PAD, PAGE_PADS }, { KIT_ICON_STAR, PAGE_ENHANCEMENTS }, { KIT_ICON_SYSTEM, PAGE_ROOT }
 };

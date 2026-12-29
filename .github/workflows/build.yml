@@ -8,6 +8,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      as-release:
+        description: Build what a release would have in it, without making one
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -106,7 +111,9 @@ jobs:
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
-        run: $PY tools/build.py --program --no-test -j 4 -D HT_WARNINGS_AS_ERRORS=ON -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON ${{ matrix.settings }}
+          # the style Awakened is not in releases yet
+          AWAKENED: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.as-release) && 'OFF' || 'ON' }}
+        run: $PY tools/build.py --program --no-test -j 4 -D HT_WARNINGS_AS_ERRORS=ON -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON -D HT_AWAKENED=$AWAKENED ${{ matrix.settings }}
       - name: Test
         run: |
           build/release/bin/heros-tail-recompiled --help

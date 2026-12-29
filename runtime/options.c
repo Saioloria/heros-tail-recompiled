@@ -41,6 +41,12 @@ static void use_default_user_dir(Options *o)
 #endif
 }
 
+#if HT_AWAKENED
+#define STYLE_HELP "  --style N        0 as on the disc, 1 Awakened, 2 the player's own mix; F10 switches\n"
+#else
+#define STYLE_HELP ""
+#endif
+
 static void usage(const char *program)
 {
     printf("Usage: %s [options]\n\n"
@@ -75,7 +81,7 @@ static void usage(const char *program)
            "  --rate-display N 1 shows the frame rate at the upper left, 2 how long the frames took too;\n"
            "                   F3 switches\n"
            "  --steady N       0 keeps automatic graphics from going down when it stutters\n"
-           "  --style N        0 as on the disc, 1 Awakened, 2 the player's own mix; F10 switches\n"
+           STYLE_HELP
            "  --render-scale N pictures are drawn N times larger than on the Xbox, 1 to 8,\n"
            "                   0 for as large as the window\n"
            "  --anti-aliasing N  smooth edges with 2, 4 or 8 samples a pixel, 1 is off\n"

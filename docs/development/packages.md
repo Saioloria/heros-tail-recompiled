@@ -30,6 +30,10 @@ no section stops the CI before it builds; only a pre-release, with a hyphen such
 The CI then posts the release in `#spyro-htr-releases` on Discord, through the webhook in the secret `DISCORD_RELEASES`. A
 pre-release is not posted.
 
+The style [Awakened](../architecture/runtime.md#the-style) is not finished and stays out of releases: a tag builds with `-D HT_AWAKENED=OFF`. Then nothing leads to it,
+neither its pages, F10 nor RecompLauncher, and the picture is that of the disc whatever `settings.ini` says. A nightly has it. Starting the workflow by hand with `as-release` builds, tests
+and packs the same on every system without releasing anything.
+
 ## What is in a package
 
 - The program, with OpenSSL (`-D HT_STATIC_OPENSSL=ON`) and on Windows Visual C++'s runtime inside. `package.py` stops when

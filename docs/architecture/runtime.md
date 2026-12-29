@@ -256,6 +256,8 @@ this off.
 
 ## The style
 
+[Releases](../development/packages.md#release) do not have it yet.
+
 `style` says how the game looks. Awakened is ours, on from the start, and made of parts that each have a setting of their own.
 
 | `style` | The parts |

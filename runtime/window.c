@@ -355,8 +355,10 @@ static void handle(const SDL_Event *event)
             switch_display();
         if (!event->key.repeat && event->key.key == SDLK_F9)
             next_pack();
+#if HT_AWAKENED
         if (!event->key.repeat && event->key.key == SDLK_F10)
             style_next();
+#endif
         if (!event->key.repeat && event->key.key == SDLK_F3)
             setting_change(SETTING_RATE_DISPLAY, (setting(SETTING_RATE_DISPLAY) + 1) % RATE_DISPLAYS);
         break;
