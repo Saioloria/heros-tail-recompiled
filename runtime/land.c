@@ -49,7 +49,11 @@ static uint32_t half(const File *file, uint32_t at)
 
 static float number(const File *file, uint32_t at)
 {
-    return (union { uint32_t u; float f; }){ word(file, at) }.f;
+    const uint32_t bits = word(file, at);
+    float value;
+
+    memcpy(&value, &bits, sizeof value);
+    return value;
 }
 
 static uint32_t follow(const File *file, uint32_t at)

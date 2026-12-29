@@ -22,7 +22,11 @@ typedef struct { uint32_t of; bool there; float strength; Lamp lamp; } Known;
 
 static float number(uint32_t at)
 {
-    return (union { uint32_t u; float f; }){ MEM32(at) }.f;
+    const uint32_t bits = MEM32(at);
+    float value;
+
+    memcpy(&value, &bits, sizeof value);
+    return value;
 }
 
 static Known *known_of(Known *known, uint32_t light)
