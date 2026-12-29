@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 
 #include "commands.h"
+#include "glows.h"
 #include "guest.h"
 #include "hash.h"
 #include "known_shaders.h"
@@ -443,6 +444,19 @@ static const uint8_t (*piece_of(const Nv2aRawBatch *batch, const uint32_t *reg, 
            && !(REG(SET_BLEND_ENABLE) && REG(SET_BLEND_FUNC_DFACTOR) == ONE) ? sunlight_piece(batch) : NULL;
 }
 
+/* HT_LIGHT_ALONE=1 leaves out the textures of the land. */
+static bool light_alone(void)
+{
+    static int alone = -1;
+
+    if (alone < 0)
+        alone = getenv("HT_LIGHT_ALONE") != NULL;
+    return alone;
+}
+
+/* The world of this frame is done: the glow begins, and after it comes the display. */
+static bool world_is_over;
+
 static uint32_t program_name(const Nv2aRawBatch *batch)
 {
     static uint32_t revision, name;
@@ -456,24 +470,29 @@ static uint32_t program_name(const Nv2aRawBatch *batch)
 }
 
 /* The game has other programs while one of its lights shines on a batch, with two of them in the constants 14 to 19. A piece of the
- * level gets that light for each pixel instead, and figures more of it. */
-static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, bool is_piece)
+ * level gets that light for each pixel instead, and figures more of it. What glows shines on figures and loose things too. */
+static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target, SDL_Rect clip, bool is_piece)
 {
-    static const uint32_t lit[] = { 0x464D8462, 0x483480FE, 0x7E462041, 0x75A29284 };
+    enum { NONE, LOOSE, FIGURE, LAND_LIT = 0x464D8462, LOOSE_LIT = 0x483480FE, ONE = 1 };
     static float constants[VERTEX_CONSTANTS][4];
     static Nv2aRawBatch changed;
-    const uint32_t name = program_name(batch);
-    bool is_lit = false;
+    const uint32_t name = program_name(batch), blends = REG(SET_BLEND_ENABLE);
+    const bool lit = name == LAND_LIT || name == LOOSE_LIT || name == 0x7E462041 || name == 0x75A29284;
+    const int kind = name == 0x6F90C3EC || name == 0x18E2AC76 || name == 0x7E462041 || name == 0x75A29284 ? FIGURE
+                   : name == 0x6C207AB0 || name == 0xCCCB4C72 || name == LAND_LIT || name == LOOSE_LIT ? LOOSE : NONE;
+    const bool in_world = !world_is_over && target->width == 640 && target->height == 480 && clip.w == 640 && sunlight_sees();
 
-    for (size_t i = 0; i < SDL_arraysize(lit); i++)
-        is_lit |= lit[i] == name;
-    if (!is_lit)
+    if (in_world && (blends || name == 0x31C8C6BE) && !is_piece)
+        glows_see(batch, reg, name, REG(SET_BLEND_FUNC_DFACTOR) == ONE);
+    if (!lit && (!in_world || is_piece || kind == NONE || (kind == LOOSE && blends)))
         return batch;
     memcpy(constants, batch->constants, sizeof constants);
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; lit && k < 3; k++) {
         constants[96 + 15][k] *= is_piece ? 0 : lamps_figures();
         constants[96 + 19][k] *= is_piece ? 0 : lamps_figures();
     }
+    if (in_world && !is_piece && kind != NONE && !(kind == LOOSE && blends))
+        lamps_shine_on(constants, kind == FIGURE);
     changed = *batch;
     changed.constants = (const float (*)[4])constants;
     return &changed;
@@ -562,7 +581,7 @@ static void draw_figures(const Nv2aRawBatch *land)
         state.blend_source = state.blend_target = ONE;
         state.blend_equation = SMALLER;
         state.color_mask = SDL_GPU_COLORCOMPONENT_R | SDL_GPU_COLORCOMPONENT_G | SDL_GPU_COLORCOMPONENT_B | SDL_GPU_COLORCOMPONENT_A;
-        if (!vertex || !vertices_write(&figure->batch, vertex->inputs, NULL, &state, &range)
+        if (!vertex || !vertices_write(&figure->batch, vertex->inputs, NULL, NULL, &state, &range)
             || !(pipeline = known_draw(vertex, known_pixel(&seen), &state, 0)))
             continue;
         pass_pipeline(pipeline, 0);
@@ -589,7 +608,7 @@ static void draw(const Nv2aRawBatch *sent)
     uint32_t texture_count;
     Sampled sampled = { 0 };
     WideChange change;
-    const uint8_t (*piece)[4];
+    const uint8_t (*piece)[4], (*paint)[4];
     const Nv2aRawBatch *batch = sent;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
@@ -612,10 +631,14 @@ static void draw(const Nv2aRawBatch *sent)
     memset(&pixel_uniforms, 0, sizeof pixel_uniforms);
     pixel_state_read(&pixel_state, reg);
     piece = piece_of(batch, reg, color);
+    paint = piece && lamps_on() ? sunlight_paint() : NULL;
     pixel_state.sun = piece ? (sunlight_shines() ? SUN_SHINES : 0) | (lamps_on() ? LAMPS_SHINE : 0) : 0;
+    if (pixel_state.sun && light_alone())
+        pixel_state.sun |= LIGHT_ALONE;
+    world_is_over |= color->width < 640 && !color->swizzled;
     if (lamps_on())
-        batch = with_lamps(sent, piece != NULL);
-    vertex = vertex_shader(batch, (pixel_state.flat ? VERTEX_FLAT : 0) | (pixel_state.sun ? VERTEX_SUNLIT : 0));
+        batch = with_lamps(sent, reg, color, clip, piece != NULL);
+    vertex = vertex_shader(batch, (pixel_state.flat ? VERTEX_FLAT : 0) | (pixel_state.sun ? VERTEX_SUNLIT : 0) | (paint ? VERTEX_PAINTED : 0));
     if (!vertex)
         return;
     /* Only the shadows of figures are drawn into a swizzled one. */
@@ -646,7 +669,7 @@ static void draw(const Nv2aRawBatch *sent)
     read_pipeline(&state, reg, depth != NULL);
     /* After the textures: they can flush, and the vertices have to stay in the
      * buffers that are bound. */
-    if (!vertices_write(batch, vertex->inputs, piece, &state, &range))
+    if (!vertices_write(batch, vertex->inputs, piece, paint, &state, &range))
         return;
     pipeline = known_draw(vertex, pixel_shader(&pixel_state), &state, !can_be_late(color, vertex));
     if (!pipeline) {
@@ -1199,6 +1222,7 @@ static void present(uint32_t address, uint32_t pitch)
     surfaces_next_frame();
     sunlight_next_frame();
     lamps_next_frame();
+    world_is_over = false;
     SDL_AddAtomicInt(&frames_drawn, 1);
     change_picture();
     timing_moment(MOMENT_DRAWN, start);

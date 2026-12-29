@@ -159,4 +159,7 @@ Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testi
 | `6F90C3EC`, `18E2AC76` | figures: four bones for each corner, and lamps that shine on the normal |
 | `483480FE`, `464D8462` | as `6C207AB0` and `CCCB4C72`, while a [light](#lights) shines on them |
 | `7E462041`, `75A29284` | the same for figures |
+| `31C8C6BE` | figures no lamp shines on, such as imps |
+| `FF5D5FA5` | particles, one quad each. Its middle is in the world at the constant 40 and what 25 to 27 make of the last numbers of 36 to 38. Flames are blended as smoke is, sparks are added |
+| `B11A53FA` | the beams of lasers, with corners that are places in the world |
 | `EC13D694` | characters into the shadow texture. Each corner moves with one bone: three rows, the first of them the constant with the number z + w * (third byte of input 5) / 255, with z and w of the constant 8. Then the matrix 0 to 3 |

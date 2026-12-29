@@ -9,9 +9,11 @@
 
 /* `mask` is 0 for a triangle without holes, else the place of its picture in `masks` and 1. */
 typedef struct { float at[3][3], on[3][2]; uint32_t mask; } LandTriangle;
-/* Where a picture is solid, `width` times `height` bytes. */
-typedef struct { uint32_t picture, width, height; uint8_t *solid; } LandMask;
-typedef struct { float at[3], normal[3]; uint32_t color; uint8_t sky; } LandCorner;
+/* Where a picture is solid, `width` times `height` bytes, and its mean colour. */
+typedef struct { uint32_t picture, width, height; uint8_t *solid; float color[3]; } LandMask;
+typedef struct { float at[3], normal[3]; uint32_t color; uint8_t sky, glows; } LandCorner;
+/* Lava. */
+typedef struct { float at[3][3], color[3]; } LandGlow;
 
 /* The tables of a file whose rows say where a piece is once it is loaded. */
 typedef enum { PIECE_REFERENCE, PIECE_MODEL, PIECE_TABLES } PieceTable;
@@ -31,7 +33,8 @@ typedef struct {
     LandMask *masks;
     LandMesh *meshes;
     LandCorner *corners;
-    uint32_t triangle_count, mask_count, mesh_count, corner_count, triangle_room, mask_room, mesh_room, corner_room;
+    LandGlow *glows;
+    uint32_t triangle_count, mask_count, mesh_count, corner_count, glow_count, triangle_room, mask_room, mesh_room, corner_room, glow_room;
 } Land;
 
 /* One map of a level's file, or its only one. False when there is nothing. Any thread. */

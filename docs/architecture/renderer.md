@@ -21,7 +21,7 @@ executor's thread:
 | `disc_textures.c`, `texture_packs.c` | the pictures in the game's archives, and [packs](texture-packs.md) in their place |
 | `wide.c` | [flat things](#widescreen) in a picture wider than 4:3 |
 | `sunlight.c` | what the [sun](#sun-and-shadows) shines on, and the figures as it sees them |
-| `lamps.c` | the [light of fire and magic](#light) |
+| `lamps.c`, `glows.c` | the [light of fire and magic](#light), and of what [glows](#what-glows) without one |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
@@ -156,6 +156,35 @@ for that, but they are weak and only worked out at the corners, which lie severa
 | what is turned away still gets a little | light comes back from everything around, and a rock beside a fire is not black behind |
 | the brighter a place already is, the less is added | it keeps its colour and its pattern |
 | light that reaches further than a breath is not made stronger | it is a flash over the whole place |
+
+### What glows
+
+Sparks, lava that shoots up, imps, lasers, dark crystals and Sparx have no light in the game. `glows.c` reads them off the draws themselves:
+
+| What is drawn | Glows when |
+|---|---|
+| a particle | it is added to the picture, or it is blended and has a strong colour. Flames do; smoke, dust and water are grey |
+| a beam of a laser | it is added. It counts as a light every 3 units |
+| a disc that faces the camera, as the one of Sparx | it is added, or fades to its rim |
+| a small thing that is no piece of the level, as a dark crystal | it is added |
+| a figure whose program has no lamp | its picture is orange all over: imps and birds of fire |
+
+Up to a thousand of them in a frame become a few lights. Each goes to the light that is nearest, within 5 units, or begins a new one. A light
+follows the middle of its own within a tenth of a second and changes its strength within a third, so nothing flickers when single sparks
+come and go. Twelve lights at once are the most, those of the game first, then the largest near the camera. White ones are weaker, as most
+are the flash of a hit, and beside a light of the game a glow gives none.
+
+Figures have [room for three lamps](../game-notes/graphics.md#the-light-of-figures) and the game uses one, so the light of glows and lava goes
+into the second. Loose things only become brighter. Nothing gets darker by any of this.
+
+### Lava
+
+Lakes of lava stand still, so `bounce.c` works out their light once, when the level is loaded: lava is cut into pieces of 3 units, and each
+corner within 16 units gets its share, by distance and by where the two surfaces look. Nothing is looked at in between, so it also goes through thin rock.
+The shader adds it to the paint, as input 14, so the paint in the game's memory stays what it is and whatever the game does to it shows. For what
+moves the same is worked out in every frame, where it is.
+
+It is weak on purpose: walls beside lava are painted orange already.
 
 ## Depth
 

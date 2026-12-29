@@ -101,6 +101,7 @@ set(RUNTIME_SOURCES
     runtime/startup.c
     runtime/style.c
     runtime/land.c
+    runtime/bounce.c
     runtime/light.c
     runtime/sun.c
     runtime/sun_map.c
@@ -143,6 +144,7 @@ set(RUNTIME_SOURCES
     runtime/gpu/passes.c
     runtime/gpu/pipelines.c
     runtime/gpu/pixel_shader.c
+    runtime/gpu/glows.c
     runtime/gpu/lamps.c
     runtime/gpu/sunlight.c
     runtime/gpu/renderer.c

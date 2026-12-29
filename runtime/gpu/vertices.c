@@ -185,7 +185,7 @@ static uint32_t list_entry(uint32_t primitive, uint32_t count, uint32_t i)
     }
 }
 
-int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], PipelineState *state,
+int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], const uint8_t (*paint)[4], PipelineState *state,
                    VertexRange *range)
 {
     uint32_t first = UINT32_MAX, last = 0, count, length = 0;
@@ -213,6 +213,8 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*o
             continue;
         if (own && i == 1)
             sources[length] = (Source){ own[0], sizeof own[0], TYPE_BYTE, 4, 0 };
+        else if (paint && i == 14)
+            sources[length] = (Source){ paint[0], sizeof paint[0], TYPE_BYTE, 4, 0 };
         else if (!find_source(batch, i, last, &sources[length]))
             return 0;
         state->attribute[length].location = (uint32_t)i;

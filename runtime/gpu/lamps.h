@@ -21,5 +21,7 @@ bool lamps_on(void);
 const LampPixel *lamps_pixel(void);
 /* How much stronger the game's own light on figures becomes. */
 float lamps_figures(void);
+/* Lets what glows shine on a figure, or on a loose thing, by the constants of its draw. */
+void lamps_shine_on(float (*constants)[4], bool is_figure);
 
 #endif

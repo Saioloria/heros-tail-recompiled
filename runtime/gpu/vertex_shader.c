@@ -260,6 +260,8 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
         text_add(out, "layout(std140, set = 1, binding = 2) uniform Sun { vec4 sun_place[3]; };\n"
                       "layout(location = 7) out vec3 sun_at;\nlayout(location = 8) out vec4 sun_corner;\n");
     }
+    if (kind & VERTEX_PAINTED)
+        inputs |= 1u << 14;
     for (int i = 0; i < 16; i++)
         if (inputs & 1u << i)
             text_add(out, "layout(location = %d) in vec4 v%d;\n", i, i);
@@ -298,6 +300,8 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                   "    coord2 = o[11];\n    coord3 = o[12];\n", is_moved(program, start, count) ? "vec2(1.0)"
                          : "vec2(lessThan(abs(fract(p.xy) - 17.0 / 32.0), vec2(0.001)))",
              sizes_points ? "o[6].x" : "point.x");
+    if (kind & VERTEX_PAINTED)
+        text_add(out, "    color0.rgb = min(color0.rgb + v14.rgb, 1.0);\n");
     /* Back from the pixel, before it was cut, to the world: what the program did to the corner is in it, as with trees that sway. */
     if (sunlit)
         text_add(out, "    vec4 seen = vec4((r[12].xy - c[%d].xy) / c[%d].xy * p.w, p.w, 1.0);\n"

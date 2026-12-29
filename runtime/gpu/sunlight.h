@@ -7,6 +7,7 @@
 
 #include <SDL3/SDL_gpu.h>
 
+#include "../bounce.h"
 #include "../sun_map.h"
 #include "nv2a_backend.h"
 #include "shaders.h"
@@ -16,9 +17,9 @@ typedef struct SunLevel SunLevel;
  * alpha, and the matrix they are drawn with. */
 typedef struct { uint32_t first, count, corner; bool full; float matrix[4][3]; } SunPlace;
 
-/* Any thread, takes the corners. By night it is the moon. Without a map there is no sun, but the pieces are known all the same.
- * NULL when there is no room on the card. */
-SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night);
+/* Any thread, takes the corners and the light of the lava, which may be NULL. By night it is the moon. Without a map there is no sun,
+ * but the pieces are known all the same. NULL when there is no room on the card. */
+SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], Bounce *bounce, SunShare share, bool night);
 /* Any thread. Takes the level, NULL for none. Its pieces are unknown until they are placed. */
 void sunlight_show(SunLevel *level);
 /* Any thread, takes the list. */
@@ -33,9 +34,15 @@ void sunlight_next_frame(void);
 bool sunlight_shines(void);
 /* What the shader gets as input 1 for each corner of a batch that is a piece of the level, else NULL. */
 const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4];
+/* For each corner of that batch what is added to its paint, or NULL. */
+const uint8_t (*sunlight_paint(void))[4];
+/* The light of this level's lava, or NULL. */
+const Bounce *sunlight_bounce(void);
 /* Of that batch: nothing in its corners lets an alpha test fail. */
 bool sunlight_is_full(const Nv2aRawBatch *batch);
 const SunVertex *sunlight_vertex(void);
+/* A piece in this frame has told where the camera is, so what the above says about places is true. */
+bool sunlight_sees(void);
 const SunPixel *sunlight_pixel(void);
 /* The map of the level and that of the figures. */
 enum { SUN_PICTURES = 2 };

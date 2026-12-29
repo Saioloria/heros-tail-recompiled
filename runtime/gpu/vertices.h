@@ -14,8 +14,9 @@ typedef struct {
 } VertexRange;
 
 /* Copies a batch's vertices and indices to the card and fills the vertex part of the pipeline. 0
- * when there is nothing to draw. `own` are four bytes for each vertex as input 1, or NULL for the game's. May flush; after it nothing else may until the draw is recorded. */
-int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], PipelineState *state,
+ * when there is nothing to draw. `own` and `paint` are four bytes for each vertex as inputs 1 and 14, or NULL for the game's. May
+ * flush; after it nothing else may until the draw is recorded. */
+int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*own)[4], const uint8_t (*paint)[4], PipelineState *state,
                    VertexRange *range);
 
 /* From where to where the positions of a batch go along an axis, 0 when they are no plain numbers. */

@@ -450,6 +450,8 @@ void pixel_shader_write(Text *out, const PixelState *state)
                   "    vec4 v0 = color0, v1 = color1, fog = vec4(fog_color.rgb, fog_amount);\n");
     for (int i = 0; i < 4; i++)
         write_texture(out, state, i);
+    if (state->sun & LIGHT_ALONE)
+        text_add(out, "    t0.rgb = vec3(0.5);\n");
     if (state->sun & SUN_SHINES)
         write_sunlit(out, state);
     if (state->sun & LAMPS_SHINE)

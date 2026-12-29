@@ -89,8 +89,8 @@ static void *one_more(void *list, uint32_t count, uint32_t *room, size_t each)
     return SDL_realloc(list, *room * each);
 }
 
-/* 0 for a picture without holes. One that lies in another archive counts as solid. */
-static uint32_t mask_of(const File *file, uint32_t row, Land *land)
+/* The place of a picture in `masks`. One that lies in another archive counts as solid and black. */
+static uint32_t picture_of(const File *file, uint32_t row, Land *land)
 {
     static const uint32_t formats[] = { 0, 0, TEXTURE_FORMAT_DXT1, TEXTURE_FORMAT_DXT1, TEXTURE_FORMAT_DXT3, TEXTURE_FORMAT_A4R4G4B4, TEXTURE_FORMAT_A8R8G8B8 };
     static const uint32_t bits[] = { 0, 0, 4, 4, 8, 16, 32 };
@@ -104,7 +104,7 @@ static uint32_t mask_of(const File *file, uint32_t row, Land *land)
 
     for (uint32_t i = 0; i < land->mask_count; i++)
         if (land->masks[i].picture == row)
-            return land->masks[i].solid ? i + 1 : 0;
+            return i;
     land->masks = one_more(land->masks, land->mask_count, &land->mask_room, sizeof *land->masks);
     if (head && format < SDL_arraysize(formats) && formats[format] && count && mask.width <= 1024 && mask.height <= 1024
         && holds(file, pixels_at, (uint64_t)count * bits[format] / 8) && (pixels = SDL_malloc(4ull * count))) {
@@ -113,8 +113,11 @@ static uint32_t mask_of(const File *file, uint32_t row, Land *land)
         texture.height = mask.height;
         texture_decode_first(&texture, file->data + pixels_at, NULL, pixels);
         mask.solid = SDL_malloc(count);
-        for (uint32_t i = 0; mask.solid && i < count; i++)
+        for (uint32_t i = 0; mask.solid && i < count; i++) {
             holes |= !(mask.solid[i] = pixels[i] >> 24 > SOLID);
+            for (int k = 0; k < 3; k++)
+                mask.color[k] += (float)(pixels[i] >> (16 - 8 * k) & 0xFF) / (255.0f * (float)count);
+        }
         SDL_free(pixels);
         if (!holes) {
             SDL_free(mask.solid);
@@ -122,7 +125,32 @@ static uint32_t mask_of(const File *file, uint32_t row, Land *land)
         }
     }
     land->masks[land->mask_count++] = mask;
-    return mask.solid ? land->mask_count : 0;
+    return land->mask_count - 1;
+}
+
+/* Lava as the shader knows it: orange to red, hardly any blue, and painted bright. */
+static bool glows(const float color[3])
+{
+    return color[0] > 0.6f && color[2] < 0.16f && color[1] > 0.1f * color[0] && color[1] < 0.72f * color[0];
+}
+
+static void add_glow(const LandTriangle *triangle, const float picture[3], LandCorner *const corners[3], Land *land)
+{
+    LandGlow glow;
+
+    for (int k = 0; k < 3; k++) {
+        glow.color[k] = 0;
+        for (int i = 0; i < 3; i++)
+            glow.color[k] += picture[k] * (float)(corners[i]->color >> (16 - 8 * k) & 0xFF) / (3 * 128.0f);
+    }
+    /* The shore of a lake is painted darker, but it is lava all the same. */
+    for (int i = 0; i < 3; i++)
+        corners[i]->glows |= glows(picture);
+    if (!glows(glow.color))
+        return;
+    memcpy(glow.at, triangle->at, sizeof glow.at);
+    land->glows = one_more(land->glows, land->glow_count, &land->glow_room, sizeof *land->glows);
+    land->glows[land->glow_count++] = glow;
 }
 
 static void put(const File *file, const float matrix[4][3], uint32_t corner, float out[3])
@@ -179,6 +207,7 @@ static void add_corners(const File *file, uint32_t mesh, uint32_t count, const f
         turn(matrix, word(file, corners + CORNER * i + CORNER_NORMAL), to->normal);
         to->color = word(file, colors + 4 * i);
         to->sky = piece->sky;
+        to->glows = 0;
     }
 }
 
@@ -194,7 +223,8 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
     for (uint32_t strip = follow(file, mesh + STRIPS), at = 0; at + 2 < index_count; strip += STRIP) {
         const uint32_t triangles = word(file, strip);
         const bool shades = !(word(file, strip + STRIP_LOOK) & (SEEN_THROUGH | LIGHT_ADDED));
-        const uint32_t mask = shades ? mask_of(file, half(file, strip + STRIP_PICTURE), land) : 0;
+        const uint32_t picture = shades ? picture_of(file, half(file, strip + STRIP_PICTURE), land) : 0;
+        const uint32_t mask = shades && land->masks[picture].solid ? picture + 1 : 0;
 
         if (!triangles || triangles > index_count - at - 2)
             break;
@@ -215,6 +245,8 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
                 to->on[k][0] = number(file, corners + CORNER * of[k] + CORNER_ON);
                 to->on[k][1] = number(file, corners + CORNER * of[k] + CORNER_ON + 4);
             }
+            add_glow(to, land->masks[picture].color, (LandCorner *const[3]){ &land->corners[first_corner + of[0]], &land->corners[first_corner + of[1]],
+                     &land->corners[first_corner + of[2]] }, land);
         }
         at += triangles + 2;
     }
@@ -362,5 +394,6 @@ void land_free(Land *land)
     SDL_free(land->masks);
     SDL_free(land->meshes);
     SDL_free(land->corners);
+    SDL_free(land->glows);
     memset(land, 0, sizeof *land);
 }

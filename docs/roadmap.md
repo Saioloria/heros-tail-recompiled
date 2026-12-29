@@ -113,7 +113,7 @@ decided.
 - [x] [Sun and shadows](architecture/renderer.md#sun-and-shadows) in it, for the levels below an open sky
 - [ ] [Light](architecture/renderer.md#light) in it
   - [x] fire, lightning and ice light up what is around them
-  - [ ] so does everything else that glows
+  - [x] so do sparks, lava, lasers, crystals, imps and Sparx
   - [ ] corners are darker, and bright ground gives its colour to what is beside it
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,

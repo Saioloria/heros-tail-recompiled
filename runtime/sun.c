@@ -5,6 +5,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "bounce.h"
 #include "gpu/disc_textures.h"
 #include "gpu/sunlight.h"
 #include "land.h"
@@ -90,9 +91,9 @@ static int SDLCALL make(void *data)
                 land_close(&work->land, rooms[i].x, rooms[i].z, rooms[i].around, rooms[i].low, rooms[i].high);
         corners = sun_map_corners(&work->land);
         if (corners && work->sun && sun_map_make(&work->land, work->sun->direction, work->sun->height, &map))
-            work->made = sunlight_make(&map, corners, sun_map_share(&work->land, &map, (const uint8_t (*)[4])corners), work->sun->kind == NIGHT);
+            work->made = sunlight_make(&map, corners, bounce_make(&work->land), sun_map_share(&work->land, &map, (const uint8_t (*)[4])corners), work->sun->kind == NIGHT);
         else if (corners)
-            work->made = sunlight_make(NULL, corners, (SunShare){ 1, 0 }, false);
+            work->made = sunlight_make(NULL, corners, bounce_make(&work->land), (SunShare){ 1, 0 }, false);
         fprintf(stderr, "[SUN] 0x%08X:0x%08X: %u triangles, a map of %u x %u after %.0f ms\n", work->level, work->part, work->land.triangle_count,
                 map.width, map.height, (double)(SDL_GetTicksNS() - start) / 1e6);
     } else if (work->part || !file) {
@@ -194,8 +195,10 @@ void sun_frame(const LevelAddresses *game)
         /* Only the meshes are needed from now on. */
         SDL_free(shown->land.triangles);
         SDL_free(shown->land.corners);
+        SDL_free(shown->land.glows);
         shown->land.triangles = NULL;
         shown->land.corners = NULL;
+        shown->land.glows = NULL;
         anew = true;
     }
     if (shown && (shown->level != level || (part && shown->part != part) || (shines && !shown->sun))) {

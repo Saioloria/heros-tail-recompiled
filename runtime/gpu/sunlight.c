@@ -12,6 +12,7 @@
 
 struct SunLevel {
     uint8_t (*corners)[4];
+    Bounce *bounce;
     SDL_GPUTexture *texture;
     SunMap map;                 /* without its texels */
     SunShare share;
@@ -34,6 +35,7 @@ static bool camera_known, camera_fresh, land_seen;         /* the last two in th
 static SunVertex vertex;
 static double world[4][3];                  /* from the screen */
 static bool full, on_land;                  /* the last batch asked for */
+static const uint8_t (*painted)[4];
 /* Cloud City has no land that is the world's own, so what is placed there tells where the camera is. Some of it swings, though, and
  * only what agreed with the others in the last frame is believed. */
 typedef struct { uint32_t first; float at[3]; double eye[3], camera[4][3]; } Witness;
@@ -137,16 +139,17 @@ static SDL_GPUTexture *upload(const SunMap *map)
     return texture;
 }
 
-SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night)
+SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], Bounce *bounce, SunShare share, bool night)
 {
     SunLevel *level = device ? SDL_calloc(1, sizeof *level) : NULL;
 
     if (level)
-        *level = (SunLevel){ corners, map ? upload(map) : NULL, map ? *map : (SunMap){ 0 }, share, night };
+        *level = (SunLevel){ corners, bounce, map ? upload(map) : NULL, map ? *map : (SunMap){ 0 }, share, night };
     if (level && corners && (!map || level->texture))
         return level;
     SDL_free(level);
     SDL_free(corners);
+    bounce_free(bounce);
     return NULL;
 }
 
@@ -159,6 +162,7 @@ static void forget(SunLevel *level, bool was_drawn)
     else if (level->texture)
         SDL_ReleaseGPUTexture(device, level->texture);
     SDL_free(level->corners);
+    bounce_free(level->bounce);
     SDL_free(level);
 }
 
@@ -423,7 +427,18 @@ const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
         for (int i = 0; i < 4; i++)
             vertex.place[j][i] = (float)world[i][j];
     full = place->full;
+    painted = now->bounce ? bounce_paint(now->bounce) + place->corner + (address - place->first) / CORNER : NULL;
     return (const uint8_t (*)[4])now->corners + place->corner + (address - place->first) / CORNER;
+}
+
+const Bounce *sunlight_bounce(void)
+{
+    return now ? now->bounce : NULL;
+}
+
+const uint8_t (*sunlight_paint(void))[4]
+{
+    return painted;
 }
 
 bool sunlight_is_full(const Nv2aRawBatch *batch)
@@ -432,6 +447,11 @@ bool sunlight_is_full(const Nv2aRawBatch *batch)
     const float *all = batch->constants[96 + 11], *fade = batch->constants[96 + 75];
 
     return full && all[3] >= 1 && fade[2] <= -1e6f && fade[3] >= 1;
+}
+
+bool sunlight_sees(void)
+{
+    return now && camera_fresh;
 }
 
 const SunVertex *sunlight_vertex(void)

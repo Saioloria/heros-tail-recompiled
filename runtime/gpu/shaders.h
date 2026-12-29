@@ -51,8 +51,9 @@ typedef struct {
     float count[4];
 } LampPixel;
 
-/* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1. */
-enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2 };
+/* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1, PAINTED what is
+ * added to the paint as input 14, which the programs read but mix in by a constant that is 0. */
+enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2, VERTEX_PAINTED = 4 };
 
 /* The number of instructions from `start` to the last one, 0 when the program
  * has no end, and the attributes it reads as a mask. */
@@ -70,8 +71,8 @@ enum { SMOOTHED = 8 };
 
 /* The sun shines on it, and its second texture has the shadows of figures. */
 enum { SUN_SHINES = 1, SUN_FIGURES = 2 };
-/* Fire and magic shine on it. */
-enum { LAMPS_SHINE = 8 };
+/* Fire and magic shine on it. For tests its texture can be left out, so that only the light is seen. */
+enum { LAMPS_SHINE = 8, LIGHT_ALONE = 16 };
 /* Instead of all that: a figure as the sun sees it, which is only how far away it is. */
 enum { SUN_SEES = 4 };
 
