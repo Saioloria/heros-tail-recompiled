@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.youtube.com/watch?v=qRacZWR1QWA"><img alt="Watch the trailer on YouTube" src="https://img.shields.io/badge/Watch%20the%20trailer-6b3fa0?style=for-the-badge&logo=youtube&logoColor=white" height="36"></a>
+</p>
+
+<p align="center">
   <img alt="State: public beta" src="https://img.shields.io/badge/state-public%20beta-6b3fa0?labelColor=241535">
   <br>
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-6b3fa0?labelColor=241535">
