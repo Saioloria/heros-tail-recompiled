@@ -116,7 +116,7 @@ decided.
   - [x] so do sparks, lava, lasers, crystals, imps and Sparx
   - [x] corners are darker, and bright ground gives its colour to what is beside it
 - [x] [Grass](architecture/renderer.md#grass) in it, single blades that move in the wind
-  - [ ] looked at on all meadows: so far closely only in Dragon Village
+  - [ ] looked at closely on all meadows: Dragon Village is done, the others were seen at a few places each
 - [x] [Shaders ahead of the game](architecture/renderer.md#shaders-ahead-of-the-game) from the very first start, without a stutter in a new place
 - [x] Automatic graphics that go down when the game stutters, which can be turned off
 - [ ] The automatic choice tried on weak and strong computers: so far only on a Mac with an M4,

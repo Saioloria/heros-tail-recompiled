@@ -12,7 +12,7 @@
 #include "rays.h"
 
 /* The grounds that are meadows, by their number in texture packs, the same on both discs (docs/game-notes/graphics.md). */
-static const uint32_t meadows[] = { 0x34179A01, 0xBCB2C543, 0xC33B5372, 0xB9126184, 0xCFA19ECE };
+static const uint32_t meadows[] = { 0x34179A01, 0xBCB2C543, 0xC5B3A2D6, 0xC33B5372, 0xB9126184, 0xCFA19ECE, 0x175C06B8, 0xFEC7F8C0, 0x90305C1A };
 /* Only shades what lies below. */
 enum { SHADE = 0x31667B74 };
 
@@ -191,6 +191,20 @@ static int floors_at(const Work *work, float x, float z, Floor out[FLOORS_HERE])
     return count;
 }
 
+static bool is_back(const Work *work, const RayHit *hit, const float along[3])
+{
+    const LandTriangle *triangle = &work->land->triangles[hit->triangle];
+    float sum = 0;
+
+    for (int k = 0; k < 3; k++) {
+        const float *a = triangle->at[0], *b = triangle->at[1], *c = triangle->at[2];
+        const int m = (k + 1) % 3, n = (k + 2) % 3;
+
+        sum += along[k] * ((b[m] - a[m]) * (c[n] - a[n]) - (b[n] - a[n]) * (c[m] - a[m]));
+    }
+    return triangle->turned ? sum < 0 : sum > 0;
+}
+
 /* Nothing grows below a path or in a rock: the one lies close above the ground, the other is seen from inside to all sides. The crown of a tree
  * is seen from inside too, but only above. */
 static bool is_covered(const Work *work, float x, float y, float z)
@@ -202,10 +216,10 @@ static bool is_covered(const Work *work, float x, float y, float z)
 
     if (!work->rays || !rays_meet(work->rays, from, up, highest, &hit))
         return false;
-    if (hit.distance < close || !hit.from_behind)
+    if (hit.distance < close || !is_back(work, &hit, up))
         return hit.distance < close;
     for (int i = 0; i < 4; i++)
-        inside += rays_meet(work->rays, higher, sides[i], highest, &hit) && hit.from_behind;
+        inside += rays_meet(work->rays, higher, sides[i], highest, &hit) && is_back(work, &hit, sides[i]);
     return inside > 2;
 }
 

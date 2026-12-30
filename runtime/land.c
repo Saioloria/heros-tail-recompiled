@@ -251,7 +251,7 @@ static void add_corners(const File *file, uint32_t mesh, uint32_t count, const f
 }
 
 /* What looks up, but no light that is added. */
-static void add_sheets(const File *file, const uint32_t of[3], uint32_t first_corner, uint32_t corners, uint32_t picture, uint32_t look, Land *land)
+static void add_sheets(const File *file, const uint32_t of[3], bool turned, uint32_t first_corner, uint32_t corners, uint32_t picture, uint32_t look, Land *land)
 {
     const float steepest = 0.35f;
     const LandMask *mask = &land->masks[picture];
@@ -273,7 +273,7 @@ static void add_sheets(const File *file, const uint32_t of[3], uint32_t first_co
         normal[k] = (at[1][a] - at[0][a]) * (at[2][b] - at[0][b]) - (at[1][b] - at[0][b]) * (at[2][a] - at[0][a]);
         size += normal[k] * normal[k];
     }
-    if (size < 1e-8f || normal[1] * normal[1] < steepest * steepest * size || land->corners[sheet.corner[0]].normal[1] < 0)
+    if (size < 1e-8f || normal[1] * normal[1] < steepest * steepest * size || (normal[1] < 0) != turned)
         return;
     land->sheets = one_more(land->sheets, land->sheet_count, &land->sheet_room, sizeof *land->sheets);
     land->sheets[land->sheet_count++] = sheet;
@@ -283,6 +283,8 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
 {
     const uint32_t corners = follow(file, mesh + CORNERS), indices = follow(file, mesh + INDICES), count = word(file, mesh + CORNER_COUNT);
     const uint32_t index_count = word(file, mesh + INDEX_COUNT), first_triangle = land->triangle_count, first_corner = land->corner_count;
+    const bool mirrored = matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) - matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0])
+                              + matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]) < 0;
     bool solid = false;
 
     if (!count || count > 65536 || index_count > 1 << 20 || !holds(file, corners, (uint64_t)CORNER * count) || !holds(file, indices, 2ull * index_count))
@@ -299,6 +301,8 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
             break;
         solid |= shades && !mask;
         for (uint32_t i = 0; i < triangles; i++) {
+            /* Every second one of a strip, and all of what is placed as in a mirror. */
+            const bool turned = (i & 1) != mirrored;
             uint32_t of[3];
             LandTriangle *to;
 
@@ -306,12 +310,13 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
                 of[k] = half(file, indices + 2 * (at + i + k));
             if (of[0] == of[1] || of[1] == of[2] || of[0] == of[2] || of[0] >= count || of[1] >= count || of[2] >= count)
                 continue;
-            add_sheets(file, of, first_corner, corners, picture, look, land);
+            add_sheets(file, of, turned, first_corner, corners, picture, look, land);
             if (!shades)
                 continue;
             land->triangles = one_more(land->triangles, land->triangle_count, &land->triangle_room, sizeof *land->triangles);
             to = &land->triangles[land->triangle_count++];
             to->mask = mask;
+            to->turned = turned;
             for (uint32_t k = 0; k < 3; k++) {
                 memcpy(to->at[k], land->corners[first_corner + of[k]].at, sizeof to->at[k]);
                 to->on[k][0] = number(file, corners + CORNER * of[k] + CORNER_ON);

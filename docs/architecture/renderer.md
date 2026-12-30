@@ -233,7 +233,7 @@ once for the whole level, when it is loaded, and all of them lie on the card fro
 | Step | Where |
 |---|---|
 | the ground is read from the disc, sheet over sheet as the game draws it. That gives each place its share of meadow and its colour | `land.c`, `meadow.c` |
-| at every half unit a ray goes up: nothing grows below what lies close above, or inside a rock or a house | `meadow.c`, `rays.c` |
+| at every half unit a ray goes up: nothing grows below what lies close above, or inside a rock or a house, whose back is seen to at least three sides too | `meadow.c`, `rays.c` |
 | 9 tufts stand on each square unit, unevenly but never in rows, each with the sun and the sky of its place. This takes 0.05 to 0.6 s on half of the cores, before the [corners](#corners-and-the-colour-around-them) | `meadow.c`, `sun.c` |
 | squares of 8 by 8 units are drawn or left out as a whole. Tufts have 17 blades near the camera, 10 from 11 units on and 6 from 24 on | `grass.c` |
 | they are drawn after the land and the shadows of figures on it, before the first smoke or light | `renderer.c` |
@@ -243,6 +243,7 @@ once for the whole level, when it is loaded, and all of them lie on the card fro
 | a blade has the colour of the ground below it, with its light, shadows and fog | the meadow goes over into the painted ground without an edge |
 | what the next distance lacks shrinks before it is reached, and tufts go one after the other up to 70 units | nothing pops |
 | grass gets lower towards paths and rocks over 2 units, but goes on to a ledge or a wall | there the ground itself ends |
+| the front of a triangle is told by the order of its corners | some [normals](../game-notes/graphics.md#meadows) point the wrong way |
 | pictures with holes in them, as of carpets, are asked for in the sheets and not by a ray | rays leave out leaves |
 | what lies blended on the ground, as paths and flowers, counts as a third of a meadow | none grows on a path, and it is low beside flowers |
 | around gems it is a seventh as high, and it bends away from the figure and stands up again within 2.4 s | they have to be seen |

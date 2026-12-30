@@ -139,12 +139,19 @@ Which pictures show a meadow, by their number in [texture packs](../architecture
 | Picture | Level |
 |---|---|
 | `34179A01` | Dragon Village |
-| `BCB2C543` | Dragon Swamp |
+| `BCB2C543`, `C5B3A2D6` | Dragon Swamp |
 | `C33B5372` | Dragon Shores |
 | `B9126184`, `CFA19ECE` | The Beach |
+| `175C06B8` | Swamp Attack |
+| `FEC7F8C0` | the first minigame of Sgt. Byrd |
+| `90305C1A` | the first one of the turtles |
+
+No meadows, though green: `8884854A` is the crowns of trees in Dragon Shores, `EE4AF062` mud in Dragon Swamp, `CEEB67AB` tiles in Sunken City,
+`47FCCD38` slime in Ice Citadel and `9FF5BD1D` moss below ground.
 
 The ground often lies in several sheets over the same corners. The meadow can be any of them, and a later one covers it by its alpha.
-`31667B74` only shades what lies below. What lies on the ground has sheets of its own a little higher: a carpet 0.03 to 0.06 units, a
+`31667B74` only shades what lies below. The normals of a tenth of the meadows in Dragon Shores point into
+the ground. Which side is the front is certain only by the order of the corners, where every second triangle of a strip runs the other way. What lies on the ground has sheets of its own a little higher: a carpet 0.03 to 0.06 units, a
 path, which is a model of its own and blended at its sides (`0A909E12` in Dragon Village), 0.05.
 
 ## Shadows

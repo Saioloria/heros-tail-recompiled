@@ -8,8 +8,9 @@
 #include <stdint.h>
 
 /* `mask` is 0 for a triangle without holes, else the place of its picture in `masks` and 1. `outside` is roughly where it looks,
- * `color` how it is painted on the mean, 1 for the full brightness of a texture. */
-typedef struct { float at[3][3], on[3][2], outside[3], color[3]; uint32_t mask; } LandTriangle;
+ * `color` how it is painted on the mean, 1 for the full brightness of a texture. `turned` says that its corners run the other way round, by
+ * which its front is known for certain: the normals of some meadows point into the ground. */
+typedef struct { float at[3][3], on[3][2], outside[3], color[3]; uint32_t mask; bool turned; } LandTriangle;
 /* Where a picture is solid, `width` times `height` bytes, and its mean colour. `id` is its number in texture packs, `small` the picture
  * itself with at most LAND_SMALL texels to a side, as 0xAARRGGBB. */
 enum { LAND_SMALL = 64 };
