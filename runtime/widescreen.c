@@ -109,32 +109,38 @@ void widescreen_ball(uint32_t original)
 /* The boxes of the display are places in a room 1280 wide, with 160 left free on each side. */
 void widescreen_part(uint32_t original)
 {
-    enum { BOX = 0xC0, X = 0xCC, WIDTH = 0xD8, ROOM = 1280, SIDE = 280 };
+    enum { BOX = 0xC0, X = 0xCC, Y = 0xD0, WIDTH = 0xD8, HIGH = 0xDC, ROOM = 1280, SIDE = 280 };
     static bool moved;
     /* The game leaves 160 free at the sides, as a tube cut off the edges, and half of that above. */
     const float beyond = (float)SDL_GetAtomicInt(&beside), most = 80, wide_enough = 200;
     const float more = beyond + (setting(SETTING_WIDE_MENUS) ? most * SDL_min(beyond / wide_enough, 1) : 0);
-    uint32_t whole = g_ecx, place;
-    float left, right;
+    uint32_t whole = g_ecx, x, y;
+    float left, right, below;
 
     /* The box of a part begins with that of the one it belongs to, from which its place is counted. */
     while (MEM32(whole + BOX))
         whole = MEM32(whole + BOX) - BOX;
-    if (moved || more == 0 || !engine_is(whole, "GUI_PanelItem")) {
+    if (moved || !engine_is(whole, "GUI_PanelItem")) {
         library_original(original);
         return;
     }
-    place = MEM32(whole + X);
+    x = MEM32(whole + X);
+    y = MEM32(whole + Y);
     left = MEMF(whole + X);
     right = left + MEMF(whole + WIDTH);
     if (left < SIDE && right <= ROOM - SIDE)
         MEMF(whole + X) = left - more;
     else if (left >= SIDE && right > ROOM - SIDE)
         MEMF(whole + X) = left + more;
+    /* A part that waits above the picture is not high enough for the numbers below it: their shadows were seen as black dots. */
+    below = MEMF(whole + Y) + MEMF(whole + HIGH);
+    if (below < 0)
+        MEMF(whole + Y) += below;
     moved = true;
     library_original(original);
     moved = false;
-    MEM32(whole + X) = place;
+    MEM32(whole + X) = x;
+    MEM32(whole + Y) = y;
 }
 
 void widescreen_point(uint32_t original)

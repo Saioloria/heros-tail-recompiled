@@ -23,6 +23,11 @@ belong to it. 0x0019F3C0 draws the first, 0x001B3A30 the others. They keep 160 o
 shown waits outside the picture, above, below or at x 1274 and more. Its description, at +0x300, has the number of the part at
 +0x1C, and at +0x2 the side it comes from: 1 left, 2 right, 4 below, otherwise above.
 
+The eggs, dark gems and light gems wait at y -170 with a height of 128. Their numbers stand below them, 20 lines high on a screen of 640 by 480, with a black
+shadow two pixels further down, and reach 4.5 lines into the picture. The letters themselves end above it, but the feet of the shadow do not:
+once they were shown, black dots stay in the first row, with an `x 0` at 245, 263, 373 and 391. The game does that itself, in its own size
+and shape too. A television of the time cut that row off.
+
 ## Text on the screen
 
 0x0001DD50 draws an interface, also over a film. Its object is the painter, which everything that draws gets as its argument. There are

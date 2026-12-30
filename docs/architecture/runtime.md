@@ -325,6 +325,7 @@ With `widescreen` the picture has the shape of the window, from 4:3 to 32:9, and
 | plants, rocks and whatever else is placed in the map | the game leaves them out [too early](../game-notes/graphics.md#the-camera) at the sides, and the earlier the wider the picture. `widescreen_ball()` keeps them until they are really outside |
 | menus, films, texts, the shop | made for 4:3, and squeezed back to that shape in the middle by the [renderer](renderer.md#widescreen) |
 | [the display](../game-notes/menus.md#the-display) | what is at the sides goes to the edges: `widescreen_part()` moves its box while it is drawn, and with it what waits outside |
+| what waits above the picture | goes twice as far up while it is drawn, in every shape: the game leaves the [shadows of some numbers](../game-notes/menus.md#the-display) in the first row |
 | numbers beside a thing of the world | `widescreen_point()` moves their place away from the middle, as the renderer will squeeze them |
 | the mouse in menus | counted from the middle of the picture |
 
