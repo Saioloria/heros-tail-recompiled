@@ -186,11 +186,20 @@ The first 512 are a table, in the order in which they lie there. What a program 
 | 0x01 | it sways: more than one place for each corner, inputs 6 to 13 |
 | 0x02 | it has bones, inputs 4 and 5 |
 | 0x04 | lamps shine on it |
-| 0x08 | a [light](#lights) shines on it, with the constants 14 to 19 |
-| 0x40 | nothing, the same program again |
+| 0x08 | a [light](#lights) shines on it, with the constants 14 to 19, or two |
+| 0x18 | three lights and more |
+| 0x20 | the same for a second kind of light, which was not seen in use |
+| 0x60 | three and more of those. The programs are the same as without 0x40 |
 | 0x80 | a shadow can fall on it, with the constants 25 to 27 |
-| 0x100 | it reads its normal, input 1. For what, was not looked into |
-| 0x10, 0x20 | not seen in use |
+| 0x100 | it reads its normal, input 1, for a material with the bit 0x10000 |
+
+The game puts the place together at 0x00425070 and takes the program from the table of handles at 0x00424870 (0x002300EB). For each object 0x0022EBB0 sets the bits
+of its lamps (0x0022EF4A), of the two kinds of light by how many there are (0x0022F265, 0x0022F2C3) and of its shadow (0x0022F52A), and for each material 0x100
+(0x0022FDD7). A material can turn off all lights (0x0022FE2F) and the shadow (0x002300BC). So the same thing is drawn in one of six lights: with lamps or without,
+and with no light, up to two, or more.
+
+Its settings are one of 16: seen from both sides or not, and not blended, not blended with holes, or one of three ways to blend (as smoke, added, taken off), each with
+depth or without.
 
 All but those with 0x40 differ. They read the second colour, input 14, and end with Direct3D's transform. The 16 behind the table are for what is flat, particles, beams and
 the shadow texture.

@@ -1,6 +1,7 @@
 #ifndef HT_GPU_KNOWN_SHADERS_H
 #define HT_GPU_KNOWN_SHADERS_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -17,16 +18,17 @@ typedef struct {
 } VertexShader;
 
 void known_start(SDL_GPUDevice *device);
-/* Begins to make what is known, for this many samples a pixel. */
-void known_prepare(const char *folder, SDL_GPUSampleCount samples);
+/* Begins to make what is known, for this many samples a pixel. Returns how many shaders.bin had that nobody else knew of. */
+uint32_t known_prepare(const char *folder, SDL_GPUSampleCount samples);
 /* 1 when everything the game has used so far is there for this many samples, else it is being made. */
 int known_ready(SDL_GPUSampleCount samples);
 /* One the game may need. It is made ahead of it after known_prepare(), or else after known_more(). */
 void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const PixelState *pixel, const PipelineState *state);
-void known_more(void);
-/* While nothing else is done: more threads until all that is known by now is made. */
+/* With `awaited` the game waits for them before it begins, and else they are made on the side. */
+void known_more(bool awaited);
+/* While nothing else is done: more threads until all is made that the game waits for. */
 void known_hurry(void);
-/* How many of all that are made ahead are still missing, with those the game waits for. Any thread. */
+/* How many of all that the game waits for are still missing, before it begins and while it goes on. Any thread. */
 uint32_t known_left(uint32_t *all);
 
 /* For the renderer's thread. Nothing is made yet: these only give the two names. */

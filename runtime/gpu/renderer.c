@@ -1287,7 +1287,7 @@ static void change_picture(void)
         sun = wanted.sun;
         light = wanted.light;
         shader_list_learn(sun, light);
-        known_more();
+        known_more(false);
     }
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
     curtain = SDL_GetAtomicInt(&curtain_wanted);
@@ -1418,7 +1418,9 @@ void gpu_prepare(const char *game_folder, const char *user_folder, const void *x
     if (xbe) {
         /* F10 changes to the style with all its parts at any time. */
         shader_list_learn(1, 1);
-        known_more();
+        known_more(true);
+        shader_list_learn_rest();
+        known_more(false);
     }
 }
 
@@ -1433,15 +1435,16 @@ void gpu_make_shaders(const char *user_folder, const void *xbe, size_t xbe_size,
 
     shader_list_open(xbe, xbe_size);
     shader_list_learn(1, 1);
+    shader_list_learn_rest();
     for (int i = 0; i < count; i++) {
         const SDL_GPUSampleCount wanted = surfaces_supported((uint32_t)samples[i]);
-        uint32_t all, left;
+        uint32_t all, left, own;
 
-        if (!i)
-            known_prepare(user_folder, wanted);
-        else
+        if (!i && (own = known_prepare(user_folder, wanted)) != 0)
+            fprintf(stderr, "[GPU] %u pipelines that this player needed do not follow from the list\n", own);
+        if (i)
             known_ready(wanted);
-        known_more();
+        known_more(true);
         known_hurry();
         do {
             left = known_left(&all) + !grass_is_made(wanted);

@@ -10,12 +10,12 @@
 #include "shader_compiler.h"
 #include "timing.h"
 
-enum { VERTEX_PLACES = 1024, PIXEL_PLACES = 2048, PIPELINE_PLACES = 16384 };
+enum { VERTEX_PLACES = 1024, PIXEL_PLACES = 2048, PIPELINE_PLACES = 131072 };
 enum { MOST_THREADS = 4, STACK = 4 << 20, MOST_BYTES = 2 << 20 };
 
 typedef enum { NOT_MADE, BEING_MADE, MADE } Stage;
 
-/* A place in one of the tables begins with this; a hash of 0 is a free one. */
+/* A place in one of the tables begins with this. */
 typedef struct {
     uint64_t hash;
     Stage stage;
@@ -45,13 +45,15 @@ typedef struct {
     int used;                           /* the game drew with it, on the one with one sample */
 } Pipeline;
 
-typedef struct { void *places; uint32_t each, size, count; } Table;
+/* The places are taken one after the other. Which one a hash has is in twice as many slots, counted from 1, and 0 for none. */
+typedef struct { void *places; uint32_t each, size, count, *slots; } Table;
 
 static Vertex vertex_places[VERTEX_PLACES];
 static Pixel pixel_places[PIXEL_PLACES];
 static Pipeline pipeline_places[PIPELINE_PLACES];
-static Table vertices = { vertex_places, sizeof(Vertex), VERTEX_PLACES, 0 }, pixels = { pixel_places, sizeof(Pixel), PIXEL_PLACES, 0 },
-             pipelines = { pipeline_places, sizeof(Pipeline), PIPELINE_PLACES, 0 };
+static uint32_t vertex_slots[2 * VERTEX_PLACES], pixel_slots[2 * PIXEL_PLACES], pipeline_slots[2 * PIPELINE_PLACES];
+static Table vertices = { vertex_places, sizeof(Vertex), VERTEX_PLACES, 0, vertex_slots }, pixels = { pixel_places, sizeof(Pixel), PIXEL_PLACES, 0, pixel_slots },
+             pipelines = { pipeline_places, sizeof(Pipeline), PIPELINE_PLACES, 0, pipeline_slots };
 static SDL_GPUDevice *device;
 static SDL_Mutex *lock;
 static SDL_Condition *changed;
@@ -63,6 +65,8 @@ static uint32_t soon_count, soon_done, later_count, later_done, working;
 /* The pipelines of the game, each once whatever its samples, for when those change. The first `games_queued` are in `later`
  * with `ahead_samples`, and the first `later_needed` there are what the game has used. */
 static uint32_t games[PIPELINE_PLACES], games_count, games_queued, later_needed;
+/* The game waits before it begins for the first `games_awaited`, the first `later_awaited` in `later`. */
+static uint32_t games_awaited, later_awaited;
 static SDL_GPUSampleCount ahead_samples = (SDL_GPUSampleCount)-1;
 static uint64_t ahead_since;
 static int ahead_told;
@@ -89,34 +93,44 @@ static void keep(RecordKind kind, const void *data, size_t bytes)
     fflush(file);
 }
 
-/* The place of a hash, a free one when it is not there. Called with the lock held. */
-static Place *find(const Table *table, uint64_t hash)
+static Place *place_at(const Table *table, uint32_t slot)
 {
-    uint32_t at = (uint32_t)(hash >> 8) % table->size;
-
-    for (;;) {
-        Place *place = (Place *)((uint8_t *)table->places + (size_t)at * table->each);
-
-        if (!place->hash || place->hash == hash)
-            return place;
-        at = (at + 1) % table->size;
-    }
+    return (Place *)((uint8_t *)table->places + (size_t)(slot - 1) * table->each);
 }
 
-/* The same, which takes the free one. */
+static uint32_t *slot_of(const Table *table, uint64_t hash)
+{
+    uint32_t at = (uint32_t)(hash >> 8) % (2 * table->size);
+
+    while (table->slots[at] && place_at(table, table->slots[at])->hash != hash)
+        at = (at + 1) % (2 * table->size);
+    return &table->slots[at];
+}
+
+/* The place of a hash, one that is all 0 when it is not there. Called with the lock held. */
+static Place *find(const Table *table, uint64_t hash)
+{
+    static union { Vertex vertex; Pixel pixel; Pipeline pipeline; } nobody;
+    const uint32_t slot = *slot_of(table, hash);
+
+    return slot ? place_at(table, slot) : &nobody.vertex.place;
+}
+
+/* The same, which makes one. */
 static void *place_of(Table *table, uint64_t hash, int *is_new)
 {
-    Place *place = find(table, hash);
+    uint32_t *slot = slot_of(table, hash);
 
-    *is_new = !place->hash;
+    *is_new = !*slot;
     if (*is_new) {
-        if (++table->count >= table->size) {
+        if (table->count == table->size) {
             fprintf(stderr, "[GPU] more than %u different shaders or pipelines\n", table->size);
             abort();
         }
-        place->hash = hash;
+        *slot = ++table->count;
+        place_at(table, *slot)->hash = hash;
     }
-    return place;
+    return place_at(table, *slot);
 }
 
 /* 1 when the caller has to make it and say so with made(); else it is there. */
@@ -269,7 +283,7 @@ static void make(Pipeline *known)
     made(&known->place);
 }
 
-/* One of the threads is as quick as the game, for what that waits for. HELPS are too, and only there until nothing is left. */
+/* One of the threads is as quick as the game, for what that waits for. HELPS are too, and only there for what is waited for. */
 typedef enum { LAGS, KEEPS_UP, HELPS } Pace;
 
 static int SDLCALL work(void *data)
@@ -280,7 +294,8 @@ static int SDLCALL work(void *data)
         SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
     SDL_LockMutex(lock);
     for (;;) {
-        Pipeline *next = soon_done < soon_count ? &pipeline_places[soon[soon_done++]]
+        const bool is_over = pace == HELPS && later_done >= later_awaited;
+        Pipeline *next = is_over ? NULL : soon_done < soon_count ? &pipeline_places[soon[soon_done++]]
                        : later_done < later_count ? &pipeline_places[later[later_done++]] : NULL;
 
         if (!next && pace == HELPS) {
@@ -474,9 +489,14 @@ int known_ready(SDL_GPUSampleCount samples)
             if (pipeline_places[games[i]].used)
                 queue(games[i]);
         later_needed = later_count;
-        for (uint32_t i = 0; i < games_queued; i++)
+        for (uint32_t i = 0; i < games_queued; i++) {
+            if (i == games_awaited)
+                later_awaited = later_count;
             if (!pipeline_places[games[i]].used)
                 queue(games[i]);
+        }
+        if (games_awaited >= games_queued)
+            later_awaited = later_count;
         SDL_BroadcastCondition(changed);
     }
     for (uint32_t i = 0; i < later_needed; i++)
@@ -494,7 +514,7 @@ void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const 
     SDL_UnlockMutex(lock);
 }
 
-void known_more(void)
+void known_more(bool awaited)
 {
     SDL_LockMutex(lock);
     if (games_queued < games_count) {
@@ -506,6 +526,10 @@ void known_more(void)
             queue(games[games_queued++]);
         SDL_BroadcastCondition(changed);
     }
+    if (awaited) {
+        games_awaited = games_count;
+        later_awaited = later_count;
+    }
     SDL_UnlockMutex(lock);
 }
 
@@ -514,22 +538,26 @@ uint32_t known_left(uint32_t *all)
     uint32_t left;
 
     SDL_LockMutex(lock);
-    *all = later_count;
-    left = later_count - later_done + soon_count - soon_done + working;
+    *all = later_awaited;
+    left = soon_count - soon_done;
+    if (later_done < later_awaited || later_awaited == later_count)
+        left += later_awaited - later_done + working;
     SDL_UnlockMutex(lock);
     return left;
 }
 
 /* ---- the file ---- */
 
-/* Another version may have joined two shaders that no longer hand over the same. Called with the lock held. */
-static bool still_fit(uint64_t vertex, uint64_t pixel)
+/* Another version may have joined two shaders that no longer hand over the same, or had one for a level without fog. Called with the lock held. */
+static bool still_fit(uint64_t vertex, uint64_t pixel, const PipelineState *state)
 {
     const Vertex *first = (const Vertex *)find(&vertices, vertex);
     const Pixel *second = (const Pixel *)find(&pixels, pixel);
-    const uint32_t sun = second->state.sun, needs = (sun & SUN_SHINES || sun & LAMPS_SHINE ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
+    PixelState look = second->state;
+    const uint32_t sun = look.sun, needs = (sun & SUN_SHINES || sun & LAMPS_SHINE ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
 
-    return first->place.hash == vertex && second->place.hash == pixel && (first->kind & needs) == needs;
+    return first->place.hash == vertex && second->place.hash == pixel && (first->kind & needs) == needs
+           && !(state->has_depth && !first->about.on_screen && pixel_state_with_fog(&look));
 }
 
 /* What an earlier start wrote, as far as it is whole. Returns how many bytes of it are. */
@@ -565,7 +593,7 @@ static size_t read_records(const uint8_t *data, size_t size)
             memcpy(&pipeline, body, sizeof pipeline);
             pipeline.state.samples = SDL_GPU_SAMPLECOUNT_1;
             SDL_LockMutex(lock);
-            if (still_fit(pipeline.vertex, pipeline.pixel))
+            if (still_fit(pipeline.vertex, pipeline.pixel, &pipeline.state))
                 pipeline_of(pipeline.vertex, pipeline.pixel, &pipeline.state, 0);
             SDL_UnlockMutex(lock);
         }
@@ -606,8 +634,11 @@ void known_start(SDL_GPUDevice *gpu)
     start_threads(SDL_clamp(SDL_GetNumLogicalCPUCores() / 3, 1, MOST_THREADS), false);
 }
 
-void known_prepare(const char *folder, SDL_GPUSampleCount samples)
+uint32_t known_prepare(const char *folder, SDL_GPUSampleCount samples)
 {
+    const uint32_t before = games_count;
+
     open_file(folder);
     known_ready(samples);
+    return games_count - before;
 }

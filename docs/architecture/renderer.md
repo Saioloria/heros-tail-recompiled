@@ -312,15 +312,16 @@ made before it runs, and the driver keeps it in a cache of its own:
 
 | When | What |
 |---|---|
-| the launcher is open | `--make-shaders` makes everything on [the list](#the-list) out of sight, for the samples of both styles: at every start, as the driver may be a new one, and when the smooth edges change. The gate says how far it is. Playing ends it, and the game goes on from there |
-| the game starts | the same once more, now for itself. What the driver has comes back in half a second on an M4; until all of it is there the game waits, and after half a second the window shows how far it is (`shader_screen.c`). Any key plays right away, and the rest is made on the side |
-| after that | what `shaders.bin` in the user folder remembers: each pipeline this player needed that is not on the list |
+| the launcher is open | `--make-shaders` makes everything on [the list](#the-list) and all that follows from it out of sight, for the samples of both styles: at every start, as the driver may be a new one, and when the smooth edges change. The gate says how far it is. Playing ends it, and the game goes on from there |
+| the game starts | the same once more, now for itself. What the driver has comes back in half a second on an M4; until what was seen at work is there the game waits, and after half a second the window shows how far it is (`shader_screen.c`). Any key plays right away, and the rest is made on the side, as is what only follows from the list |
+| after that | what `shaders.bin` in the user folder remembers: each pipeline this player needed that does not follow from the list. The launcher's log says how many those are, and there should be none |
 | the style changes | what the list has for its parts |
 | something of the world is new | it is left out until its shaders are there, mostly for one to three frames. What lies on top or is drawn into a texture is waited for. A frame that lacks something is not shown, or a scene would flash when its sky comes a frame late: the last picture stays, for a tenth of a second at most |
 | the number of samples changes | every pipeline is needed anew. The picture stays as it is until those are there that the game has used so far |
 | [the computer is measured](runtime.md#graphics-profiles) | nothing ahead, it would count as slow frames |
 
-On an M4 these are about 2400 pipelines of 130 shaders for each number of samples: 6 s on a computer that has never seen them, 0.4 s from then on.
+On an M4 these are about 17200 pipelines of 220 shaders for each number of samples: 6 s on a computer that has never seen them, 0.5 s from then on. A tenth of
+them was seen at work and took 4 s of those.
 What is still made while one plays and takes longer than 0.4 s is shown at the top of the game, in its own letters and with a percentage.
 
 `shaders.bin` holds the states of the graphics chip, not finished shaders, so it stays good when
@@ -338,12 +339,13 @@ It says what was seen, and `shader_list.c` works out what else follows from that
 
 | Rule | Why |
 |---|---|
-| each program of the world also as the one for a [light](../game-notes/graphics.md#lights) beside it | a breath of fire changes the programs of everything it shines on, in any place |
+| everything in the world in each of the [six lights](../game-notes/graphics.md#vertex-programs) | a breath of fire changes the programs of everything it shines on, in any place, and three of them once more |
+| every way to colour that was seen, with each of the game's 16 settings of a material | which ones meet is up to the makers of a level |
 | alpha written and not written | that is the same for a whole level |
 | what a style changes, and smooth letters, with the rules of `draw()` in `renderer.c` | a new part of a style needs its rule there and no new recording |
 
 There is one rule less than there could be: what a level draws without fog gets the shader for fog and is told that there is none (`pixel_state_with_fog()`).
 
-`tools/shader_list.py` writes the list from the `shaders.bin` of runs. As the game writes down only what the list lacks, the file of
+`tools/shader_list.py` writes the list from the `shaders.bin` of runs. As the game writes down only what does not follow from the list, the file of
 a run with an empty user folder is the test: with nothing in it but its first 16 bytes, nothing was missing. `tools/shader_runs.py` makes such runs, with
 the figure at nine places of each level doing all it can do.

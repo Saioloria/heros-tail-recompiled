@@ -24,17 +24,19 @@ enum { NORMAL = 1 };                /* the input with it, which every program fo
 typedef struct { uint32_t (*words)[4], length; } Program;
 /* Without words for one that this disc does not have. */
 static Program programs[SDL_arraysize(listed_programs)];
-/* The game takes a different one for the same thing while one of its lights shines on it. */
-static Program lit[SDL_arraysize(listed_programs)];
+/* The first ones on the disc are a table by what they do (docs/game-notes/graphics.md#vertex-programs), and where in it the listed ones are,
+ * NOWHERE for the others. */
+enum { TABLE = 512, NOWHERE = -1 };
+static Program table[TABLE];
+static int places[SDL_arraysize(listed_programs)];
+/* The game takes another one for the same thing with other light on it: with lamps or none, and no light of its own, some, or three and more. */
+enum { BONES = 2, LAMPS_ON = 4, SOME = 8, MANY = SOME | 16, LIGHTS = 0x7C };
+static const int lights[] = { 0, SOME, MANY, LAMPS_ON, LAMPS_ON | SOME, LAMPS_ON | MANY };
 
 void shader_list_open(const void *xbe, size_t size)
 {
     /* Direct3D keeps a program behind this word, with the number of instructions in its upper half. */
     enum { PROGRAM = 0x2078, INSTRUCTION = 16 };
-    /* The first ones are a table by what they do (docs/game-notes/graphics.md#vertex-programs). */
-    enum { TABLE = 512, LIT = 8 };
-    static Program table[TABLE];
-    int places[SDL_arraysize(listed_programs)] = { 0 };
     const uint8_t *data = xbe;
     uint32_t found = 0, number = 0;
 
@@ -63,62 +65,61 @@ void shader_list_open(const void *xbe, size_t size)
             if (listed_programs[i] != name || programs[i].words)
                 continue;
             programs[i] = program;
-            places[i] = number < TABLE ? (int)number : LIT;
+            places[i] = number < TABLE ? (int)number : NOWHERE;
             found++;
         }
         number++;
     }
-    for (size_t i = 0; i < SDL_arraysize(programs); i++)
-        if (programs[i].words && !(places[i] & LIT))
-            lit[i] = table[places[i] | LIT];
     if (found < SDL_arraysize(programs))
         fprintf(stderr, "[GPU] %u of %u vertex programs are on this disc\n", found, (uint32_t)SDL_arraysize(programs));
 }
 
+/* A draw to learn: one of the list, or one that follows from it. */
+typedef struct {
+    const Program *program;
+    PixelState look;
+    PipelineState state;
+    const ListedInputs *inputs;
+    bool with_normal, in_world, land;
+} Draw;
+
 /* Whether there is fog and whether alpha is written is the same for a whole level, and any other one can have it the other way round. */
-static void learn_with(const Program *program, bool is_lit, const ListedDraw *draw, const PixelState *given, int kind)
+static void learn(const Draw *draw, const PixelState *given, int kind)
 {
-    const bool in_world = !vertex_program_is_flat((const uint32_t (*)[4])program->words, 0) && listed_states[draw->state].has_depth;
-    PixelState look = *given;
-    const ListedInputs *inputs = &listed_inputs[draw->inputs];
+    const uint32_t (*words)[4] = (const uint32_t (*)[4])draw->program->words;
+    const ListedInputs *inputs = draw->inputs;
     const uint32_t ours = (kind & VERTEX_SUNLIT ? 1u << 1 : 0) | (kind & VERTEX_PAINTED ? 1u << PAINT : 0);
-    PipelineState state = listed_states[draw->state];
+    PixelState look = *given;
+    PipelineState state = draw->state;
 
     for (uint32_t location = 0, next = 0; location < 16; location++) {
         const int listed = next < inputs->count && inputs->input[next].location == location;
 
         if (ours >> location & 1)
             vertices_add_input(&state, location, location == PAINT ? SDL_GPU_VERTEXELEMENTFORMAT_UINT2 : SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM);
-        else if (listed)
-            vertices_add_input(&state, location, (SDL_GPUVertexElementFormat)inputs->input[next].format);
-        else if (is_lit && location == NORMAL)
+        else if (location == NORMAL && draw->with_normal)
             vertices_add_input(&state, location, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3);
+        else if (listed && (location != NORMAL || !draw->in_world))
+            vertices_add_input(&state, location, (SDL_GPUVertexElementFormat)inputs->input[next].format);
         next += (uint32_t)listed;
     }
-    if (in_world)
+    if (draw->in_world)
         pixel_state_with_fog(&look);
-    known_learn((const uint32_t (*)[4])program->words, program->length, kind, &look, &state);
-    if (!in_world)
+    known_learn(words, draw->program->length, kind, &look, &state);
+    if (!draw->in_world)
         return;
     state.color_mask ^= SDL_GPU_COLORCOMPONENT_A;
-    known_learn((const uint32_t (*)[4])program->words, program->length, kind, &look, &state);
-}
-
-static void learn(const ListedDraw *draw, const PixelState *look, int kind)
-{
-    learn_with(&programs[draw->program], false, draw, look, kind);
-    if (lit[draw->program].words)
-        learn_with(&lit[draw->program], true, draw, look, kind);
+    known_learn(words, draw->program->length, kind, &look, &state);
 }
 
 /* As it is on the disc. Letters and small pictures also with smooth edges, which a larger picture gives them. */
-static void learn_plain(const ListedDraw *draw)
+static void learn_plain(const Draw *draw)
 {
-    PixelState look = listed_looks[draw->look];
+    PixelState look = draw->look;
     const int kind = look.flat ? VERTEX_FLAT : 0;
 
     learn(draw, &look, kind);
-    if (vertex_program_is_flat((const uint32_t (*)[4])programs[draw->program].words, 0) && pixel_stage_samples(look.stage_program, 0)
+    if (vertex_program_is_flat((const uint32_t (*)[4])draw->program->words, 0) && pixel_stage_samples(look.stage_program, 0)
         && look.texture[0].kind == TEXTURE_PLAIN) {
         look.texture[0].border |= SMOOTHED;
         learn(draw, &look, kind);
@@ -126,38 +127,119 @@ static void learn_plain(const ListedDraw *draw)
 }
 
 /* As draw() in renderer.c changes land for the sun and for lamps. */
-static void learn_lit(const ListedDraw *draw, int sun)
+static void learn_lit(const Draw *draw, int sun)
 {
-    PixelState look = listed_looks[draw->look];
+    PixelState look = draw->look;
     const int kind = (look.flat ? VERTEX_FLAT : 0) | VERTEX_SUNLIT | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
 
     look.sun = (uint32_t)sun;
     learn(draw, &look, kind);
-    if (look.alpha_func && !listed_states[draw->state].blend) {
+    if (look.alpha_func && !draw->state.blend) {
         look.alpha_func = look.every_sample = 0;
         learn(draw, &look, kind);
     }
 }
 
-void shader_list_learn(int sun, int light)
+static void learn_with_style(const Draw *draw, int sun, int light)
 {
     const int lamps = light ? LAMPS_SHINE : 0;
 
-    /* The title comes first and draws its land before it knows of any light. */
-    for (size_t i = 0; i < SDL_arraysize(listed_draws); i++)
-        if (programs[listed_draws[i].program].words)
-            learn_plain(&listed_draws[i]);
-    for (size_t i = 0; i < SDL_arraysize(listed_draws); i++) {
-        const ListedDraw *draw = &listed_draws[i];
+    if (!draw->land)
+        return;
+    /* Below ground there are lamps, but no sun. */
+    if (lamps)
+        learn_lit(draw, lamps);
+    if (sun)
+        learn_lit(draw, SUN_SHINES | lamps);
+    if (sun && pixel_stage_samples(draw->look.stage_program, 1))
+        learn_lit(draw, SUN_SHINES | SUN_FIGURES | lamps);
+}
 
-        if (!draw->land || !programs[draw->program].words)
+static Draw draw_of(const ListedDraw *listed)
+{
+    const Program *program = &programs[listed->program];
+    const bool in_world = !vertex_program_is_flat((const uint32_t (*)[4])program->words, 0) && listed_states[listed->state].has_depth;
+
+    return (Draw){ .program = program, .look = listed_looks[listed->look], .state = listed_states[listed->state], .inputs = &listed_inputs[listed->inputs],
+                   .with_normal = in_world && vertex_program_inputs((const uint32_t (*)[4])program->words, 0) >> NORMAL & 1, .in_world = in_world, .land = listed->land };
+}
+
+void shader_list_learn(int sun, int light)
+{
+    /* The title comes first and draws its land before it knows of any light. */
+    for (int style = 0; style < 2; style++)
+        for (size_t i = 0; i < SDL_arraysize(listed_draws); i++) {
+            const ListedDraw *listed = &listed_draws[i];
+            Draw draw;
+
+            if (!programs[listed->program].words)
+                continue;
+            draw = draw_of(listed);
+            if (style)
+                learn_with_style(&draw, sun, light);
+            else
+                learn_plain(&draw);
+        }
+}
+
+/* The same thing in each light there is. */
+static void learn_in_lights(Draw *draw, int place)
+{
+    for (size_t i = 0; i < SDL_arraysize(lights); i++) {
+        draw->program = &table[(place & ~LIGHTS) | lights[i]];
+        if (!draw->program->words)
             continue;
-        /* Below ground there are lamps, but no sun. */
-        if (lamps)
-            learn_lit(draw, lamps);
-        if (sun)
-            learn_lit(draw, SUN_SHINES | lamps);
-        if (sun && pixel_stage_samples(listed_looks[draw->look].stage_program, 1))
-            learn_lit(draw, SUN_SHINES | SUN_FIGURES | lamps);
+        draw->with_normal = vertex_program_inputs((const uint32_t (*)[4])draw->program->words, 0) >> NORMAL & 1;
+        learn_plain(draw);
+        learn_with_style(draw, 1, 1);
+    }
+}
+
+/* The settings that the game makes of a material: seen from both sides or not, and with holes or without, or blended in one of three ways and with
+ * or without depth. */
+enum { MATERIALS = 16 };
+
+static void of_material(Draw *draw, int number)
+{
+    static const struct { uint32_t target, equation; } blends[] = { { 0x303, 0x8006 }, { 1, 0x8006 }, { 1, 0x800B } };
+    enum { SIDES = 8, GREATER = 0x204, USUAL_DEPTH = 0x206, SOURCE_ALPHA = 0x302, BACK = 0x405, CLOCKWISE = 0x900 };
+    const int way = number % SIDES, blend = way / 2 - 1;
+
+    draw->state.depth_func = USUAL_DEPTH;
+    draw->look.alpha_func = GREATER;
+    draw->look.every_sample = way == 1;
+    draw->state.cull = number < SIDES ? BACK : 0;
+    draw->state.front = number < SIDES ? CLOCKWISE : 0;
+    draw->state.depth_write = blend < 0 || way % 2;
+    draw->state.blend = blend >= 0;
+    draw->state.blend_source = blend >= 0 ? SOURCE_ALPHA : 0;
+    draw->state.blend_target = blend >= 0 ? blends[blend].target : 0;
+    draw->state.blend_equation = blend >= 0 ? blends[blend].equation : 0;
+    draw->land &= blend <= 0;
+}
+
+void shader_list_learn_rest(void)
+{
+    /* Where in the table a style was seen to change something, in any light. It can wherever there are no bones. */
+    static bool is_land[TABLE];
+
+    for (size_t i = 0; i < SDL_arraysize(listed_draws); i++)
+        if (listed_draws[i].land && places[listed_draws[i].program] != NOWHERE)
+            is_land[places[listed_draws[i].program] & ~LIGHTS] = true;
+    for (size_t i = 0; i < SDL_arraysize(listed_draws); i++) {
+        const ListedDraw *listed = &listed_draws[i];
+        const int place = places[listed->program];
+        Draw draw;
+
+        if (!programs[listed->program].words || place == NOWHERE)
+            continue;
+        draw = draw_of(listed);
+        learn_in_lights(&draw, place);
+        for (int material = 0; material < MATERIALS; material++) {
+            draw = draw_of(listed);
+            draw.land = is_land[place & ~LIGHTS] || !(place & BONES);
+            of_material(&draw, material);
+            learn_in_lights(&draw, place);
+        }
     }
 }
