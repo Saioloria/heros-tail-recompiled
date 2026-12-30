@@ -15,7 +15,8 @@ typedef struct { float at[3][3], on[3][2], outside[3], color[3]; uint32_t mask; 
  * itself with at most LAND_SMALL texels to a side, as 0xAARRGGBB. */
 enum { LAND_SMALL = 64 };
 typedef struct { uint32_t picture, width, height; uint8_t *solid; float color[3]; uint32_t id, small_width, small_height, *small; } LandMask;
-typedef struct { float at[3], normal[3]; uint32_t color; uint8_t sky, glows; } LandCorner;
+/* `healed` is its colour once the dark crystal nearby is broken, elsewhere the same as `color`. */
+typedef struct { float at[3], normal[3]; uint32_t color, healed; uint8_t sky, glows; } LandCorner;
 /* A triangle of the ground, in the order in which the game draws them. The ground often lies in several sheets over the same corners, of
  * which the later ones are blended over the first. `corner` are places in `corners`, `picture` is one in `masks`. */
 typedef struct { uint32_t corner[3], picture; float on[3][2]; bool blended; } LandSheet;

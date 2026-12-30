@@ -139,7 +139,7 @@ and all places in it are counted from the word itself:
 | 0x54 | the list of pictures: how many, then their rows in the table, 16 bits each |
 | 0x58 | the strips, 20 bytes each: triangles, the picture's row in the table, corners at +0x0A, and at +0x0C how it is drawn: 0x08 seen through, 0x04 light that is only added, else solid but for the holes in its picture |
 | 0x5C | the corners, 24 bytes each: x to the left, y, z, the normal packed in 11, 11 and 10 bits, two floats for the picture |
-| 0x60 | a colour for each corner, `0xAARRGGBB` |
+| 0x60 | a colour for each corner, `0xAARRGGBB`. Land that can be [healed](graphics.md#the-light-of-the-land) has as many again, from the next multiple of 32 bytes behind the first on, and what 0x64 leads to begins right after them |
 | 0x64, 0x6C | a word for each index that is not 0 where a triangle has no area, and the indices, 16 bits each |
 | 0x78, 0x7C, 0x80 | how many corners, triangles with an area, indices |
 

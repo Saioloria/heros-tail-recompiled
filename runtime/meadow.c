@@ -19,10 +19,10 @@ enum { SHADE = 0x31667B74 };
 enum { FLOORS_HERE = 5, BIN = 4, PART = 8, NODES = 2 /* to a unit */, AROUND = 3 /* nodes */ };
 
 /* `normal` is that of the surface, `looks` the one of its corners, by which the land is lit. A `decal` is flowers or a shadow, with nothing
- * of the ground at its own height. */
-typedef struct { float y, color[3], meadow, paint, sky, normal[3], looks[3]; bool decal; } Floor;
+ * of the ground at its own height. `heals` is a corner with a second colour, and 1, or 0. */
+typedef struct { float y, color[3], healed[3], meadow, paint, healed_paint, sky, normal[3], looks[3]; uint32_t heals; bool decal; } Floor;
 typedef struct { float y[FLOORS_HERE], meadow[FLOORS_HERE]; int count; } Node;
-typedef struct { MeadowPoint *points; uint32_t count, room; } Found;
+typedef struct { MeadowPoint *points; uint32_t count, room; uint16_t heals[MEADOW_HEALS]; int heal_count; } Found;
 
 typedef struct {
     const Land *land;
@@ -111,28 +111,36 @@ static bool lay(const Work *work, const LandSheet *sheet, const float part[3], F
 {
     const LandCorner *all = work->land->corners;
     const uint8_t kind = work->kind[sheet->picture];
-    float look[4], paint[4] = { 0 }, u = 0, v = 0, covers;
+    float look[4], paint[4] = { 0 }, healed[4] = { 0 }, u = 0, v = 0, covers, covers_healed;
     const float hole = 0.59f;
 
     for (int i = 0; i < 3; i++) {
-        const uint32_t color = all[sheet->corner[i]].color;
+        const LandCorner *corner = &all[sheet->corner[i]];
 
+        if (corner->healed != corner->color)
+            floor->heals = sheet->corner[i] + 1;
         u += part[i] * sheet->on[i][0];
         v += part[i] * sheet->on[i][1];
-        for (int k = 0; k < 4; k++)
-            paint[k] += part[i] * (float)(color >> (k == 3 ? 24 : 16 - 8 * k) & 0xFF);
+        for (int k = 0; k < 4; k++) {
+            paint[k] += part[i] * (float)(corner->color >> (k == 3 ? 24 : 16 - 8 * k) & 0xFF);
+            healed[k] += part[i] * (float)(corner->healed >> (k == 3 ? 24 : 16 - 8 * k) & 0xFF);
+        }
     }
     look_up(&work->land->masks[sheet->picture], u, v, look);
     covers = first || !sheet->blended ? 1.0f : look[3] * paint[3] / 255.0f;
+    covers_healed = first || !sheet->blended ? 1.0f : look[3] * healed[3] / 255.0f;
     if (!sheet->blended && look[3] < hole)
         return false;
     if (first)
         floor->decal = sheet->blended;
-    for (int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++) {
         floor->color[k] += (SDL_min(look[k] * paint[k] / 128.0f, 1.0f) - floor->color[k]) * covers;
+        floor->healed[k] += (SDL_min(look[k] * healed[k] / 128.0f, 1.0f) - floor->healed[k]) * covers_healed;
+    }
     if (kind != 2) {
         floor->meadow += ((kind == 1) - floor->meadow) * covers;
         floor->paint += ((0.3f * paint[0] + 0.59f * paint[1] + 0.11f * paint[2]) - floor->paint) * covers;
+        floor->healed_paint += ((0.3f * healed[0] + 0.59f * healed[1] + 0.11f * healed[2]) - floor->healed_paint) * covers_healed;
     }
     if (!first)
         return true;
@@ -374,11 +382,14 @@ static MeadowPoint point_of(const Work *work, const Floor *floor, float x, float
 {
     MeadowPoint point = { .at = { x, floor->y, z }, .much = byte(much), .sky = (uint8_t)floor->sky, .open = OPEN_ONE };
 
-    for (int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++) {
         point.color[k] = byte(floor->color[k]);
+        point.healed[k] = byte(floor->healed[k]);
+    }
     point.normal[0] = (int8_t)(floor->normal[0] * 127);
     point.normal[1] = (int8_t)(floor->normal[2] * 127);
     point.paint = (uint8_t)SDL_clamp(floor->paint, 0.0f, 255.0f);
+    point.healed_paint = (uint8_t)SDL_clamp(floor->healed_paint, 0.0f, 255.0f);
     point.sun = work->map ? byte(sun_at(work, point.at, floor->looks)) : 0;
     point.rank = (uint8_t)(seed >> 8);
     point.turn = (uint8_t)seed;
@@ -396,6 +407,34 @@ static bool keep(Found *found, const MeadowPoint *point)
     }
     found->points[found->count++] = *point;
     return true;
+}
+
+/* Which mesh of the land a corner belongs to. They come in the order of their corners. */
+static uint32_t mesh_of(const Land *land, uint32_t corner)
+{
+    uint32_t low = 0, high = land->mesh_count;
+
+    while (high - low > 1) {
+        const uint32_t middle = (low + high) / 2;
+
+        if (land->meshes[middle].corner <= corner)
+            low = middle;
+        else
+            high = middle;
+    }
+    return low;
+}
+
+static void note_healing(const Land *land, Found *found, uint32_t corner)
+{
+    const uint32_t mesh = mesh_of(land, corner);
+
+    if (mesh > UINT16_MAX || found->heal_count == MEADOW_HEALS)
+        return;
+    for (int i = 0; i < found->heal_count; i++)
+        if (found->heals[i] == mesh)
+            return;
+    found->heals[found->heal_count++] = (uint16_t)mesh;
 }
 
 static int SDLCALL by_rank(const void *a, const void *b)
@@ -420,8 +459,12 @@ static void point_job(Work *work, int number)
             const float much = floors[k].meadow > 0.02f && !floors[k].decal ? much_at(work, x, floors[k].y, z) : 0;
             const MeadowPoint point = point_of(work, &floors[k], x, z, much, mix_bits(column, row, 3 + (uint32_t)k));
 
-            if (much > 0.08f && !keep(found, &point))
+            if (much <= 0.08f)
+                continue;
+            if (!keep(found, &point))
                 return;
+            if (floors[k].heals)
+                note_healing(work->land, found, floors[k].heals - 1);
         }
     }
     SDL_qsort(found->points, found->count, sizeof *found->points, by_rank);
@@ -525,7 +568,8 @@ static Meadow *collect(Work *work)
     for (int i = 0; i < parts; i++) {
         MeadowPart *part = &meadow->parts[i];
 
-        *part = (MeadowPart){ { 1e9f, 1e9f, 1e9f }, { -1e9f, -1e9f, -1e9f }, count, work->found[i].count };
+        *part = (MeadowPart){ { 1e9f, 1e9f, 1e9f }, { -1e9f, -1e9f, -1e9f }, count, work->found[i].count, { 0 }, work->found[i].heal_count };
+        memcpy(part->heals, work->found[i].heals, sizeof part->heals);
         count += part->count;
         for (uint32_t p = 0; p < part->count; p++)
             for (int k = 0; k < 3; k++) {

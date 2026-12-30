@@ -242,6 +242,7 @@ once for the whole level, when it is loaded, and all of them lie on the card fro
 | Rule | Why |
 |---|---|
 | a blade has the colour of the ground below it, with its light, shadows and fog | the meadow goes over into the painted ground without an edge |
+| it has the ground's [second colour](../game-notes/graphics.md#the-light-of-the-land) too and goes over to it as far as the meshes below do in that frame | it turns green with the land once a dark crystal is broken |
 | what the next distance lacks shrinks before it is reached, and tufts go one after the other up to 70 units | nothing pops |
 | grass gets lower towards paths and rocks over 2 units, but goes on to a ledge or a wall | there the ground itself ends |
 | the front of a triangle is told by the order of its corners | some [normals](../game-notes/graphics.md#meadows) point the wrong way |

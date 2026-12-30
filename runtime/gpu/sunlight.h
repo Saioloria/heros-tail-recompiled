@@ -15,13 +15,13 @@
 typedef struct SunLevel SunLevel;
 /* So many levels are known at once, each in a slot of its own: what is seen through a passage belongs to another one. */
 enum { SUN_LEVELS = 4 };
-/* Corners in the game's memory, which ones of the level's they are, whether they are painted without
+/* Corners in the game's memory, which ones of the level's they are, which of its meshes, whether they are painted without
  * alpha, and the matrix they are drawn with. */
-typedef struct { uint32_t first, count, corner; bool full; float matrix[4][3]; } SunPlace;
+typedef struct { uint32_t first, count, corner, mesh; bool full; float matrix[4][3]; } SunPlace;
 
 /* Any thread, takes the corners. By night it is the moon. Without a map there is no sun, but the pieces are known all the same.
  * NULL when there is no room on the card. */
-SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night);
+SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], uint32_t mesh_count, SunShare share, bool night);
 /* Any thread. Takes the level, NULL for none. Its pieces are unknown until they are placed. */
 void sunlight_show(int slot, SunLevel *level);
 /* Any thread, takes what is painted anew in the level that is shown, which comes later. It does not appear at once. */
@@ -46,6 +46,8 @@ int sunlight_slot(void);
 bool sunlight_shines(void);
 /* For each corner of that batch how it is painted anew. */
 const BounceCorner *sunlight_paint(void);
+/* How far those meshes of a level have gone over to their second paint, 0 to 1. The one that was drawn last counts. */
+float sunlight_healed(int slot, const uint16_t *meshes, int count);
 /* What is painted anew in the level of a slot, or NULL. */
 const Bounce *sunlight_bounce(int slot);
 /* Of that batch: nothing in its corners lets an alpha test fail. */

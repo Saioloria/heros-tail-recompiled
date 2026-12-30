@@ -18,7 +18,7 @@ enum {
     MAP_PLACED = 0x48, PLACED = 60, PLACED_TURN = 0x10, PLACED_SIZE = 0x1C, PLACED_MODEL = 0x2C, MODEL_HASH = 0x82,
 
     MESH = 0x601, GROUP = 0x603, REFERENCE = 0x608, GROUP_COUNT = 0x54, GROUP_FIRST = 0x5C, REFERENCE_TO = 0x58,
-    STRIPS = 0x58, CORNERS = 0x5C, COLORS = 0x60, INDICES = 0x6C, CORNER_COUNT = 0x78, INDEX_COUNT = 0x80, CORNER = 24, CORNER_NORMAL = 12, CORNER_ON = 16,
+    STRIPS = 0x58, CORNERS = 0x5C, COLORS = 0x60, AFTER_COLORS = 0x64, INDICES = 0x6C, CORNER_COUNT = 0x78, INDEX_COUNT = 0x80, CORNER = 24, CORNER_NORMAL = 12, CORNER_ON = 16,
     STRIP = 20, STRIP_PICTURE = 0x04, STRIP_LOOK = 0x0C, LIGHT_ADDED = 0x04, SEEN_THROUGH = 0x08,
 
     PICTURE_FORMAT = 0x13, PICTURE_PIXELS = 0x28,
@@ -230,11 +230,14 @@ static bool is_low(const File *file, uint32_t corners, uint32_t count)
 static void add_corners(const File *file, uint32_t mesh, uint32_t count, const float matrix[4][3], const Piece *piece, Land *land)
 {
     const uint32_t corners = follow(file, mesh + CORNERS), colors = follow(file, mesh + COLORS);
+    /* The second paint begins at a multiple of 32 bytes behind the first. */
+    const uint32_t second = colors + ((4 * count + 31) & ~31u);
+    const bool heals = follow(file, mesh + AFTER_COLORS) == second + 4 * count;
     LandMesh known = { piece->table, piece->row, corners - piece->place, land->corner_count, count, land->triangle_count, 0, true, { { 0 } } };
 
     memcpy(known.matrix, matrix, sizeof known.matrix);
     for (uint32_t i = 0; i < count; i++)
-        known.full &= word(file, colors + 4 * i) >> 24 >= FULL;
+        known.full &= word(file, colors + 4 * i) >> 24 >= FULL && (!heals || word(file, second + 4 * i) >> 24 >= FULL);
     land->meshes = one_more(land->meshes, land->mesh_count, &land->mesh_room, sizeof *land->meshes);
     land->meshes[land->mesh_count++] = known;
     for (uint32_t i = 0; i < count; i++) {
@@ -245,6 +248,7 @@ static void add_corners(const File *file, uint32_t mesh, uint32_t count, const f
         put(file, matrix, corners + CORNER * i, to->at);
         turn(matrix, word(file, corners + CORNER * i + CORNER_NORMAL), to->normal);
         to->color = word(file, colors + 4 * i);
+        to->healed = heals ? word(file, second + 4 * i) : to->color;
         to->sky = piece->sky;
         to->glows = 0;
     }

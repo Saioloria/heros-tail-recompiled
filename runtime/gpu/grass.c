@@ -73,7 +73,7 @@ static const char *const vertex_text =
     "layout(std140, set = 1, binding = 1) uniform Lamps { vec4 lamp_at[LAMPS], lamp_color[LAMPS], lamp_count, ground, ground_size; };\n"
     "layout(location = 0) in vec4 corner;\nlayout(location = 1) in vec4 form;\nlayout(location = 7) in vec2 own;\n"
     "layout(location = 2) in vec3 at;\nlayout(location = 3) in vec4 color;\nlayout(location = 4) in vec4 known;\n"
-    "layout(location = 5) in vec4 leans;\nlayout(location = 6) in vec4 more;\n"
+    "layout(location = 5) in vec4 leans;\nlayout(location = 6) in vec4 more;\nlayout(location = 8) in vec4 healed;\n"
     "layout(location = 0) out vec3 lit;\nlayout(location = 1) out vec3 shaded;\nlayout(location = 2) out vec3 sun_at;\n"
     "layout(location = 3) out vec4 on;\nlayout(location = 4) out float fog_amount;\n"
     "float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n"
@@ -113,8 +113,8 @@ static const char *const vertex_text =
     "vec3 upright() { return normalize(vec3(leans.x, sqrt(max(1.0 - dot(leans.xy, leans.xy), 0.05)), leans.y)); }\n"
     /* As the shader of the land has it, for the ground below. */
     "void shine() {\n"
-    "    vec3 painted = min(color.rgb * mix(1.0, more.x * 255.0 / 128.0, state.x), 1.0), normal = upright();\n"
-    "    float paint = known.z * 255.0 / 128.0, open = smoothstep(0.05, 0.25, known.y) * state.y;\n"
+    "    vec3 painted = min(mix(color.rgb, healed.rgb, touched.z) * mix(1.0, more.x * 255.0 / 128.0, state.x), 1.0), normal = upright();\n"
+    "    float paint = mix(known.z, healed.a, touched.z) * 255.0 / 128.0, open = smoothstep(0.05, 0.25, known.y) * state.y;\n"
     "    vec3 bare = painted * 0.5;\n"
     "    float warm = clamp((bare.r - bare.b) / max(bare.r, 0.01), 0.0, 1.0) * step(bare.g, bare.r), grey = dot(shade.rgb, vec3(0.3, 0.59, 0.11));\n"
     "    vec3 dark = mix(vec3(1.0), mix(shade.rgb, vec3(1.12, 0.94, 0.80) * grey, warm), smoothstep(light.w, shade.w, paint));\n"
@@ -223,7 +223,7 @@ static SDL_GPUShader *make_pixel_shader(bool figures)
 static SDL_GPUGraphicsPipeline *make_pipeline(SDL_GPUShader *vertex, SDL_GPUShader *pixel, SDL_GPUSampleCount samples)
 {
     const SDL_GPUVertexBufferDescription buffers[2] = { { 0, sizeof(MeadowPoint), SDL_GPU_VERTEXINPUTRATE_INSTANCE, 0 }, { 1, sizeof(Corner), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0 } };
-    const SDL_GPUVertexAttribute attributes[8] = {
+    const SDL_GPUVertexAttribute attributes[9] = {
         { 0, 1, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 0 },
         { 1, 1, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, offsetof(Corner, sine) },
         { 7, 1, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Corner, shade) },
@@ -231,7 +231,8 @@ static SDL_GPUGraphicsPipeline *make_pipeline(SDL_GPUShader *vertex, SDL_GPUShad
         { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(MeadowPoint, color) },
         { 4, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(MeadowPoint, sun) },
         { 5, 0, SDL_GPU_VERTEXELEMENTFORMAT_BYTE4_NORM, offsetof(MeadowPoint, normal) },
-        { 6, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE2_NORM, offsetof(MeadowPoint, open) }
+        { 6, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE2_NORM, offsetof(MeadowPoint, open) },
+        { 8, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(MeadowPoint, healed) }
     };
     const SDL_GPUColorTargetDescription color = {
         .format = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM,
@@ -659,11 +660,13 @@ static uint32_t draw_level(const GrassLevel *level, int slot, GrassVertex *verte
         const uint32_t tufts = (uint32_t)((float)part->count * SDL_min(most * 1.02f + 0.01f, 1.0f) * share);
         const Shape *shape = &shapes[away > shape_ends[MIDDLE] ? FAR : away > shape_ends[NEAR] ? MIDDLE : NEAR];
         const int touched = away < farthest ? touches_of(part, touches, touch_count, vertex) : 0;
+        const float healed = sunlight_healed(slot, part->heals, part->heal_count);
 
         if (!tufts)
             continue;
-        if (touched || sent) {
+        if (touched || sent || healed != vertex->touched[2]) {
             vertex->touched[0] = (float)touched;
+            vertex->touched[2] = healed;
             pass_vertex_data(0, vertex, sizeof *vertex);
             sent = touched;
         }

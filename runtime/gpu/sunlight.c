@@ -11,6 +11,9 @@
 #include "hash.h"
 #include "vertices.h"
 
+/* How far the land goes over to its second paint, and in which frame it was drawn last. */
+typedef struct { float much; uint32_t frame; } Healed;
+
 struct SunLevel {
     uint8_t (*corners)[4];
     SunPaint *paint;
@@ -18,6 +21,8 @@ struct SunLevel {
     SunMap map;                 /* without its texels */
     SunShare share;
     bool night;
+    Healed *healed;             /* for each mesh */
+    uint32_t mesh_count;
 };
 
 typedef struct { SunPlace *list; uint32_t count; } Places;
@@ -47,6 +52,7 @@ enum { WITNESSES = 256 };
 static Witness heard[WITNESSES], steady[WITNESSES];
 static int heard_count, steady_count;
 static int kept_count;                      /* figures of this frame */
+static uint32_t frame;
 
 /* ---- matrices ---- */
 
@@ -184,14 +190,17 @@ void sunlight_paint_free(SunPaint *paint)
     forget_paint(paint, false);
 }
 
-SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], SunShare share, bool night)
+SunLevel *sunlight_make(const SunMap *map, uint8_t (*corners)[4], uint32_t mesh_count, SunShare share, bool night)
 {
     SunLevel *level = device ? SDL_calloc(1, sizeof *level) : NULL;
 
     if (level)
-        *level = (SunLevel){ corners, NULL, map ? upload(SDL_GPU_TEXTUREFORMAT_R16_UNORM, map->width, map->height, map->nearness, 2) : NULL, map ? *map : (SunMap){ 0 }, share, night };
-    if (level && corners && (!map || level->texture))
+        *level = (SunLevel){ corners, NULL, map ? upload(SDL_GPU_TEXTUREFORMAT_R16_UNORM, map->width, map->height, map->nearness, 2) : NULL, map ? *map : (SunMap){ 0 }, share, night,
+                              SDL_calloc(SDL_max(mesh_count, 1u), sizeof(Healed)), mesh_count };
+    if (level && corners && level->healed && (!map || level->texture))
         return level;
+    if (level)
+        SDL_free(level->healed);
     SDL_free(level);
     SDL_free(corners);
     return NULL;
@@ -203,6 +212,7 @@ static void forget(SunLevel *level, bool was_drawn)
         return;
     let_go(level->texture, was_drawn);
     SDL_free(level->corners);
+    SDL_free(level->healed);
     forget_paint(level->paint, was_drawn);
     SDL_free(level);
 }
@@ -392,6 +402,7 @@ void sunlight_next_frame(void)
     camera_fresh = land_seen = false;
     /* Those that no land asked for. */
     kept_count = 0;
+    frame++;
     for (int i = 0; i < SUN_LEVELS; i++) {
         Shown *const to = &shown[i];
 
@@ -529,9 +540,25 @@ const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
         for (int i = 0; i < 4; i++)
             vertex.place[j][i] = (float)world[i][j];
     full = place->full;
+    if (place->mesh < here->level->mesh_count)
+        here->level->healed[place->mesh] = (Healed){ batch->constants[96 + 68][0], frame };
     vertex.paint[0] = here->paint;
     painted = here->level->paint ? bounce_paint(here->level->paint->bounce) + place->corner + (address - place->first) / CORNER : &as_painted;
     return (const uint8_t (*)[4])here->level->corners + place->corner + (address - place->first) / CORNER;
+}
+
+float sunlight_healed(int slot, const uint16_t *meshes, int count)
+{
+    const SunLevel *level = shown[slot].level;
+    Healed newest = { 0 };
+
+    for (int i = 0; level && i < count; i++) {
+        const Healed *each = meshes[i] < level->mesh_count ? &level->healed[meshes[i]] : &newest;
+
+        if (each->frame > newest.frame || (each->frame == newest.frame && each->much > newest.much))
+            newest = *each;
+    }
+    return newest.much;
 }
 
 const Bounce *sunlight_bounce(int slot)
@@ -568,10 +595,10 @@ const BounceCorner *sunlight_paint(void)
 
 bool sunlight_is_full(const Nv2aRawBatch *batch)
 {
-    /* The programs of the land multiply by the first, fade with the distance by the second, and go over to a second paint by the third. */
-    const float *all = batch->constants[96 + 11], *fade = batch->constants[96 + 75], *healed = batch->constants[96 + 68];
+    /* The programs of the land multiply by the first, and fade with the distance by the second. */
+    const float *all = batch->constants[96 + 11], *fade = batch->constants[96 + 75];
 
-    return full && !healed[0] && all[3] >= 1 && fade[2] <= -1e6f && fade[3] >= 1;
+    return full && all[3] >= 1 && fade[2] <= -1e6f && fade[3] >= 1;
 }
 
 bool sunlight_sees(void)
