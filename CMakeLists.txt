@@ -57,6 +57,7 @@ set(RUNTIME_SOURCES
     runtime/controls.c
     runtime/seek.c
     runtime/shader_notice.c
+    runtime/shader_screen.c
     runtime/measure.c
     runtime/probe.c
     runtime/profiles.c

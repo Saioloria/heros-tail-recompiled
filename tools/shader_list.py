@@ -77,9 +77,9 @@ def draws(path):
         yield *names[vertex], looks[pixel], tuple((words[2 + 3 * i], words[3 + 3 * i]) for i in range(words[1])), words[50:]
 
 
-def without_style(files):
-    """The draws of the game itself, those that are needed early in a run first."""
-    seen, formats, land, reads = {}, collections.defaultdict(collections.Counter), set(), {}
+def without_style(files, land=()):
+    """The draws of the game itself, those that are needed early in a run first. `land` are programs that a style is known to change."""
+    seen, formats, land, reads = {}, collections.defaultdict(collections.Counter), set(land), {}
     for path in files:
         seen[path] = list(draws(path))
         if seen[path]:
@@ -212,7 +212,7 @@ def main():
     other = [file for file in files if file.read_bytes()[:len(HEADER)] != HEADER]
     listed = [] if args.anew else read_list()
     known = {draw[:4] for draw in listed}
-    new = [draw for draw in without_style(files) if draw[:4] not in known]
+    new = [draw for draw in without_style(files, {draw[0] for draw in listed if draw[4]}) if draw[:4] not in known]
     print(f"{len(files)} files, {len(other)} of them from another version; {len(listed)} draws in the list, {len(new)} new")
     if new and not args.check:
         write_list(listed + new)

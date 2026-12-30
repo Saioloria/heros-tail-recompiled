@@ -403,6 +403,11 @@ void grass_set(int wanted, SDL_GPUSampleCount samples)
         is_made(samples);
 }
 
+bool grass_is_made(SDL_GPUSampleCount samples)
+{
+    return is_made(samples);
+}
+
 bool grass_on(void)
 {
     return strength != 0;

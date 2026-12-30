@@ -19,6 +19,11 @@ SDL_GPUDevice *gpu_device(void);
  * default.xbe. Without it only what earlier starts needed is made. */
 void gpu_prepare(const char *game_folder, const char *user_folder, const void *xbe, size_t xbe_size);
 
+/* Before the game runs, while nothing else needs the processor. */
+void gpu_hurry_shaders(void);
+/* In place of a game: makes them all for these samples a pixel, so that the driver has them the next time, and writes how far it is. */
+void gpu_make_shaders(const char *user_folder, const void *xbe, size_t xbe_size, const int *samples, int count);
+
 /* How pictures are drawn. The first time before the game starts, then whenever
  * it should change, which the next frame does. */
 typedef struct {

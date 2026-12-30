@@ -17,6 +17,7 @@
 #include "library_host.h"
 #include "ohci.h"
 #include "measure.h"
+#include "profiles.h"
 #include "options.h"
 #include "saves.h"
 #include "screenshots.h"
@@ -122,9 +123,6 @@ static int boot(void)
     fprintf(stderr, "[BOOT] %s, %s\n", version_project, build);
     fprintf(stderr, "[BOOT] %s version, game %s, console %s\n", disc->name, options.game_dir, console_folder());
     settings_print();
-    if (gpu_device())
-        /* What is made on the side would count as slow frames. */
-        gpu_prepare(options.game_dir, options.user_dir, measure_runs() ? NULL : xbe, xbe_size);
     sun_use_disc(options.game_dir);
     library_run();
 
@@ -133,6 +131,12 @@ static int boot(void)
     xbox_MemoryLayoutShutdown();
     free(xbe);
     return 0;
+}
+
+static void prepare_gpu(void)
+{
+    /* What is made on the side would count as slow frames. */
+    gpu_prepare(options.game_dir, options.user_dir, measure_runs() ? NULL : xbe, xbe_size);
 }
 
 static int start_gpu(void)
@@ -172,6 +176,26 @@ static void use_terminal(void)
 }
 #endif
 
+/* For the settings in use, and for the other style that F10 goes over to. */
+static int make_shaders(void)
+{
+    const int wanted[] = { setting(SETTING_ANTI_ALIASING), setting(SETTING_AUTO_ANTI_ALIASING), setting(SETTING_AWAKENED_ANTI_ALIASING) };
+    int samples[SDL_arraysize(wanted)], count = 0;
+
+    if (!start_gpu())
+        return 1;
+    for (size_t i = 0; i < SDL_arraysize(wanted) - (setting(SETTING_PROFILE) == PROFILE_AUTOMATIC ? 0 : 2); i++) {
+        bool is_new = true;
+
+        for (int k = 0; k < count; k++)
+            is_new &= samples[k] != wanted[i];
+        if (is_new)
+            samples[count++] = wanted[i];
+    }
+    gpu_make_shaders(options.user_dir, xbe, xbe_size, samples, count);
+    return 0;
+}
+
 static int run(int argc, char **argv)
 {
     int status = options_parse(&options, argc, argv);
@@ -194,6 +218,11 @@ static int run(int argc, char **argv)
     if (options.save_textures)
         return texture_packs_write_all(options.game_dir, options.user_dir, NULL, NULL) < 0;
     options_use_disc(&options);
+    if (options.make_shaders) {
+        setvbuf(stderr, NULL, _IONBF, 0);
+        settings_load(options.user_dir);
+        return make_shaders();
+    }
     if (!library_load(options.library))
         return EXIT_LIBRARY;
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -209,7 +238,7 @@ static int run(int argc, char **argv)
     if (start_gpu()) {
         if (options.shots_dir[0])
             screenshots_start(options.shots_dir, gpu_screenshot);
-        return window_run(boot, !options.headless, options.user_dir);
+        return window_run(prepare_gpu, boot, !options.headless, options.user_dir);
     }
     if (measure_runs()) {
         fprintf(stderr, "[MEASURE] there is no graphics card to measure\n");

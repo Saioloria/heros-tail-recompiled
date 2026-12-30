@@ -642,7 +642,7 @@ static void draw(const Nv2aRawBatch *sent)
     const uint8_t (*piece)[4];
     const BounceCorner *paint;
     const Nv2aRawBatch *batch = sent;
-    bool is_land;
+    bool is_land, no_fog;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
         missing("the fixed vertex pipeline");
@@ -680,6 +680,7 @@ static void draw(const Nv2aRawBatch *sent)
     vertex = vertex_shader(batch, (pixel_state.flat ? VERTEX_FLAT : 0) | (pixel_state.sun ? VERTEX_SUNLIT : 0) | (paint ? VERTEX_PAINTED : 0));
     if (!vertex)
         return;
+    no_fog = !vertex->on_screen && depth && pixel_state_with_fog(&pixel_state);
     /* Only the shadows of figures are drawn into a swizzled one. */
     if (color->swizzled && !vertex->on_screen)
         sunlight_figure(batch);
@@ -705,6 +706,8 @@ static void draw(const Nv2aRawBatch *sent)
         pixel_state.alpha_func = 0;
     pixel_state.every_sample = has_holes(reg, &pixel_state, &sampled);
     read_vertex_uniforms(&vertex_uniforms, reg, color);
+    if (no_fog)
+        vertex_uniforms.fog[3] = 0;
     change = wide_change(batch, color, vertex->on_screen, sampled.width, &clip);
     vertex_uniforms.wide[0] = change.scale;
     vertex_uniforms.wide[1] = change.offset;
@@ -1369,5 +1372,35 @@ void gpu_prepare(const char *game_folder, const char *user_folder, const void *x
         /* F10 changes to the style with all its parts at any time. */
         shader_list_learn(1, 1);
         known_more();
+    }
+}
+
+void gpu_hurry_shaders(void)
+{
+    known_hurry();
+}
+
+void gpu_make_shaders(const char *user_folder, const void *xbe, size_t xbe_size, const int *samples, int count)
+{
+    enum { PAUSE = 100 /* ms */ };
+
+    shader_list_open(xbe, xbe_size);
+    shader_list_learn(1, 1);
+    for (int i = 0; i < count; i++) {
+        const SDL_GPUSampleCount wanted = surfaces_supported((uint32_t)samples[i]);
+        uint32_t all, left;
+
+        if (!i)
+            known_prepare(user_folder, wanted);
+        else
+            known_ready(wanted);
+        known_more();
+        known_hurry();
+        do {
+            left = known_left(&all) + !grass_is_made(wanted);
+            /* The launcher reads these and keeps them out of its log. */
+            fprintf(stderr, "@progress shaders %u %u\n", all * (uint32_t)i + SDL_max(all, left) - left, all * (uint32_t)count);
+            SDL_Delay(PAUSE);
+        } while (left);
     }
 }

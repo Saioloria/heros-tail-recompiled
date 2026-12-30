@@ -18,6 +18,9 @@ at. With more than one disc there is a stone for each in front of the gate: choo
 choosing it again plays it. While the first disc is translated, the gate shows the percentage, while another one is, its
 stone does. The first one leads back to the valley from whatever page it was added on, as the valley wakes up meanwhile.
 
+At each start, and after a change of the smooth edges, the launcher has the graphics driver make [all shaders](../architecture/renderer.md#shaders-ahead-of-the-game)
+of the game. That mostly takes a moment; when it takes longer the gate says how far it is. Nobody has to wait for it.
+
 Playing closes whatever page is open. A disc that has to be translated again for it, as after an update, leads to the valley too:
 it withers and wakes up as for a first disc, and then the way goes on through the gate into the game, unless somebody has gone
 to another page meanwhile.

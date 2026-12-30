@@ -60,6 +60,7 @@ static void usage(const char *program)
            "  --dump-threads N print every thread's calls every N seconds\n"
            "  --save-textures  write every texture of the disc to \"Textures of the game\" in the\n"
            "                   user folder and end\n"
+           "  --make-shaders   make all shaders for these settings, so that the driver has them\n"
            "  --measure SCREEN find out what graphics this computer can do for a screen such as\n"
            "                   2560x1440@60, for the profile \"automatic\", and end\n"
            "  --texture-pack NAME  draw the pictures of this folder in \"Texture packs\"\n"
@@ -241,6 +242,8 @@ int options_parse(Options *o, int argc, char **argv)
             o->headless = 1;
         } else if (!strcmp(arg, "--mute")) {
             o->mute = 1;
+        } else if (!strcmp(arg, "--make-shaders")) {
+            o->make_shaders = o->headless = o->mute = 1;
         } else if (!strcmp(arg, "--save-textures")) {
             o->save_textures = 1;
         } else if (!strcmp(arg, "--help")) {

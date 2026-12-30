@@ -17,6 +17,7 @@
 #include "rate_display.h"
 #include "saves.h"
 #include "settings.h"
+#include "shader_screen.h"
 #include "style.h"
 #include "widescreen.h"
 
@@ -373,6 +374,19 @@ static void handle(const SDL_Event *event)
     }
 }
 
+/* A picture that waits for its shaders later stands still in the middle of the game. */
+static void wait_for_shaders(void)
+{
+    SDL_Event event;
+
+    while (shader_screen_step(window))
+        while (SDL_WaitEventTimeout(&event, 20)) {
+            if ((event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+                shader_screen_skip();
+            handle(&event);
+        }
+}
+
 /* HT_WINDOW_AT=2560,0 for several games side by side. */
 static void place_window(void)
 {
@@ -383,7 +397,7 @@ static void place_window(void)
         SDL_SetWindowPosition(window, x, y);
 }
 
-int window_run(int (*game)(void), int visible, const char *user_folder)
+int window_run(void (*prepare)(void), int (*game)(void), int visible, const char *user_folder)
 {
     int width, height;
     SDL_PropertiesID properties = SDL_CreateProperties();
@@ -410,6 +424,9 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
     use_settings();
     controls_learn_keys();
     gpu_on_frame(frame_ready);
+    prepare();
+    if (window)
+        wait_for_shaders();
     game_start = game;
     SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER,
                            (void *)game_thread);

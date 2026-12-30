@@ -1,6 +1,7 @@
 #ifndef HT_GPU_SHADERS_H
 #define HT_GPU_SHADERS_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "text.h"
@@ -97,6 +98,9 @@ typedef struct {
 
 /* Fills everything but `sun`, `every_sample` and `texture`. */
 void pixel_state_read(PixelState *state, const uint32_t *reg);
+/* What is drawn without fog gets the shader for fog, which has to be told that there is none then: half as many are needed that way.
+ * Whether it was changed. */
+bool pixel_state_with_fog(PixelState *state);
 /* Whether texture stage `stage` samples a texture. The samplers are bound in
  * the order of the stages, without gaps. */
 int pixel_stage_samples(uint32_t stage_program, int stage);

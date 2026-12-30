@@ -29,7 +29,7 @@ enum { PATIENCE = 3000 };
 static char home_dir[1024], user_dir[1024], translator[1100];
 static bool ready[DISCS];
 static int chosen = -1;
-static Child preparing, game, measuring;
+static Child preparing, game, measuring, shading;
 static WorkMeasure measured;
 static WorkProgress progress;
 static bool finished, cancelled;
@@ -332,11 +332,33 @@ static void take_measure(const char *line)
     }
 }
 
+static float shaded;
+
+static void take_shaders(const char *line)
+{
+    unsigned made, all;
+
+    if (sscanf(line, "@progress shaders %u %u", &made, &all) == 2 && all)
+        shaded = SDL_min((float)made / (float)all, 1.0f);
+}
+
 /* The menu in the game changes the same settings. */
 static void take_game(const char *line)
 {
     if (strstr(line, "[SETTINGS] log-level = "))
         settings_load(user_dir);
+}
+
+static void stop_shaders(void)
+{
+    int code;
+
+    if (!shading.process)
+        return;
+    SDL_KillProcess(shading.process, true);
+    SDL_WaitProcess(shading.process, true, &code);
+    SDL_DestroyProcess(shading.process);
+    SDL_zero(shading);
 }
 
 void work_measure_stop(void)
@@ -358,6 +380,7 @@ bool work_prepare(const char *image, int disc_number)
     const char *arguments[12] = { translator, "prepare" };
     int count = 2;
 
+    stop_shaders();
     work_measure_stop();
     SDL_zero(progress);
     finished = cancelled = false;
@@ -459,11 +482,29 @@ bool work_measure(int width, int height, int rate)
 
     if (chosen < 0 || game.process || preparing.process || measuring.process)
         return false;
+    stop_shaders();
     SDL_strlcpy(folder, work_disc_folder(chosen), sizeof folder);
     SDL_strlcpy(library, library_of(chosen), sizeof library);
     SDL_snprintf(screen, sizeof screen, "%dx%d@%d", width, height, rate);
     SDL_zero(measured);
     return start(&measuring, arguments, "measure", true);
+}
+
+bool work_make_shaders(void)
+{
+    char folder[1200];
+    const char *const arguments[] = { own_program(), "--game", folder, "--user-dir", user_dir, "--make-shaders", NULL };
+
+    if (chosen < 0 || game.process || preparing.process || measuring.process || shading.process)
+        return false;
+    SDL_strlcpy(folder, work_disc_folder(chosen), sizeof folder);
+    shaded = 0;
+    return start(&shading, arguments, "shaders", true);
+}
+
+float work_shaders_made(void)
+{
+    return shading.process ? shaded : -1;
 }
 
 bool work_is_measuring(void)
@@ -499,6 +540,7 @@ void work_measure_tidy(void)
 
 bool work_play(const char *const *more, int count)
 {
+    stop_shaders();
     work_measure_stop();
     given_count = SDL_min(count, PASSED_ON);
     for (int i = 0; i < given_count; i++)
@@ -508,6 +550,7 @@ bool work_play(const char *const *more, int count)
 
 bool work_play_on(void)
 {
+    stop_shaders();
     return start_game();
 }
 
@@ -551,6 +594,7 @@ WorkEvent work_follow(void)
             progress.fault = FAULT_PREPARE;
         return WORK_FAILED;
     }
+    ended(&shading, take_shaders, &code);
     if (ended(&measuring, take_measure, &code)) {
         settings_load(user_dir);
         return WORK_MEASURED;
@@ -578,6 +622,7 @@ void work_close(void)
 {
     int code;
 
+    stop_shaders();
     work_measure_stop();
     work_cancel();
     for (int i = 0; i < 100 && preparing.process; i++) {

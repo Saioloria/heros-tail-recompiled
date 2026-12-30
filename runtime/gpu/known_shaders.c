@@ -269,16 +269,24 @@ static void make(Pipeline *known)
     made(&known->place);
 }
 
-/* One of the threads is as quick as the game, for what that waits for. */
-static int SDLCALL work(void *quick)
+/* One of the threads is as quick as the game, for what that waits for. HELPS are too, and only there until nothing is left. */
+typedef enum { LAGS, KEEPS_UP, HELPS } Pace;
+
+static int SDLCALL work(void *data)
 {
-    if (!quick)
+    const Pace pace = (Pace)(intptr_t)data;
+
+    if (pace == LAGS)
         SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
     SDL_LockMutex(lock);
     for (;;) {
         Pipeline *next = soon_done < soon_count ? &pipeline_places[soon[soon_done++]]
                        : later_done < later_count ? &pipeline_places[later[later_done++]] : NULL;
 
+        if (!next && pace == HELPS) {
+            SDL_UnlockMutex(lock);
+            return 0;
+        }
         if (!next) {
             SDL_WaitCondition(changed, lock);
             continue;
@@ -296,18 +304,17 @@ static int SDLCALL work(void *quick)
     }
 }
 
-static void start_threads(void)
+static void start_threads(int count, bool help)
 {
     const SDL_PropertiesID properties = SDL_CreateProperties();
-    const int threads = SDL_clamp(SDL_GetNumLogicalCPUCores() / 3, 1, MOST_THREADS);
 
     SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)work);
     SDL_SetStringProperty(properties, SDL_PROP_THREAD_CREATE_NAME_STRING, "shaders");
     SDL_SetNumberProperty(properties, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, STACK);
-    for (int i = 0; i < threads; i++) {
+    for (int i = 0; i < count; i++) {
         SDL_Thread *thread;
 
-        SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_USERDATA_POINTER, i ? NULL : (void *)work);
+        SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_USERDATA_POINTER, (void *)(intptr_t)(help ? HELPS : i ? LAGS : KEEPS_UP));
         thread = SDL_CreateThreadWithProperties(properties);
 
         if (!thread)
@@ -315,6 +322,11 @@ static void start_threads(void)
         SDL_DetachThread(thread);
     }
     SDL_DestroyProperties(properties);
+}
+
+void known_hurry(void)
+{
+    start_threads(SDL_max(SDL_GetNumLogicalCPUCores() - 2, 1), true);
 }
 
 /* ---- pipelines ---- */
@@ -591,7 +603,7 @@ void known_start(SDL_GPUDevice *gpu)
     lock = SDL_CreateMutex();
     changed = SDL_CreateCondition();
     shader_compiler_start();
-    start_threads();
+    start_threads(SDL_clamp(SDL_GetNumLogicalCPUCores() / 3, 1, MOST_THREADS), false);
 }
 
 void known_prepare(const char *folder, SDL_GPUSampleCount samples)

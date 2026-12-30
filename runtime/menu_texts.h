@@ -34,7 +34,7 @@ typedef enum {
     T_PADS, T_PRESS_A_BUTTON, T_PAUSE, T_PAD_UP, T_PAD_DOWN, T_PAD_LEFT, T_PAD_RIGHT, T_LEFT_STICK, T_RIGHT_STICK, T_BUTTON,
     /* On a PlayStation's controller. */
     T_CROSS, T_CIRCLE, T_SQUARE, T_TRIANGLE,
-    T_OWN_POINTER, T_COMPILING,
+    T_OWN_POINTER, T_COMPILING, T_ANY_KEY,
     /* In place of sentences of the game that name the Xbox. */
     T_NO_FREE_BLOCKS, T_KEEP_OPEN, T_KEEP_OPEN_FOR_ICON, T_CHARACTER_STAYS,
     /* The same in every language. */

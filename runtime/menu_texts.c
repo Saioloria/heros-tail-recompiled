@@ -181,6 +181,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_BUTTON] = { "Button %d", "Knopf %d", "Bouton %d", "Botón %d", "Pulsante %d", "Knop %d" },
     [T_COMPILING] = { "Compiling shaders", "Shader werden kompiliert", "Compilation des shaders", "Compilando shaders", "Compilazione degli shader",
                       "Shaders compileren" },
+    [T_ANY_KEY] = { "Press any key to play right away", "Taste drücken, um sofort zu spielen", "Une touche pour jouer tout de suite",
+                    "Pulsa una tecla para jugar ya", "Premi un tasto per giocare subito", "Druk op een toets om meteen te spelen" },
     [T_OWN_POINTER] = { "Paw as pointer", "Pfote als Mauszeiger", "Patte comme pointeur", "Pata como puntero", "Zampa come puntatore",
                         "Poot als aanwijzer" },
     [T_NO_FREE_BLOCKS] = { "There are not enough free blocks to save games.", "Es sind nicht genug Blöcke zum Speichern frei.",

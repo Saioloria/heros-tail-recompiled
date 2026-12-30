@@ -15,6 +15,7 @@ typedef struct {
     int headless;
     int mute;
     int dump_threads;
+    int make_shaders;
     int save_textures;
     int prepare, play;          /* the launcher's work without its window */
     char measure[40];           /* the size and rate of the screen, for measure_begin() */

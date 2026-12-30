@@ -10,6 +10,8 @@
 
 #include "../controls.h"
 #include "../log.h"
+#include "../menu_texts.h"
+#include "../more_options.h"
 #include "../profiles.h"
 #include "../settings.h"
 #include "../version.h"
@@ -307,6 +309,24 @@ static void measure_first(void)
     measure_box_open(false);
 }
 
+/* Once at every start, as the driver may be another one since, and again when other ones are needed. */
+static void make_shaders(void)
+{
+    enum { SETTLED = 1500 /* ms, for whoever goes through the values of a setting */ };
+    static int made, wanted;
+    static Uint64 since;
+    const int needed = 1 + work_chosen() + 100 * setting(SETTING_ANTI_ALIASING) + 1000 * setting(SETTING_AUTO_ANTI_ALIASING) + 10000 * setting(SETTING_AWAKENED_ANTI_ALIASING);
+
+    if (needed != wanted) {
+        wanted = needed;
+        since = SDL_GetTicks();
+    }
+    if (made == needed || SDL_GetTicks() - since < SETTLED || !may_measure || failed || plays_on || diving || measure_box_is_open() || remaster_working())
+        return;
+    if (work_make_shaders())
+        made = needed;
+}
+
 static void follow_work(void)
 {
     const WorkEvent event = work_follow();
@@ -394,6 +414,25 @@ static void draw_stones(void)
     }
 }
 
+/* When it takes more than a moment. Nobody has to wait for it: the game goes on with them itself. */
+static void draw_shaders(void)
+{
+    enum { AFTER = 1500 };
+    static Uint64 since;
+    char text[120];
+
+    if (work_shaders_made() < 0 || work_is_preparing()) {
+        since = 0;
+        return;
+    }
+    if (!since)
+        since = SDL_GetTicks();
+    if (SDL_GetTicks() - since < AFTER)
+        return;
+    SDL_snprintf(text, sizeof text, "%s  %d%%", options_text(T_COMPILING, setting_language()), (int)(100 * work_shaders_made()));
+    draw_note(gate[0], NOTE_Y, EDGE_VIOLET, text);
+}
+
 /* What the gate says when it is pointed at, and how far it is while the first disc is translated. */
 static void draw_gate(void)
 {
@@ -414,6 +453,7 @@ static void draw_gate(void)
     } else if (touch.hot && !ready) {
         draw_note(gate[0], NOTE_Y, EDGE_VIOLET, tr(L_CHOOSE_IMAGE));
     }
+    draw_shaders();
     if (touch.chosen)
         go();
 }
@@ -868,7 +908,7 @@ int launcher_run(const char *home, const char *user)
     update_look(work_user_folder());
     while (!quit) {
         const UpdateState update = update_state();
-        const bool busy = work_is_preparing() || work_is_playing() || script.next || update == UPDATE_LOOKING || update_box_is_open();
+        const bool busy = work_is_preparing() || work_is_playing() || work_shaders_made() >= 0 || script.next || update == UPDATE_LOOKING || update_box_is_open();
         SDL_Event event;
         bool touched = false;
 
@@ -885,6 +925,7 @@ int launcher_run(const char *home, const char *user)
         follow_work();
         play_on();
         measure_first();
+        make_shaders();
         /* Make room for the new version. */
         quit |= update == UPDATE_RESTART;
         again = run_script();

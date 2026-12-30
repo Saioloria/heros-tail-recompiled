@@ -27,6 +27,8 @@ void grass_start(SDL_GPUDevice *device);
 /* 0 is off, 2 the most. */
 void grass_set(int strength, SDL_GPUSampleCount samples);
 bool grass_on(void);
+/* Its own shaders are there for so many samples. */
+bool grass_is_made(SDL_GPUSampleCount samples);
 void grass_next_frame(void);
 /* Into the pass that is open. `constants` are those of a batch of the land. False when nothing was drawn, else the pass has other
  * pipelines, textures and data than before. */

@@ -178,6 +178,22 @@ screen, which reads its constants -38 and -37.
 `default.xbe` has 528 of them on both discs. Each lies behind a word with 0x2078 in its lower half and the number of
 instructions in its upper half, 16 bytes for each instruction, just as the chip gets them. 31 were seen in use.
 
+The first 512 are a table, in the order in which they lie there. What a program does is in the bits of its place, and half of them are there twice:
+
+| Bit | What |
+|---|---|
+| 0x01 | it sways: more than one place for each corner, inputs 6 to 13 |
+| 0x02 | it has bones, inputs 4 and 5 |
+| 0x04 | lamps shine on it |
+| 0x08 | a [light](#lights) shines on it, with the constants 14 to 19 |
+| 0x40 | nothing, the same program again |
+| 0x80 | a shadow can fall on it, with the constants 25 to 27 |
+| 0x100 | it reads its normal, input 1. For what, was not looked into |
+| 0x10, 0x20 | not seen in use |
+
+All but those with 0x40 differ. They read the second colour, input 14, and end with Direct3D's transform. The 16 behind the table are for what is flat, particles, beams and
+the shadow texture.
+
 Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testing.md#environment)).
 
 | Program | Draws |

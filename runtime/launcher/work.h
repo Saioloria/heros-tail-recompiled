@@ -74,6 +74,12 @@ bool work_is_measuring(void);
 
 void work_measure_stop(void);
 
+/* Has the driver make all shaders of the game for the settings in use, out of sight and on the side. When it has them already that takes a
+ * moment. Playing, preparing or measuring ends it, and the game goes on from there. */
+bool work_make_shaders(void);
+/* 0 to 1, or -1 when nothing is made. */
+float work_shaders_made(void);
+
 typedef struct { int scale, samples, fps; bool good; } WorkTrial;
 /* What came of a look: the best that is smooth enough, or the least there is when not even that was `good`. */
 typedef struct { bool known, good; int scale, samples, rate, fps; } WorkFound;

@@ -24,6 +24,8 @@ int known_ready(SDL_GPUSampleCount samples);
 /* One the game may need. It is made ahead of it after known_prepare(), or else after known_more(). */
 void known_learn(const uint32_t (*program)[4], uint32_t length, int kind, const PixelState *pixel, const PipelineState *state);
 void known_more(void);
+/* While nothing else is done: more threads until all that is known by now is made. */
+void known_hurry(void);
 /* How many of all that are made ahead are still missing, with those the game waits for. Any thread. */
 uint32_t known_left(uint32_t *all);
 

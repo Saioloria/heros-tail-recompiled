@@ -156,6 +156,17 @@ static void write_stage(Text *out, const PixelState *state, uint32_t stage)
     text_add(out, "        zero = vec4(0.0);\n    }\n");
 }
 
+bool pixel_state_with_fog(PixelState *state)
+{
+    /* The last combiner: the colour as it is, and mixed with that of the fog. The rest is the same. */
+    enum { PLAIN = 0x0000000C, FOGGED = 0x130C0300, REST = 0x00001C80 };
+
+    if (state->final0 != PLAIN || state->final1 != REST)
+        return false;
+    state->final0 = FOGGED;
+    return true;
+}
+
 static void write_final(Text *out, const PixelState *state)
 {
     uint32_t flags = state->final1 & 0xFF;

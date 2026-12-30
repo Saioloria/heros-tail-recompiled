@@ -51,6 +51,7 @@ nothing then.
 | compare the [style](../architecture/runtime.md#the-style) Awakened with the original: picture, brightness, time a frame | `compare_styles.py europe 0x01000039`, with nothing else running |
 | look at every level with a part of the style and without it | `compare_part.py light usa`: F10 takes it away in between, three levels in a line |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
+| play every level with all four breaths, charging, jumping and gliding, for the [list of shaders](../architecture/renderer.md#the-list) | `shader_runs.py europe`, a quarter of an hour, then `shader_list.py build/runs/shaders` |
 | see what the [list of shaders](../architecture/renderer.md#the-list) lacks after `levels.py`, and add it | `shader_list.py --check build/runs/levels`, then without `--check` |
 | find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
