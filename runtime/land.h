@@ -26,10 +26,10 @@ typedef struct { float at[3][3], color[3]; } LandGlow;
 /* The tables of a file whose rows say where a piece is once it is loaded. */
 typedef enum { PIECE_REFERENCE, PIECE_MODEL, PIECE_TABLES } PieceTable;
 /* A mesh in one place: the piece it belongs to, how far in that its corners begin, which ones of `corners` and
- * `triangles` are its own, and its matrix as rows for x, y, z and 1. */
+ * `triangles` are its own, how far behind its corners its colours for healed land begin, 0 for none, and its matrix as rows for x, y, z and 1. */
 typedef struct {
     PieceTable table;
-    uint32_t row, offset, corner, count, triangle, triangles;
+    uint32_t row, offset, corner, count, triangle, triangles, healed;
     bool full;                  /* the paint of no corner is seen through */
     float matrix[4][3];
 } LandMesh;

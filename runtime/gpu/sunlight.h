@@ -15,9 +15,9 @@
 typedef struct SunLevel SunLevel;
 /* So many levels are known at once, each in a slot of its own: what is seen through a passage belongs to another one. */
 enum { SUN_LEVELS = 4 };
-/* Corners in the game's memory, which ones of the level's they are, which of its meshes, whether they are painted without
- * alpha, and the matrix they are drawn with. */
-typedef struct { uint32_t first, count, corner, mesh; bool full; float matrix[4][3]; } SunPlace;
+/* Corners in the game's memory, which ones of the level's they are, which of its meshes, how far behind them their colours for healed land
+ * begin, 0 for none, whether they are painted without alpha, and the matrix they are drawn with. */
+typedef struct { uint32_t first, count, corner, mesh, healed; bool full; float matrix[4][3]; } SunPlace;
 
 /* Any thread, takes the corners. By night it is the moon. Without a map there is no sun, but the pieces are known all the same.
  * NULL when there is no room on the card. */

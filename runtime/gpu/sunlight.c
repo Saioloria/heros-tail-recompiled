@@ -508,9 +508,19 @@ bool sunlight_shines(void)
     return shines_in(here);
 }
 
+enum { CORNER = 24 };
+
+/* How far the land is healed. It goes over to its second colours, but where it was healed already as the level began they come as the first. */
+static float healed_of(const Nv2aRawBatch *batch, const SunPlace *place, uint32_t address)
+{
+    const uint32_t colors = (batch->attributes[2].offset & 0x7FFFFFFF) - (address - place->first) / CORNER * batch->attributes[2].stride;
+
+    return place->healed && colors == place->first + place->healed ? 1.0f : batch->constants[96 + 68][0];
+}
+
 const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
 {
-    enum { CORNER = 24, FLOATS = 2 };
+    enum { FLOATS = 2 };
     const uint32_t address = batch->attributes[0].offset & 0x7FFFFFFF;
     const SunPlace *first = NULL, *place;
     double drawn[4][3];
@@ -541,7 +551,7 @@ const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
             vertex.place[j][i] = (float)world[i][j];
     full = place->full;
     if (place->mesh < here->level->mesh_count)
-        here->level->healed[place->mesh] = (Healed){ batch->constants[96 + 68][0], frame };
+        here->level->healed[place->mesh] = (Healed){ healed_of(batch, place, address), frame };
     vertex.paint[0] = here->paint;
     painted = here->level->paint ? bounce_paint(here->level->paint->bounce) + place->corner + (address - place->first) / CORNER : &as_painted;
     return (const uint8_t (*)[4])here->level->corners + place->corner + (address - place->first) / CORNER;

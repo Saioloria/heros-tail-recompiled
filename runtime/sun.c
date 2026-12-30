@@ -190,7 +190,7 @@ static void place_pieces(Work *work, uint32_t file)
         if (i == work->land.mesh_count) {
             sunlight_place(work->slot, places, count);
         } else if ((at = loaded(file, mesh->table, mesh->row)) != 0) {
-            places[count] = (SunPlace){ .first = at + mesh->offset, .count = mesh->count, .corner = mesh->corner, .mesh = i, .full = mesh->full };
+            places[count] = (SunPlace){ .first = at + mesh->offset, .count = mesh->count, .corner = mesh->corner, .mesh = i, .healed = mesh->healed, .full = mesh->full };
             memcpy(places[count++].matrix, mesh->matrix, sizeof mesh->matrix);
         }
     }

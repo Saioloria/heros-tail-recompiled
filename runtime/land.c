@@ -233,7 +233,7 @@ static void add_corners(const File *file, uint32_t mesh, uint32_t count, const f
     /* The second paint begins at a multiple of 32 bytes behind the first. */
     const uint32_t second = colors + ((4 * count + 31) & ~31u);
     const bool heals = follow(file, mesh + AFTER_COLORS) == second + 4 * count;
-    LandMesh known = { piece->table, piece->row, corners - piece->place, land->corner_count, count, land->triangle_count, 0, true, { { 0 } } };
+    LandMesh known = { piece->table, piece->row, corners - piece->place, land->corner_count, count, land->triangle_count, 0, heals ? second - corners : 0, true, { { 0 } } };
 
     memcpy(known.matrix, matrix, sizeof known.matrix);
     for (uint32_t i = 0; i < count; i++)
