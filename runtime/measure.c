@@ -67,13 +67,14 @@ static bool fast_enough(Took took, int rate)
     return took.mean <= share * 1000 / (float)rate && took.slowest <= share_slowest * 1000 / (float)rate;
 }
 
-/* The highest rate of the screen that both the card and the processor reach with room to spare. The game is at home at 60. */
+/* The highest rate of the screen that both the card and the processor reach with room to spare. The game is at home at 60, which is also
+ * for a look that was not tried, as even the other one was too much. */
 static int rate_for(Took took)
 {
     static const int rates[] = { 240, 144, 120 };
 
     for (size_t i = 0; i < SDL_arraysize(rates); i++)
-        if (measure.rate >= rates[i] - 1 && fast_enough(took, rates[i]))
+        if (took.mean > 0 && measure.rate >= rates[i] - 1 && fast_enough(took, rates[i]))
             return rates[i];
     return 60;
 }
@@ -162,8 +163,8 @@ static void end_look(void)
     measure.found[look].known = true;
     measure.found[look].step = measure.low;
     measure.found[look].took = took;
-    fprintf(stderr, "[MEASURE] found %d %d %d %d %.0f %d\n", look, step.scale, step.samples, rate_for(took), (double)(1000 / SDL_max(took.mean, 0.1f)),
-            measure.low >= 0);
+    fprintf(stderr, "[MEASURE] found %d %d %d %d %.0f %d\n", look, step.scale, step.samples, rate_for(took),
+            took.mean > 0 ? (double)(1000 / took.mean) : 0.0, measure.low >= 0);
     /* Where all of the light is too much, a little of it may do, unless there is no room for any. */
     if (measure.look == LOOK_LITTLE - 1 && step_of(measure.found[LOOK_AWAKENED].step).scale < 2 && step_of(measure.found[LOOK_PLAIN].step).scale > 1)
         measure.looks[measure.look_count++] = LOOK_LITTLE;

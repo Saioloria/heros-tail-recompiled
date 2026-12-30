@@ -1164,6 +1164,11 @@ float ui_text_in(UiFont font, float x, float middle, float w, UiAlign align, UiI
     return w;
 }
 
+float ui_font_size(UiFont font)
+{
+    return fonts[font].size;
+}
+
 float ui_paragraph(UiFont font, float x, float y, float w, UiInk ink, const char *text)
 {
     const float line = fonts[font].size * 1.28f, start = y;

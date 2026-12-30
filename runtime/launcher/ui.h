@@ -81,6 +81,8 @@ void ui_push_between(const float corners[8], float w, float h);
 void ui_pop(void);
 
 float ui_text_width(UiFont font, const char *text);
+/* Its letters with what goes below the line. */
+float ui_font_size(UiFont font);
 /* `middle` is the height the line stands at. Returns its width. */
 float ui_text(UiFont font, float x, float middle, UiAlign align, UiInk ink, const char *text);
 /* The same, smaller when it is wider than w. */

@@ -94,6 +94,27 @@ static const char *look_name(MeasuredLook look)
     return word(look == LOOK_PLAIN ? T_ORIGINAL : T_AWAKENED);
 }
 
+/* ---- lines below each other ---- */
+
+/* How far the white frame goes out around a picture. What stands below begins and ends with it. */
+enum { FRAME = 14, BUTTON_HIGH = 84 };
+
+/* A text to read takes one and a half times its size, a heading only its own. Returns the middle of the line that begins at `y`, and goes on
+ * to the end of it. */
+static float next_line(float *y, UiFont font, bool heading)
+{
+    const float high = ui_font_size(font) * (heading ? 1.0f : 1.5f);
+
+    *y += high;
+    return *y - high / 2;
+}
+
+/* The room before a heading, and between a text and what is no text. */
+static float gap(void)
+{
+    return ui_font_size(FONT_TEXT);
+}
+
 /* ---- while it runs ---- */
 
 /* A step in the words of the menus. The text of options_text() may be gone with the next one. */
@@ -108,15 +129,17 @@ static void name_step(int scale, int samples, char *text, size_t room)
 
 static void draw_trials(float x, float y, float w)
 {
-    enum { ROW = 58 };
     const WorkMeasure *now = work_measured();
+    const float heading = next_line(&y, FONT_ROW, true);
 
-    ui_part(now->look == LOOK_PLAIN ? KIT_EGG_WHOLE : KIT_EGG_OPEN, x + 34, y - 6, 0.72f);
-    ui_text(FONT_ROW, x + 84, y, ALIGN_LEFT, INK_GOLD, look_name(now->look));
-    ui_line(x, y + 40, x + w, y + 40, 2, INK_FADED);
+    ui_part(now->look == LOOK_PLAIN ? KIT_EGG_WHOLE : KIT_EGG_OPEN, x + 34, heading - 6, 0.72f);
+    ui_text(FONT_ROW, x + 84, heading, ALIGN_LEFT, INK_GOLD, look_name(now->look));
+    y += gap() / 2;
+    ui_line(x, y, x + w, y, 2, INK_FADED);
+    y += gap() / 2;
     for (int i = 0; i < now->count; i++) {
         const WorkTrial *trial = &now->trials[i];
-        const float row = y + 80 + i * ROW;
+        const float row = next_line(&y, FONT_TEXT, false);
         const UiInk ink = trial->good ? INK_WHITE : INK_FADED;
         char text[80];
 
@@ -130,10 +153,11 @@ static void draw_trials(float x, float y, float w)
 
 static void draw_run(void)
 {
-    enum { W = 1560, H = 800, X = 60, Y = 96, PICTURE_W = 900, PICTURE_H = 506, SIDE = X + PICTURE_W + 56 };
+    enum { W = 1560, H = 840, X = 60, Y = 96, PICTURE_W = 900, PICTURE_H = 506, LEFT = X - FRAME, SIDE = X + PICTURE_W + FRAME + 46, BUTTON = 400 };
     const WorkMeasure *now = work_measured();
     const int looks = now->found[LOOK_LITTLE].known || now->look == LOOK_LITTLE ? 3 : 2;
     const float part = now->steps ? now->count / (float)SDL_max(now->steps, now->count + 1) : 0;
+    float y = Y + PICTURE_H + FRAME;
     const float done = !now->pictures ? 0.06f : 0.10f + 0.84f * SDL_min((now->looks_done + part) / looks, 1.0f);
 
     if (now->pictures != run_number) {
@@ -146,7 +170,7 @@ static void draw_run(void)
         }
     }
     box_alone_open(W, H, EDGE_GREEN, KIT_ICON_GRAPHICS, tr(L_MEASURING));
-    ui_box(X - 14, Y - 14, PICTURE_W + 28, PICTURE_H + 28, EDGE_WHITE, 71);
+    ui_box(LEFT, Y - FRAME, PICTURE_W + 2 * FRAME, PICTURE_H + 2 * FRAME, EDGE_WHITE, 71);
     if (run) {
         ui_picture_draw(run, X, Y, PICTURE_W, PICTURE_H, 0, 1);
     } else {
@@ -154,10 +178,12 @@ static void draw_run(void)
         ui_text(FONT_ROW, X + PICTURE_W / 2, Y + PICTURE_H / 2 + 80, ALIGN_MIDDLE, INK_WHITE, tr(L_LEVEL_COMES));
     }
     if (now->pictures)
-        draw_trials(SIDE, Y + 22, W - SIDE - 60);
-    ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 52, W - 2 * X, ALIGN_MIDDLE, INK_WHITE, tr(L_RUNS));
-    ui_bar(X + PICTURE_W / 2, H - 76, PICTURE_W, done);
-    if (box_button(W - 60 - 220, H - 76, 400, tr(L_CANCEL)) || ui_take_back()) {
+        draw_trials(SIDE, Y - FRAME, W - SIDE - LEFT);
+    y += gap();
+    ui_text_in(FONT_TEXT, LEFT, next_line(&y, FONT_TEXT, false), W - 2 * LEFT, ALIGN_LEFT, INK_WHITE, tr(L_RUNS));
+    y += gap() + BUTTON_HIGH / 2;
+    ui_bar(X + PICTURE_W / 2, y, PICTURE_W + 2 * FRAME, done);
+    if (box_button(W - LEFT - BUTTON / 2, y, BUTTON, tr(L_CANCEL)) || ui_take_back()) {
         /* A new player's computer has to be measured at some time, the others were asked now. */
         if (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
             setting_change(SETTING_STYLE_ASKED, 1);
@@ -211,7 +237,7 @@ static void draw_comparison(float x, float y, float w, float h)
     line = pulled ? at : ui_towards(line, goal, pulling ? 30 : 3.4f);
     line = SDL_clamp(line, 0.0f, 1.0f);
     pulling = pulled;
-    ui_box(x - 14, y - 14, w + 28, h + 28, touch.hot && touch.keyed ? EDGE_GREEN : EDGE_WHITE, 72);
+    ui_box(x - FRAME, y - FRAME, w + 2 * FRAME, h + 2 * FRAME, touch.hot && touch.keyed ? EDGE_GREEN : EDGE_WHITE, 72);
     ui_picture_draw(views[0], x, y, w, h, 0, line);
     ui_picture_draw(views[1], x, y, w, h, line, 1);
     ui_shadow(x + w * line - 5, y, 10, h, 0.5f, 14);
@@ -221,8 +247,8 @@ static void draw_comparison(float x, float y, float w, float h)
     ui_part_as(KIT_ARROW, x + w * line + 13, y + h / 2 - 1, 0.40f, 0, (SDL_FColor){ 1, 1, 1, 1 });
 }
 
-/* Below a side of the comparison: the style and what this computer manages with it. */
-static void draw_side(float x, float y, float w, UiAlign align, MeasuredLook look, bool best)
+/* Below a side of the comparison: the style and what this computer manages with it. Returns where it ends. */
+static float draw_side(float x, float y, float w, UiAlign align, MeasuredLook look, bool best)
 {
     const WorkFound *found = &work_measured()->found[look];
     char text[120], step[60];
@@ -232,30 +258,34 @@ static void draw_side(float x, float y, float w, UiAlign align, MeasuredLook loo
         SDL_snprintf(text, sizeof text, "%s, %d %s", step, found->rate, word(T_FPS));
     else
         SDL_snprintf(text, sizeof text, "%s, %s", step, tr(L_TOO_CLOSE));
-    ui_text_in(FONT_TITLE, x, y, w, align, best ? INK_GOLD : INK_WHITE, look_name(look));
-    ui_text_in(FONT_TEXT, x, y + 44, w, align, found->good ? INK_WHITE : INK_RED, text);
+    ui_text_in(FONT_TITLE, x, next_line(&y, FONT_TITLE, true), w, align, best ? INK_GOLD : INK_WHITE, look_name(look));
+    ui_text_in(FONT_TEXT, x, next_line(&y, FONT_TEXT, false), w, align, found->good ? INK_WHITE : INK_RED, text);
+    return y;
 }
 
 /* The original is the chosen one, unless Awakened is in use already and goes well. */
 static void draw_question(void)
 {
-    enum { W = 1500, H = 924, PICTURE_W = 1056, PICTURE_H = 594, X = (W - PICTURE_W) / 2, Y = 84, BUTTON = 420 };
+    enum { W = 1500, H = 964, PICTURE_W = 960, PICTURE_H = 540, X = (W - PICTURE_W) / 2, Y = 84, LEFT = X - FRAME, RIGHT = W - LEFT, BUTTON = 470 };
     const bool fits = is_smooth(&work_measured()->found[ours()]), best = fits && setting(SETTING_STYLE) != STYLE_ORIGINAL;
+    const float below = Y + PICTURE_H + FRAME + gap();
     bool plain_chosen = false, ours_chosen = false;
+    float y;
 
     box_alone_open(W, H, EDGE_GREEN, KIT_EGG_CRACKED, tr(L_STYLE_TITLE));
+    draw_side(RIGHT, below, 480, ALIGN_RIGHT, ours(), best);
+    y = draw_side(LEFT, below, 480, ALIGN_LEFT, LOOK_PLAIN, !best);
+    ui_text_in(FONT_TEXT, LEFT, next_line(&y, FONT_TEXT, false), RIGHT - LEFT, ALIGN_LEFT, fits ? INK_GREEN : INK_WHITE,
+               tr(!fits ? L_FITS_NOT : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_BOTH));
+    y += gap() + BUTTON_HIGH / 2;
     /* The first one that is drawn is the chosen one. */
     for (int i = 0; i < 2; i++) {
         if ((i == 0) == best)
-            ours_chosen = box_button(W - X - BUTTON / 2, H - 54, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
+            ours_chosen = box_button(RIGHT - BUTTON / 2, y, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
         else
-            plain_chosen = box_button(X + BUTTON / 2, H - 54, BUTTON, tr(L_TAKE_PLAIN));
+            plain_chosen = box_button(LEFT + BUTTON / 2, y, BUTTON, tr(L_TAKE_PLAIN));
     }
     draw_comparison(X, Y, PICTURE_W, PICTURE_H);
-    draw_side(X, Y + PICTURE_H + 48, 480, ALIGN_LEFT, LOOK_PLAIN, !best);
-    draw_side(X + PICTURE_W, Y + PICTURE_H + 48, 480, ALIGN_RIGHT, ours(), best);
-    ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 132, W - 120, ALIGN_MIDDLE, fits ? INK_GREEN : INK_WHITE,
-               tr(!fits ? L_FITS_NOT : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_BOTH));
     box_alone_close();
     if (ours_chosen || plain_chosen || ui_take_back())
         take(ours_chosen || (!plain_chosen && best));
