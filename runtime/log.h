@@ -15,6 +15,9 @@ typedef enum {
  * the user folder. The one of the last start is kept beside it. */
 void log_open(const char *folder);
 const char *log_path(void);
+/* While its folder goes elsewhere nothing is written there. */
+void log_pause(void);
+void log_go_on(void);
 
 /* One line, with the time, its level and who says it. Goes to the terminal as well. */
 void log_line(LogLevel level, const char *who, const char *format, ...);

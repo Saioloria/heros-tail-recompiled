@@ -11,6 +11,7 @@
 #include <unistd.h>
 #endif
 
+#include "../folders.h"
 #include "../log.h"
 #include "../settings.h"
 #include "../version.h"
@@ -109,37 +110,31 @@ UpdateChannel update_channel(void)
 }
 
 #if !defined(_WIN32) && !defined(__APPLE__)
-static const char *appimage(void)
+/* The folder of an unpacked tar.gz, and the one in it where the new version is unpacked. */
+static void package_folders(char *now, char *fresh, size_t room)
 {
-    const char *path = SDL_getenv("APPIMAGE");
-
-    return path && *path ? path : NULL;
-}
-
-/* The folder of an unpacked tar.gz, where the new one is unpacked, and where the old one goes. */
-static void package_folders(char *now, char *fresh, char *old, size_t room)
-{
-    const char *name;
-    size_t length;
-
     SDL_strlcpy(now, SDL_GetBasePath(), room);
-    for (length = strlen(now); length > 1 && now[length - 1] == '/'; length--)
+    for (size_t length = strlen(now); length > 1 && now[length - 1] == '/'; length--)
         now[length - 1] = 0;
-    name = strrchr(now, '/') ? strrchr(now, '/') : now;
-    SDL_snprintf(fresh, room, "%.*s/.%s.new", (int)(name - now), now, name + 1);
-    SDL_snprintf(old, room, "%s.old", now);
+    SDL_snprintf(fresh, room, "%s/.update", now);
 }
-#endif
 
-#ifdef __APPLE__
-/* The app this program runs in. */
-static bool bundle(char *out, size_t room)
+/* Versions up to v0.1.4 changed places with the whole folder and left theirs beside the new one. */
+static void remove_whole_folders(const char *now)
 {
-    const char *base = SDL_GetBasePath(), *end = strstr(base, ".app/Contents/");
+    const char *name = strrchr(now, '/') ? strrchr(now, '/') + 1 : now;
+    char path[1300], inside[1400];
 
-    if (end)
-        SDL_snprintf(out, room, "%.*s.app", (int)(end - base), base);
-    return end != NULL;
+    SDL_snprintf(path, sizeof path, "%.*s.%s.new", (int)(name - now), now, name);
+    remove_tree(path);
+    SDL_snprintf(path, sizeof path, "%s.old", now);
+    SDL_snprintf(inside, sizeof inside, "%s/version.txt", path);
+    if (!exists(inside))
+        return;
+    /* Somebody who updates by hand may have called it that, with everything of theirs in it. */
+    SDL_snprintf(inside, sizeof inside, "%s/" PORTABLE, path);
+    if (!exists(inside))
+        remove_tree(path);
 }
 #endif
 
@@ -155,7 +150,7 @@ static const char *package_suffix(void)
 #elif defined(__APPLE__)
     return "-macos-" MACHINE ".dmg";
 #else
-    return appimage() ? "-linux-" MACHINE ".AppImage" : "-linux-" MACHINE ".tar.gz";
+    return program_appimage() ? "-linux-" MACHINE ".AppImage" : "-linux-" MACHINE ".tar.gz";
 #endif
 }
 
@@ -184,14 +179,14 @@ bool update_possible(void)
 #elif defined(__APPLE__)
     char app[1200];
 
-    return bundle(app, sizeof app) && writable_parent(app);
+    return program_app(app, sizeof app) && writable_parent(app);
 #else
-    char now[1200], fresh[1200], old[1200];
+    char now[1200], fresh[1200];
 
-    if (appimage())
-        return writable_parent(appimage());
-    package_folders(now, fresh, old, sizeof now);
-    return access(now, W_OK) == 0 && writable_parent(now);
+    if (program_appimage())
+        return writable_parent(program_appimage());
+    package_folders(now, fresh, sizeof now);
+    return access(now, W_OK) == 0;
 #endif
 }
 
@@ -367,17 +362,15 @@ void update_tidy(const char *user_dir)
     SDL_snprintf(folder, sizeof folder, "%s/update/", user_dir);
 #if !defined(_WIN32) && !defined(__APPLE__)
     if (update_packaged()) {
-        char now[1200], fresh[1200], old[1200], path[1300];
+        char now[1200], fresh[1200], path[1300];
 
-        if (appimage()) {
-            SDL_snprintf(path, sizeof path, "%s.old", appimage());
+        if (program_appimage()) {
+            SDL_snprintf(path, sizeof path, "%s.old", program_appimage());
             SDL_RemovePath(path);
         } else {
-            package_folders(now, fresh, old, sizeof now);
-            SDL_snprintf(path, sizeof path, "%s/version.txt", old);
-            if (exists(path))
-                remove_tree(old);
+            package_folders(now, fresh, sizeof now);
             remove_tree(fresh);
+            remove_whole_folders(now);
         }
     }
 #endif
@@ -414,7 +407,7 @@ static bool install(void)
     char now[1200], volume[1200], app[1400] = "", fresh[1300], old[1300], inside[1500];
     bool copied;
 
-    if (!bundle(now, sizeof now)) {
+    if (!program_app(now, sizeof now)) {
         fail("This program is not inside an app", NULL);
         return false;
     }
@@ -446,41 +439,97 @@ static bool install(void)
                                       SDL_getenv("HT_LAUNCHER_HOME"), NULL });
 }
 #else
-static bool replace(const char *now, const char *fresh, const char *old, const char *program)
+static bool cannot_replace(const char *what)
 {
-    if (rename(now, old) || rename(fresh, now)) {
-        rename(old, now);
-        fail("The program cannot be replaced", now);
-        return false;
+    fail("The program cannot be replaced", what);
+    return false;
+}
+
+/* What is at the top of the package. */
+typedef struct { char names[32][128]; int count; } Entries;
+
+static SDL_EnumerationResult SDLCALL take_name(void *data, const char *in, const char *name)
+{
+    Entries *entries = data;
+
+    (void)in;
+    if (entries->count == (int)SDL_arraysize(entries->names) || strlen(name) >= sizeof entries->names[0])
+        return SDL_ENUM_FAILURE;
+    SDL_strlcpy(entries->names[entries->count++], name, sizeof entries->names[0]);
+    return SDL_ENUM_CONTINUE;
+}
+
+static bool change_place(const char *from, const char *to, const char *name)
+{
+    char source[1500], target[1500];
+
+    SDL_snprintf(source, sizeof source, "%s/%s", from, name);
+    SDL_snprintf(target, sizeof target, "%s/%s", to, name);
+    return !exists(source) || !rename(source, target);
+}
+
+/* Piece by piece, so that whatever else is in the folder, such as the player's own files, is never touched. */
+static bool replace_pieces(const char *now, const char *inside, const char *old)
+{
+    Entries entries = { .count = 0 };
+    int done = 0;
+    bool good = SDL_CreateDirectory(old) && SDL_EnumerateDirectory(inside, take_name, &entries);
+
+    while (good && done < entries.count) {
+        const char *name = entries.names[done++];
+
+        good = change_place(now, old, name) && change_place(inside, now, name);
     }
-    /* Should this fail, the new one is in its place all the same. */
-    start_alone((const char *const[]){ program, NULL });
-    return true;
+    if (good)
+        return true;
+    /* Back to the old one, or the player would be left with half of each. */
+    while (done-- > 0) {
+        char path[1500];
+
+        SDL_snprintf(path, sizeof path, "%s/%s", old, entries.names[done]);
+        if (!exists(path))
+            continue;
+        change_place(now, inside, entries.names[done]);
+        change_place(old, now, entries.names[done]);
+    }
+    return cannot_replace(now);
 }
 
 static bool install(void)
 {
     char now[1200], fresh[1200], old[1300], program[1400], inside[1300];
 
-    if (appimage()) {
-        SDL_snprintf(old, sizeof old, "%s.old", appimage());
+    if (program_appimage()) {
+        const char *image = program_appimage();
+
+        SDL_snprintf(old, sizeof old, "%s.old", image);
         if (chmod(file, 0755)) {
             fail("The download cannot be made a program", NULL);
             return false;
         }
-        return replace(appimage(), file, old, appimage());
+        if (rename(image, old) || rename(file, image)) {
+            rename(old, image);
+            return cannot_replace(image);
+        }
+        SDL_strlcpy(program, image, sizeof program);
+    } else {
+        package_folders(now, fresh, sizeof now);
+        remove_tree(fresh);
+        SDL_CreateDirectory(fresh);
+        SDL_snprintf(inside, sizeof inside, "%s/" PROGRAM, fresh);
+        SDL_snprintf(old, sizeof old, "%s/old", fresh);
+        SDL_snprintf(program, sizeof program, "%s/" PROGRAM, inside);
+        if (!run((const char *const[]){ "tar", "-xzf", file, "-C", fresh, NULL }) || !exists(program)) {
+            fail("The download cannot be unpacked", NULL);
+            return false;
+        }
+        if (!replace_pieces(now, inside, old))
+            return false;
+        SDL_snprintf(program, sizeof program, "%s/" PROGRAM, now);
     }
-    package_folders(now, fresh, old, sizeof now);
-    remove_tree(fresh);
-    SDL_CreateDirectory(fresh);
-    SDL_snprintf(inside, sizeof inside, "%s/" PROGRAM, fresh);
-    SDL_snprintf(program, sizeof program, "%s/" PROGRAM, inside);
-    if (!run((const char *const[]){ "tar", "-xzf", file, "-C", fresh, NULL }) || !exists(program)) {
-        fail("The download cannot be unpacked", NULL);
-        return false;
-    }
-    SDL_snprintf(program, sizeof program, "%s/" PROGRAM, now);
-    return replace(now, inside, old, program);
+    /* Should this fail, the new one is in its place all the same. */
+    start_alone((const char *const[]){ program, NULL });
+    return true;
 }
 #endif
 
@@ -563,8 +612,8 @@ void update_start(const char *home_dir, const char *user_dir)
     }
 #if !defined(_WIN32) && !defined(__APPLE__)
     /* On the same disk, so that it only has to be renamed. */
-    if (appimage())
-        SDL_snprintf(file, sizeof file, "%s.new", appimage());
+    if (program_appimage())
+        SDL_snprintf(file, sizeof file, "%s.new", program_appimage());
 #endif
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "HT_USER_DIR", user_dir, true);
     SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "HT_LAUNCHER_HOME", home_dir, true);

@@ -9,8 +9,8 @@ there. `make fresh-launcher` opens it as if it had never been used, in `build/fr
 | the launcher with its pictures and its font, the runtime | `work/<version>/`, the unpacked disc |
 | nothing of the game | `gen/<version>/`, the translated code and the game library |
 
-Both are in the user folder ([running.md](../development/running.md)), unless `--home DIR`
-names another place. The disc image is not needed any more afterwards.
+Both are in the user folder ([running.md](../development/running.md)), which may be [beside the program](../user/portable.md),
+unless `--home DIR` names another place. The disc image is not needed any more afterwards.
 
 | Page | What |
 |---|---|

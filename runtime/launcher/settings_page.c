@@ -276,6 +276,17 @@ static void draw_updates(float y)
         box_about(tr(L_ABOUT_UPDATES));
 }
 
+static void draw_portable(float y)
+{
+    const bool on = portable_is_on();
+    const BoxChange change = box_switch(y, tr(L_PORTABLE), text_of(on ? T_ON : T_OFF), on, portable_is_busy());
+
+    if (change.step)
+        portable_box_open();
+    if (change.hot)
+        box_about(tr(L_ABOUT_PORTABLE));
+}
+
 static void draw_system(void)
 {
     /* Each in its own words, for somebody who ended up in the wrong one. */
@@ -284,7 +295,7 @@ static void draw_system(void)
     const char *const logs[] = { tr(L_LOG_ERRORS), tr(L_LOG_WARNINGS), text_of(T_NORMAL), tr(L_LOG_DETAILED), tr(L_LOG_ALL) };
     int line = 0;
 
-    box_list_open(3 + update_packaged(), 0);
+    box_list_open(3 + update_packaged() + portable_is_possible(), 0);
     draw_own(box_list_line(line++), L_LANGUAGE, L_ABOUT_LANGUAGE, SETTING_LANGUAGE, language_values, languages, LANGUAGES);
     /* What stands beside the pages in the game's own menu */
     for (int row = 0; row < page_rows(PAGE_ROOT); row++)
@@ -292,6 +303,8 @@ static void draw_system(void)
             draw_choice(box_list_line(line++), PAGE_ROOT, row);
     if (update_packaged())
         draw_updates(box_list_line(line++));
+    if (portable_is_possible())
+        draw_portable(box_list_line(line++));
     draw_own(box_list_line(line), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
     box_list_close();
 }

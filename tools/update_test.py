@@ -2,7 +2,8 @@
 
     python tools/update_test.py                   Windows, with the program that is built
     python3 tools/update_test.py --packages dist  Linux and macOS, with the packages in it
-    ... --only away current damaged cancelled     only these; "updated" is the whole way
+    ... --only away current damaged cancelled     only these; "updated" is the whole way, and "portable" the same with the
+                                                  player's folder beside the program
 
 A server on this computer stands in for GitHub (HT_UPDATE_URL). An old version in build/update-test/ finds the new one
 there, fetches it, makes room for it and has to come back as the new one, with its folders. Beside that GitHub is away,
@@ -36,6 +37,13 @@ OLD, NEW = "nightly-20260101-0000000", "nightly-20991231-fffffff"
 # The line of the menu with the offer and what follows, by their names in texts.h.
 OFFER, INSTALL, CANCEL = ("choose UPDATE", "until update", "wait 100"), "choose INSTALL", "choose CANCEL"
 LOG = NAME + ".log"
+# What a player may keep beside the program. An update must not touch it.
+PORTABLE, OWN = "portable", {"portable/Saved games/1.spyro": b"level 12", "my disc.iso": b"a disc"}
+
+
+def beside(folder):
+    """What lies there and is not the player's."""
+    return sorted(path.name for path in folder.iterdir() if path.name not in (PORTABLE, "my disc.iso"))
 
 
 class GitHub(ThreadingHTTPServer):
@@ -125,8 +133,8 @@ class Tar:
         return folder / NAME / NAME
 
     def is_new(self, folder):
-        # Nothing of the old one may stay beside it.
-        return ([path.name for path in folder.iterdir()] == [NAME]
+        # Nothing of the old one may stay beside it or in it.
+        return (beside(folder) == [NAME] and not (folder / NAME / ".update").exists()
                 and (folder / NAME / "version.txt").read_text(encoding="utf-8").strip() != OLD)
 
 
@@ -141,7 +149,7 @@ class AppImage:
         return path
 
     def is_new(self, folder):
-        return ([path.name for path in folder.iterdir()] == ["game.AppImage"]
+        return (beside(folder) == ["game.AppImage"]
                 and (folder / "game.AppImage").stat().st_size == self.offered.stat().st_size)
 
 
@@ -163,24 +171,36 @@ class App:
         return app / "Contents" / "MacOS" / NAME
 
     def is_new(self, folder):
-        return ([path.name for path in folder.iterdir()] == [self.app.name]
+        return (beside(folder) == [self.app.name]
                 and (folder / self.app.name / "Contents" / "Resources" / "version.txt")
                 .read_text(encoding="utf-8").strip() != OLD)
 
 
-def start(package, github, folder, *steps, url=None):
+def own_folder(package, folder):
+    """Where `portable` belongs: beside the app, the AppImage or the program."""
+    return folder / "installed" / (NAME if isinstance(package, Tar) else "")
+
+
+def start(package, github, folder, *steps, url=None, portable=False):
     """The old version with these steps; what its log says in the end."""
-    user, script, installed = folder / "Benutzer ü", folder / "script.txt", folder / "installed"
-    user.mkdir(parents=True)
-    installed.mkdir()
+    script, installed = folder / "script.txt", folder / "installed"
+    user = own_folder(package, folder) / PORTABLE if portable else folder / "Benutzer ü"
+    installed.mkdir(parents=True)
     program = package.place(installed)
+    user.mkdir(parents=True)
+    for name, data in OWN.items() if portable else ():
+        path = own_folder(package, folder) / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(data)
     (user / "settings.ini").write_text("language = 2\n", encoding="utf-8")
     script.write_text("\n".join(["until main", "until looked", "wait 100", *steps]) + "\n", encoding="utf-8")
-    command = [program, "--user-dir", user, "--home", folder / "home"]
+    command = [program] if portable else [program, "--user-dir", user, "--home", folder / "home"]
     # Should the new version forget its folders, it finds these and not the player's.
     wrong = str(folder / "wrong")
     environment = {"HT_UPDATE_URL": url or github.url, "HT_HIDE_WINDOW": "1", "RECOMP_MUTE": "1",
                    "HT_LAUNCHER_SCRIPT": str(script), "LOCALAPPDATA": wrong, "XDG_DATA_HOME": wrong}
+    if portable and MAC:
+        environment["HOME"] = wrong
     if WINDOWS:
         import installer_test
 
@@ -241,9 +261,10 @@ def cancelled(package, folder):
         raise RuntimeError(f"It went on.\n{said}")
 
 
-def updated(package, folder):
+def updated(package, folder, portable=False):
     """The whole way. The new version runs the steps that are in the script by then."""
-    github, shots, user = GitHub(package.offered), folder.as_posix(), folder / "Benutzer ü"
+    github, shots = GitHub(package.offered), folder.as_posix()
+    user = own_folder(package, folder) / PORTABLE if portable else folder / "Benutzer ü"
 
     def after_download():
         github.newer = False
@@ -252,7 +273,7 @@ def updated(package, folder):
 
     github.seconds, github.fetched = 4, after_download
     said = start(package, github, folder, f"shot {shots}/offer.bmp", *OFFER, f"shot {shots}/box.bmp", "wait 100",
-                 INSTALL, "wait 1500", f"shot {shots}/loading.bmp", "until never")
+                 INSTALL, "wait 1500", f"shot {shots}/loading.bmp", "until never", portable=portable)
     expect(said, f"putting {NEW} in place")
 
     def wait_for(what, ask, end=time.monotonic() + 90):
@@ -278,6 +299,14 @@ def updated(package, folder):
             subprocess.run(["pkill", "-f", str(folder / "installed")])
     if (folder / "wrong").exists():
         raise RuntimeError("The new version did not get the folders of the old one.")
+    for name, data in OWN.items() if portable else ():
+        path = own_folder(package, folder) / name
+        if not path.is_file() or path.read_bytes() != data:
+            raise RuntimeError(f"The player's {name} is gone.")
+
+
+def portable(package, folder):
+    updated(package, folder, True)
 
 
 def keep_pictures():
@@ -292,7 +321,7 @@ def keep_pictures():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--packages", type=Path, help="the folder tools/package.py wrote into")
-    parser.add_argument("--only", nargs="+", metavar="CASE", help="updated, away, current, damaged, cancelled")
+    parser.add_argument("--only", nargs="+", metavar="CASE", help="updated, portable, away, current, damaged, cancelled")
     options = parser.parse_args()
     if not WINDOWS and not options.packages:
         parser.error("--packages is needed here")
@@ -301,9 +330,9 @@ def main():
     kinds = [Setup] if WINDOWS else [App] if MAC else [Tar, AppImage]
     packages = [kind(options.packages) for kind in kinds]
     failed = False
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(6) as pool:
         jobs = [(package, case, pool.submit(case, package, OUT / type(package).__name__ / case.__name__))
-                for package in packages for case in (updated, away, current, damaged, cancelled)
+                for package in packages for case in (updated, portable, away, current, damaged, cancelled)
                 if not options.only or case.__name__ in options.only]
         for package, case, job in jobs:
             error = job.exception()

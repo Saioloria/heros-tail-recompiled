@@ -16,6 +16,7 @@
 #include "../settings.h"
 #include "../version.h"
 #include "discs.h"
+#include "move.h"
 #include "remaster.h"
 #include "screens.h"
 #include "update.h"
@@ -303,7 +304,7 @@ static void measure_first(void)
 {
     static bool tried;
 
-    if (tried || once.on || !may_measure || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
+    if (tried || once.on || !may_measure || failed || plays_on || update_box_is_open() || portable_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
         || work_is_preparing() || work_is_playing() || remaster_working() || (ui_moves() && valley.front < SCENE_AWAKE)
         || (setting(SETTING_STYLE_ASKED) && (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())))
         return;
@@ -334,7 +335,7 @@ static void renew_disc(void)
     static bool tried;
     const int disc_number = work_to_renew();
 
-    if (disc_number < 0 || !work_too_old(disc_number) || tried || failed || work_is_preparing() || work_is_playing() || update_box_is_open() || remaster_working())
+    if (disc_number < 0 || !work_too_old(disc_number) || tried || failed || work_is_preparing() || work_is_playing() || update_box_is_open() || portable_box_is_open() || remaster_working())
         return;
     tried = true;
     if (!work_prepare(NULL, disc_number))
@@ -353,7 +354,7 @@ static void make_shaders(void)
         wanted = needed;
         since = SDL_GetTicks();
     }
-    if (made == needed || SDL_GetTicks() - since < SETTLED || once.on || !may_measure || failed || plays_on || diving || measure_box_is_open() || remaster_working())
+    if (made == needed || SDL_GetTicks() - since < SETTLED || once.on || !may_measure || failed || plays_on || diving || measure_box_is_open() || portable_box_is_open() || remaster_working())
         return;
     if (work_make_shaders())
         made = needed;
@@ -730,7 +731,7 @@ static void draw(void)
         wants_image = false;
         prepare_disc(image, -1);
     }
-    ui_disabled(failed || measure_box_is_open() || update_box_is_open());
+    ui_disabled(failed || measure_box_is_open() || update_box_is_open() || portable_box_is_open());
     switch (screen) {
     case SCREEN_DISCS:
         draw_discs();
@@ -757,6 +758,8 @@ static void draw(void)
         draw_measure_box();
     else if (update_box_is_open())
         draw_update_box();
+    else if (portable_box_is_open())
+        draw_portable_box();
     draw_volume();
     if (screen != SCREEN_MAIN && ui_take_back())
         screen_open(SCREEN_MAIN);
@@ -856,6 +859,8 @@ static bool until(const char *what)
         return update_state() != UPDATE_LOOKING;
     if (!SDL_strcmp(what, "update"))
         return update_box_is_open();
+    if (!SDL_strcmp(what, "portable"))
+        return portable_box_is_open();
     if (!SDL_strcmp(what, "stopped"))
         return update_state() == UPDATE_FAILED;
     return screen < SCREENS && !failed && !SDL_strcmp(names[screen], what);
@@ -1004,7 +1009,8 @@ static void run(void)
     update_look(work_user_folder());
     while (!quit) {
         const UpdateState update = update_state();
-        const bool busy = work_is_preparing() || work_is_playing() || work_shaders_made() >= 0 || script.next || update == UPDATE_LOOKING || update_box_is_open();
+        const bool busy = work_is_preparing() || work_is_playing() || work_shaders_made() >= 0 || script.next || update == UPDATE_LOOKING || update_box_is_open()
+                          || portable_box_is_open();
         SDL_Event event;
         bool touched = false;
 
@@ -1026,8 +1032,8 @@ static void run(void)
         measure_first();
         measure_and_play();
         make_shaders();
-        /* Make room for the new version. */
-        quit |= update == UPDATE_RESTART;
+        /* Make room for the new version, or for the one that has its files elsewhere. */
+        quit |= update == UPDATE_RESTART || portable_box_moved();
         again = run_script();
         hide_for_game();
         if (away || (work_is_measuring() && !ui_choosing() && !script.wants_shot && nothing_new(drawn, touched)))
@@ -1037,6 +1043,7 @@ static void run(void)
         draw();
         again |= ui_end();
     }
+    move_close();
     update_close();
     work_close();
     textures_page_close();

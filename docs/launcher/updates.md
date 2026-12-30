@@ -21,11 +21,11 @@ nothing is offered, and the log says why.
 |---|---|
 | Windows installer | the new one runs silently over the same folder (`/RELAUNCH=1`) and starts the launcher again |
 | Linux AppImage | the file changes places with the new one |
-| Linux tar.gz | the folder changes places with the new one |
+| Linux tar.gz | what the package brings changes places piece by piece, by way of `.update` in the folder. Everything else in it stays, such as [`portable`](../user/portable.md) |
 | macOS app | the app out of the DMG changes places with the old one |
 | Windows zip, or a place that cannot be written to | the box opens the release's page instead |
 
-The new version gets the folders of the old one through `HT_USER_DIR` and `HT_LAUNCHER_HOME`, on a Mac as options. If the old
+The new version gets the folders of the old one through `HT_USER_DIR` and `HT_LAUNCHER_HOME`, on a Mac as options. Those of a player who has them beside the program are not touched. If the old
 one cannot be replaced, it goes back to its place. Discs are translated again only when that is needed
 ([game-library.md](../architecture/game-library.md#when-a-disc-is-translated-again)).
 

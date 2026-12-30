@@ -13,6 +13,7 @@ Packs live in the user folder:
 | Windows | `%LOCALAPPDATA%\Heros Tail Recompiled` |
 | Linux | `~/.local/share/heros-tail-recompiled` |
 | macOS | `~/Library/Application Support/Heros Tail Recompiled` |
+| any, with [Portable](portable.md) on | `portable` beside the program |
 
 Each pack is a folder in `Texture packs`, with a PNG file for each texture it changes:
 

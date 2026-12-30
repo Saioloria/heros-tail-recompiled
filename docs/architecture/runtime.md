@@ -9,7 +9,8 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | File | Does |
 |---|---|
 | `main.c` | finds the disc and its library, maps guest memory, starts kernel and sound, calls the game's entry point |
-| `options.c` | command line, the user folder, the toolkit's switches |
+| `options.c` | command line, the toolkit's switches |
+| `folders.c` | the user folder: the one the system has for that, or [`portable`](../user/portable.md) beside the program |
 | `settings.c` | what the player can change, kept in `settings.ini`; read and changed on any thread |
 | `disc.c` | what differs from disc to disc, and which one it is |
 | `profiles.c`, `measure.c`, `probe.c` | [graphics profiles](#graphics-profiles), and finding out what this computer can draw on a run through a level |

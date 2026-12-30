@@ -298,14 +298,20 @@ begin
 end;
 
 // A silent uninstall keeps them, since nobody was asked.
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
-var
-  Data: String;
+procedure AskForData(Data: String);
 begin
-  if CurUninstallStep <> usPostUninstall then
-    Exit;
-  Data := ExpandConstant('{localappdata}\{#Folder}');
   if DirExists(Data) and not UninstallSilent and
      (MsgBox(FmtMessage(CustomMessage('DeleteData'), [Data]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
     DelTree(Data, True, True, True);
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep <> usPostUninstall then
+    Exit;
+  AskForData(ExpandConstant('{localappdata}\{#Folder}'));
+  // Where they are once the launcher's switch "Portable" is on (runtime/folders.c).
+  AskForData(ExpandConstant('{app}\portable'));
+  // Only when nothing is left in it.
+  RemoveDir(ExpandConstant('{app}'));
 end;

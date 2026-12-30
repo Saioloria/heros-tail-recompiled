@@ -47,6 +47,7 @@ include(cmake/Dependencies.cmake)
 set(RUNTIME_SOURCES
     runtime/main.c
     runtime/options.c
+    runtime/folders.c
     runtime/screenshots.c
     runtime/settings.c
     runtime/button_pictures.c
@@ -134,6 +135,8 @@ set(RUNTIME_SOURCES
     runtime/launcher/saves_page.c
     runtime/launcher/scene.c
     runtime/launcher/measure_box.c
+    runtime/launcher/move.c
+    runtime/launcher/portable_box.c
     runtime/launcher/settings_page.c
     runtime/launcher/sounds.c
     runtime/launcher/system_tools.c

@@ -171,6 +171,47 @@
       "Pregunta a GitHub por una versión nueva en cada inicio. Nightly recibe cada cambio al momento y puede tener fallos.", \
       "Chiede a GitHub una versione più recente a ogni avvio. Nightly riceve subito ogni modifica e può avere errori.", \
       "Vraagt bij elke start aan GitHub om een nieuwere versie. Nightly krijgt elke wijziging meteen en kan fouten hebben.") \
+    X(PORTABLE, "Portable", "Portabel", "Mode portable", "Modo portátil", "Modalità portatile", "Portable") \
+    X(ABOUT_PORTABLE, "Keeps discs, saved games and settings in a folder beside the program, so that you can take everything along.", \
+      "Discs, Spielstände und Einstellungen liegen in einem Ordner neben dem Programm, so kannst du alles mitnehmen.", \
+      "Disques, sauvegardes et réglages sont dans un dossier à côté du programme, pour tout emporter ensemble.", \
+      "Los discos, las partidas y los ajustes están en una carpeta junto al programa, para llevarlo todo junto.", \
+      "Dischi, salvataggi e impostazioni stanno in una cartella accanto al programma, così si porta via tutto insieme.", \
+      "Discs, opgeslagen spellen en instellingen staan in een map naast het programma, zodat je alles kunt meenemen.") \
+    X(ABOUT_MOVE, "Discs, saved games, settings and texture packs move into a folder beside the program. Then the launcher starts again.", \
+      "Discs, Spielstände, Einstellungen und Texturpakete ziehen in einen Ordner neben dem Programm um. Danach startet der Launcher neu.", \
+      "Disques, sauvegardes, réglages et packs de textures vont dans un dossier à côté du programme. Le lanceur redémarre ensuite.", \
+      "Los discos, las partidas, los ajustes y los paquetes de texturas pasan a una carpeta junto al programa. Después el lanzador se reinicia.", \
+      "Dischi, salvataggi, impostazioni e pacchetti di texture vanno in una cartella accanto al programma. Poi il launcher si riavvia.", \
+      "Discs, opgeslagen spellen, instellingen en textuurpakketten gaan naar een map naast het programma. Daarna start de launcher opnieuw.") \
+    X(ABOUT_BACK, "Discs, saved games, settings and texture packs move back to the user folder of this computer. Then the launcher starts again.", \
+      "Discs, Spielstände, Einstellungen und Texturpakete ziehen zurück in den Benutzerordner dieses Computers. Danach startet der Launcher neu.", \
+      "Disques, sauvegardes, réglages et packs de textures retournent dans le dossier utilisateur de cet ordinateur. Le lanceur redémarre ensuite.", \
+      "Los discos, las partidas, los ajustes y los paquetes de texturas vuelven a la carpeta de usuario de este ordenador. Después el lanzador se reinicia.", \
+      "Dischi, salvataggi, impostazioni e pacchetti di texture tornano nella cartella utente di questo computer. Poi il launcher si riavvia.", \
+      "Discs, opgeslagen spellen, instellingen en textuurpakketten gaan terug naar de gebruikersmap van deze computer. Daarna start de launcher opnieuw.") \
+    X(MOVE, "Move", "Verschieben", "Déplacer", "Mover", "Sposta", "Verplaatsen") \
+    X(CANNOT_WRITE, "Nothing can be written beside the program. Move the program to a folder of your own first.", \
+      "Neben dem Programm lässt sich nichts speichern. Lege es zuerst in einen eigenen Ordner.", \
+      "Impossible d'écrire à côté du programme. Placez-le d'abord dans un dossier à vous.", \
+      "No se puede escribir junto al programa. Muévelo primero a una carpeta tuya.", \
+      "Accanto al programma non si può scrivere. Spostalo prima in una cartella tua.", \
+      "Naast het programma kan niets worden opgeslagen. Zet het eerst in een eigen map.") \
+    X(IS_TAKEN, "There are files in this folder already. Nothing was moved.", \
+      "In diesem Ordner liegen schon Dateien. Es wurde nichts verschoben.", \
+      "Il y a déjà des fichiers dans ce dossier. Rien n'a été déplacé.", \
+      "Ya hay archivos en esta carpeta. No se ha movido nada.", \
+      "In questa cartella ci sono già dei file. Non è stato spostato nulla.", \
+      "In deze map staan al bestanden. Er is niets verplaatst.") \
+    X(NOT_MOVED, "That did not work. All your files are still where they were.", \
+      "Das hat nicht geklappt. Alle deine Dateien sind noch da, wo sie waren.", \
+      "Cela n'a pas marché. Tous vos fichiers sont toujours à leur place.", \
+      "No ha funcionado. Todos tus archivos siguen donde estaban.", \
+      "Non ha funzionato. Tutti i tuoi file sono ancora dov'erano.", \
+      "Dat is niet gelukt. Al je bestanden staan nog waar ze stonden.") \
+    X(NO_ROOM, "There is not enough free space. %d MB are needed.", "Es ist nicht genug Platz frei. Nötig sind %d MB.", \
+      "Espace libre insuffisant. Il faut %d Mo.", "No hay espacio suficiente. Se necesitan %d MB.", \
+      "Spazio libero insufficiente. Servono %d MB.", "Er is niet genoeg vrije ruimte. Er is %d MB nodig.") \
     X(LOG, "Log", "Log", "Journal", "Registro", "Registro", "Logboek") \
     X(LOG_ERRORS, "Errors only", "Nur Fehler", "Erreurs seules", "Solo errores", "Solo errori", "Alleen fouten") \
     X(LOG_WARNINGS, "And warnings", "Und Warnungen", "Et avertissements", "Y avisos", "E avvisi", "En waarschuwingen") \

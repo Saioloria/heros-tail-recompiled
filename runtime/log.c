@@ -30,6 +30,19 @@ const char *log_path(void)
     return path;
 }
 
+void log_pause(void)
+{
+    if (file)
+        fclose(file);
+    file = NULL;
+}
+
+void log_go_on(void)
+{
+    if (!file)
+        file = fopen(path, "a");
+}
+
 void log_line(LogLevel level, const char *who, const char *format, ...)
 {
     static const char *const names[] = { "", "trace", "debug", "info ", "warn ", "error", "info " };

@@ -5,13 +5,19 @@
 
 #include <SDL3/SDL.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "../disc.h"
+#include "../folders.h"
 #include "../library_host.h"
 #include "../log.h"
 #include "../measure.h"
 #include "../options.h"
 #include "../settings.h"
 #include "../version.h"
+#include "system_tools.h"
 
 /* A program of ours that runs in the background, and the name its lines have in the log. */
 typedef struct {
@@ -683,4 +689,27 @@ void work_close(void)
         ended(&preparing, take_progress, &code);
         SDL_Delay(50);
     }
+}
+
+bool work_start_anew(void)
+{
+    const char *arguments[] = { own_program(), NULL };
+    SDL_Process *process;
+
+#if !defined(_WIN32) && !defined(__APPLE__)
+    /* What is inside goes away with this one. */
+    if (program_appimage())
+        arguments[0] = program_appimage();
+#endif
+    /* An update left them, with the folders from before. */
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "HT_USER_DIR");
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "HT_LAUNCHER_HOME");
+#ifdef _WIN32
+    AllowSetForegroundWindow(ASFW_ANY);
+#endif
+    process = tool_launch(arguments, true);
+    if (!process)
+        log_line(LOG_ERROR, "launcher", "cannot start %s: %s", arguments[0], SDL_GetError());
+    SDL_DestroyProcess(process);
+    return process != NULL;
 }

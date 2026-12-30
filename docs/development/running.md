@@ -14,7 +14,7 @@ make run GAME=usa ARGS="--window-size 3"
 | none of these | the [launcher](../launcher/README.md) opens |
 | `--prepare`, `--play` | set a disc up and play it, as the launcher does, without its window |
 | `--home DIR` | where the launcher keeps the discs and the translated code; default the user folder |
-| `--user-dir DIR` | the user folder with settings, shaders and `Console/`, the console's hard disk with the saved games; default `%LOCALAPPDATA%\Heros Tail Recompiled`, `~/Library/Application Support/Heros Tail Recompiled` or `~/.local/share/heros-tail-recompiled` |
+| `--user-dir DIR` | the user folder with settings, shaders and `Console/`, the console's hard disk with the saved games; default [`portable`](../user/portable.md) beside the program when there is one, else `%LOCALAPPDATA%\Heros Tail Recompiled`, `~/Library/Application Support/Heros Tail Recompiled` or `~/.local/share/heros-tail-recompiled` |
 | `--headless` | no window |
 | `--mute` | no sound |
 | `--shots DIR` | save the picture once a second |

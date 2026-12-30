@@ -114,6 +114,9 @@ jobs:
           build/release/bin/pads-check
           # asks the processor itself, which has to be an x86-64
           if [[ $RUNNER_ARCH == X64 ]]; then $PY tools/lift_test.py; fi
+      # the player's files go beside the program and back, also to another drive
+      - name: Portable
+        run: $PY tools/portable_test.py
       - name: Package
         run: |
           if [[ $RUNNER_OS == Linux ]]; then

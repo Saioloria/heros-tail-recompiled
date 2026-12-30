@@ -8,7 +8,7 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 | Main | playing, or choosing a disc image while there is no disc; the ways to the other pages; a [newer version](updates.md) when there is one; the Discord server of the project behind its logo at the bottom right; the build |
 | Discs | a tab for each disc somebody has: playing it, translating it again, how far it is while it is translated, cancelling. The last tab adds one |
 | Saved games | a tab for each of the three places: level, playing time and dates, importing a game, and what was saved over there, to be brought back. What it takes the place of goes to the backups ([saved-games.md](../architecture/saved-games.md)) |
-| Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language, the updates and what the log keeps |
+| Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language, the updates, [Portable](#portable) and what the log keeps |
 | Textures | the texture packs with their size, choosing and deleting one; the [remaster](remaster.md); writing out the game's own textures |
 | Tools | the log, the user folder, the project's page, its Discord server |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
@@ -82,6 +82,13 @@ other. Both take their rows from `more_options.c`.
 
 The mouse pointer is a dragon's paw. Its gem sparkles over whatever can be clicked, in the menus of the game too.
 
+## Portable
+
+The switch under System moves the [user folder](../user/portable.md) beside the program or back, and then starts the launcher anew. It is only there while the folder is
+one of these two, so not with `--user-dir` or [RecompLauncher](recomplauncher.md), and cannot be pressed while something works in that folder. `move.c` renames the
+folder. Where that does not go, as from one drive to another, it copies everything with its times into `portable.new`, gives that its name once it is whole, and only then
+deletes the old one. So whoever cancels, or pulls the plug, still has everything in one of both places. It never moves anything to where files are already.
+
 ## Sounds
 
 A click sounds like wood: choosing something, going back, changing a value, a switch going on or off. Pointing at
@@ -104,6 +111,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `saves_page.c` | the saved games |
 | `settings_page.c` | the settings, and asking for a key or a button |
 | `measure_box.c` | the box in which the computer is [measured](#measuring) and the [style](#the-style) chosen |
+| `move.c`, `portable_box.c` | moves the user folder; the box about it |
 | `update.c`, `update_box.c` | finds, loads and installs a [newer version](updates.md); the box about it |
 | `textures_page.c` | the texture packs, the remaster, writing out |
 | `pack_list.c` | counts the texture packs, compares them with the disc, deletes them |

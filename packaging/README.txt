@@ -27,5 +27,8 @@ Starting it
   Linux    Unpack the .tar.gz anywhere and start heros-tail-recompiled in it,
            or make the AppImage executable (chmod +x) and start it.
 
+To have your discs, saved games and settings beside the program, all in one
+folder, turn on "Portable" in the launcher's settings under System.
+
 The licences of this program and of everything built into it are in the
 folder "licenses".

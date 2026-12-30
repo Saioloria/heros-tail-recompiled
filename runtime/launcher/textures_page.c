@@ -420,11 +420,17 @@ int textures_progress(void)
     return 100 * report.done / report.all;
 }
 
+bool textures_page_works(void)
+{
+    return remaster_working() || pack_list_deleting() || SDL_GetAtomicInt(&writing.runs);
+}
+
 void textures_page_close(void)
 {
     remaster_close();
     pack_list_close();
     SDL_WaitThread(writing.thread, NULL);
+    writing.thread = NULL;
     drop_view();
 }
 

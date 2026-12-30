@@ -25,7 +25,7 @@ nothing then.
 | what the translated instructions do | `lift_test.py`: scalar SSE, comparisons and every condition after them, run by the real processor and by translated code. The code is assembled by the tool, so it needs no disc. It belongs to every change in `recomp/lift.c` |
 | the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |
 | what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows |
-| the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script; `remaster_test.py` its remaster |
+| the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script; `remaster_test.py` its remaster; `portable_test.py` the folder [beside the program](../user/portable.md) |
 | `recomplauncher.json` | `recomplauncher_test.py usa`: sets a disc up and plays it as [RecompLauncher](../launcher/recomplauncher.md#testing) does |
 | the program and the translator without a disc | `translator.py FOLDER`, then `translator.py FOLDER --check PROGRAM`: compiles and loads a library of a few lines |
 
@@ -80,7 +80,7 @@ Seconds until the game is that far on an M4. A computer with 16 threads took as 
 
 | Workflow | When | What |
 |---|---|---|
-| `build.yml` | code changes, pull requests | builds the program and `recomp` on Windows, Linux and macOS, starts the program with `--help` and runs `sound-check` and `pads-check`, and on Windows and Linux `lift_test.py`. A warning in our own code is an error there (`HT_WARNINGS_AS_ERRORS`); the toolkit's headers do not count |
+| `build.yml` | code changes, pull requests | builds the program and `recomp` on Windows, Linux and macOS, starts the program with `--help` and runs `sound-check`, `pads-check` and `portable_test.py`, and on Windows and Linux `lift_test.py`. A warning in our own code is an error there (`HT_WARNINGS_AS_ERRORS`); the toolkit's headers do not count |
 | `check.yml` | every push, pull requests | `check.py` |
 
 Neither sees the game, and nothing they make is kept or published.

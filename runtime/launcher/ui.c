@@ -1190,6 +1190,9 @@ static float write_run(const Font *font, float x, float baseline, Pen pen, SDL_F
 
         if (!codepoint)
             break;
+        /* A Mac may write an accent in a path as a letter of its own, which the font does not have. */
+        if (codepoint >= 0x300 && codepoint < 0x370)
+            continue;
         if (before)
             x += k * kerning(before, codepoint);
         stbtt_GetPackedQuad(font->glyphs, atlas_w, atlas_h / 2, glyph_of(codepoint), &x, &y, &q, 0);
@@ -1258,6 +1261,22 @@ float ui_font_size(UiFont font)
     return fonts[font].size;
 }
 
+/* How much of a word that is too long for a line, such as a path, fits into it: to the last slash, if there is one. */
+static size_t piece_of(UiFont font, const char *word, size_t length, float w)
+{
+    size_t fits = 0, slash = 0;
+
+    for (size_t i = 1; i < length && width_of(font, word, i) <= w; i++) {
+        /* Not in the middle of a letter */
+        if (((unsigned char)word[i] & 0xC0) == 0x80)
+            continue;
+        fits = i;
+        if (word[i - 1] == '/' || word[i - 1] == '\\')
+            slash = i;
+    }
+    return slash ? slash : fits ? fits : length;
+}
+
 float ui_paragraph(UiFont font, float x, float y, float w, UiInk ink, const char *text)
 {
     const float line = fonts[font].size * 1.5f, start = y;
@@ -1265,7 +1284,7 @@ float ui_paragraph(UiFont font, float x, float y, float w, UiInk ink, const char
     while (*text) {
         size_t fits = 0, length = 0;
 
-        /* Up to the last space that still fits; a longer word stands out. */
+        /* Up to the last space that still fits */
         for (;;) {
             const size_t word = strcspn(text + length, " \n");
 
@@ -1277,11 +1296,13 @@ float ui_paragraph(UiFont font, float x, float y, float w, UiInk ink, const char
                 break;
             length++;
         }
+        if (width_of(font, text, fits) > w)
+            fits = piece_of(font, text, fits, w);
         if (ink < INK_COUNT)
             write_line(font, x, y + line / 2, ink, text, fits);
         y += line;
         text += fits;
-        if (*text)
+        if (*text == ' ' || *text == '\n')
             text++;
     }
     return y - start;

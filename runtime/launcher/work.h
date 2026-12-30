@@ -111,5 +111,7 @@ void work_measure_tidy(void);
 WorkEvent work_follow(void);
 /* Ends what runs, except the game. */
 void work_close(void);
+/* This program once more, for when it ends itself. It finds its folders as at any other start. */
+bool work_start_anew(void);
 
 #endif

@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "disc.h"
+#include "folders.h"
 #include "gpu/texture_packs.h"
 #include "library_host.h"
 #include "profiles.h"
@@ -22,25 +23,6 @@ static void set_default(const char *name, const char *value)
 #endif
 }
 
-/* No apostrophe: it breaks quoting in every shell. Linux writes folder names small and without spaces. */
-static void use_default_user_dir(Options *o)
-{
-#ifdef _WIN32
-    const char *base = getenv("LOCALAPPDATA");
-    snprintf(o->user_dir, sizeof o->user_dir, "%s\\Heros Tail Recompiled", base ? base : ".");
-#elif defined(__APPLE__)
-    const char *base = getenv("HOME");
-    snprintf(o->user_dir, sizeof o->user_dir, "%s/Library/Application Support/Heros Tail Recompiled", base ? base : ".");
-#else
-    const char *data = getenv("XDG_DATA_HOME");
-    const char *home = getenv("HOME");
-    if (data && *data)
-        snprintf(o->user_dir, sizeof o->user_dir, "%s/heros-tail-recompiled", data);
-    else
-        snprintf(o->user_dir, sizeof o->user_dir, "%s/.local/share/heros-tail-recompiled", home ? home : ".");
-#endif
-}
-
 static void usage(const char *program)
 {
     printf("Usage: %s [options]\n\n"
@@ -51,7 +33,8 @@ static void usage(const char *program)
            "  --home DIR       the launcher's discs and translated code (the folder of --user-dir)\n"
            "  --game DIR       unpacked disc, the folder with default.xbe\n"
            "  --library FILE   the translated code of that disc (gen/<version>/game" LIBRARY_SUFFIX ")\n"
-           "  --user-dir DIR   saved games, settings and cache\n"
+           "  --user-dir DIR   saved games, settings and cache; the folder \"" PORTABLE "\" beside the\n"
+           "                   program when there is one\n"
            "  --headless       no window\n"
            "  --mute           no sound\n"
            "  --gpu NAME       vulkan, direct3d12 or metal; the best there is when left out\n"
@@ -300,7 +283,7 @@ int options_parse(Options *o, int argc, char **argv)
     if (!o->user_dir[0] && getenv("RECOMPLAUNCHER_DATA"))
         snprintf(o->user_dir, sizeof o->user_dir, "%s", getenv("RECOMPLAUNCHER_DATA"));
     if (!o->user_dir[0])
-        use_default_user_dir(o);
+        player_folder(o->user_dir, sizeof o->user_dir);
     if (!o->home_dir[0])
         snprintf(o->home_dir, sizeof o->home_dir, "%s", o->user_dir);
     /* The game gets these from the launcher's environment otherwise, where they would look like the

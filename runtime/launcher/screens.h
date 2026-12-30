@@ -46,6 +46,16 @@ void update_box_open(void);
 bool update_box_is_open(void);
 void draw_update_box(void);
 
+/* The box in front of every page that takes everything of the player into a folder beside the program, or back. It is only possible while the
+ * folder is one that the program chose itself. Once all of it is moved this program has to end: another one is started already. */
+bool portable_is_possible(void);
+bool portable_is_on(void);
+bool portable_is_busy(void);
+void portable_box_open(void);
+bool portable_box_is_open(void);
+bool portable_box_moved(void);
+void draw_portable_box(void);
+
 /* The pages in files of their own; what is to be done when one of them comes. */
 void settings_page_open(void);
 void draw_settings(void);
@@ -55,7 +65,9 @@ void textures_page_open(void);
 void draw_textures(void);
 /* Percent of the remaster, -1 while there is none. */
 int textures_progress(void);
-/* Before the program ends. */
+/* Whether anything of it is at work in the user folder. */
+bool textures_page_works(void);
+/* Before the program ends, or its folder goes elsewhere. */
 void textures_page_close(void);
 
 #endif
