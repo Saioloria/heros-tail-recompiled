@@ -29,7 +29,7 @@ executor's thread:
 | `shader_list.c`, `listed_draws.h` | what the game is known to draw with, for somebody who never played |
 | `timing.c` | what a slow frame spent its time on and which frames wait for shaders, for `HT_SLOW_FRAMES`, and when each frame came, for `HT_FRAME_TIMES` |
 | `passes.c` | writes down the draws of a frame and arranges them in as few [passes](#passes) as possible |
-| `commands.c` | the memory of vertices and uploads, and sends everything to the card |
+| `commands.c` | the memory of vertices and uploads, and sends everything to the card, which is [never far behind](#keeping-up-with-the-card) |
 
 Not there: the fixed vertex pipeline, logic operations, two-sided lighting, visibility
 tests, window clips that draw outside. Whatever the renderer cannot do is said once in the
@@ -291,6 +291,19 @@ depth, were 2 GB a frame. So nothing is sent before the frame is over. Then `pas
 
 A frame of the game has two passes into its picture then, one before the glow and one after it. Whatever is no draw, such as a copy,
 sends what there is so far.
+
+## Keeping up with the card
+
+After each frame the renderer waits for the ones that it sent more than 6 ms before (`commands_keep_up()`), so a card that is too slow has two frames in line, and a fast
+one is never without work. SDL lets the window have two pictures on their way as well, each behind all frames that were sent before it. With up to six frames in line most
+pictures never got there, while the game went on drawing. On an M4 with a screen of 120 Hz, style Awakened, in the Dragon Swamp, frames a second:
+
+| Picture | Drawn | Shown before | Shown now |
+|---|---|---|---|
+| 2560x1920, 4x | 129 | 54 | 118 |
+| 3200x2400, 2x | 106 | 42 | 106 |
+| 3840x2880, 4x | 63 | 26 | 63 |
+| 5120x3840, 8x | 32 | 12 | 32 |
 
 ## Shaders ahead of the game
 

@@ -205,11 +205,12 @@ the game has for lines that wait for A. On a keyboard it shows Space. Return, th
 ## The frame rate on the screen
 
 F3 goes from nothing to the number, then to a box with details, and back (`rate-display`). The game draws both in its own font after its interface,
-at the edge of a wide picture. The numbers come from `gpu/timing.c`, which keeps the last 4096 frames, and change twice a second.
+at the edge of a wide picture. The numbers come from `gpu/timing.c`, which keeps the last 4096 frames, and change twice a second. Only frames count that came to the window: with VSync
+and without a limit the game draws more than the screen shows.
 
 | In the box | What |
 |---|---|
-| the number | frames in the last second. Green from 97 % of the wanted rate on, yellow from 75 %, else red. Wanted is `frame-rate`, or what the screen shows if that is less |
+| the number | frames shown in the last second. Green from 97 % of the wanted rate on, yellow from 75 %, else red. Wanted is `frame-rate`, or what the screen shows if that is less |
 | the curve | four seconds, each bar the longest frame of a sixteenth of one. The line is a frame in time; from 1.3 of that on a bar is yellow, from 2.2 red |
 | `1% low` | the rate of the slowest hundredth of the last ten seconds' frames |
 | `max` | the longest frame of the last second |

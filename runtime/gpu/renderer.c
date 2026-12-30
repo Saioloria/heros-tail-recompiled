@@ -1315,7 +1315,7 @@ static void present(uint32_t address, uint32_t pitch)
     uint32_t vertical = REG(SET_SURFACE_CLIP_VERTICAL);
     Surface *surface = surface_at(address, pitch, (vertical & 0xFFFF) + (vertical >> 16));
     char path[sizeof screenshot_path];
-    const uint64_t start = timing_start();
+    uint64_t start = timing_start();
     const int left_out = lacks, waits = waits_for_rest();
 
     if (left_out)
@@ -1357,6 +1357,9 @@ static void present(uint32_t address, uint32_t pitch)
     SDL_AddAtomicInt(&frames_drawn, 1);
     change_picture();
     timing_moment(MOMENT_DRAWN, start);
+    start = timing_start();
+    commands_keep_up();
+    timing_end(TIME_DRAWING, start);
     timing_frame();
 }
 

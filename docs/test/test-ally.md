@@ -10,8 +10,16 @@ Seen on 2026-12-30 on an Ally with a Z1 Extreme, on Linux with Gamescope, screen
 | 640x480 | 140 |
 | 640x480, 4x smooth edges | 126 |
 
-So the processor needs about 7 ms for a frame there, and the card is not what the rest waits for. The limits of the measurement have allowed for that since then; it was
-not measured again yet.
+So the processor needs about 7 ms for a frame there, and the card is not what the rest waits for. The limits of the measurement have allowed for that since then. Measured
+again the same day, with 98c9754 and in 51 seconds:
+
+| Style | Chosen | Ms a frame |
+|---|---|---|
+| Original | 1280x960, 2x, 120 | 6.7 |
+| Awakened | 1280x960, 120 | 6.2 |
+
+With far too much of everything Gamescope showed 17 pictures a second where the game said 48. Since then the game
+[keeps up with the card](../architecture/renderer.md#keeping-up-with-the-card), which was not tried there yet.
 
 ## Before
 

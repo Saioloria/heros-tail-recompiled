@@ -25,11 +25,13 @@ typedef enum {
 void timing_moment(Moment what, uint64_t start);
 uint64_t timing_start(void);
 void timing_end(TimeOf what, uint64_t start);
+/* A frame is drawn, and the window has given one to the screen that was not there before. */
 void timing_frame(void);
+void timing_shown(void);
 /* So many draws were left out of this frame, and whether the last picture stays for it. Before timing_frame(). */
 void timing_left_out(int draws, int stays);
 
-/* What somebody sees who looks at the frame rate. */
+/* What somebody sees who looks at the frame rate: of the frames that were shown, except for what the renderer needed. */
 enum { TIMING_SLICES = 64 };
 typedef struct {
     float rate, mean, longest;          /* of the last second, in frames a second and ms */
@@ -41,7 +43,7 @@ typedef struct {
 void timing_look(TimingSeen *seen);
 /* How long frames took in ms on the mean, the slowest tenth of them, and how much of it was waiting for the card. */
 typedef struct { float mean, slowest, waits; } TimingTook;
-/* Returns how many frames there were since a time of SDL_GetTicksNS(). Any thread. */
+/* Returns how many frames were drawn since a time of SDL_GetTicksNS(). Any thread. */
 uint32_t timing_since(uint64_t start, TimingTook *out);
 
 #endif

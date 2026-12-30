@@ -28,6 +28,7 @@ typedef struct {
     SDL_GPUTransferBuffer *transfer;    /* vertices, then indices, then pictures */
     SDL_GPUBuffer *vertices, *indices;
     SDL_GPUFence *fence;
+    uint32_t number;                    /* of the batch */
 } Set;
 
 static SDL_GPUDevice *device;
@@ -72,6 +73,19 @@ static void create_set(Set *new_set)
         fail("no memory for drawing");
 }
 
+static void wait_for(Set *old)
+{
+    const uint64_t start = timing_start();
+
+    if (!old->fence)
+        return;
+    SDL_WaitForGPUFences(device, true, &old->fence, 1);
+    SDL_AddAtomicInt(&waited, (int)((SDL_GetTicksNS() - start) / 1000));
+    timing_end(TIME_WAITING, start);
+    SDL_ReleaseGPUFence(device, old->fence);
+    old->fence = NULL;
+}
+
 static void begin(void)
 {
     static int next;
@@ -80,23 +94,13 @@ static void begin(void)
     next = (next + 1) % SETS;
     if (!set->transfer)
         create_set(set);
-    if (set->fence) {
-        const uint64_t start = timing_start();
-
-        const Uint64 now = SDL_GetTicksNS();
-
-        SDL_WaitForGPUFences(device, true, &set->fence, 1);
-        SDL_AddAtomicInt(&waited, (int)((SDL_GetTicksNS() - now) / 1000));
-        timing_end(TIME_WAITING, start);
-        SDL_ReleaseGPUFence(device, set->fence);
-        set->fence = NULL;
-    }
+    wait_for(set);
     memory = SDL_MapGPUTransferBuffer(device, set->transfer, false);
     buffer = SDL_AcquireGPUCommandBuffer(device);
     if (!memory || !buffer)
         fail("cannot record commands");
     vertices_used = indices_used = pictures_used = upload_count = mipmap_count = 0;
-    number++;
+    set->number = ++number;
 }
 
 static void go_on(void)
@@ -180,6 +184,29 @@ void commands_flush(void)
     buffer = NULL;
     while (gone_count)
         SDL_ReleaseGPUTexture(device, gone[--gone_count]);
+}
+
+void commands_keep_up(void)
+{
+    /* Long enough for a fast card never to run dry, and shorter than a frame at 120. */
+    enum { BEHIND = 6 /* ms */ };
+    static struct { Set *set; uint32_t number; uint64_t sent; } ends[SETS];
+    static uint32_t frame;
+    const uint64_t now = SDL_GetTicksNS();
+
+    for (uint32_t back = 1; back <= SETS; back++) {
+        const uint32_t at = (frame + SETS - back) % SETS;
+
+        if (!ends[at].set || now - ends[at].sent < SDL_MS_TO_NS(BEHIND))
+            continue;
+        /* Its memory may be in use for a later batch already. */
+        if (ends[at].set->number == ends[at].number)
+            wait_for(ends[at].set);
+        break;
+    }
+    ends[frame % SETS].set = set;
+    ends[frame % SETS].number = number;
+    ends[frame++ % SETS].sent = now;
 }
 
 uint32_t commands_waited(void)

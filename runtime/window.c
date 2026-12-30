@@ -212,8 +212,9 @@ static void show_frame(void)
     Uint32 width, height;
     GpuFrame frame = { 0 };
     const uint64_t start = timing_start();
+    const int is_new = gpu_take_frame(&frame);
 
-    frames += gpu_take_frame(&frame);
+    frames += is_new;
     if (!window || !frame.texture)
         return;
     commands = SDL_AcquireGPUCommandBuffer(gpu_device());
@@ -240,6 +241,8 @@ static void show_frame(void)
             .texture = frame.texture, .mip_level = level, .w = frame.width >> level, .h = frame.height >> level
         };
         SDL_BlitGPUTexture(commands, &info);
+        if (is_new)
+            timing_shown();
     }
     SDL_SubmitGPUCommandBuffer(commands);
     timing_moment(MOMENT_SHOWN, start);
