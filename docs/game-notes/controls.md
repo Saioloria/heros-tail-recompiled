@@ -190,8 +190,8 @@ Village and 43 before a cliff.
 
 | What | How it is aimed |
 |---|---|
-| `XSEItemHandler_Turret`, the gun of Spyro's four minigames | 0x000F9570 is the figure's frame at it. 0x000A9AE0 says where a part of it points: 0 the one that turns, with the angle at +0x4 of the answer, 1 the one that tilts, at +0x0. The stick's speed is added, then the limits count. X fires |
-| `XSEItemHandler_CannonOnPedestal` | 0x000F7490 and 0x0007E500, the same way. The height is the figure's number at +0x6D8, which the stick moves in steps of 0.05 between -0.1 and a limit of the cannon |
+| `XSEItemHandler_Turret`, the gun of Spyro's four minigames | 0x000F9570 is the figure's frame at it. 0x000A9AE0 says where a part of it points: 0 the one that turns, with the angle at +0x4 of the answer, 1 the one that tilts, at +0x0. The stick's speed at +0x6D4 and +0x6D0, times how fast this gun turns, is added in every frame, whatever its length (0x000FA03D, 0x000FA052). Then the limits count. X fires |
+| `XSEItemHandler_Cannon` and those that come from it, such as `XSEItemHandler_CannonOnPedestal` | 0x000F7490 and 0x0007E500, the same way (0x000F7AD1): 138 degrees a second at 60 frames. Y gets in and out, X fires. The height is the figure's number at +0x6D8, which the stick moves in steps of 0.05 between -0.1 and a limit of the cannon |
 | Sparx in his own levels | 0x00115160. Each frame turns him by the stick times 0.025 and tilts him by the stick times 0.0225, both times the length of the frame at 0x0034FBE4, 1 at 60 Hz. The stick has no limit there. [0x00348538] turns up and down around |
 
 Each class of the game begins its table of functions with one that only returns the record of the class

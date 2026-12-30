@@ -6,7 +6,7 @@
 
 /* Raise the number when anything here changes, or when players have to translate their disc
  * again for a fix in recomp/, a seed or a patch: their library outlives updates of the program. */
-#define GAME_LIBRARY_INTERFACE 10u
+#define GAME_LIBRARY_INTERFACE 11u
 
 typedef void (*GuestFunction)(void);
 
