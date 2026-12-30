@@ -63,6 +63,26 @@ bool box_button(float x, float y, float w, const char *text);
 /* What a line is about, at the lower edge of the right box. */
 void box_about(const char *text);
 
+/* Lines below each other. A text to read takes one and a half times its size, as ui_paragraph() does, and a heading only its own. Returns the
+ * middle of the line that begins at `y`, and goes on to the end of it. */
+float box_next_line(float *y, UiFont font, bool heading);
+/* The room between a text and what is no text. */
+float box_gap(void);
+/* How high a button is, how far below another one it stands, and how high a bar is. */
+enum { BUTTON_H = 84, BUTTON_NEXT = 100, BAR_H = 40 };
+
+/* A box in front of everything that is as high as what is said in it: each from the same edge on, NULL for what there is not. The page then
+ * draws its buttons, at the height that comes back, and closes it with box_alone_close(). */
+typedef struct {
+    const char *heading, *line;
+    const float *bar;           /* 0 to 1 */
+    const char *below_bar;
+    const char *text, *detail;  /* more than a line, the detail in small letters */
+} BoxMessage;
+float box_message_open(UiEdge edge, KitPart icon, const char *title, const BoxMessage *message);
+/* One of its buttons, 0 from the left. */
+bool box_message_button(float y, int place, const char *text);
+
 /* The gem that points at what is chosen. */
 void box_gem(float x, float y, float scale);
 

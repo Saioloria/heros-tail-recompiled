@@ -1171,7 +1171,7 @@ float ui_font_size(UiFont font)
 
 float ui_paragraph(UiFont font, float x, float y, float w, UiInk ink, const char *text)
 {
-    const float line = fonts[font].size * 1.28f, start = y;
+    const float line = fonts[font].size * 1.5f, start = y;
 
     while (*text) {
         size_t fits = 0, length = 0;

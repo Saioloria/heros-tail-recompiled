@@ -86,21 +86,24 @@ int discs_page_show(int disc_number)
     return disc_number < 0 ? count - in_work(-1) : at;
 }
 
-enum { STONE_X = LINES_X + 205, STONE_Y = 556, TEXT_X = LINES_X + 470, TEXT_W = 700 };
+enum { STONE_X = LINES_X + 205, STONE_Y = 556, TEXT_X = LINES_X + 470, TEXT_W = 700, TEXT_Y = 340 };
 
 static void draw_work(void)
 {
     const WorkProgress *now = work_progress();
     char text[80];
+    float y = TEXT_Y;
 
     ui_ring(STONE_X, STONE_Y, 232, now->done);
     SDL_snprintf(text, sizeof text, "%d%%", (int)(100 * now->done));
     ui_text(FONT_TITLE, STONE_X, STONE_Y - 2, ALIGN_MIDDLE, INK_WHITE, text);
-    ui_text_in(FONT_ROW, TEXT_X, 360, TEXT_W, ALIGN_LEFT, INK_GREEN, tr(work_step_text(now->step)));
+    ui_text_in(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), TEXT_W, ALIGN_LEFT, INK_GREEN, tr(work_step_text(now->step)));
     time_left(text, sizeof text);
-    ui_text(FONT_TEXT, TEXT_X, 416, ALIGN_LEFT, INK_WHITE, text);
-    ui_bar(TEXT_X + 330, 478, 660, now->done);
-    if (box_button(TEXT_X + 210, 600, 420, tr(L_CANCEL)))
+    ui_text(FONT_TEXT, TEXT_X, box_next_line(&y, FONT_TEXT, false), ALIGN_LEFT, INK_WHITE, text);
+    y += box_gap() + BAR_H;
+    ui_bar(TEXT_X + 330, y - BAR_H / 2, 660, now->done);
+    y += box_gap() + BUTTON_H / 2;
+    if (box_button(TEXT_X + 210, y, 420, tr(L_CANCEL)))
         work_cancel();
 }
 
@@ -115,14 +118,15 @@ static void draw_adding(void)
         return;
     }
     ui_part(KIT_ICON_PLUS, STONE_X, STONE_Y, 1.15f);
-    used = ui_paragraph(FONT_TEXT, TEXT_X, 330, TEXT_W, INK_WHITE, tr(busy ? L_IN_USE : L_HOW));
-    if (!busy && box_button(TEXT_X + 290, 330 + used + 84, 580, tr(L_CHOOSE_IMAGE)))
+    used = ui_paragraph(FONT_TEXT, TEXT_X, TEXT_Y, TEXT_W, INK_WHITE, tr(busy ? L_IN_USE : L_HOW));
+    if (!busy && box_button(TEXT_X + 290, TEXT_Y + used + box_gap() + BUTTON_H / 2, 580, tr(L_CHOOSE_IMAGE)))
         ask_for_image();
 }
 
 static void draw_disc(int disc_number)
 {
     const bool ready = work_ready(disc_number);
+    float y = TEXT_Y;
 
     if (ready)
         ui_glow(STONE_X, STONE_Y, 470, 430, 0.8f);
@@ -131,11 +135,12 @@ static void draw_disc(int disc_number)
         draw_work();
         return;
     }
-    ui_text(FONT_ROW, TEXT_X, 350, ALIGN_LEFT, INK_GREEN, tr(L_READY));
-    ui_text_in(FONT_TEXT, TEXT_X, 402, TEXT_W, ALIGN_LEFT, INK_WHITE, tr(disc_look(disc_number)->about));
-    if (box_button(TEXT_X + 250, 510, 500, tr(L_PLAY)))
+    ui_text(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), ALIGN_LEFT, INK_GREEN, tr(L_READY));
+    ui_text_in(FONT_TEXT, TEXT_X, box_next_line(&y, FONT_TEXT, false), TEXT_W, ALIGN_LEFT, INK_WHITE, tr(disc_look(disc_number)->about));
+    y += box_gap() + BUTTON_H / 2;
+    if (box_button(TEXT_X + 250, y, 500, tr(L_PLAY)))
         play_disc(disc_number);
-    if (!work_is_preparing() && box_button(TEXT_X + 250, 616, 500, tr(L_AGAIN)))
+    if (!work_is_preparing() && box_button(TEXT_X + 250, y + BUTTON_NEXT, 500, tr(L_AGAIN)))
         prepare_disc(NULL, disc_number);
 }
 

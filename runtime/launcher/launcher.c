@@ -569,26 +569,22 @@ static void report_version(const char *build)
 
 static void draw_fault(void)
 {
-    enum { W = 980, H = 470 };
     const WorkProgress *now = work_progress();
     const bool own = fault_text < LAUNCHER_TEXT_COUNT, report = !own && now->fault == FAULT_NEW_VERSION;
     char text[200];
-    float used;
+    float buttons;
 
     if (own)
         SDL_strlcpy(text, tr(fault_text), sizeof text);
     else
         SDL_snprintf(text, sizeof text, tr(work_fault_text(now->fault)), now->code);
-    box_alone_open(W, H, EDGE_RED, KIT_ICON_CROSS, tr(L_FAULT));
-    used = ui_paragraph(FONT_ROW, 70, 96, W - 140, INK_WHITE, text);
-    if (!own && now->detail[0])
-        ui_paragraph(FONT_SMALL, 70, 110 + used, W - 140, INK_FADED, now->detail);
-    if (box_button(W / 2 - 225, H - 84, 400, tr(L_CLOSE)) || ui_take_back()) {
+    buttons = box_message_open(EDGE_RED, KIT_ICON_CROSS, tr(L_FAULT), &(BoxMessage){ .text = text, .detail = !own && now->detail[0] ? now->detail : NULL });
+    if (box_message_button(buttons, 0, tr(L_CLOSE)) || ui_take_back()) {
         failed = false;
         fault_text = LAUNCHER_TEXT_COUNT;
         box_alone_over();
     }
-    if (box_button(W / 2 + 225, H - 84, 400, tr(report ? L_REPORT : L_OPEN_LOG))) {
+    if (box_message_button(buttons, 1, tr(report ? L_REPORT : L_OPEN_LOG))) {
         if (report)
             report_version(now->detail);
         else

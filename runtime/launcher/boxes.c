@@ -120,7 +120,7 @@ void boxes_close(void)
 
     if (about) {
         ui_line(LINES_X - 10, LINES_END + 2, LINES_X + LINES_W + 10, LINES_END + 2, 2, INK_FADED);
-        ui_paragraph(FONT_SMALL, LINES_X, LINES_END + 14, LINES_W, INK_VIOLET, about);
+        ui_paragraph(FONT_SMALL, LINES_X, LINES_END + 6, LINES_W, INK_VIOLET, about);
     }
     ui_pop();
     if (!waits)
@@ -218,6 +218,68 @@ void box_alone_close(void)
 {
     ui_pop();
     ui_pop();
+}
+
+float box_next_line(float *y, UiFont font, bool heading)
+{
+    const float high = ui_font_size(font) * (heading ? 1.0f : 1.5f);
+
+    *y += high;
+    return *y - high / 2;
+}
+
+float box_gap(void)
+{
+    return ui_font_size(FONT_TEXT);
+}
+
+enum { MESSAGE_W = 980, MESSAGE_X = 65, MESSAGE_INSIDE = MESSAGE_W - 2 * MESSAGE_X, MESSAGE_TOP = 88, MESSAGE_BUTTON = 400 };
+
+/* Returns where it ends. Without `seen` it is only looked how high it is. */
+static float say(const BoxMessage *message, bool seen)
+{
+    float y = MESSAGE_TOP, middle;
+
+    if (message->heading) {
+        middle = box_next_line(&y, FONT_ROW, true);
+        if (seen)
+            ui_text_in(FONT_ROW, MESSAGE_X, middle, MESSAGE_INSIDE, ALIGN_LEFT, INK_GOLD, message->heading);
+    }
+    if (message->line) {
+        middle = box_next_line(&y, FONT_TEXT, false);
+        if (seen)
+            ui_text_in(FONT_TEXT, MESSAGE_X, middle, MESSAGE_INSIDE, ALIGN_LEFT, INK_WHITE, message->line);
+    }
+    if (message->bar) {
+        y += box_gap() + BAR_H;
+        if (seen)
+            ui_bar(MESSAGE_W / 2, y - BAR_H / 2, MESSAGE_INSIDE, *message->bar);
+        y += box_gap() / 2;
+    }
+    if (message->below_bar) {
+        middle = box_next_line(&y, FONT_TEXT, false);
+        if (seen)
+            ui_text_in(FONT_TEXT, MESSAGE_X, middle, MESSAGE_INSIDE, ALIGN_LEFT, INK_WHITE, message->below_bar);
+    }
+    if (message->text)
+        y += ui_paragraph(FONT_TEXT, MESSAGE_X, y, MESSAGE_INSIDE, seen ? INK_WHITE : INK_COUNT, message->text);
+    if (message->detail)
+        y += ui_paragraph(FONT_SMALL, MESSAGE_X, y, MESSAGE_INSIDE, seen ? INK_FADED : INK_COUNT, message->detail);
+    return y;
+}
+
+float box_message_open(UiEdge edge, KitPart icon, const char *title, const BoxMessage *message)
+{
+    const float buttons = say(message, false) + box_gap() + BUTTON_H / 2;
+
+    box_alone_open(MESSAGE_W, buttons + BUTTON_H, edge, icon, title);
+    say(message, true);
+    return buttons;
+}
+
+bool box_message_button(float y, int place, const char *text)
+{
+    return box_button(MESSAGE_X + MESSAGE_BUTTON / 2 + place * (MESSAGE_INSIDE - MESSAGE_BUTTON), y, MESSAGE_BUTTON, text);
 }
 
 void box_alone_over(void)
@@ -329,7 +391,7 @@ UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, 
 
 bool box_button(float x, float y, float w, const char *text)
 {
-    const UiTouch touch = ui_touch(x - w / 2, y - 42, w, 84, text, false);
+    const UiTouch touch = ui_touch(x - w / 2, y - BUTTON_H / 2, w, BUTTON_H, text, false);
 
     if (touch.hot)
         ui_glow(x, y, w * 1.12f, 96, 1);

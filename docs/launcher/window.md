@@ -13,6 +13,16 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 | Tools | the log, the user folder, the project's page, its Discord server |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
 
+What is written keeps to these heights, in every language. A box in front of the page is as high as its text (`box_message_open()`):
+
+| What | Height |
+|---|---|
+| lines of a text to read | 1.5 times the size of the letters |
+| a heading | the size of its letters |
+| free between a text and a bar or a button | the letters of a text to read, 31 pixels |
+| buttons below each other | 100 pixels from one to the next |
+| where a column begins | its heading, texts, bars and buttons all at the same edge |
+
 In the valley, the gate plays the disc that is named on the board beside it; the board says so while the gate is pointed
 at. With more than one disc there is a stone for each in front of the gate: choosing one gives the gate its colours,
 choosing it again plays it. While the first disc is translated, the gate shows the percentage, while another one is, its
@@ -89,7 +99,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `pack_list.c` | counts the texture packs, compares them with the disc, deletes them |
 | `remaster.c`, `upscale.c`, `checkpoint.c` | the remaster: the way through it, a texture before and after the upscaler, a model from PyTorch |
 | `system_tools.c` | programs every system has, such as `curl`, unpacking, deleting a folder |
-| `boxes.c` | what pages are made of: boxes, tabs, lines, lists, buttons, hints |
+| `boxes.c` | what pages are made of: boxes, tabs, lines, lists, buttons, hints, boxes with a message |
 | `ui.c` | the window, the text, input, and drawing the parts of the menus |
 | `scene.c`, `scene_shaders.h` | the valley |
 | `sounds.c` | plays the sound of a click |

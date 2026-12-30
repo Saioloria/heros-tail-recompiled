@@ -605,7 +605,7 @@
       "%s van %s, %s: wat het maakt, mag niet worden verkocht.") \
     X(ABOUT_ULTRASHARP, "Sharp, invents little.", "Scharf, erfindet wenig.", "Net, invente peu.", \
       "Nítido, inventa poco.", "Nitido, inventa poco.", "Scherp, verzint weinig.") \
-    X(ABOUT_HDCUBE, "Recommended for this game: smooth and clear, takes the pattern of the compression out.", \
+    X(ABOUT_HDCUBE, "Recommended for this game: smooth and clear, no traces of compression.", \
       "Für dieses Spiel empfohlen: glatt und klar, nimmt das Muster der Kompression heraus.", \
       "Recommandé pour ce jeu : lisse et clair, enlève les traces de compression.", \
       "Recomendado para este juego: liso y claro, quita el patrón de la compresión.", \

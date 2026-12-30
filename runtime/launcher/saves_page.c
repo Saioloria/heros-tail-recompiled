@@ -114,12 +114,13 @@ static void take_file(void)
         ask(ASKS_WHICH);
 }
 
-static void draw_fact(float y, LauncherText name, const char *value)
-{
-    enum { X = LINES_X + 236 };
-    const float w = ui_text(FONT_TEXT, X, y, ALIGN_LEFT, INK_VIOLET, tr(name));
+enum { FACTS_X = LINES_X + 236, FACTS_Y = 312, FACTS_W = LINES_W - 236 };
 
-    ui_text(FONT_TEXT, X + SDL_max(w + 24, 210.0f), y, ALIGN_LEFT, INK_WHITE, value);
+static void draw_fact(float *y, LauncherText name, const char *value)
+{
+    const float middle = box_next_line(y, FONT_TEXT, false), w = ui_text(FONT_TEXT, FACTS_X, middle, ALIGN_LEFT, INK_VIOLET, tr(name));
+
+    ui_text(FONT_TEXT, FACTS_X + SDL_max(w + 24, 210.0f), middle, ALIGN_LEFT, INK_WHITE, value);
 }
 
 /* The egg is open where somebody plays. */
@@ -128,26 +129,27 @@ static void draw_place(int number)
     enum { X = LINES_X + 100, Y = 380 };
     const SavedGame *game = &places[number].game;
     char text[80];
+    float y = FACTS_Y;
 
     ui_spot(X, Y + 76, 260, 70, (SDL_FColor){ 0, 0, 0, 0.7f }, false);
     if (places[number].used)
         ui_glow(X, Y, 210, 170, 0.7f);
     ui_part(places[number].used ? KIT_EGG_OPEN : KIT_EGG_WHOLE, X, Y, 1.42f);
     if (!places[number].used) {
-        ui_paragraph(FONT_TEXT, X + 136, 334, LINES_W - 260, INK_WHITE, tr(L_ABOUT_EMPTY));
+        ui_paragraph(FONT_TEXT, FACTS_X, FACTS_Y, FACTS_W, INK_WHITE, tr(L_ABOUT_EMPTY));
         return;
     }
     played_text(game, text, sizeof text);
-    draw_fact(330, L_PLAYED, text);
+    draw_fact(&y, L_PLAYED, text);
     date_text(game->saved, true, text, sizeof text);
-    draw_fact(380, L_SAVED, text);
+    draw_fact(&y, L_SAVED, text);
     if (game->month) {
         SDL_DateTime at = { .year = game->year, .month = game->month, .day = game->day, .hour = 12 };
         SDL_Time begun = 0;
 
         if (SDL_DateTimeToTime(&at, &begun)) {
             date_text(begun, false, text, sizeof text);
-            draw_fact(430, L_BEGUN, text);
+            draw_fact(&y, L_BEGUN, text);
         }
     }
 }
@@ -196,20 +198,18 @@ static void draw_list(int number)
 /* Bringing a backup back, or an import where there is a game already. */
 static void draw_question(void)
 {
-    enum { W = 980, H = 430 };
     const bool back = question.what == ASKS_BACK;
     const SavedGame *game = &question.games[back ? 0 : question.chosen];
     char text[200], played[60];
+    float buttons;
 
     played_text(game, played, sizeof played);
     SDL_snprintf(text, sizeof text, "%s, %s", title_of(game), played);
-    box_alone_open(W, H, EDGE_VIOLET, KIT_ICON_SAVES, tr(back ? L_BRING_BACK : L_REPLACE));
-    ui_text_in(FONT_ROW, W / 2, 128, W - 140, ALIGN_MIDDLE, INK_GOLD, text);
-    if (places[open_place].used)
-        ui_paragraph(FONT_TEXT, 80, 178, W - 160, INK_WHITE, tr(L_PLACE_TAKEN));
-    if (box_button(W / 2 - 225, H - 84, 400, tr(L_CANCEL)) || ui_take_back()) {
+    buttons = box_message_open(EDGE_VIOLET, KIT_ICON_SAVES, tr(back ? L_BRING_BACK : L_REPLACE),
+                               &(BoxMessage){ .heading = text, .text = places[open_place].used ? tr(L_PLACE_TAKEN) : NULL });
+    if (box_message_button(buttons, 0, tr(L_CANCEL)) || ui_take_back()) {
         answer();
-    } else if (box_button(W / 2 + 225, H - 84, 400, tr(back ? L_BRING_BACK : L_REPLACE))) {
+    } else if (box_message_button(buttons, 1, tr(back ? L_BRING_BACK : L_REPLACE))) {
         answer();
         if (!back)
             take();
@@ -222,20 +222,21 @@ static void draw_question(void)
 
 static void draw_which(void)
 {
-    enum { W = 980, H = 520 };
+    enum { W = 980, X = 65, FIRST = 128 };
+    const float last = FIRST + BUTTON_NEXT * question.count + box_gap() / 2;
 
-    box_alone_open(W, H, EDGE_VIOLET, KIT_ICON_SAVES, tr(L_WHICH_GAME));
+    box_alone_open(W, last + BUTTON_H, EDGE_VIOLET, KIT_ICON_SAVES, tr(L_WHICH_GAME));
     for (int i = 0; i < question.count; i++) {
         char text[200], played[60];
 
         played_text(&question.games[i], played, sizeof played);
         SDL_snprintf(text, sizeof text, "%d: %s, %s", question.numbers[i] + 1, title_of(&question.games[i]), played);
-        if (box_button(W / 2, 128 + 88 * i, W - 180, text)) {
+        if (box_button(W / 2, FIRST + BUTTON_NEXT * i, W - 2 * X, text)) {
             answer();
             take_or_ask(i);
         }
     }
-    if (box_button(W / 2, H - 84, 400, tr(L_CANCEL)) || ui_take_back())
+    if (box_button(X + 200, last, 400, tr(L_CANCEL)) || ui_take_back())
         answer();
     box_alone_close();
 }

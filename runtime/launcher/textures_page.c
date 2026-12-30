@@ -101,23 +101,20 @@ static void draw_packs(void)
 
 static void draw_doom(void)
 {
-    enum { W = 980, H = 430 };
     PackEntry pack;
     char size[80];
+    float buttons;
 
     if (!pack_list_get(doomed, &pack)) {
         doomed = -1;
         return;
     }
     size_text(size, sizeof size, &pack);
-    box_alone_open(W, H, EDGE_RED, KIT_ICON_TEXTURES, tr(L_DELETE));
-    ui_text_in(FONT_ROW, W / 2, 128, W - 140, ALIGN_MIDDLE, INK_GOLD, pack.name);
-    ui_text(FONT_TEXT, W / 2, 178, ALIGN_MIDDLE, INK_WHITE, size);
-    ui_paragraph(FONT_TEXT, 80, 212, W - 160, INK_WHITE, tr(L_FOR_GOOD));
-    if (box_button(W / 2 - 225, H - 84, 400, tr(L_CANCEL)) || ui_take_back()) {
+    buttons = box_message_open(EDGE_RED, KIT_ICON_TEXTURES, tr(L_DELETE), &(BoxMessage){ .heading = pack.name, .line = size, .text = tr(L_FOR_GOOD) });
+    if (box_message_button(buttons, 0, tr(L_CANCEL)) || ui_take_back()) {
         doomed = -1;
         box_alone_over();
-    } else if (box_button(W / 2 + 225, H - 84, 400, tr(L_DELETE))) {
+    } else if (box_message_button(buttons, 1, tr(L_DELETE))) {
         if (setting(SETTING_TEXTURE_PACKS) == texture_pack_key(pack.name))
             packs_choose(0);
         pack_list_delete(doomed);
@@ -130,7 +127,7 @@ static void draw_doom(void)
 
 /* ---- the remaster ---- */
 
-enum { VIEW_X = LINES_X + 212, VIEW_Y = 556, VIEW = 372, TEXT_X = LINES_X + 470, TEXT_W = 700 };
+enum { VIEW_X = LINES_X + 192, VIEW_Y = 556, VIEW = 372, TEXT_X = LINES_X + 425, TEXT_W = 745, TEXT_Y = 340 };
 
 /* The texture that is looked at, as it was and as it is now, and since when. */
 static struct { SDL_Texture *before, *after; float w, h; Uint64 since; } view;
@@ -200,19 +197,19 @@ static void draw_choice(void)
     const int missing = remaster_missing(model, work_user_folder());
     const BoxChange change = box_value(LINES_Y + 36, tr(L_MODEL), about->name, model, REMASTER_MODELS, false);
     char text[300];
-    float y = 384;
+    float y = TEXT_Y + 34;
 
     draw_easel(-1);
-    y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_GOLD, tr(abouts[model])) + 10;
-    y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_WHITE, tr(L_REMASTER_HOW)) + 10;
+    y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_GOLD, tr(abouts[model]));
+    y += ui_paragraph(FONT_SMALL, TEXT_X, y, TEXT_W, INK_WHITE, tr(L_REMASTER_HOW));
     if (missing)
         SDL_snprintf(text, sizeof text, tr(L_WILL_LOAD), missing);
     else
         SDL_strlcpy(text, tr(L_ALL_LOADED), sizeof text);
-    ui_paragraph(FONT_SMALL, TEXT_X, y, TEXT_W, INK_VIOLET, text);
+    y += ui_paragraph(FONT_SMALL, TEXT_X, y, TEXT_W, INK_VIOLET, text) + box_gap() + BUTTON_H / 2;
     SDL_snprintf(text, sizeof text, tr(about->commercial ? L_MODEL_FROM : L_MODEL_NOT_SOLD), about->name, about->author, about->license);
     box_about(text);
-    if (box_button(TEXT_X + 290, 746, 580, tr(missing ? L_LOAD_AND_TEST : L_TEST)))
+    if (box_button(TEXT_X + 290, y, 580, tr(missing ? L_LOAD_AND_TEST : L_TEST)))
         begin_test();
     if (change.step)
         model = (model + change.step + REMASTER_MODELS) % REMASTER_MODELS;
@@ -221,16 +218,17 @@ static void draw_choice(void)
 static void draw_ready(const RemasterReport *report)
 {
     char text[300], time[80];
+    float y = TEXT_Y;
 
     draw_easel(-1);
-    ui_text_in(FONT_ROW, TEXT_X, 350, TEXT_W, ALIGN_LEFT, INK_GREEN, tr(L_CARD_WORKS));
-    ui_text_in(FONT_TEXT, TEXT_X, 402, TEXT_W, ALIGN_LEFT, INK_WHITE, report->card[0] ? report->card : tr(L_CARD));
+    ui_text_in(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), TEXT_W, ALIGN_LEFT, INK_GREEN, tr(L_CARD_WORKS));
+    ui_text_in(FONT_TEXT, TEXT_X, box_next_line(&y, FONT_TEXT, false), TEXT_W, ALIGN_LEFT, INK_WHITE, report->card[0] ? report->card : tr(L_CARD));
     SDL_snprintf(time, sizeof time, tr(L_ABOUT_MINUTES), SDL_max(1, (report->seconds + 30) / 60));
     SDL_snprintf(text, sizeof text, tr(L_WORK_AHEAD), report->all, time);
-    ui_paragraph(FONT_TEXT, TEXT_X, 444, TEXT_W, INK_WHITE, text);
-    if (box_button(TEXT_X + 210, 640, 420, tr(L_BEGIN)))
+    y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_WHITE, text) + box_gap() + BUTTON_H / 2;
+    if (box_button(TEXT_X + 210, y, 420, tr(L_BEGIN)))
         remaster_start();
-    if (box_button(TEXT_X + 210, 736, 420, tr(L_CANCEL)))
+    if (box_button(TEXT_X + 210, y + BUTTON_NEXT, 420, tr(L_CANCEL)))
         remaster_forget();
 }
 
@@ -241,25 +239,29 @@ static void draw_remaster_work(RemasterState state, const RemasterReport *report
     const bool counts = state == REMASTER_LOADING || state == REMASTER_WORKING;
     const float done = counts && report->all ? SDL_min(1.0f, (float)report->done / report->all) : 0;
     char text[120];
+    float y = TEXT_Y;
 
     next_view();
     if (view.after && state == REMASTER_WORKING)
         draw_view();
     else
         draw_easel(counts ? done : 0.5f - 0.5f * cosf(ui_now() * 2));
-    ui_text_in(FONT_ROW, TEXT_X, 360, TEXT_W, ALIGN_LEFT, INK_GREEN, tr(what));
+    ui_text_in(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), TEXT_W, ALIGN_LEFT, INK_GREEN, tr(what));
     if (counts) {
         SDL_snprintf(text, sizeof text, tr(state == REMASTER_LOADING ? L_MEGABYTES : L_TEXTURES_DONE), report->done, report->all);
-        ui_text(FONT_TEXT, TEXT_X, 416, ALIGN_LEFT, INK_WHITE, text);
-        ui_bar(TEXT_X + 330, 478, 660, done);
+        ui_text(FONT_TEXT, TEXT_X, box_next_line(&y, FONT_TEXT, false), ALIGN_LEFT, INK_WHITE, text);
+        y += box_gap() + BAR_H;
+        ui_bar(TEXT_X + 330, y - BAR_H / 2, 660, done);
     }
     if (state == REMASTER_WORKING && report->seconds >= 0) {
         minutes_text(text, sizeof text, report->seconds);
-        ui_text(FONT_TEXT, TEXT_X, 532, ALIGN_LEFT, INK_WHITE, text);
+        y += box_gap() / 2;
+        ui_text(FONT_TEXT, TEXT_X, box_next_line(&y, FONT_TEXT, false), ALIGN_LEFT, INK_WHITE, text);
     }
     if (state == REMASTER_WORKING)
-        ui_paragraph(FONT_TEXT, TEXT_X, 560, TEXT_W, INK_VIOLET, tr(L_GOES_ON));
-    if (box_button(TEXT_X + 210, 720, 420, tr(L_CANCEL)))
+        y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_VIOLET, tr(L_GOES_ON));
+    y += box_gap() + BUTTON_H / 2;
+    if (box_button(TEXT_X + 210, y, 420, tr(L_CANCEL)))
         remaster_cancel();
 }
 
@@ -271,31 +273,36 @@ static void draw_problem(const RemasterReport *report)
         [REMASTER_SOFTWARE_CARD] = L_SOFTWARE_CARD, [REMASTER_TOO_SLOW] = L_TOO_SLOW, [REMASTER_WRONG_PICTURE] = L_WRONG_PICTURE,
         [REMASTER_ENDED] = L_UPSCALER_ENDED, [REMASTER_NO_DISC] = L_DISC_UNREADABLE, [REMASTER_NOT_WRITTEN] = L_NOT_WRITTEN
     };
-    float used;
+    float y = TEXT_Y;
 
     ui_part(KIT_ICON_CROSS, VIEW_X, VIEW_Y, 1.8f);
-    ui_text(FONT_ROW, TEXT_X, 350, ALIGN_LEFT, INK_RED, tr(L_FAULT));
-    used = ui_paragraph(FONT_TEXT, TEXT_X, 390, TEXT_W, INK_WHITE, tr(problems[report->problem]));
+    ui_text(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), ALIGN_LEFT, INK_RED, tr(L_FAULT));
+    y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_WHITE, tr(problems[report->problem]));
     if (report->detail[0])
-        ui_paragraph(FONT_SMALL, TEXT_X, 402 + used, TEXT_W, INK_FADED, report->detail);
-    if (report->problem != REMASTER_NO_SYSTEM && box_button(TEXT_X + 210, 640, 420, tr(L_TRY_AGAIN)))
-        begin_test();
-    if (box_button(TEXT_X + 210, 736, 420, tr(L_CLOSE)))
+        y += ui_paragraph(FONT_SMALL, TEXT_X, y, TEXT_W, INK_FADED, report->detail);
+    y += box_gap() + BUTTON_H / 2;
+    if (report->problem != REMASTER_NO_SYSTEM) {
+        if (box_button(TEXT_X + 210, y, 420, tr(L_TRY_AGAIN)))
+            begin_test();
+        y += BUTTON_NEXT;
+    }
+    if (box_button(TEXT_X + 210, y, 420, tr(L_CLOSE)))
         remaster_forget();
 }
 
 static void draw_done(void)
 {
     char text[200];
+    float y = TEXT_Y;
 
     if (view.after)
         draw_view();
     else
         draw_easel(1);
-    ui_text(FONT_ROW, TEXT_X, 350, ALIGN_LEFT, INK_GREEN, tr(L_PACK_DONE));
+    ui_text(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), ALIGN_LEFT, INK_GREEN, tr(L_PACK_DONE));
     SDL_snprintf(text, sizeof text, tr(L_PACK_IS_ON), remaster_pack(model));
-    ui_paragraph(FONT_TEXT, TEXT_X, 390, TEXT_W, INK_WHITE, text);
-    if (box_button(TEXT_X + 210, 640, 420, tr(L_CLOSE))) {
+    y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_WHITE, text) + box_gap() + BUTTON_H / 2;
+    if (box_button(TEXT_X + 210, y, 420, tr(L_CLOSE))) {
         remaster_forget();
         drop_view();
         look();
@@ -311,6 +318,15 @@ static void switch_on(void)
             packs_choose(i);
 }
 
+static void draw_no_disc(void)
+{
+    const float used = ui_paragraph(FONT_TEXT, TEXT_X, TEXT_Y, TEXT_W, INK_WHITE, tr(L_NEEDS_DISC));
+
+    draw_easel(-1);
+    if (box_button(TEXT_X + 250, TEXT_Y + used + box_gap() + BUTTON_H / 2, 500, tr(L_DISCS)))
+        screen_open(SCREEN_DISCS);
+}
+
 static void draw_remaster(void)
 {
     static RemasterState before;
@@ -322,10 +338,7 @@ static void draw_remaster(void)
         switch_on();
     before = state;
     if (work_chosen() < 0 && !remaster_working()) {
-        draw_easel(-1);
-        ui_paragraph(FONT_TEXT, TEXT_X, 350, TEXT_W, INK_WHITE, tr(L_NEEDS_DISC));
-        if (box_button(TEXT_X + 250, 520, 500, tr(L_DISCS)))
-            screen_open(SCREEN_DISCS);
+        draw_no_disc();
     } else if (remaster_working()) {
         draw_remaster_work(state, &report);
     } else if (done) {

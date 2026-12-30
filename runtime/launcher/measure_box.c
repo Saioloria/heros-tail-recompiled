@@ -94,26 +94,8 @@ static const char *look_name(MeasuredLook look)
     return word(look == LOOK_PLAIN ? T_ORIGINAL : T_AWAKENED);
 }
 
-/* ---- lines below each other ---- */
-
 /* How far the white frame goes out around a picture. What stands below begins and ends with it. */
-enum { FRAME = 14, BUTTON_HIGH = 84 };
-
-/* A text to read takes one and a half times its size, a heading only its own. Returns the middle of the line that begins at `y`, and goes on
- * to the end of it. */
-static float next_line(float *y, UiFont font, bool heading)
-{
-    const float high = ui_font_size(font) * (heading ? 1.0f : 1.5f);
-
-    *y += high;
-    return *y - high / 2;
-}
-
-/* The room before a heading, and between a text and what is no text. */
-static float gap(void)
-{
-    return ui_font_size(FONT_TEXT);
-}
+enum { FRAME = 14 };
 
 /* ---- while it runs ---- */
 
@@ -130,16 +112,16 @@ static void name_step(int scale, int samples, char *text, size_t room)
 static void draw_trials(float x, float y, float w)
 {
     const WorkMeasure *now = work_measured();
-    const float heading = next_line(&y, FONT_ROW, true);
+    const float heading = box_next_line(&y, FONT_ROW, true);
 
     ui_part(now->look == LOOK_PLAIN ? KIT_EGG_WHOLE : KIT_EGG_OPEN, x + 34, heading - 6, 0.72f);
     ui_text(FONT_ROW, x + 84, heading, ALIGN_LEFT, INK_GOLD, look_name(now->look));
-    y += gap() / 2;
+    y += box_gap() / 2;
     ui_line(x, y, x + w, y, 2, INK_FADED);
-    y += gap() / 2;
+    y += box_gap() / 2;
     for (int i = 0; i < now->count; i++) {
         const WorkTrial *trial = &now->trials[i];
-        const float row = next_line(&y, FONT_TEXT, false);
+        const float row = box_next_line(&y, FONT_TEXT, false);
         const UiInk ink = trial->good ? INK_WHITE : INK_FADED;
         char text[80];
 
@@ -179,9 +161,9 @@ static void draw_run(void)
     }
     if (now->pictures)
         draw_trials(SIDE, Y - FRAME, W - SIDE - LEFT);
-    y += gap();
-    ui_text_in(FONT_TEXT, LEFT, next_line(&y, FONT_TEXT, false), W - 2 * LEFT, ALIGN_LEFT, INK_WHITE, tr(L_RUNS));
-    y += gap() + BUTTON_HIGH / 2;
+    y += box_gap();
+    ui_text_in(FONT_TEXT, LEFT, box_next_line(&y, FONT_TEXT, false), W - 2 * LEFT, ALIGN_LEFT, INK_WHITE, tr(L_RUNS));
+    y += box_gap() + BUTTON_H / 2;
     ui_bar(X + PICTURE_W / 2, y, PICTURE_W + 2 * FRAME, done);
     if (box_button(W - LEFT - BUTTON / 2, y, BUTTON, tr(L_CANCEL)) || ui_take_back()) {
         /* A new player's computer has to be measured at some time, the others were asked now. */
@@ -258,8 +240,8 @@ static float draw_side(float x, float y, float w, UiAlign align, MeasuredLook lo
         SDL_snprintf(text, sizeof text, "%s, %d %s", step, found->rate, word(T_FPS));
     else
         SDL_snprintf(text, sizeof text, "%s, %s", step, tr(L_TOO_CLOSE));
-    ui_text_in(FONT_TITLE, x, next_line(&y, FONT_TITLE, true), w, align, best ? INK_GOLD : INK_WHITE, look_name(look));
-    ui_text_in(FONT_TEXT, x, next_line(&y, FONT_TEXT, false), w, align, found->good ? INK_WHITE : INK_RED, text);
+    ui_text_in(FONT_TITLE, x, box_next_line(&y, FONT_TITLE, true), w, align, best ? INK_GOLD : INK_WHITE, look_name(look));
+    ui_text_in(FONT_TEXT, x, box_next_line(&y, FONT_TEXT, false), w, align, found->good ? INK_WHITE : INK_RED, text);
     return y;
 }
 
@@ -268,16 +250,16 @@ static void draw_question(void)
 {
     enum { W = 1500, H = 964, PICTURE_W = 960, PICTURE_H = 540, X = (W - PICTURE_W) / 2, Y = 84, LEFT = X - FRAME, RIGHT = W - LEFT, BUTTON = 470 };
     const bool fits = is_smooth(&work_measured()->found[ours()]), best = fits && setting(SETTING_STYLE) != STYLE_ORIGINAL;
-    const float below = Y + PICTURE_H + FRAME + gap();
+    const float below = Y + PICTURE_H + FRAME + box_gap();
     bool plain_chosen = false, ours_chosen = false;
     float y;
 
     box_alone_open(W, H, EDGE_GREEN, KIT_EGG_CRACKED, tr(L_STYLE_TITLE));
     draw_side(RIGHT, below, 480, ALIGN_RIGHT, ours(), best);
     y = draw_side(LEFT, below, 480, ALIGN_LEFT, LOOK_PLAIN, !best);
-    ui_text_in(FONT_TEXT, LEFT, next_line(&y, FONT_TEXT, false), RIGHT - LEFT, ALIGN_LEFT, fits ? INK_GREEN : INK_WHITE,
+    ui_text_in(FONT_TEXT, LEFT, box_next_line(&y, FONT_TEXT, false), RIGHT - LEFT, ALIGN_LEFT, fits ? INK_GREEN : INK_WHITE,
                tr(!fits ? L_FITS_NOT : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_BOTH));
-    y += gap() + BUTTON_HIGH / 2;
+    y += box_gap() + BUTTON_H / 2;
     /* The first one that is drawn is the chosen one. */
     for (int i = 0; i < 2; i++) {
         if ((i == 0) == best)
@@ -293,11 +275,9 @@ static void draw_question(void)
 
 static void draw_failure(void)
 {
-    enum { W = 980, H = 400 };
+    const float buttons = box_message_open(EDGE_RED, KIT_ICON_CROSS, tr(L_MEASURING), &(BoxMessage){ .text = tr(L_NOT_MEASURED) });
 
-    box_alone_open(W, H, EDGE_RED, KIT_ICON_CROSS, tr(L_MEASURING));
-    ui_paragraph(FONT_ROW, 70, 110, W - 140, INK_WHITE, tr(L_NOT_MEASURED));
-    if (box_button(W / 2, H - 84, 400, tr(L_CLOSE)) || ui_take_back())
+    if (box_message_button(buttons, 0, tr(L_CLOSE)) || ui_take_back())
         close_box();
     box_alone_close();
 }
