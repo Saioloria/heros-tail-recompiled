@@ -223,7 +223,8 @@ and fixed to the world, so it cannot flicker, and costs next to nothing while on
 | leaves and grass throw nothing | they would make the ground patchy |
 | figures and loose things are left alone | they must never get darker |
 
-The programs of the land read a second colour as input 14 but mix it in by a constant that is 0, so the changes to the paint come in as inputs 14 and 15.
+The changes to the paint come in as input 15, two words with four bytes each. It is the only one that none of the game's programs reads: the land needs
+input 14 for its [second colour](../game-notes/graphics.md#the-light-of-the-land).
 
 ## Grass
 

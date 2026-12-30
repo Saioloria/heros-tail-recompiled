@@ -24,10 +24,10 @@ from vertex_program import hash_bytes, inputs, programs
 
 LIST = Path(__file__).resolve().parent.parent / "runtime" / "gpu" / "listed_draws.h"
 # known_shaders.c: the header with the sizes of PixelState and PipelineState
-HEADER = struct.pack("<8sII", b"HTSHADE2", 180, 312)
+HEADER = struct.pack("<8sII", b"HTSHADE3", 180, 312)
 VERTEX, PIXEL, PIPELINE = range(3)
 # shaders.h
-FLAT, SUNLIT, PAINTED = 1, 2, 4
+FLAT, SUNLIT, PAINTED, PAINT = 1, 2, 4, 15
 SUN_SEES, SMOOTHED = 4, 8
 GREATER, ONE, SAMPLES_1 = 0x204, 1, 0
 LOOK = [("color_icw", 8), ("alpha_icw", 8), ("color_ocw", 8), ("alpha_ocw", 8), ("final0", 1), ("final1", 1), ("control", 1),
@@ -117,7 +117,7 @@ def without_style(files):
 
 
 def ours(kind, place):
-    return kind & SUNLIT and place == 1 or kind & PAINTED and place in (14, 15)
+    return kind & SUNLIT and place == 1 or kind & PAINTED and place == PAINT
 
 
 def number(name, value):

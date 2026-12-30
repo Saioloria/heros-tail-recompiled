@@ -109,7 +109,9 @@ A corner gets the colour times max(0, cosine to its normal) times (1 - distance 
 ## The light of the land
 
 No level has a lamp or a sun. Its light is painted: each corner has a colour, with shade and the glow of lava already in it, and the vertex
-program only hands it on. It can blend in a second one, input 14, by the constant 68, which no frame looked at did.
+program only hands it on. Land that a large dark crystal has spoiled has a second one, input 14, for when that is broken: the program goes over to
+it by the first number of the constant 68, colour and alpha, and stays there. Everywhere else that is 0 and input 14 is not sent. A
+`MorphEnvControl` with bit 0 at +0x3FC is such a place that is healed, bit 1 says that it is about to be. 0x0008EAA0 begins it.
 
 Walls are painted a little brighter on one side, in degrees, 0 along x and 90 along z:
 

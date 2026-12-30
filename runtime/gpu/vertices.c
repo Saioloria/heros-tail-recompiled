@@ -6,6 +6,7 @@
 
 #include "commands.h"
 #include "guest.h"
+#include "shaders.h"
 
 /* SET_VERTEX_DATA_ARRAY_FORMAT's types. */
 enum { TYPE_D3DCOLOR = 0, TYPE_SHORT_NORMALIZED = 1, TYPE_FLOAT = 2, TYPE_BYTE = 4,
@@ -195,7 +196,7 @@ void vertices_add_input(PipelineState *state, uint32_t location, SDL_GPUVertexEl
     switch (format) {
     case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4: state->stride += 16; break;
     case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3: state->stride += 12; break;
-    case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2: case SDL_GPU_VERTEXELEMENTFORMAT_SHORT4_NORM: state->stride += 8; break;
+    case SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2: case SDL_GPU_VERTEXELEMENTFORMAT_UINT2: case SDL_GPU_VERTEXELEMENTFORMAT_SHORT4_NORM: state->stride += 8; break;
     default: state->stride += 4; break;
     }
 }
@@ -226,15 +227,18 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, const uint8_t (*o
     range->wide = count > 65536;
 
     for (int i = 0; i < 16; i++) {
+        SDL_GPUVertexElementFormat format;
+
         if (!(inputs & 1u << i))
             continue;
         if (own && i == 1)
             sources[length] = (Source){ own[0], sizeof own[0], TYPE_BYTE, 4, 0 };
-        else if (paint && i >= 14)
-            sources[length] = (Source){ i == 14 ? paint->tone : paint->lava, paint == &as_painted ? 0 : sizeof *paint, TYPE_BYTE, 4, 0 };
+        else if (paint && i == PAINT)
+            sources[length] = (Source){ paint->tone, paint == &as_painted ? 0 : sizeof *paint, TYPE_FLOAT, sizeof *paint / sizeof(float), 0 };
         else if (!find_source(batch, i, last, &sources[length]))
             return 0;
-        vertices_add_input(state, (uint32_t)i, card_format(&sources[length], &sources[length].bytes));
+        format = card_format(&sources[length], &sources[length].bytes);
+        vertices_add_input(state, (uint32_t)i, paint && i == PAINT ? SDL_GPU_VERTEXELEMENTFORMAT_UINT2 : format);
         length++;
     }
     if (!length || !commands_reserve(count * state->stride,

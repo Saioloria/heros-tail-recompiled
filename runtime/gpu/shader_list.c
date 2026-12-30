@@ -54,14 +54,14 @@ void shader_list_open(const void *xbe, size_t size)
 static void learn(const ListedDraw *draw, const PixelState *look, int kind)
 {
     const ListedInputs *inputs = &listed_inputs[draw->inputs];
-    const uint32_t ours = (kind & VERTEX_SUNLIT ? 1u << 1 : 0) | (kind & VERTEX_PAINTED ? 3u << 14 : 0);
+    const uint32_t ours = (kind & VERTEX_SUNLIT ? 1u << 1 : 0) | (kind & VERTEX_PAINTED ? 1u << PAINT : 0);
     PipelineState state = listed_states[draw->state];
 
     for (uint32_t location = 0, next = 0; location < 16; location++) {
         const int listed = next < inputs->count && inputs->input[next].location == location;
 
         if (ours >> location & 1)
-            vertices_add_input(&state, location, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM);
+            vertices_add_input(&state, location, location == PAINT ? SDL_GPU_VERTEXELEMENTFORMAT_UINT2 : SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM);
         else if (listed)
             vertices_add_input(&state, location, (SDL_GPUVertexElementFormat)inputs->input[next].format);
         next += (uint32_t)listed;

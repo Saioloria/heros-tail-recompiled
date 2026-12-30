@@ -568,10 +568,10 @@ const BounceCorner *sunlight_paint(void)
 
 bool sunlight_is_full(const Nv2aRawBatch *batch)
 {
-    /* The programs of the land multiply by the first, and fade with the distance by the second. */
-    const float *all = batch->constants[96 + 11], *fade = batch->constants[96 + 75];
+    /* The programs of the land multiply by the first, fade with the distance by the second, and go over to a second paint by the third. */
+    const float *all = batch->constants[96 + 11], *fade = batch->constants[96 + 75], *healed = batch->constants[96 + 68];
 
-    return full && all[3] >= 1 && fade[2] <= -1e6f && fade[3] >= 1;
+    return full && !healed[0] && all[3] >= 1 && fade[2] <= -1e6f && fade[3] >= 1;
 }
 
 bool sunlight_sees(void)

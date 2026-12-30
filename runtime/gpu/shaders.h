@@ -55,8 +55,8 @@ typedef struct {
 } LampPixel;
 
 /* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1, PAINTED how
- * the paint is changed (bounce.h) as inputs 14 and 15, the first of which the programs read but mix in by a constant that is 0. */
-enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2, VERTEX_PAINTED = 4 };
+ * the paint is changed (bounce.h) as input PAINT, the only one that no program of the game reads. */
+enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2, VERTEX_PAINTED = 4, PAINT = 15 };
 
 /* The number of instructions from `start` to the last one, 0 when the program
  * has no end, and the attributes it reads as a mask. */
