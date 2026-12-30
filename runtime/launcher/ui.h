@@ -51,7 +51,7 @@ bool ui_take_back(void);
 /* The west button of a controller counts as Delete. */
 bool ui_key(SDL_Keycode key);
 float ui_wheel(void);
-/* Whether a controller was used last, and which kind it is. */
+/* Whether a controller was used last, or is there before anything was used, and which kind it is. */
 bool ui_with_pad(void);
 SDL_GamepadType ui_pad_type(void);
 bool ui_pad_there(void);
@@ -144,6 +144,9 @@ bool ui_back_area(float x, float y, float w, float h, bool *down);
 /* The same for one that is pulled: true while the button that went down in it is held and as it is let go, wherever the
  * pointer went since. `at` is how far from its left to its right side, 0 to 1. */
 bool ui_pulled(float x, float y, float w, float h, float *at);
+/* What keys and controllers do to it instead: how far it goes in this frame, once from side to side in a second. It goes as long as they are
+ * held and stops with them, a stick that is tilted less is slower, and it makes no sound. */
+float ui_nudged(const UiTouch *touch);
 /* The pointer reaches nothing above `top` and below `bottom` from now on, until both are the same. `moves` when what is
  * between them goes by under it. */
 void ui_band(float top, float bottom, bool moves);

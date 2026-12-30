@@ -232,7 +232,7 @@ static void draw_run(void)
     ui_text_in(FONT_TEXT, LEFT, box_next_line(&y, FONT_TEXT, false), W - 2 * LEFT, ALIGN_LEFT, INK_WHITE, tr(L_RUNS));
     y += box_gap() + BUTTON_H / 2;
     ui_bar(X + PICTURE_W / 2, y, PICTURE_W + 2 * FRAME, done);
-    if (box_button(W - LEFT - BUTTON / 2, y, BUTTON, tr(L_CANCEL)) || ui_take_back()) {
+    if (box_alone_back(W - LEFT - BUTTON / 2, y, BUTTON, tr(L_CANCEL))) {
         /* A new player's computer has to be measured at some time, the others were asked now. */
         if (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
             setting_change(SETTING_STYLE_ASKED, 1);
@@ -274,18 +274,16 @@ static bool is_smooth(const WorkFound *found)
 
 static void draw_comparison(float x, float y, float w, float h)
 {
-    static bool pulling;
     const UiTouch touch = ui_touch(x, y, w, h, look_name(LOOK_PLAIN), true);
     static float goal = 0.5f;
     float at;
     const bool pulled = ui_pulled(x, y, w, h, &at);
+    const float nudge = ui_nudged(&touch);
 
-    if (pulled)
-        goal = at;
-    goal = SDL_clamp(goal + 0.1f * touch.step, 0.02f, 0.98f);
-    line = pulled ? at : ui_towards(line, goal, pulling ? 30 : 3.4f);
-    line = SDL_clamp(line, 0.0f, 1.0f);
-    pulling = pulled;
+    if (pulled || nudge != 0)
+        goal = SDL_clamp(pulled ? at : line + nudge, 0.02f, 0.98f);
+    /* It only glides as the box opens. In a hand it is where the hand is. */
+    line = pulled ? at : nudge != 0 ? goal : ui_towards(line, goal, 3.4f);
     ui_box(x - FRAME, y - FRAME, w + 2 * FRAME, h + 2 * FRAME, touch.hot && touch.keyed ? EDGE_GREEN : EDGE_WHITE, 72);
     ui_picture_draw(views[0], x, y, w, h, 0, line);
     ui_picture_draw(views[1], x, y, w, h, line, 1);
@@ -330,9 +328,9 @@ static void draw_question(void)
     /* The first one that is drawn is the chosen one. */
     for (int i = 0; i < 2; i++) {
         if ((i == 0) == best)
-            ours_chosen = box_button(RIGHT - BUTTON / 2, y, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
+            ours_chosen = box_alone_button(RIGHT - BUTTON / 2, y, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
         else
-            plain_chosen = box_button(LEFT + BUTTON / 2, y, BUTTON, tr(L_TAKE_PLAIN));
+            plain_chosen = box_alone_button(LEFT + BUTTON / 2, y, BUTTON, tr(L_TAKE_PLAIN));
     }
     draw_comparison(X, Y, PICTURE_W, PICTURE_H);
     box_alone_close();
@@ -344,7 +342,7 @@ static void draw_failure(void)
 {
     const float buttons = box_message_open(EDGE_RED, KIT_ICON_CROSS, tr(L_MEASURING), &(BoxMessage){ .text = tr(L_NOT_MEASURED) });
 
-    if (box_message_button(buttons, 0, tr(L_CLOSE)) || ui_take_back())
+    if (box_message_back(buttons, 0, tr(L_CLOSE)))
         close_box();
     box_alone_close();
 }

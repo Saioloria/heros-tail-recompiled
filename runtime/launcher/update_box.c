@@ -53,10 +53,10 @@ void draw_update_box(void)
     }
     buttons = box_message_open(failure ? EDGE_RED : EDGE_GREEN, failure ? KIT_ICON_CROSS : KIT_ICON_STAR, tr(L_UPDATE), &message);
     if (state == UPDATE_LOADING) {
-        if (box_message_button(buttons, 0, tr(L_CANCEL)) || ui_take_back())
+        if (box_message_back(buttons, 0, tr(L_CANCEL)))
             update_cancel();
     } else if (failure) {
-        if (box_message_button(buttons, 0, tr(L_CLOSE)) || ui_take_back())
+        if (box_message_back(buttons, 0, tr(L_CLOSE)))
             close_box();
     } else if (state == UPDATE_OFFERED) {
         if (box_message_button(buttons, 0, tr(possible ? L_INSTALL : L_OPEN_PAGE))) {
@@ -65,7 +65,7 @@ void draw_update_box(void)
             if (update_state() == UPDATE_OFFERED)
                 close_box();
         }
-        if (box_message_button(buttons, 1, tr(L_LATER)) || ui_take_back())
+        if (box_message_back(buttons, 1, tr(L_LATER)))
             close_box();
     } else if (state != UPDATE_INSTALLING && state != UPDATE_RESTART) {
         close_box();

@@ -61,6 +61,10 @@ void box_caption(float y, const char *caption, bool hot, bool off);
 void box_follow(const UiTouch *touch);
 /* A wooden button around x, y. */
 bool box_button(float x, float y, float w, const char *text);
+/* The same in a box in front of the page, where no hints are. With a controller in hand the chosen one shows the button that takes it. */
+bool box_alone_button(float x, float y, float w, const char *text);
+/* The one that goes back, as Escape does. It always shows the button for that. */
+bool box_alone_back(float x, float y, float w, const char *text);
 /* What a line is about, at the lower edge of the right box. */
 void box_about(const char *text);
 
@@ -81,8 +85,9 @@ typedef struct {
     const char *text, *detail;  /* more than a line, the detail in small letters */
 } BoxMessage;
 float box_message_open(UiEdge edge, KitPart icon, const char *title, const BoxMessage *message);
-/* One of its buttons, 0 from the left. */
+/* Its buttons, 0 from the left. */
 bool box_message_button(float y, int place, const char *text);
+bool box_message_back(float y, int place, const char *text);
 
 /* The gem that points at what is chosen. */
 void box_gem(float x, float y, float scale);

@@ -277,9 +277,19 @@ float box_message_open(UiEdge edge, KitPart icon, const char *title, const BoxMe
     return buttons;
 }
 
+static float place_of(int place)
+{
+    return MESSAGE_X + MESSAGE_BUTTON / 2 + place * (MESSAGE_INSIDE - MESSAGE_BUTTON);
+}
+
 bool box_message_button(float y, int place, const char *text)
 {
-    return box_button(MESSAGE_X + MESSAGE_BUTTON / 2 + place * (MESSAGE_INSIDE - MESSAGE_BUTTON), y, MESSAGE_BUTTON, text);
+    return box_alone_button(place_of(place), y, MESSAGE_BUTTON, text);
+}
+
+bool box_message_back(float y, int place, const char *text)
+{
+    return box_alone_back(place_of(place), y, MESSAGE_BUTTON, text);
 }
 
 void box_alone_over(void)
@@ -389,19 +399,6 @@ UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, 
     return touch;
 }
 
-bool box_button(float x, float y, float w, const char *text)
-{
-    const UiTouch touch = ui_touch(x - w / 2, y - BUTTON_H / 2, w, BUTTON_H, text, false);
-
-    if (touch.hot)
-        ui_glow(x, y, w * 1.12f, 96, 1);
-    ui_push(x, y, touch.hot ? 1.04f : 1, 0, 1);
-    ui_wide_part(KIT_BUTTON, 0, 0, w, 0.95f, plain);
-    ui_text_in(FONT_ROW, 0, 0, w - 84, ALIGN_MIDDLE, INK_WHITE, text);
-    ui_pop();
-    return touch.chosen;
-}
-
 void box_about(const char *text)
 {
     about = text;
@@ -494,6 +491,40 @@ static float draw_key(float x, float y, BoxKey key)
     ui_part_as(KIT_ARROW, x + 23, y - 3, -0.44f, 0, plain);
     ui_part_as(KIT_ARROW, x + 77, y - 3, 0.44f, 0, plain);
     return 102;
+}
+
+/* With `keys` it shows the button of a controller beside its text, which is as large with it as without. */
+static bool draw_button(float x, float y, float w, const char *text, bool keys, BoxKey key)
+{
+    enum { KEY_W = 52, KEY_ROOM = KEY_W + 12 };
+    const UiTouch touch = ui_touch(x - w / 2, y - BUTTON_H / 2, w, BUTTON_H, text, false);
+    const bool shown = keys && (touch.hot || key == DOES_BACK);
+    const float room = keys ? w - 56 - KEY_ROOM : w - 84, wide = SDL_min(room, ui_text_width(FONT_ROW, text));
+
+    if (touch.hot)
+        ui_glow(x, y, w * 1.12f, 96, 1);
+    ui_push(x, y, touch.hot ? 1.04f : 1, 0, 1);
+    ui_wide_part(KIT_BUTTON, 0, 0, w, 0.95f, plain);
+    if (shown)
+        draw_key(-(KEY_ROOM + wide) / 2, 0, key);
+    ui_text_in(FONT_ROW, shown ? KEY_ROOM / 2 : 0, 0, room, ALIGN_MIDDLE, INK_WHITE, text);
+    ui_pop();
+    return touch.chosen;
+}
+
+bool box_button(float x, float y, float w, const char *text)
+{
+    return draw_button(x, y, w, text, false, DOES_SELECT);
+}
+
+bool box_alone_button(float x, float y, float w, const char *text)
+{
+    return draw_button(x, y, w, text, ui_with_pad(), DOES_SELECT);
+}
+
+bool box_alone_back(float x, float y, float w, const char *text)
+{
+    return draw_button(x, y, w, text, ui_with_pad(), DOES_BACK) || ui_take_back();
 }
 
 enum { HINT_GAP = 12, BACK_SIDES = 34, BACK_HIGH = 68 };

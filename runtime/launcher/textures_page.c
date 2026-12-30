@@ -111,7 +111,7 @@ static void draw_doom(void)
     }
     size_text(size, sizeof size, &pack);
     buttons = box_message_open(EDGE_RED, KIT_ICON_TEXTURES, tr(L_DELETE), &(BoxMessage){ .heading = pack.name, .line = size, .text = tr(L_FOR_GOOD) });
-    if (box_message_button(buttons, 0, tr(L_CANCEL)) || ui_take_back()) {
+    if (box_message_back(buttons, 0, tr(L_CANCEL))) {
         doomed = -1;
         box_alone_over();
     } else if (box_message_button(buttons, 1, tr(L_DELETE))) {

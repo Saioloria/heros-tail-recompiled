@@ -273,7 +273,7 @@
     X(TAKE_ANYWAY, "Awakened anyway", \
       "Trotzdem Awakened", \
       "Awakened quand même", \
-      "Awakened de todos modos", \
+      "Aun así, Awakened", \
       "Awakened comunque", \
       "Toch Awakened") \
     X(PICTURES, "%d pictures a second", "%d Bilder pro Sekunde", "%d images par seconde", "%d imágenes por segundo", \

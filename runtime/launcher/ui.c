@@ -76,7 +76,7 @@ static struct {
     SDL_Keycode keys[16];
     int key_count;
     char wanted[256];           /* the label a test script looks for */
-    bool with_pad, catching, catching_pad;
+    bool with_pad, no_pad, catching, catching_pad;
     int caught;
     Uint64 repeat_at;           /* when a held stick moves on */
     int stick_x, stick_y;
@@ -660,6 +660,7 @@ static bool pad_event(const SDL_Event *event)
     switch (event->type) {
     case SDL_EVENT_GAMEPAD_ADDED:
         SDL_OpenGamepad(event->gdevice.which);
+        input.with_pad |= !input.no_pad;
         return true;
     case SDL_EVENT_GAMEPAD_REMOVED:
         SDL_CloseGamepad(SDL_GetGamepadFromID(event->gdevice.which));
@@ -772,6 +773,7 @@ void ui_event(const SDL_Event *event)
         to_stage(event->motion.x, event->motion.y, &input.x, &input.y);
         entries.moved = true;
         input.with_pad = false;
+        input.no_pad = true;
         break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
         to_stage(event->button.x, event->button.y, &input.x, &input.y);
@@ -804,6 +806,7 @@ void ui_event(const SDL_Event *event)
         break;
     case SDL_EVENT_KEY_DOWN:
         input.with_pad = false;
+        input.no_pad = true;
         press(event->key.key, event->key.mod & SDL_KMOD_SHIFT);
         break;
     default:
@@ -1634,6 +1637,43 @@ bool ui_pulled(float x, float y, float w, float h, float *at)
     through(surface->back, px, py, &along, &unused);
     *at = SDL_clamp((along - x) / w, 0.0f, 1.0f);
     return true;
+}
+
+/* How far left or right is held on anything there is, from -1 to 1. */
+static float held_aside(void)
+{
+    const bool *keys = SDL_GetKeyboardState(NULL);
+    float aside = (float)keys[SDL_SCANCODE_RIGHT] - (float)keys[SDL_SCANCODE_LEFT];
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+
+    for (int i = 0; i < count; i++) {
+        SDL_Gamepad *pad = SDL_GetGamepadFromID(ids[i]);
+        const float x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f, y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
+        const float rest = 0.2f, tilt = SDL_max(0.0f, fabsf(x) - rest) / (1 - rest);
+
+        aside += (float)SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) - (float)SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+        /* Up and down lead away from here, and no thumb goes there quite straight. */
+        if (fabsf(x) > fabsf(y))
+            aside += x < 0 ? -tilt : tilt;
+    }
+    SDL_free(ids);
+    return SDL_clamp(aside, -1.0f, 1.0f);
+}
+
+float ui_nudged(const UiTouch *touch)
+{
+    static bool goes_on;
+    const float held = touch->hot ? held_aside() : 0;
+    /* The frame before the first one may be long ago. */
+    const float step = goes_on ? motion.step : SDL_min(motion.step, 1 / 60.0f);
+
+    goes_on = held != 0;
+    motion.stirring |= goes_on;
+    if (touch->step)
+        says = -1;
+    /* Pressed and let go again between two frames. */
+    return goes_on ? held * step : 0.04f * (float)touch->step;
 }
 
 /* `over` is where the pointer is, `from` and `to` where the button went down and up. */

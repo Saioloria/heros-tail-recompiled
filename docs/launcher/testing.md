@@ -24,6 +24,7 @@ Nothing moves by itself then, so that two pictures of the same page are the same
 | `hold 1640 59` | the button goes down there, or stays down as the pointer moves there; `click` lets it go |
 | `key Down` | a key, by SDL's name |
 | `pad a` | a button of a controller that only SDL knows, by SDL's name; `pad none` only connects it |
+| `stick 0.5 0` | its left stick stays tilted like this, 1 is all the way to the right or down; `stick 0 0` lets it go |
 | `answer FILE` | what the file dialog answers from now on, without opening |
 | `shot FILE.bmp` | saves the next picture |
 | `valley 12.5 0` | from now on only the valley without anything in front, with the life this far from the gate: 0 is withered, 40 awake. With 1 as the second number it is dark and out of focus, as behind a page |

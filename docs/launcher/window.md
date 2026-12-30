@@ -52,7 +52,7 @@ a screen that does 120.
 ## The style
 
 Then the box asks how the game should look. The same moment stands there in both styles, with a line between them that is dragged with the mouse or moved with
-left and right. The pictures were just drawn from the player's own disc: we have none of the game to show, so the question cannot come earlier. Below it is what
+left and right: it goes as long as they are held, from side to side in a second, and slower with a stick that is tilted less. The pictures were just drawn from the player's own disc: we have none of the game to show, so the question cannot come earlier. Below it is what
 this computer manages with each, and what follows from that:
 
 | Result | What the box says |
@@ -69,7 +69,8 @@ While the remaster works, nothing can be measured, as both need the graphics car
 ## Choosing
 
 An entry is chosen with the mouse, with the arrow keys or Tab and Enter, or with a controller; the hints at the bottom
-show the keys or buttons of what was used last. Left and right change a value. Escape, the right mouse button or a click
+show the keys or buttons of what was used last, and those of a controller that is there before anything was used. In a box in front of the page
+the wooden buttons say it themselves to whoever has a controller in hand: the chosen one shows A, the one that goes back B. Left and right change a value. Escape, the right mouse button or a click
 on the wooden button at the bottom right go back.
 Lists that do not fit are moved by the wheel, and follow what is chosen.
 

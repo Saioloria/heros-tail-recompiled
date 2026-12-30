@@ -207,7 +207,7 @@ static void draw_question(void)
     SDL_snprintf(text, sizeof text, "%s, %s", title_of(game), played);
     buttons = box_message_open(EDGE_VIOLET, KIT_ICON_SAVES, tr(back ? L_BRING_BACK : L_REPLACE),
                                &(BoxMessage){ .heading = text, .text = places[open_place].used ? tr(L_PLACE_TAKEN) : NULL });
-    if (box_message_button(buttons, 0, tr(L_CANCEL)) || ui_take_back()) {
+    if (box_message_back(buttons, 0, tr(L_CANCEL))) {
         answer();
     } else if (box_message_button(buttons, 1, tr(back ? L_BRING_BACK : L_REPLACE))) {
         answer();
@@ -231,12 +231,12 @@ static void draw_which(void)
 
         played_text(&question.games[i], played, sizeof played);
         SDL_snprintf(text, sizeof text, "%d: %s, %s", question.numbers[i] + 1, title_of(&question.games[i]), played);
-        if (box_button(W / 2, FIRST + BUTTON_NEXT * i, W - 2 * X, text)) {
+        if (box_alone_button(W / 2, FIRST + BUTTON_NEXT * i, W - 2 * X, text)) {
             answer();
             take_or_ask(i);
         }
     }
-    if (box_button(X + 200, last, 400, tr(L_CANCEL)) || ui_take_back())
+    if (box_alone_back(X + 200, last, 400, tr(L_CANCEL)))
         answer();
     box_alone_close();
 }

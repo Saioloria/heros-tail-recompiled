@@ -579,7 +579,7 @@ static void draw_fault(void)
     else
         SDL_snprintf(text, sizeof text, tr(work_fault_text(now->fault)), now->code);
     buttons = box_message_open(EDGE_RED, KIT_ICON_CROSS, tr(L_FAULT), &(BoxMessage){ .text = text, .detail = !own && now->detail[0] ? now->detail : NULL });
-    if (box_message_button(buttons, 0, tr(L_CLOSE)) || ui_take_back()) {
+    if (box_message_back(buttons, 0, tr(L_CLOSE))) {
         failed = false;
         fault_text = LAUNCHER_TEXT_COUNT;
         box_alone_over();
@@ -719,11 +719,10 @@ static struct {
     bool wants_shot;
 } script;
 
-/* A controller that only SDL knows. The first press connects it. */
-static void press_pad(const char *button)
+/* A controller that only SDL knows. Whoever asks for it first connects it. */
+static SDL_Joystick *script_pad(void)
 {
     static SDL_Joystick *pad;
-    const SDL_GamepadButton number = SDL_GetGamepadButtonFromString(button);
 
     if (!pad) {
         SDL_VirtualJoystickDesc about;
@@ -738,12 +737,28 @@ static void press_pad(const char *button)
         SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
         SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
     }
+    return pad;
+}
+
+static void press_pad(const char *button)
+{
+    SDL_Joystick *pad = script_pad();
+    const SDL_GamepadButton number = SDL_GetGamepadButtonFromString(button);
+
     if (number == SDL_GAMEPAD_BUTTON_INVALID)
         return;
     SDL_SetJoystickVirtualButton(pad, number, true);
     SDL_UpdateJoysticks();
     SDL_SetJoystickVirtualButton(pad, number, false);
     SDL_UpdateJoysticks();
+}
+
+static void tilt_stick(float x, float y)
+{
+    SDL_Joystick *pad = script_pad();
+
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTX, (Sint16)(x * SDL_JOYSTICK_AXIS_MAX));
+    SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, (Sint16)(y * SDL_JOYSTICK_AXIS_MAX));
 }
 
 static void press_key(const char *name)
@@ -829,6 +844,8 @@ static bool run_script(void)
         press_key(rest);
     else if (!SDL_strcmp(word, "pad"))
         press_pad(rest);
+    else if (!SDL_strcmp(word, "stick") && sscanf(rest, "%f %f", &x, &y) == 2)
+        tilt_stick(x, y);
     else if (!SDL_strcmp(word, "answer"))
         SDL_strlcpy(script_answer, rest, sizeof script_answer);
     else if (!SDL_strcmp(word, "valley") && sscanf(rest, "%f %f", &valley_alone, &valley_dark) >= 1)
@@ -852,15 +869,24 @@ enum { STILL = 250, STILLER = 4000 };
 static bool nothing_new(Uint64 drawn, bool touched)
 {
     static int seen;
+    static bool waits;
     const WorkMeasure *now = work_measured();
     const int news = 1000 * now->looks_done + 100 * now->films + now->count + 10 * now->tries.scale * now->tries.samples;
     const Uint64 since = SDL_GetTicks() - drawn;
     const bool is_new = news != seen;
 
-    if (!is_new && !(touched && since > STILL) && since < STILLER)
+    waits |= touched;
+    if (!is_new && !(waits && since > STILL) && since < STILLER)
         return true;
+    waits = false;
     seen = news;
     return false;
+}
+
+/* Sticks report every tremble, and there is nothing for them to move meanwhile. */
+static bool is_touch(const SDL_Event *event)
+{
+    return event->type < SDL_EVENT_JOYSTICK_AXIS_MOTION || event->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
 }
 
 /* How long to wait for something to happen before the next picture, in milliseconds. With a picture that moves, the
@@ -918,7 +944,7 @@ int launcher_run(const char *home, const char *user)
                 if (event.type == SDL_EVENT_KEYMAP_CHANGED)
                     controls_learn_keys();
                 ui_event(&event);
-                touched = true;
+                touched |= is_touch(&event);
             } while (SDL_PollEvent(&event));
         }
         follow_work();
