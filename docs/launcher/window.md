@@ -31,13 +31,16 @@ stone does. The first one leads back to the valley from whatever page it was add
 At each start, and after a change of the smooth edges, the launcher has the graphics driver make [all shaders](../architecture/renderer.md#shaders-ahead-of-the-game)
 of the game. That mostly takes a moment; when it takes longer the gate says how far it is. Nobody has to wait for it.
 
-Playing closes whatever page is open. A disc that has to be translated again for it, as after an update, leads to the valley too:
-it withers and wakes up as for a first disc, and then the way goes on through the gate into the game, unless somebody has gone
-to another page meanwhile.
+Playing closes whatever page is open.
+
+After an update a disc may have to be [translated again](../architecture/game-library.md#when-a-disc-is-translated-again). The launcher sees that as it opens and begins by
+itself, before it measures or anything else: the valley withers and wakes up as for a first disc, and a line under the gate says why. With another disc that is ready it
+waits until its stone is chosen. Whoever cancels gets "Translate again" where "Play" stands otherwise, and so does whoever closed the launcher on the way: a disc that
+is unpacked is never asked for again.
 
 ## Measuring
 
-Once there is a disc and the valley is awake, a box shows how the computer is tried out for the profile
+Once there is a disc and the valley is awake, but only the first time and not after updates, a box shows how the computer is tried out for the profile
 [Automatic](../architecture/runtime.md#graphics-profiles): a film of Spyro on his run, and beside it each step with its resolution and smooth edges, and for how
 many frames a second it is fast enough, first for the look of the disc and then for [Awakened](../architecture/runtime.md#the-style). It takes less than a minute and
 can be cancelled; a new player then gets it again with the next start. "Measure again" in the settings under Graphics does the same at any time and chooses that

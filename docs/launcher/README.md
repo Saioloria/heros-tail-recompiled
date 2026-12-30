@@ -61,7 +61,7 @@ meanwhile, gives the graphics card's memory back, and comes back afterwards. Wit
 
 | Exit code | Means |
 |---|---|
-| 3 | the library does not fit this version. The launcher makes it again by itself, with the [valley](window.md) to look at, and then starts the game; if it still does not fit, this is the end |
+| 3 | the library does not fit this version. The launcher sees that [as it opens](window.md) and makes it again, `--play` before it starts the game. Should only the game notice, it is made again as well, and if it still does not fit, this is the end |
 | 4 | no disc is ready |
 
 ## The log

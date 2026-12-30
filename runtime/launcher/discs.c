@@ -33,7 +33,7 @@ int discs_owned(int owned[MOST_OWNED])
     int count = 0;
 
     for (int i = 0; i < DISCS; i++)
-        if (work_ready(i) || in_work(i))
+        if (work_ready(i) || work_unready(i) || in_work(i))
             owned[count++] = i;
     if (in_work(-1))
         owned[count++] = -1;
@@ -130,9 +130,15 @@ static void draw_disc(int disc_number)
 
     if (ready)
         ui_glow(STONE_X, STONE_Y, 470, 430, 0.8f);
-    disc_stone(disc_number, STONE_X, STONE_Y, 0.96f, true, ready ? 1 : 0.15f + 0.6f * work_progress()->done);
+    disc_stone(disc_number, STONE_X, STONE_Y, 0.96f, true, ready ? 1 : in_work(disc_number) ? 0.15f + 0.6f * work_progress()->done : 0.15f);
     if (in_work(disc_number)) {
         draw_work();
+        return;
+    }
+    if (!ready) {
+        y += ui_paragraph(FONT_TEXT, TEXT_X, y, TEXT_W, INK_WHITE, tr(work_is_preparing() ? L_IN_USE : work_too_old(disc_number) ? L_TOO_OLD : L_UNREADY)) + box_gap() + BUTTON_H / 2;
+        if (!work_is_preparing() && box_button(TEXT_X + 250, y, 500, tr(L_AGAIN)))
+            prepare_disc(NULL, disc_number);
         return;
     }
     ui_text(FONT_ROW, TEXT_X, box_next_line(&y, FONT_ROW, true), ALIGN_LEFT, INK_GREEN, tr(L_READY));

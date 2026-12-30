@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+#include "disc.h"
+
 #if defined(_WIN32)
 #define LIBRARY_SUFFIX ".dll"
 #elif defined(__APPLE__)
@@ -18,6 +20,9 @@
 int library_load(const char *path);
 /* Once the guest's memory is mapped: hands over our functions and sets the hooks. */
 int library_start(void);
+
+/* Whether a library is one for this program and this disc, before anybody plays. It is gone again afterwards. */
+int library_fits(const char *path, const Disc *of);
 
 /* Loads a library of a few lines and runs it, for tools/translator.py: does what the
  * compiler in a package makes fit this program? The exit code of the process. */

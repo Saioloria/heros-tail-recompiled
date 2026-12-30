@@ -60,7 +60,7 @@ int library_load(const char *path)
     return open_library != NULL;
 }
 
-static const GameLibraryHook *find_hook(uint32_t address)
+static const GameLibraryHook *find_hook(const GameLibrary *library, uint32_t address)
 {
     for (const GameLibraryHook *hook = library->hooks; hook->address; hook++)
         if (hook->address == address)
@@ -73,7 +73,7 @@ static int set_hooks(void)
 {
     for (size_t i = 0; i < disc->hook_count; i++) {
         const DiscHook *ours = &disc->hooks[i];
-        const GameLibraryHook *hook = find_hook(ours->address);
+        const GameLibraryHook *hook = find_hook(library, ours->address);
 
         if (!hook || (int)hook->replaces != ours->replaces) {
             fprintf(stderr, "[BOOT] the game library has no hook at %08X: run tools/recompile.py "
@@ -85,10 +85,9 @@ static int set_hooks(void)
     return 1;
 }
 
-/* Gives the library our functions and takes its own. */
-static int hand_over(void)
+static GameHost our_side(void)
 {
-    const GameHost host = {
+    return (GameHost){
         .interface_number = GAME_LIBRARY_INTERFACE,
         .registers_size = sizeof(RecompRegs),
         .memory_offset = g_xbox_mem_offset,
@@ -122,6 +121,12 @@ static int hand_over(void)
         .floor = floor, .ceil = ceil, .trunc = trunc, .rint = rint, .nearbyint = nearbyint,
         .fmod = fmod, .remquo = remquo, .frexp = frexp, .ldexp = ldexp, .scalbn = scalbn,
     };
+}
+
+/* Gives the library our functions and takes its own. */
+static int hand_over(void)
+{
+    const GameHost host = our_side();
 
     library = open_library(&host);
     if (!library || library->interface_number != GAME_LIBRARY_INTERFACE) {
@@ -144,6 +149,36 @@ int library_start(void)
     return set_hooks();
 }
 
+/* All that a library asks for while it is opened, to have it back. */
+static void *lent;
+
+static void *lend(size_t count, size_t size)
+{
+    return lent = calloc(count, size);
+}
+
+int library_fits(const char *path, const Disc *of)
+{
+    SDL_SharedObject *object = SDL_LoadObject(path);
+    const GameLibraryOpen open_it = object ? (GameLibraryOpen)SDL_LoadFunction(object, GAME_LIBRARY_OPEN) : NULL;
+    GameHost host = our_side();
+    const GameLibrary *found;
+    int fits;
+
+    host.calloc = lend;
+    lent = NULL;
+    found = open_it ? open_it(&host) : NULL;
+    fits = found && found->interface_number == GAME_LIBRARY_INTERFACE && !strcmp(found->xbe_sha256, of->xbe_sha256);
+    for (size_t i = 0; fits && i < of->hook_count; i++) {
+        const GameLibraryHook *hook = find_hook(found, of->hooks[i].address);
+
+        fits = hook && (int)hook->replaces == of->hooks[i].replaces;
+    }
+    SDL_UnloadObject(object);
+    free(lent);
+    return fits;
+}
+
 int library_test(const char *path)
 {
     disc = discs[0];
@@ -162,5 +197,5 @@ void library_run(void)
 
 void library_original(uint32_t address)
 {
-    find_hook(address)->original();
+    find_hook(library, address)->original();
 }

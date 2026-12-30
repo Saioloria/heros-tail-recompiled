@@ -166,7 +166,7 @@ def case_old(place, version):
     (library.parent / "objects" / "state.json").unlink()
     begin = time.monotonic()
     text = play(place, version, 300)
-    need("game ended with 3" in text and f"@done {version}" in text, "the library was not made again")
+    need("for another version" in text and f"@done {version}" in text, "the library was not made again")
     print(f"  made again and started after {time.monotonic() - begin:.0f} s")
 
 

@@ -110,9 +110,11 @@ int launcher_prepare(const char *home, const char *user, const char *image)
 int launcher_play(const char *home, const char *user, const char *const *more, int count)
 {
     WorkEvent event;
+    int renewed;
 
     work_open(home, user);
-    if (work_chosen() < 0) {
+    renewed = work_to_renew();
+    if (work_chosen() < 0 && (renewed < 0 || !work_too_old(renewed))) {
         log_line(LOG_ERROR, "launcher", "no disc is prepared in %s", home);
         return EXIT_NO_DISC;
     }

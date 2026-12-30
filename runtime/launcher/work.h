@@ -17,6 +17,12 @@ const char *work_home_folder(void);
 /* Looks again which discs are there. */
 void work_look(void);
 bool work_ready(int disc);
+/* One that is unpacked and has to be translated: somebody ended that on the way, or it was for another version of this program, as before an
+ * update. Then it is too old as well. */
+bool work_unready(int disc);
+bool work_too_old(int disc);
+/* The one of those to begin with while none is ready, -1 without one. */
+int work_to_renew(void);
 /* The one to play: the last one played while it is ready, else any that is, else -1. Also -1 while the one that was
  * to be played is translated again. */
 int work_chosen(void);
@@ -56,7 +62,9 @@ typedef enum {
 bool work_prepare(const char *image, int disc);
 void work_cancel(void);
 bool work_is_preparing(void);
-/* `more` goes to the game as it is and has to stay until the game ends. */
+/* One that was too old. */
+bool work_is_renewing(void);
+/* While none is ready, it first translates the one of work_to_renew(), and WORK_MADE_AGAIN follows. `more` goes to the game as it is and has to stay until the game ends. */
 bool work_play(const char *const *more, int count);
 /* The same game again after WORK_MADE_AGAIN. */
 bool work_play_on(void);

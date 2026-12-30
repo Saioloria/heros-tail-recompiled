@@ -309,6 +309,19 @@ static void measure_first(void)
     measure_box_open(false);
 }
 
+/* After an update a disc is translated again before anybody has to ask, once: whoever cancels that begins it again by hand. */
+static void renew_disc(void)
+{
+    static bool tried;
+    const int disc_number = work_to_renew();
+
+    if (disc_number < 0 || !work_too_old(disc_number) || tried || failed || work_is_preparing() || work_is_playing() || update_box_is_open() || remaster_working())
+        return;
+    tried = true;
+    if (!work_prepare(NULL, disc_number))
+        failed = true;
+}
+
 /* Once at every start, as the driver may be another one since, and again when other ones are needed. */
 static void make_shaders(void)
 {
@@ -352,19 +365,28 @@ static void play_on(void)
 
 /* ---- the pages ---- */
 
-/* A line in a box of its own around x, y. */
+/* A line in a box of its own around x, y, or two with one above it. */
+static void draw_notes(float x, float y, UiEdge edge, const char *above, const char *text)
+{
+    enum { MOST = 780 };
+    const float next = above ? 1.5f * ui_font_size(FONT_TEXT) : 0;
+    const float wide = SDL_max(ui_text_width(FONT_TEXT, text), above ? ui_text_width(FONT_TEXT, above) : 0), w = SDL_min((float)MOST, wide) + 72;
+
+    ui_box(x - w / 2, y - 31 - next / 2, w, 62 + next, edge, 41);
+    if (above)
+        ui_text_in(FONT_TEXT, x, y - next / 2, MOST, ALIGN_MIDDLE, INK_WHITE, above);
+    ui_text_in(FONT_TEXT, x, y + next / 2, MOST, ALIGN_MIDDLE, INK_WHITE, text);
+}
+
 static void draw_note(float x, float y, UiEdge edge, const char *text)
 {
-    const float w = ui_text_width(FONT_TEXT, text) + 72;
-
-    ui_box(x - w / 2, y - 31, w, 62, edge, 41);
-    ui_text(FONT_TEXT, x, y, ALIGN_MIDDLE, INK_WHITE, text);
+    draw_notes(x, y, edge, NULL, text);
 }
 
 /* The first line of the menu and the gate do the same. */
 static LauncherText go_text(void)
 {
-    return work_chosen() >= 0 ? L_PLAY : work_is_preparing() ? L_PROGRESS : L_CHOOSE_IMAGE;
+    return work_chosen() >= 0 ? L_PLAY : work_is_preparing() ? L_PROGRESS : work_to_renew() >= 0 ? L_AGAIN : L_CHOOSE_IMAGE;
 }
 
 static void go(void)
@@ -373,6 +395,8 @@ static void go(void)
         play_disc(work_chosen());
     else if (work_is_preparing())
         screen_open(SCREEN_DISCS);
+    else if (work_to_renew() >= 0)
+        prepare_disc(NULL, work_to_renew());
     else
         ask_for_image();
 }
@@ -409,7 +433,10 @@ static void draw_stones(void)
             screen_open(SCREEN_DISCS);
         else if (mine)
             play_disc(number);
-        else
+        else if (work_unready(number)) {
+            if (!work_is_preparing())
+                prepare_disc(NULL, number);
+        } else
             work_choose(number);
     }
 }
@@ -438,7 +465,7 @@ static void draw_gate(void)
 {
     const WorkProgress *now = work_progress();
     const bool ready = work_chosen() >= 0, working = work_is_preparing();
-    const UiTouch touch = ui_thing(THING_GATE, tr(ready ? disc_look(work_chosen())->name : L_CHOOSE_IMAGE));
+    const UiTouch touch = ui_thing(THING_GATE, tr(ready ? disc_look(work_chosen())->name : go_text()));
     char text[120];
 
     gate_hot = touch.hot;
@@ -449,9 +476,9 @@ static void draw_gate(void)
     }
     if (working) {
         disc_step_text(text, sizeof text);
-        draw_note(gate[0], NOTE_Y, EDGE_GREEN, text);
+        draw_notes(gate[0], NOTE_Y, EDGE_GREEN, work_is_renewing() ? tr(L_TOO_OLD) : NULL, text);
     } else if (touch.hot && !ready) {
-        draw_note(gate[0], NOTE_Y, EDGE_VIOLET, tr(L_CHOOSE_IMAGE));
+        draw_note(gate[0], NOTE_Y, EDGE_VIOLET, tr(go_text()));
     }
     draw_shaders();
     if (touch.chosen)
@@ -949,6 +976,7 @@ int launcher_run(const char *home, const char *user)
         }
         follow_work();
         play_on();
+        renew_disc();
         measure_first();
         make_shaders();
         /* Make room for the new version. */

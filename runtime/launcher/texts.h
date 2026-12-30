@@ -76,6 +76,15 @@
     X(NEW_DISC, "New disc", "Neue Disc", "Nouveau disque", "Disco nuevo", "Nuovo disco", "Nieuwe disc") \
     X(AGAIN, "Translate again", "Neu übersetzen", "Traduire à nouveau", "Traducir de nuevo", "Traduci di nuovo", \
       "Opnieuw vertalen") \
+    X(UNREADY, "The translation of this disc was not finished.", "Die Übersetzung dieser Disc wurde nicht fertig.", \
+      "La traduction de ce disque n'est pas terminée.", "La traducción de este disco no se terminó.", \
+      "La traduzione di questo disco non è stata completata.", "De vertaling van deze disc is niet voltooid.") \
+    X(TOO_OLD, "After the update the disc has to be translated again.", \
+      "Nach dem Update muss die Disc neu übersetzt werden.", \
+      "Après la mise à jour, le disque doit être retraduit.", \
+      "Tras actualizar hay que traducir el disco de nuevo.", \
+      "Dopo l'aggiornamento il disco va tradotto di nuovo.", \
+      "Na de update moet de disc opnieuw worden vertaald.") \
     X(READ, "Reading the disc", "Disc wird gelesen", "Lecture du disque", "Leyendo el disco", "Lettura del disco", \
       "Disc wordt gelezen") \
     X(UNPACK, "Unpacking the disc", "Disc wird entpackt", "Extraction du disque", "Extrayendo el disco", \

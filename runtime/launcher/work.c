@@ -27,7 +27,7 @@ typedef struct {
 enum { PATIENCE = 3000 };
 
 static char home_dir[1024], user_dir[1024], translator[1100];
-static bool ready[DISCS];
+static bool ready[DISCS], unready[DISCS], too_old[DISCS];
 static int chosen = -1;
 static Child preparing, game, measuring, shading;
 static WorkMeasure measured;
@@ -35,7 +35,9 @@ static WorkProgress progress;
 static bool finished, cancelled;
 /* The disc that is translated again, and whether that is because it was to be played. */
 static int remaking = -1;
-static bool for_game;
+static bool for_game, renews;
+/* The game is to run with a library that was just made again: a second time would be a circle. */
+static bool made_again;
 /* What the game was given, for when it has to be started once more. */
 static const char *given[PASSED_ON];
 static int given_count;
@@ -85,11 +87,32 @@ static bool is_unpacked(int disc_number)
     return exists(path_in(work_disc_folder(disc_number), "default.xbe"));
 }
 
+/* An update can make a library too old. Looking takes a moment, so it is done once for each that is made. */
+static bool library_is_good(int disc_number)
+{
+    static struct { SDL_Time made; bool good; } known[DISCS];
+    SDL_PathInfo info;
+
+    if (!SDL_GetPathInfo(library_of(disc_number), &info))
+        return false;
+    if (known[disc_number].made != info.modify_time) {
+        known[disc_number].made = info.modify_time;
+        known[disc_number].good = library_fits(library_of(disc_number), discs[disc_number]);
+        if (!known[disc_number].good)
+            log_line(LOG_INFO, "launcher", "%s was translated for another version of this program", discs[disc_number]->name);
+    }
+    return known[disc_number].good;
+}
+
 void work_look(void)
 {
     chosen = -1;
     for (int i = 0; i < DISCS; i++) {
-        ready[i] = is_unpacked(i) && exists(library_of(i)) && i != remaking;
+        const bool there = i != remaking && is_unpacked(i);
+
+        ready[i] = there && library_is_good(i);
+        unready[i] = there && !ready[i];
+        too_old[i] = unready[i] && exists(library_of(i));
         if (ready[i] && !for_game && (chosen < 0 || i == setting(SETTING_DISC) - 1))
             chosen = i;
     }
@@ -98,6 +121,26 @@ void work_look(void)
 bool work_ready(int disc_number)
 {
     return ready[disc_number];
+}
+
+bool work_unready(int disc_number)
+{
+    return unready[disc_number];
+}
+
+bool work_too_old(int disc_number)
+{
+    return too_old[disc_number];
+}
+
+int work_to_renew(void)
+{
+    int found = -1;
+
+    for (int i = 0; i < DISCS && chosen < 0; i++)
+        if (unready[i] && (found < 0 || i == setting(SETTING_DISC) - 1))
+            found = i;
+    return found;
 }
 
 int work_chosen(void)
@@ -395,6 +438,7 @@ bool work_prepare(const char *image, int disc_number)
     arguments[count++] = home_dir;
     arguments[count++] = "--watch";
     if (translator[0] && start(&preparing, arguments, "prepare", true)) {
+        renews = !image && too_old[disc_number];
         remaking = image ? -1 : disc_number;
         work_look();
         return true;
@@ -418,6 +462,11 @@ void work_cancel(void)
 bool work_is_preparing(void)
 {
     return preparing.process != NULL;
+}
+
+bool work_is_renewing(void)
+{
+    return preparing.process && renews;
 }
 
 const WorkProgress *work_progress(void)
@@ -542,12 +591,17 @@ void work_measure_tidy(void)
 
 bool work_play(const char *const *more, int count)
 {
+    const int first = work_to_renew();
+
     stop_shaders();
     work_measure_stop();
     given_count = SDL_min(count, PASSED_ON);
     for (int i = 0; i < given_count; i++)
         given[i] = more[i];
-    return start_game();
+    if (first < 0)
+        return start_game();
+    made_again = for_game = true;
+    return work_prepare(NULL, first);
 }
 
 bool work_play_on(void)
@@ -577,8 +631,6 @@ static bool preparing_ended(void)
 
 WorkEvent work_follow(void)
 {
-    /* Set while the game runs with a library that was just made again: a second time would be a circle. */
-    static bool made_again;
     int code;
 
     if (preparing_ended()) {
