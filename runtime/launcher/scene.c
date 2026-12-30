@@ -235,6 +235,50 @@ static SDL_Texture *open_land(const Light *lights, int count, const Map *masks, 
     return texture;
 }
 
+SDL_Surface *scene_example(bool lit, const SDL_FRect *part, int w, int h)
+{
+    static const Light sunny[] = { { ART_SUN_JPG, SUN_SCALE, 1.3f }, { ART_GLOW_JPG, GLOW_SCALE, 1.2f } }, flat[] = { { ART_COLOUR_JPG, "0.42", 1 } };
+    static const float high[3] = { 0.31f, 0.42f, 0.78f }, low[3] = { 0.86f, 0.72f, 0.86f };
+    SDL_Surface *picture = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32);
+    float *sum = picture ? SDL_calloc((size_t)w * (size_t)h, 3 * sizeof *sum) : NULL;
+    Map masks;
+
+    masks.pixels = art_read(ART_MASKS_PNG, 4, &masks.w, &masks.h);
+    for (int i = 0; sum && i < (lit ? (int)SDL_arraysize(sunny) : 1); i++) {
+        const Light *light = lit ? &sunny[i] : &flat[i];
+        int wide, tall;
+        unsigned char *pixels = art_read(light->file, 3, &wide, &tall);
+
+        for (int y = 0; pixels && y < h; y++)
+            for (int x = 0; x < w; x++) {
+                const int u = (int)((part->x + part->w * (x + 0.5f) / w) * wide), v = (int)((part->y + part->h * (y + 0.5f) / h) * tall);
+
+                for (int k = 0; k < 3; k++)
+                    sum[3 * (y * w + x) + k] += powf(pixels[3 * ((size_t)v * wide + u) + k] / 255.0f, 2.2f) * (float)SDL_atof(light->scale) * light->share;
+            }
+        art_free(pixels);
+    }
+    for (int y = 0; sum && y < h; y++)
+        for (int x = 0; x < w; x++) {
+            unsigned char *to = (unsigned char *)picture->pixels + (size_t)picture->pitch * y + 4 * x;
+            const float u = part->x + part->w * (x + 0.5f) / w, v = part->y + part->h * (y + 0.5f) / h;
+            const float land = masks.pixels ? masks.pixels[4 * ((size_t)(v * masks.h) * masks.w + (size_t)(u * masks.w))] / 255.0f : 1;
+            /* The sun stands behind the upper left corner. */
+            const float across = (float)x / w, down = (float)y / h, near = lit ? expf(-3.2f * (across * across + down * down)) : 0;
+
+            for (int k = 0; k < 3; k++) {
+                const float sky = high[k] + (low[k] - high[k]) * SDL_clamp(v / 0.5f, 0.0f, 1.0f) * (lit ? 1.0f : 0.75f);
+                const float shine = near * (k == 0 ? 0.42f : k == 1 ? 0.32f : 0.14f);
+
+                to[k] = (unsigned char)(255 * SDL_clamp((developed(sum[3 * (y * w + x) + k]) / 255.0f) * land + sky * (1 - land) + shine, 0.0f, 1.0f));
+            }
+            to[3] = 255;
+        }
+    SDL_free(sum);
+    art_free(masks.pixels);
+    return picture;
+}
+
 static bool open_still(void)
 {
     static const Light awake[] = { { ART_SUN_JPG, SUN_SCALE, 1 }, { ART_GLOW_JPG, GLOW_SCALE, 1 }, { ART_GATE_JPG, GATE_SCALE, 0.7f } };

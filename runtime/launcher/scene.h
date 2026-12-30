@@ -47,6 +47,8 @@ SDL_Texture *scene_board(void);
 
 /* `stage` is where it goes, in pixels of the window. `step` are the seconds since the frame before. */
 void scene_draw(const SceneState *state, const SDL_FRect *stage, float step);
+/* A part of the valley as an example of a style: painted flat, or with all of its light. `part` is 0 to 1. NULL without memory. */
+SDL_Surface *scene_example(bool lit, const SDL_FRect *part, int w, int h);
 /* The crystals in the gate burst. */
 void scene_burst(void);
 /* How far what is at x, y of the picture is from there on the stage, because all of it shifts with the pointer:

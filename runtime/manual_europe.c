@@ -19,6 +19,7 @@
 #include "start_map.h"
 #include "startup.h"
 #include "light.h"
+#include "probe.h"
 #include "style.h"
 #include "sun.h"
 #include "volume_bars.h"
@@ -38,6 +39,8 @@ static void new_game(void)
     start_map_print_kinds(&list);
     start_map_choose(&list);
 }
+
+static const ProbeAddresses probe = { .save = 0x0042B984, .empty = 0x00022080, .maps = 0x00446FD8, .map_count = 0x00446FD0 };
 
 static void language_chosen(void)
 {
@@ -309,6 +312,7 @@ static void game_loop(void)
 static void title(void)
 {
     seek_extras(0x00446FC0);
+    probe_title(&probe);
     controls_title(0x00033550);
 }
 

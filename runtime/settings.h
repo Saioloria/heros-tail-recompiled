@@ -20,6 +20,7 @@ typedef enum {
 #define PART(name, text) SETTING_STYLE_##name,
     STYLE_PARTS(PART)
 #undef PART
+    SETTING_STYLE_ASKED,        /* somebody has chosen the style, or was asked to */
     SETTING_WRITE_TEXTURES,     /* what the game draws as PNG files, to make packs from */
     SETTING_GRAPHICS,           /* 0: what suits the system, 1: Vulkan, 2: Direct3D 12 */
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
@@ -51,6 +52,9 @@ typedef enum {
     SETTING_AUTO_SCALE,         /* what was measured for them, 0 before that */
     SETTING_AUTO_ANTI_ALIASING,
     SETTING_AUTO_FRAME_RATE,
+    SETTING_AWAKENED_SCALE,     /* the same with a style of ours, in this order too */
+    SETTING_AWAKENED_ANTI_ALIASING,
+    SETTING_AWAKENED_FRAME_RATE,
     SETTING_FRAME_RATE,         /* frames a second, 0 for the disc's 50 or 60, FRAME_RATE_UNLIMITED for as many as there can be */
     SETTING_KEYS,               /* two for each KeyAct */
     SETTING_PADS = SETTING_KEYS + 2 * KEYS,     /* one for each PadAct */

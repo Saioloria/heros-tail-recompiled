@@ -216,6 +216,108 @@
       "No se pudo probar este ordenador. El registro dice por qué.", \
       "Non è stato possibile provare questo computer. Il registro dice perché.", \
       "Deze computer kon niet worden getest. In het logboek staat waarom.") \
+    X(STYLE_TITLE, "How should the game look?", \
+      "Wie soll das Spiel aussehen?", \
+      "Quelle allure pour le jeu ?", \
+      "¿Qué aspecto tendrá el juego?", \
+      "Che aspetto avrà il gioco?", \
+      "Hoe moet het spel eruitzien?") \
+    X(ABOUT_PLAIN, "As you know it, only sharper and smoother.", \
+      "So, wie du es kennst, nur schärfer und flüssiger.", \
+      "Comme vous le connaissez, en plus net et plus fluide.", \
+      "Como lo conoces, pero más nítido y fluido.", \
+      "Come lo conosci, ma più nitido e fluido.", \
+      "Zoals je het kent, maar scherper en vloeiender.") \
+    X(ABOUT_OURS, "With sunlight, shadows, glowing fire and grass in the wind.", \
+      "Mit Sonnenlicht, Schatten, leuchtendem Feuer und Gras im Wind.", \
+      "Avec soleil, ombres, feu lumineux et herbe au vent.", \
+      "Con luz del sol, sombras, fuego que ilumina y hierba al viento.", \
+      "Con luce del sole, ombre, fuoco che illumina ed erba al vento.", \
+      "Met zonlicht, schaduwen, gloeiend vuur en gras in de wind.") \
+    X(STYLE_LATER, "You can change this at any time, with F10 in the game or in the settings.", \
+      "Das kannst du jederzeit ändern, im Spiel mit F10 oder in den Einstellungen.", \
+      "Modifiable à tout moment, avec F10 en jeu ou dans les réglages.", \
+      "Puedes cambiarlo cuando quieras, con F10 en el juego o en los ajustes.", \
+      "Puoi cambiarlo quando vuoi, con F10 nel gioco o nelle impostazioni.", \
+      "Je kunt dit altijd wijzigen, met F10 in het spel of in de instellingen.") \
+    X(RUNS, "Spyro runs through a level while several resolutions are tried.", \
+      "Spyro läuft durch ein Level, während mehrere Auflösungen ausprobiert werden.", \
+      "Spyro traverse un niveau pendant que plusieurs résolutions sont essayées.", \
+      "Spyro recorre un nivel mientras se prueban varias resoluciones.", \
+      "Spyro attraversa un livello mentre si provano varie risoluzioni.", \
+      "Spyro rent door een level terwijl er meerdere resoluties worden geprobeerd.") \
+    X(LEVEL_COMES, "The level is being loaded", \
+      "Das Level wird geladen", \
+      "Le niveau se charge", \
+      "Se está cargando el nivel", \
+      "Il livello si sta caricando", \
+      "Het level wordt geladen") \
+    X(SMOOTH, "smooth", \
+      "flüssig", \
+      "fluide", \
+      "fluido", \
+      "fluido", \
+      "vloeiend") \
+    X(TOO_CLOSE, "too close", \
+      "zu knapp", \
+      "trop juste", \
+      "muy justo", \
+      "al limite", \
+      "te krap") \
+    X(RESULT, "This is how it runs here", \
+      "So läuft es bei dir", \
+      "Voici ce que cela donne", \
+      "Así funciona aquí", \
+      "Ecco come gira qui", \
+      "Zo draait het hier") \
+    X(FITS_PLAIN, "The original runs smoothly on this computer.", \
+      "Das Original läuft auf diesem Computer flüssig.", \
+      "L'original est fluide sur cet ordinateur.", \
+      "El original va fluido en este ordenador.", \
+      "L'originale è fluido su questo computer.", \
+      "Het origineel draait vloeiend op deze computer.") \
+    X(FITS_BOTH, "The original runs smoothly here, and this computer can do Awakened too.", \
+      "Das Original läuft hier flüssig, und dieser Computer schafft auch Awakened.", \
+      "L'original est fluide ici, et cet ordinateur peut aussi afficher Awakened.", \
+      "El original va fluido aquí, y este ordenador también puede con Awakened.", \
+      "L'originale è fluido qui, e questo computer regge anche Awakened.", \
+      "Het origineel draait hier vloeiend, en deze computer kan ook Awakened aan.") \
+    X(FITS_OURS, "Awakened runs smoothly on this computer.", \
+      "Awakened läuft auf diesem Computer flüssig.", \
+      "Awakened est fluide sur cet ordinateur.", \
+      "Awakened va fluido en este ordenador.", \
+      "Awakened è fluido su questo computer.", \
+      "Awakened draait vloeiend op deze computer.") \
+    X(FITS_LITTLE, "Awakened runs smoothly here with a little less light and grass.", \
+      "Awakened läuft hier flüssig, mit etwas weniger Licht und Gras.", \
+      "Awakened est fluide ici, avec un peu moins de lumière et d'herbe.", \
+      "Awakened va fluido aquí, con algo menos de luz y hierba.", \
+      "Awakened è fluido qui, con un po' meno luce ed erba.", \
+      "Awakened draait hier vloeiend, met iets minder licht en gras.") \
+    X(FITS_NOT, "Awakened is too much for this computer. We recommend the original.", \
+      "Awakened ist für diesen Computer zu viel. Wir empfehlen das Original.", \
+      "Awakened est trop lourd pour cet ordinateur. Nous conseillons l'original.", \
+      "Awakened es demasiado para este ordenador. Recomendamos el original.", \
+      "Awakened è troppo per questo computer. Consigliamo l'originale.", \
+      "Awakened is te veel voor deze computer. We raden het origineel aan.") \
+    X(TAKE_PLAIN, "Take the original", \
+      "Original nehmen", \
+      "Prendre l'original", \
+      "Elegir el original", \
+      "Scegli l'originale", \
+      "Neem het origineel") \
+    X(TAKE_OURS, "Take Awakened", \
+      "Awakened nehmen", \
+      "Prendre Awakened", \
+      "Elegir Awakened", \
+      "Scegli Awakened", \
+      "Neem Awakened") \
+    X(TAKE_ANYWAY, "Awakened anyway", \
+      "Trotzdem Awakened", \
+      "Awakened quand même", \
+      "Awakened de todos modos", \
+      "Awakened comunque", \
+      "Toch Awakened") \
     X(PICTURES, "%d pictures a second", "%d Bilder pro Sekunde", "%d images par seconde", "%d imágenes por segundo", \
       "%d immagini al secondo", "%d beelden per seconde") \
     X(ABOUT_PROFILE, "Resolution, smooth edges and sharp textures in one. Automatic is what was measured on this computer.", \

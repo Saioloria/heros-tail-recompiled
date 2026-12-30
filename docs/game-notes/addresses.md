@@ -237,6 +237,8 @@ Functions and variables of the program, for both versions.
 | 0x00024810 | 0x00024490 | finds a map by its hash |
 | 0x00024860 | 0x000244E0 | the same, and answers with its place in the list |
 | 0x00022080 | 0x00021D00 | empties the place of a saved game for a new one |
+| 0x0042B984 | 0x0042AA00 | points to what holds that place, at +0x7C |
+| 0x00033550 | 0x00033190 | a frame of the title, which can be [left for any map](levels.md#a-new-game) |
 | 0x00016980 | 0x00016790 | the steps of saving and loading ([saved-games.md](saved-games.md)) |
 | 0x00021FE0 | 0x00021C60 | the checksum of all maps |
 | 0x000165D0 | 0x000163E0 | copies a game's state |

@@ -17,6 +17,7 @@
 #include "start_map.h"
 #include "startup.h"
 #include "light.h"
+#include "probe.h"
 #include "style.h"
 #include "sun.h"
 #include "volume_bars.h"
@@ -36,6 +37,8 @@ static void new_game(void)
     start_map_print_kinds(&list);
     start_map_choose(&list);
 }
+
+static const ProbeAddresses probe = { .save = 0x0042AA00, .empty = 0x00021D00, .maps = 0x00446008, .map_count = 0x00446000 };
 
 static const ControlAddresses controls = {
     .read_pads = 0x001D2200, .follow = 0x00143BE0, .follow_ball = 0x001397B0, .port = 0x0044CC90,
@@ -302,6 +305,7 @@ static void game_loop(void)
 static void title(void)
 {
     seek_extras(0x00445FF0);
+    probe_title(&probe);
     controls_title(0x00033190);
 }
 

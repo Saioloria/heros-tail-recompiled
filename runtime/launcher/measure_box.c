@@ -6,15 +6,16 @@
 #include "../more_options.h"
 #include "../profiles.h"
 #include "../settings.h"
+#include "../style.h"
 #include "work.h"
 
-/* Shows what this computer manages while it is tried out, and for a while what came of it. */
+/* Shows the run on which this computer is measured while it goes on. Then the same moment in both styles, beside each other as the
+ * player drags the line between them, and what this computer manages with each. */
 
-enum { STAYS = 12000 };
-
-static bool is_open;
-static Uint64 ended;            /* when, 0 while it runs */
-static float filled;
+static bool is_open, shows_result;
+static float line;
+static SDL_Texture *run, *views[2];
+static int run_number;
 
 bool measure_box_open(void)
 {
@@ -25,10 +26,11 @@ bool measure_box_open(void)
     /* What it finds out is for this profile. */
     if (setting(SETTING_PROFILE) != PROFILE_AUTOMATIC)
         setting_change(SETTING_PROFILE, PROFILE_AUTOMATIC);
+    work_measure_tidy();
     is_open = work_measure((int)lroundf((float)mode->w * mode->pixel_density), (int)lroundf((float)mode->h * mode->pixel_density),
                            (int)lroundf(mode->refresh_rate));
-    ended = 0;
-    filled = 0;
+    shows_result = false;
+    run_number = 0;
     return is_open;
 }
 
@@ -37,9 +39,49 @@ bool measure_box_is_open(void)
     return is_open;
 }
 
+static void let_go(SDL_Texture **picture)
+{
+    SDL_DestroyTexture(*picture);
+    *picture = NULL;
+}
+
+static SDL_Texture *read_picture(const char *path)
+{
+    SDL_Surface *picture = path[0] ? SDL_LoadBMP(path) : NULL;
+
+    return picture ? ui_picture(picture) : NULL;
+}
+
+/* The one of ours that is worth showing: with little of everything where all of it was too much. */
+static MeasuredLook ours(void)
+{
+    return work_measured()->found[LOOK_LITTLE].known ? LOOK_LITTLE : LOOK_AWAKENED;
+}
+
 void measure_box_ended(void)
 {
-    ended = SDL_GetTicks();
+    const WorkMeasure *now = work_measured();
+
+    if (!is_open)
+        return;
+    shows_result = true;
+    line = 1;
+    let_go(&run);
+    views[0] = read_picture(now->views[LOOK_PLAIN]);
+    views[1] = read_picture(now->views[ours()]);
+    work_measure_tidy();
+    ui_new_page(0);
+}
+
+static void close_box(void)
+{
+    work_measure_stop();
+    work_measure_tidy();
+    let_go(&run);
+    let_go(&views[0]);
+    let_go(&views[1]);
+    is_open = false;
+    box_alone_over();
 }
 
 static const char *word(int number)
@@ -47,51 +89,190 @@ static const char *word(int number)
     return options_text(number, setting_language());
 }
 
-/* A step in the words of the menus. The text of options_text() may be gone with the next one. */
-static void name_step(int scale, int samples, char *size, char *edges, size_t room)
+static const char *look_name(MeasuredLook look)
 {
-    SDL_strlcpy(size, word(T_SIZE_1 + scale - 1), room);
-    SDL_snprintf(edges, room, "%s: ", word(T_SMOOTH_EDGES));
-    SDL_strlcat(edges, word(samples == 8 ? T_TIMES_8 : samples == 4 ? T_TIMES_4 : samples == 2 ? T_TIMES_2 : T_OFF), room);
+    return word(look == LOOK_PLAIN ? T_ORIGINAL : T_AWAKENED);
+}
+
+/* ---- while it runs ---- */
+
+/* A step in the words of the menus. The text of options_text() may be gone with the next one. */
+static void name_step(int scale, int samples, char *text, size_t room)
+{
+    SDL_strlcpy(text, word(T_SIZE_1 + scale - 1), room);
+    if (samples > 1) {
+        SDL_strlcat(text, " + ", room);
+        SDL_strlcat(text, word(samples == 8 ? T_TIMES_8 : samples == 4 ? T_TIMES_4 : T_TIMES_2), room);
+    }
+}
+
+static void draw_trials(float x, float y, float w)
+{
+    enum { ROW = 58 };
+    const WorkMeasure *now = work_measured();
+
+    ui_part(now->look == LOOK_PLAIN ? KIT_EGG_WHOLE : KIT_EGG_OPEN, x + 34, y - 6, 0.72f);
+    ui_text(FONT_ROW, x + 84, y, ALIGN_LEFT, INK_GOLD, look_name(now->look));
+    ui_line(x, y + 40, x + w, y + 40, 2, INK_FADED);
+    for (int i = 0; i < now->count; i++) {
+        const WorkTrial *trial = &now->trials[i];
+        const float row = y + 80 + i * ROW;
+        const UiInk ink = trial->good ? INK_WHITE : INK_FADED;
+        char text[80];
+
+        ui_part(trial->good ? KIT_DOT_ON : KIT_DOT_OFF, x + 14, row, 1.1f);
+        name_step(trial->scale, trial->samples, text, sizeof text);
+        ui_text_in(FONT_TEXT, x + 44, row, w * 0.55f, ALIGN_LEFT, ink, text);
+        /* How many pictures it was says little: twice as many as are shown are still too few to be safe. */
+        ui_text_in(FONT_TEXT, x + w, row, w * 0.32f, ALIGN_RIGHT, trial->good ? INK_GREEN : INK_FADED, tr(trial->good ? L_SMOOTH : L_TOO_CLOSE));
+    }
+}
+
+static void draw_run(void)
+{
+    enum { W = 1560, H = 800, X = 60, Y = 96, PICTURE_W = 900, PICTURE_H = 506, SIDE = X + PICTURE_W + 56 };
+    const WorkMeasure *now = work_measured();
+    const int looks = now->found[LOOK_LITTLE].known || now->look == LOOK_LITTLE ? 3 : 2;
+    const float part = now->steps ? now->count / (float)SDL_max(now->steps, now->count + 1) : 0;
+    const float done = !now->pictures ? 0.06f : 0.10f + 0.84f * SDL_min((now->looks_done + part) / looks, 1.0f);
+
+    if (now->pictures != run_number) {
+        SDL_Texture *next = read_picture(now->picture);
+
+        run_number = now->pictures;
+        if (next) {
+            let_go(&run);
+            run = next;
+        }
+    }
+    box_alone_open(W, H, EDGE_GREEN, KIT_ICON_GRAPHICS, tr(L_MEASURING));
+    ui_box(X - 14, Y - 14, PICTURE_W + 28, PICTURE_H + 28, EDGE_WHITE, 71);
+    if (run) {
+        ui_picture_draw(run, X, Y, PICTURE_W, PICTURE_H, 0, 1);
+    } else {
+        ui_part(KIT_EGG_CRACKED, X + PICTURE_W / 2, Y + PICTURE_H / 2 - 40, 1.7f);
+        ui_text(FONT_ROW, X + PICTURE_W / 2, Y + PICTURE_H / 2 + 80, ALIGN_MIDDLE, INK_WHITE, tr(L_LEVEL_COMES));
+    }
+    if (now->pictures)
+        draw_trials(SIDE, Y + 22, W - SIDE - 60);
+    ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 52, W - 2 * X, ALIGN_MIDDLE, INK_WHITE, tr(L_RUNS));
+    ui_bar(X + PICTURE_W / 2, H - 76, PICTURE_W, done);
+    if (box_button(W - 60 - 220, H - 76, 400, tr(L_CANCEL)) || ui_take_back())
+        close_box();
+    box_alone_close();
+}
+
+/* ---- what came of it ---- */
+
+/* The style, its light when all of it is too much, and what was measured for that. */
+static void take(bool awakened)
+{
+    const WorkFound *found = &work_measured()->found[ours()];
+    const int style = setting(SETTING_STYLE);
+
+    setting_change(SETTING_STYLE_ASKED, 1);
+    if (!awakened) {
+        setting_change(SETTING_STYLE, STYLE_ORIGINAL);
+    } else if (ours() == LOOK_LITTLE) {
+        for (int id = 0; id < SETTINGS; id++)
+            if (style_is_part(id) && setting((SettingId)id) != PART_OFF)
+                setting_change((SettingId)id, PART_LOW);
+        setting_change(SETTING_STYLE, STYLE_CUSTOM);
+        profile_measured(LOOK_AWAKENED, (Step){ found->scale, found->samples }, found->rate);
+    } else {
+        setting_change(SETTING_STYLE, style == STYLE_CUSTOM ? STYLE_CUSTOM : STYLE_AWAKENED);
+    }
+    profile_choose(PROFILE_AUTOMATIC);
+    close_box();
+}
+
+static bool is_smooth(const WorkFound *found)
+{
+    return found->good && found->scale > 1;
+}
+
+static void draw_comparison(float x, float y, float w, float h)
+{
+    static bool pulling;
+    const UiTouch touch = ui_touch(x, y, w, h, look_name(LOOK_PLAIN), true);
+    static float goal = 0.5f;
+    float at;
+    const bool pulled = ui_pulled(x, y, w, h, &at);
+
+    if (pulled)
+        goal = at;
+    goal = SDL_clamp(goal + 0.1f * touch.step, 0.02f, 0.98f);
+    line = pulled ? at : ui_towards(line, goal, pulling ? 30 : 3.4f);
+    line = SDL_clamp(line, 0.0f, 1.0f);
+    pulling = pulled;
+    ui_box(x - 14, y - 14, w + 28, h + 28, touch.hot && touch.keyed ? EDGE_GREEN : EDGE_WHITE, 72);
+    ui_picture_draw(views[0], x, y, w, h, 0, line);
+    ui_picture_draw(views[1], x, y, w, h, line, 1);
+    ui_shadow(x + w * line - 5, y, 10, h, 0.5f, 14);
+    ui_line(x + w * line, y, x + w * line, y + h, 5, INK_GOLD);
+    ui_part(KIT_ROUND, x + w * line, y + h / 2, 0.92f);
+    ui_part_as(KIT_ARROW, x + w * line - 13, y + h / 2 - 1, -0.40f, 0, (SDL_FColor){ 1, 1, 1, 1 });
+    ui_part_as(KIT_ARROW, x + w * line + 13, y + h / 2 - 1, 0.40f, 0, (SDL_FColor){ 1, 1, 1, 1 });
+}
+
+/* Below a side of the comparison: the style and what this computer manages with it. */
+static void draw_side(float x, float y, float w, UiAlign align, MeasuredLook look, bool best)
+{
+    const WorkFound *found = &work_measured()->found[look];
+    char text[120], step[60];
+
+    name_step(found->scale, found->samples, step, sizeof step);
+    if (found->good)
+        SDL_snprintf(text, sizeof text, "%s, %d %s", step, found->rate, word(T_FPS));
+    else
+        SDL_snprintf(text, sizeof text, "%s, %s", step, tr(L_TOO_CLOSE));
+    ui_text_in(FONT_TITLE, x, y, w, align, best ? INK_GOLD : INK_WHITE, look_name(look));
+    ui_text_in(FONT_TEXT, x, y + 44, w, align, found->good ? INK_WHITE : INK_RED, text);
+}
+
+static void draw_result(void)
+{
+    enum { W = 1500, H = 924, PICTURE_W = 1056, PICTURE_H = 594, X = (W - PICTURE_W) / 2, Y = 84, BUTTON = 420 };
+    const WorkMeasure *now = work_measured();
+    const bool wanted = setting(SETTING_STYLE) != STYLE_ORIGINAL, fits = is_smooth(&now->found[ours()]);
+    const bool best = wanted && fits;
+    const LauncherText verdict = !fits ? (wanted ? L_FITS_NOT : L_FITS_PLAIN) : !wanted ? L_FITS_BOTH : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_OURS;
+    bool plain_chosen = false, ours_chosen = false;
+
+    box_alone_open(W, H, EDGE_GREEN, best ? KIT_EGG_OPEN : KIT_EGG_WHOLE, tr(L_RESULT));
+    /* The one that suits this computer comes first, so that it is the chosen one. */
+    for (int i = 0; i < 2; i++) {
+        if ((i == 0) == best)
+            ours_chosen = box_button(W - X - BUTTON / 2, H - 54, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
+        else
+            plain_chosen = box_button(X + BUTTON / 2, H - 54, BUTTON, tr(L_TAKE_PLAIN));
+    }
+    draw_comparison(X, Y, PICTURE_W, PICTURE_H);
+    draw_side(X, Y + PICTURE_H + 48, 480, ALIGN_LEFT, LOOK_PLAIN, !best);
+    draw_side(X + PICTURE_W, Y + PICTURE_H + 48, 480, ALIGN_RIGHT, ours(), best);
+    ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 132, W - 120, ALIGN_MIDDLE, best || !wanted ? INK_GREEN : INK_WHITE, tr(verdict));
+    box_alone_close();
+    if (ours_chosen || plain_chosen || ui_take_back())
+        take(ours_chosen || (!plain_chosen && best));
+}
+
+static void draw_failure(void)
+{
+    enum { W = 980, H = 400 };
+
+    box_alone_open(W, H, EDGE_RED, KIT_ICON_CROSS, tr(L_MEASURING));
+    ui_paragraph(FONT_ROW, 70, 110, W - 140, INK_WHITE, tr(L_NOT_MEASURED));
+    if (box_button(W / 2, H - 84, 400, tr(L_CLOSE)) || ui_take_back())
+        close_box();
+    box_alone_close();
 }
 
 void draw_measure_box(void)
 {
-    enum { W = 1120, H = 640, LEFT = 90, ROWS_Y = 168, ROW = 48 };
-    const WorkMeasure *now = work_measured();
-    char size[80], edges[80], text[200];
-
-    box_alone_open(W, H, EDGE_GREEN, KIT_ICON_GRAPHICS, tr(L_MEASURING));
-    filled = ui_towards(filled, ended ? 1.0f : (now->count + 0.8f) / (float)(now->steps ? SDL_max(now->steps, now->count + 1) : 5), ended ? 6.0f : 1.2f);
-    ui_bar(W / 2, 108, W - 2 * LEFT, filled);
-    if (!now->count && !ended)
-        ui_paragraph(FONT_TEXT, LEFT, ROWS_Y, W - 2 * LEFT, INK_WHITE, tr(L_ABOUT_MEASURE));
-    for (int i = 0; i < now->count; i++) {
-        const WorkTrial *trial = &now->trials[i];
-        const bool taken = now->rate && trial->scale == now->scale && trial->samples == now->samples;
-        const UiInk ink = taken ? INK_GOLD : trial->good ? INK_WHITE : INK_FADED;
-        const float y = ROWS_Y + i * ROW;
-
-        name_step(trial->scale, trial->samples, size, edges, sizeof size);
-        SDL_snprintf(text, sizeof text, tr(L_PICTURES), trial->fps);
-        if (taken)
-            ui_glow(W / 2, y, W - 120, 46, 1);
-        ui_text(FONT_TEXT, LEFT, y, ALIGN_LEFT, ink, size);
-        ui_text_in(FONT_TEXT, LEFT + 260, y, 330, ALIGN_LEFT, ink, edges);
-        ui_text_in(FONT_TEXT, W - LEFT, y, 330, ALIGN_RIGHT, ink, text);
-    }
-    if (ended && now->rate) {
-        SDL_snprintf(text, sizeof text, "%s: ", word(T_PROFILE));
-        SDL_strlcat(text, word(T_AUTOMATIC), sizeof text);
-        ui_text_in(FONT_ROW, W / 2, H - 158, W - 2 * LEFT, ALIGN_MIDDLE, INK_GREEN, text);
-    } else if (ended) {
-        ui_paragraph(FONT_TEXT, LEFT, H - 196, W - 2 * LEFT, INK_WHITE, tr(L_NOT_MEASURED));
-    }
-    if (box_button(W / 2, H - 84, 400, tr(ended ? L_CLOSE : L_CANCEL)) || ui_take_back()
-        || (ended && now->rate && SDL_GetTicks() - ended > STAYS)) {
-        work_measure_stop();
-        is_open = false;
-        box_alone_over();
-    }
-    box_alone_close();
+    if (!shows_result)
+        draw_run();
+    else if (work_measured()->done)
+        draw_result();
+    else
+        draw_failure();
 }

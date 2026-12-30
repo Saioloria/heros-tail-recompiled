@@ -22,7 +22,7 @@ make run GAME=usa ARGS="--window-size 3"
 | `--gpu NAME` | `vulkan`, `direct3d12` (Windows) or `metal` (macOS); default Vulkan where there is one |
 | `--software` | draw on the CPU with the toolkit's renderer, slow (Windows) |
 | `--save-textures` | write every texture of the disc to `Textures of the game` in the user folder and end ([texture packs](../user/texture-packs.md)) |
-| `--measure SCREEN` | find out what this computer can draw for a screen such as `2560x1440@60`, for the profile "automatic", and end |
+| `--measure SCREEN` | find out what this computer can draw for a screen such as `2560x1440@60`, for the profile "automatic", in both styles, and end. Leaves pictures in `measure` in the user folder |
 | `--texture-pack NAME` | draw this folder of `Texture packs` for this run |
 | `--test-library FILE` | run the library that `tools/translator.py --check` makes |
 
@@ -38,17 +38,19 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--window-size N` | 2 | the window, 1 to 8 times 640x480, or as high and 16:9 with `--widescreen` |
 | `--widescreen N` | 0 | 1 fills a window wider than 4:3 and shows more of the world to the left and right. The display moves to the edges, menus and films keep their shape |
 | `--fullscreen N` | 1 | 1 for a borderless window as large as the screen, 2 for full screen, 0 for a window; F11 or Alt+Enter switches between the window and the one used last |
-| `--profile N` | 1 | the next three at once ([which](../architecture/runtime.md#graphics-profiles)): 0 original, 1 automatic, 2 low, 3 medium, 4 high, 5 ultra, 6 epic, 7 what was chosen one by one |
+| `--profile N` | 1 | the next three at once ([which](../architecture/runtime.md#graphics-profiles)): 0 as on the Xbox, 1 automatic, 2 low, 3 medium, 4 high, 5 ultra, 6 epic, 7 what was chosen one by one |
 | `--render-scale N` | 1 | the picture is drawn 1 to 8 times larger than on the Xbox; 0 for as large as the window |
 | `--anti-aliasing N` | 1 | smooth edges with 2, 4 or 8 samples a pixel; 1 is off |
 | `--anisotropy N` | 1 | textures stay sharp at an angle, 2 to 16; 1 is off |
-| `--style N` | 1 | the [look of the game](../architecture/runtime.md#the-style): 0 as on the disc, 1 Awakened, 2 one's own mix of its parts; F10 switches. A `settings.ini` with the profile Original that does not name a style gets 0 |
+| `--style N` | 0 | the [look of the game](../architecture/runtime.md#the-style): 0 as on the disc, 1 Awakened, 2 one's own mix of its parts; F10 switches |
+| `--style-asked N` | 0 | 1 once somebody was [asked](../launcher/window.md#the-style) for it. While a `settings.ini` does not name this one, its style is taken for 0 |
 | `--style-sun N` | 2 | [sun and shadows](../architecture/renderer.md#sun-and-shadows) in the style Custom: 0 off, 1 low, 2 high. Given as an option it chooses that style |
 | `--style-light N` | 2 | the same for the [light](../architecture/renderer.md#light) of fire, magic, lava and whatever else glows, and corners |
 | `--style-grass N` | 2 | the same for the [grass](../architecture/renderer.md#grass) on the meadows |
 | `--rate-display N` | 0 | 1 shows the frame rate at the upper left of the game, 2 also [how long the frames took](../architecture/runtime.md#the-frame-rate-on-the-screen); F3 switches |
 | `--steady N` | 1 | 0 keeps automatic graphics as they were measured, also when the game stutters |
 | `--auto-scale N`, `--auto-anti-aliasing N`, `--auto-frame-rate N` | 0, 1, 60 | what was measured for the profile "automatic"; the first is 0 until then |
+| `--awakened-scale N`, `--awakened-anti-aliasing N`, `--awakened-frame-rate N` | 0, 1, 60 | the same with a style that is not the original |
 | `--texture-packs N` | 0 | 1 draws all [texture packs](../user/texture-packs.md), any larger number a single one; F9 switches |
 | `--write-textures N` | 0 | 1 writes what the game draws to `Textures of the game` |
 | `--vsync N` | 1 | 0 shows each picture at once, which can tear |

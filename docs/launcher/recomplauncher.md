@@ -23,8 +23,8 @@ and its translation, saved games, settings, texture packs and the log. What the 
 
 - After every new release it sets up again. From the unpacked disc in `work/` that works without the image as well, and
   only what changed is compiled.
-- Our window does not open, so nobody's computer is [measured](window.md#measuring). The picture begins as on the Xbox, and the
-  player chooses from there.
+- Our window does not open, so nobody's computer is [measured](window.md#measuring). Nobody is asked for the style either. The picture
+  begins as on the Xbox, and the player chooses from there.
 
 | Variable it sets | What we do with it |
 |---|---|

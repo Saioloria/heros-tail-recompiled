@@ -12,6 +12,7 @@
 #include "imports.h"
 #include "kernel.h"
 #include "library_host.h"
+#include "probe.h"
 #include "recomp_types.h"
 #include "settings.h"
 #include "skip.h"
@@ -133,7 +134,7 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
     /* The game measures in whole frames a second and lags behind. A paced frame takes a whole number of blanks. */
     if (rate < FRAME_RATE_UNLIMITED)
         took = SDL_max(SDL_roundf(took * (float)rate), 1) / (float)rate;
-    took = skip_running() ? longest : SDL_min(took, longest);
+    took = skip_running() ? longest : probe_length(SDL_min(took, longest));
     frame_share.length = 60 * took;
     sixtieths += frame_share.length;
     part += frame_share.length;

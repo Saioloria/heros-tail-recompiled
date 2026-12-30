@@ -101,6 +101,17 @@ The title menu has code that starts on a chosen map (0x00033100), and another pl
 `MapHashCode` from the section `StartOptions` of a settings file (0x00011EC0), both left over from the developers.
 Whether they can still be reached is not known.
 
+The title (`TitleLoop`, its frame is 0x00033550) can be left for any map without its menus and without a place for saved games. That is what "Credits" does:
+
+| Step | How |
+|---|---|
+| wait until +0x3B0 of the title is 1 | it waits for START |
+| empty the place of the saved game | 0x00022080 with this = `[0x0042B984]` + 0x7C |
+| name the map | its place in the list at +0x8 of that |
+| end the title | its function at +0x10 with 0, then 10 at +0x3B0 |
+
+Dragon Shores is there 4 s later. Dragon Village begins with its scenes that way too.
+
 ## From one to another
 
 `Trigger_LoadMap` goes to another level with 0x00020760. Its `this` is 0x0043B9B8, and it takes the hash, a start in that

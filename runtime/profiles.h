@@ -16,7 +16,10 @@ Profile profile_now(void);
 void profile_choose(Profile profile);
 /* The same for this run only. */
 void profile_override(Profile profile);
-/* Whether this computer was measured, which automatic needs (measure.c). Until then it is as the original. */
+/* Another Style of style.h. Automatic goes over to what was measured for it. */
+void profile_choose_style(int style);
+/* Whether this computer was measured for the style in use (measure.c). Until then automatic takes what is known of the other style, and
+ * without that it is as the original. */
 bool profile_is_measured(void);
 
 /* From the cheapest to the dearest picture. Sharpness comes before smooth edges, and those before more pictures a second. */
@@ -29,7 +32,12 @@ bool profile_step_fits(int step, int width, int height);
  * stays as it is, and so does a frame rate of the player's own. */
 bool profile_step_down(void);
 
-/* What automatic uses from now on. */
-void profile_measured(Step step, int frame_rate);
+/* Automatic is measured for the look of the disc and for ours, or the player's own mix of it. The third is only tried where ours is too much:
+ * every part of it at its weakest. */
+typedef enum { LOOK_PLAIN, LOOK_AWAKENED, LOOK_LITTLE, LOOKS_MEASURED } MeasuredLook;
+/* For this run only. */
+void profile_wear(MeasuredLook look);
+/* What automatic uses with it from now on. */
+void profile_measured(MeasuredLook look, Step step, int frame_rate);
 
 #endif

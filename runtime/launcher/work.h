@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "../profiles.h"
 #include "texts.h"
 
 /* What the launcher does, without how it looks: which discs are ready, preparing one with `recomp prepare`,
@@ -48,7 +49,7 @@ typedef enum {
     WORK_NOTHING, WORK_PREPARED, WORK_CANCELLED, WORK_FAILED, WORK_GAME_ENDED,
     WORK_MAKES_AGAIN,           /* the library did not fit the program any more */
     WORK_MADE_AGAIN,            /* now it does: work_play_on() goes on with the game */
-    WORK_MEASURED               /* or it could not be, then the rate of work_measured() is 0 */
+    WORK_MEASURED               /* or it could not be, then work_measured() is not done */
 } WorkEvent;
 
 /* From a disc image or a folder with a disc, or `disc` once more when `image` is NULL. */
@@ -74,12 +75,22 @@ bool work_is_measuring(void);
 void work_measure_stop(void);
 
 typedef struct { int scale, samples, fps; bool good; } WorkTrial;
+/* What came of a look: the best that is smooth enough, or the least there is when not even that was `good`. */
+typedef struct { bool known, good; int scale, samples, rate, fps; } WorkFound;
 typedef struct {
-    int steps, count;           /* how many there will be at most, and those that ended */
-    WorkTrial trials[8];
-    int scale, samples, rate;   /* what was chosen; the rate is 0 until the end */
+    MeasuredLook look;          /* the one on trial, and how many are done */
+    int looks_done;
+    int steps, count;           /* of its trials there will be so many at most, and those that ended */
+    WorkTrial trials[12];
+    WorkFound found[LOOKS_MEASURED];
+    char picture[1200];         /* the newest one of the run, "" for none, and how many there were */
+    int pictures;
+    char views[LOOKS_MEASURED][1200];       /* the same moment in two looks, to compare them */
+    bool done;
 } WorkMeasure;
 const WorkMeasure *work_measured(void);
+/* Its pictures are of no use any more. */
+void work_measure_tidy(void);
 
 /* To be called often. Each end is told once. */
 WorkEvent work_follow(void);

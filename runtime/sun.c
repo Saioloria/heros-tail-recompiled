@@ -10,7 +10,6 @@
 #include "gpu/grass.h"
 #include "gpu/sunlight.h"
 #include "land.h"
-#include "measure.h"
 #include "meadow.h"
 #include "recomp_types.h"
 #include "style.h"
@@ -53,10 +52,8 @@ static const struct { uint32_t level; float x, z, around, low, high; } rooms[] =
     { 0x01000037, 173, -17, 21, -10, 16.5f }        /* the professor's laboratory in Dragon Village */
 };
 
-/* The title and the shop are loaded beside whatever is played, and look as on the disc. Only while the computer is measured the
- * title gets a sun, or it would be far less work than a level. */
+/* The title and the shop are loaded beside whatever is played, and look as on the disc. */
 enum { TITLE = 0x01000029, SHOP = 0x0100003D };
-static const struct Sun title_sun = { TITLE, 0, -34, 52, DAY };
 
 typedef struct {
     uint32_t level, part;
@@ -87,8 +84,6 @@ void sun_use_disc(const char *game_folder)
 
 static const struct Sun *sun_of(uint32_t level, uint32_t part)
 {
-    if (level == TITLE)
-        return &title_sun;
     for (size_t i = 0; i < SDL_arraysize(suns); i++)
         if (suns[i].level == level && (!suns[i].part || suns[i].part == part))
             return &suns[i];
@@ -208,7 +203,7 @@ static void want(Wanted *wanted, int *count, uint32_t level, uint32_t part)
     for (int i = 0; i < *count; i++)
         if (wanted[i].level == level)
             return;
-    if (level == SHOP || (level == TITLE && !measure_runs()))
+    if (level == SHOP || level == TITLE)
         return;
     if (level && *count < SUN_LEVELS)
         wanted[(*count)++] = (Wanted){ level, part, style_part(SETTING_STYLE_SUN) ? sun_of(level, part) : NULL };

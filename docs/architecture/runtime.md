@@ -12,7 +12,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `options.c` | command line, the user folder, the toolkit's switches |
 | `settings.c` | what the player can change, kept in `settings.ini`; read and changed on any thread |
 | `disc.c` | what differs from disc to disc, and which one it is |
-| `profiles.c`, `measure.c` | [graphics profiles](#graphics-profiles), and finding out what this computer can draw |
+| `profiles.c`, `measure.c`, `probe.c` | [graphics profiles](#graphics-profiles), and finding out what this computer can draw on a run through a level |
 | `sha256.c` | the hash that recognises a disc, also used by `recomp` |
 | `xbe_form.c` | hashes a `default.xbe` without the [places that tools which copy discs change](../game-notes/discs.md#changed-copies); also used by `recomp` |
 | `library_host.c` | loads the game library, hands it our functions and sets the hooks |
@@ -223,7 +223,7 @@ profile "Custom" until the three fit a profile again.
 
 | Profile | Resolution | Smooth edges | Sharp textures | Also |
 |---|---|---|---|---|
-| Original | 640x480 | off | off | widescreen off, the disc's frame rate, the [style](#the-style) Original |
+| As on the Xbox | 640x480 | off | off | widescreen off, the disc's frame rate, the [style](#the-style) Original |
 | Automatic | as measured | as measured | 16x | widescreen on, the frame rate as measured |
 | Low | 2x | off | 4x | |
 | Medium | 3x | 2x | 8x | |
@@ -231,23 +231,44 @@ profile "Custom" until the three fit a profile again.
 | Ultra | 6x | 4x | 16x | |
 | Epic | 8x | 8x | 16x | |
 
-For Automatic the game draws its own title without a window, as fast as it can (`--measure`). In the look of the disc the title is about as much work as
-a level. With the [style](#the-style) levels are half as much work again and the title is not, so while it is measured it gets a sun and lights too,
-and what it takes then counts four fifths: at 6x with 2 samples that is 17 ms on an M4, where five levels take 9 to 13.
+For Automatic the game plays without a window, as fast as it can (`--measure`, `measure.c`). `probe.c` takes it from the title straight into Dragon Shores
+([how](../game-notes/levels.md#a-new-game)), which has the most land, water and grass at once, and lets Spyro run across the meadow there. All frames count as
+a sixtieth of a second, however long they take, so the way is the same each time to within a step. No place for saved games is chosen, so none can be touched.
 
-Each step waits until its shaders are made, runs half a second for nothing and then counts frames for one second. One that is too slow is measured
-once more, because something else may have used the card. The best step has to last for three seconds in the end, or the one below it is tried the
-same way. All of it takes 15 to 20 seconds.
+| Part of a trial | Frames |
+|---|---|
+| the figure stands a little before the beginning, so that the camera comes to be behind it, then at the beginning | 60 |
+| it runs to the best view, where the launcher's picture is taken | 65 |
+| it runs on, and nothing counts, as the picture held a frame up | 12 |
+| it runs on, and these count | 200 |
+
+A trial begins once the shaders are made. One that is too slow is run once more, because something else may have used the card, and one that is far too slow
+ends early. The best step has to do it a second time, or it is the one below it. Everything is done for the look of the disc and for Awakened, or the player's
+own mix, the wanted one first. When Awakened does not reach twice the Xbox's size but the look of the disc does, all of its parts are tried once more at low.
+All of it takes 25 to 40 seconds on an M4.
 
 | What | How it is chosen |
 |---|---|
-| the picture | the best step of `profile_steps[]` whose frames need at most 40 % of the time there is at 60 a second, and the slowest tenth of them at most 60 %. The rest is for heavier places, for a computer that gets warm and for the system. The steps go from cheap to dear, so half of the rest falls away with each one tried |
+| the picture | the best step of `profile_steps[]` whose frames need at most 40 % of the time there is at 60 a second, and the slowest tenth of them at most 60 %. The rest is for a computer that gets warm and for the system. The steps go from cheap to dear, so half of the rest falls away with each one tried |
 | its limit | one pixel of the picture for each of the screen, but at least twice the Xbox's |
-| the frame rate | 240, 144 or 120 when the screen has it and the chosen step stays below the same limits there, else 60 |
+| the frame rate | 240, 144 or 120 when the screen has it and the chosen step stays below the same limits there, else 60. Sharpness comes first |
 
-The [launcher](../launcher/window.md#measuring) starts it and shows its lines: `[MEASURE] step` with number, how many at most, scale,
-samples, ms a frame and whether that is fast enough, then `[MEASURE] done` with scale, samples, frame rate and what was reached.
-A `settings.ini` from before there were profiles keeps its picture and is not measured by itself.
+Each style keeps its own result (`auto-` and `awakened-` in the settings), and Automatic goes over to it with the style. At the end the world stands still at the
+best view, and it is drawn in both styles.
+
+The [launcher](../launcher/window.md#measuring) starts it and follows its lines:
+
+| `[MEASURE]` | What follows |
+|---|---|
+| `look` | the look that is tried now: 0 the disc's, 1 ours, 2 a little of ours |
+| `step` | number, how many at most, scale, samples, ms a frame, whether that is fast enough |
+| `picture` | a file with a picture of the run |
+| `found` | the look, scale, samples, frame rate, what was reached, whether it is fast enough |
+| `view` | the look and a file with the view in it |
+| `done` | both results are in `settings.ini` |
+
+The pictures lie in `measure` in the user folder, and the launcher deletes them. A `settings.ini` from before there were profiles keeps its picture and is not
+measured by itself.
 
 While Automatic is played, `measure_watch()` looks at each second. After four in a row with less than 93 % of the pictures, and
 with the game waiting for the graphics card for a tenth of the time, Automatic goes one step down and stays there: first to 60
@@ -256,7 +277,9 @@ this off.
 
 ## The style
 
-`style` says how the game looks. Awakened is ours, on from the start, and made of parts that each have a setting of their own.
+`style` says how the game looks. Awakened is ours and made of parts that each have a setting of their own. It is off until
+somebody chooses it: the [launcher asks](../launcher/window.md#the-style) once (`style-asked`), also those who come from an older version, whose files name a
+style that releases never showed.
 
 | `style` | The parts |
 |---|---|

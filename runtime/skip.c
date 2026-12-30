@@ -11,6 +11,7 @@
 #include "engine.h"
 #include "gpu/gpu.h"
 #include "library_host.h"
+#include "measure.h"
 #include "menu_texts.h"
 #include "recomp_types.h"
 #include "settings.h"
@@ -58,7 +59,7 @@ static bool by_itself(void)
     static int wanted = -1;
 
     if (wanted < 0)
-        wanted = getenv("HT_SKIP") != NULL;
+        wanted = getenv("HT_SKIP") != NULL || measure_runs();
     return wanted;
 }
 

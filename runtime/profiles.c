@@ -14,17 +14,37 @@ const Step profile_steps[] = {
 };
 const int profile_step_count = SDL_arraysize(profile_steps);
 
+enum { SCALE, SAMPLES, RATE };
+
+/* What was measured for a look, by its place in the settings. */
+static SettingId measured_for(MeasuredLook look, int which)
+{
+    return (SettingId)((look == LOOK_PLAIN ? SETTING_AUTO_SCALE : SETTING_AWAKENED_SCALE) + which);
+}
+
+static MeasuredLook look_now(void)
+{
+    return setting(SETTING_STYLE) == STYLE_ORIGINAL ? LOOK_PLAIN : LOOK_AWAKENED;
+}
+
+static int measured(int which)
+{
+    const MeasuredLook now = look_now(), other = now == LOOK_PLAIN ? LOOK_AWAKENED : LOOK_PLAIN;
+
+    return setting(measured_for(setting(measured_for(now, SCALE)) ? now : other, which));
+}
+
 bool profile_is_measured(void)
 {
-    return setting(SETTING_AUTO_SCALE) != 0;
+    return setting(measured_for(look_now(), SCALE)) != 0;
 }
 
 /* What a profile makes of the three. */
 static void look_of(Profile profile, int *scale, int *samples, int *anisotropy)
 {
-    if (profile == PROFILE_AUTOMATIC && profile_is_measured()) {
-        *scale = setting(SETTING_AUTO_SCALE);
-        *samples = setting(SETTING_AUTO_ANTI_ALIASING);
+    if (profile == PROFILE_AUTOMATIC && measured(SCALE)) {
+        *scale = measured(SCALE);
+        *samples = measured(SAMPLES);
         *anisotropy = 16;
         return;
     }
@@ -67,10 +87,22 @@ void profile_choose(Profile profile)
         setting_change(SETTING_WIDESCREEN, 0);
         setting_change(SETTING_FRAME_RATE, 0);
         setting_change(SETTING_STYLE, STYLE_ORIGINAL);
-    } else if (profile == PROFILE_AUTOMATIC && profile_is_measured()) {
+    } else if (profile == PROFILE_AUTOMATIC && measured(SCALE)) {
         setting_change(SETTING_WIDESCREEN, 1);
-        setting_change(SETTING_FRAME_RATE, setting(SETTING_AUTO_FRAME_RATE));
+        setting_change(SETTING_FRAME_RATE, measured(RATE));
     }
+}
+
+void profile_choose_style(int style)
+{
+    const bool automatic = profile_now() == PROFILE_AUTOMATIC && measured(SCALE), usual_rate = setting(SETTING_FRAME_RATE) == measured(RATE);
+
+    setting_change(SETTING_STYLE, style);
+    if (!automatic)
+        return;
+    use_look(PROFILE_AUTOMATIC);
+    if (usual_rate)
+        setting_change(SETTING_FRAME_RATE, measured(RATE));
 }
 
 void profile_override(Profile profile)
@@ -95,26 +127,38 @@ bool profile_step_fits(int step, int width, int height)
 
 static void remember(Step step)
 {
-    setting_change(SETTING_AUTO_SCALE, step.scale);
-    setting_change(SETTING_AUTO_ANTI_ALIASING, step.samples);
+    setting_change(measured_for(look_now(), SCALE), step.scale);
+    setting_change(measured_for(look_now(), SAMPLES), step.samples);
 }
 
-void profile_measured(Step step, int frame_rate)
+void profile_wear(MeasuredLook look)
 {
-    remember(step);
-    setting_change(SETTING_AUTO_FRAME_RATE, frame_rate);
-    if (setting(SETTING_PROFILE) == PROFILE_AUTOMATIC)
+    static int own = -1;
+
+    if (own < 0)
+        own = setting(SETTING_STYLE) == STYLE_CUSTOM;
+    setting_override(SETTING_STYLE, look == LOOK_PLAIN ? STYLE_ORIGINAL : look == LOOK_LITTLE || own ? STYLE_CUSTOM : STYLE_AWAKENED);
+    for (int id = 0; look == LOOK_LITTLE && id < SETTINGS; id++)
+        if (style_is_part(id) && setting((SettingId)id) != PART_OFF)
+            setting_override((SettingId)id, PART_LOW);
+}
+
+void profile_measured(MeasuredLook look, Step step, int frame_rate)
+{
+    setting_change(measured_for(look, SCALE), step.scale);
+    setting_change(measured_for(look, SAMPLES), step.samples);
+    setting_change(measured_for(look, RATE), frame_rate);
+    if (setting(SETTING_PROFILE) == PROFILE_AUTOMATIC && look == look_now())
         profile_choose(PROFILE_AUTOMATIC);
 }
 
 bool profile_step_down(void)
 {
-    const int scale = setting(SETTING_AUTO_SCALE), samples = setting(SETTING_AUTO_ANTI_ALIASING);
-    const int rate = setting(SETTING_AUTO_FRAME_RATE);
+    const int scale = measured(SCALE), samples = measured(SAMPLES), rate = measured(RATE);
     int step = profile_step_count - 1;
 
     if (rate > 60 && setting(SETTING_FRAME_RATE) == rate) {
-        setting_change(SETTING_AUTO_FRAME_RATE, 60);
+        setting_change(measured_for(look_now(), RATE), 60);
         setting_change(SETTING_FRAME_RATE, 60);
         return true;
     }

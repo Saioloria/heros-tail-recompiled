@@ -4,6 +4,7 @@
 /* The renderer: takes what the game sends to the NV2A and draws it with SDL's
  * GPU interface (Direct3D 12, Vulkan or Metal). */
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -52,6 +53,9 @@ uint32_t gpu_shaders_left(uint32_t *all);
 
 /* Writes the next finished frame to a BMP file. */
 void gpu_screenshot(const char *path);
+/* The same so many times larger than the game's, and whether one of them is still to be written. Any thread. */
+void gpu_screenshot_larger(const char *path, int times);
+bool gpu_screenshot_waits(void);
 
 typedef struct {
     SDL_GPUTexture *texture;

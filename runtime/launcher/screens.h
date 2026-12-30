@@ -27,7 +27,12 @@ bool file_answered(char *path, size_t size);
 void show_path(const char *path);
 void show_page(const char *address);
 
-/* The box in front of every page in which the computer is measured for the profile "automatic". */
+/* The box in front of every page that asks for the style of the game, once. */
+void style_box_open(void);
+bool style_box_is_open(void);
+void draw_style_box(void);
+
+/* The one in which the computer is measured for the profile "automatic", and which shows what came of it. */
 bool measure_box_open(void);
 bool measure_box_is_open(void);
 void measure_box_ended(void);

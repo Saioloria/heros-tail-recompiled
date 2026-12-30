@@ -186,7 +186,7 @@
         {"label": "Awakened", "set": {"style": "1"}},
         {"label": "Custom", "set": {"style": "2"}}
       ],
-      "defaults": {"style": "1"}
+      "defaults": {"style": "0"}
     },
     {
       "id": "renderer",

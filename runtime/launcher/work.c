@@ -8,6 +8,7 @@
 #include "../disc.h"
 #include "../library_host.h"
 #include "../log.h"
+#include "../measure.h"
 #include "../options.h"
 #include "../settings.h"
 #include "../version.h"
@@ -296,25 +297,38 @@ static void take_progress(const char *line)
 static void take_measure(const char *line)
 {
     const char *found = strstr(line, "[MEASURE] ");
+    WorkFound result = { .known = true };
     WorkTrial trial;
-    int step, steps, good, at;
+    int step, steps, look, good, at;
     float time;
 
     if (!found)
         return;
-    if (sscanf(found, "[MEASURE] step %d %d %d %d %f %d", &step, &steps, &trial.scale, &trial.samples, &time, &good) == 6) {
+    if (sscanf(found, "[MEASURE] look %d", &look) == 1) {
+        measured.look = (MeasuredLook)SDL_clamp(look, 0, LOOKS_MEASURED - 1);
+        measured.count = measured.steps = 0;
+    } else if (sscanf(found, "[MEASURE] step %d %d %d %d %f %d", &step, &steps, &trial.scale, &trial.samples, &time, &good) == 6) {
         trial.fps = (int)(1000 / SDL_max(time, 0.1f));
         trial.good = good != 0;
         measured.steps = steps;
-        /* The chosen one is tried again, for longer. */
+        /* The chosen one is tried once more. */
         for (at = 0; at < measured.count; at++)
             if (measured.trials[at].scale == trial.scale && measured.trials[at].samples == trial.samples)
                 break;
         if (at < (int)SDL_arraysize(measured.trials))
             measured.trials[at] = trial;
         measured.count = SDL_clamp(at + 1, measured.count, (int)SDL_arraysize(measured.trials));
-    } else {
-        sscanf(found, "[MEASURE] done %d %d %d", &measured.scale, &measured.samples, &measured.rate);
+    } else if (sscanf(found, "[MEASURE] found %d %d %d %d %d %d", &look, &result.scale, &result.samples, &result.rate, &result.fps, &good) == 6) {
+        result.good = good != 0;
+        measured.found[SDL_clamp(look, 0, LOOKS_MEASURED - 1)] = result;
+        measured.looks_done++;
+    } else if (sscanf(found, "[MEASURE] picture %1199[^\r\n]", measured.picture) == 1) {
+        measured.pictures++;
+    } else if (sscanf(found, "[MEASURE] view %d", &look) == 1) {
+        look = SDL_clamp(look, 0, LOOKS_MEASURED - 1);
+        sscanf(found, "[MEASURE] view %*d %1199[^\r\n]", measured.views[look]);
+    } else if (strstr(found, "[MEASURE] done")) {
+        measured.done = true;
     }
 }
 
@@ -460,6 +474,27 @@ bool work_is_measuring(void)
 const WorkMeasure *work_measured(void)
 {
     return &measured;
+}
+
+static SDL_EnumerationResult SDLCALL drop_picture(void *unused, const char *folder, const char *name)
+{
+    char file[1400];
+
+    (void)unused;
+    SDL_snprintf(file, sizeof file, "%s%s", folder, name);
+    SDL_RemovePath(file);
+    return SDL_ENUM_CONTINUE;
+}
+
+void work_measure_tidy(void)
+{
+    char folder[1200];
+
+    SDL_snprintf(folder, sizeof folder, "%s/" MEASURE_FOLDER, user_dir);
+    if (!SDL_GetPathInfo(folder, NULL))
+        return;
+    SDL_EnumerateDirectory(folder, drop_picture, NULL);
+    SDL_RemovePath(folder);
 }
 
 bool work_play(const char *const *more, int count)

@@ -1000,6 +1000,8 @@ static struct {
 } output = { .newest = -1, .shown = -1 };
 
 static char screenshot_path[1200], shots_folder[1200];
+static uint32_t screenshot_times = 1;
+static SDL_AtomicInt screenshot_waits;
 
 static void write_bmp(const char *path, const uint32_t *pixels, uint32_t width, uint32_t height)
 {
@@ -1017,7 +1019,7 @@ static void write_bmp(const char *path, const uint32_t *pixels, uint32_t width, 
  * as it was drawn. */
 static void save_surface(Surface *surface, const char *path)
 {
-    const uint32_t times = getenv("HT_GPU_FULL_SHOTS") ? surface_scale(surface) : 1;
+    const uint32_t times = getenv("HT_GPU_FULL_SHOTS") ? surface_scale(surface) : screenshot_times;
     uint32_t *pixels = surface_read(surface, times);
 
     if (pixels)
@@ -1081,7 +1083,19 @@ void gpu_screenshot(const char *path)
     SDL_strlcpy(shots_folder, path, sizeof shots_folder);
     *SDL_max(SDL_max(strrchr(shots_folder, '/'), strrchr(shots_folder, '\\')), shots_folder) = 0;
     SDL_strlcpy(screenshot_path, path, sizeof screenshot_path);
+    SDL_SetAtomicInt(&screenshot_waits, 1);
     SDL_UnlockMutex(output.lock);
+}
+
+void gpu_screenshot_larger(const char *path, int times)
+{
+    screenshot_times = (uint32_t)times;
+    gpu_screenshot(path);
+}
+
+bool gpu_screenshot_waits(void)
+{
+    return SDL_GetAtomicInt(&screenshot_waits) != 0;
 }
 
 void gpu_on_frame(void (*function)(void))
@@ -1275,6 +1289,7 @@ static void present(uint32_t address, uint32_t pitch)
         SDL_UnlockMutex(output.lock);
         if (path[0]) {
             save_surface(surface, path);
+            SDL_SetAtomicInt(&screenshot_waits, 0);
             save_all_surfaces();
             if (getenv("HT_GPU_BATCHES"))
                 batch_list = fopen(getenv("HT_GPU_BATCHES"), "w");

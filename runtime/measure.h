@@ -5,8 +5,9 @@
 
 #include <SDL3/SDL_video.h>
 
-/* Finds out what this computer can draw, with the title of the game itself: it is about as much work as a level. The launcher
- * starts the game for that without a window and follows its lines. */
+/* Finds out what this computer can draw, with a run through one of the game's levels (probe.h), for the look of the disc and for ours. The
+ * launcher starts the game for that without a window, follows its lines and shows the pictures it leaves in this folder. */
+#define MEASURE_FOLDER "measure"
 
 /* `screen` is as --measure takes it, 3420x2146@60, and `folder` where the settings are. False for something else. */
 bool measure_begin(const char *screen, const char *folder);

@@ -291,14 +291,23 @@ static void come_back(void)
 }
 
 /* What test scripts have to ask for. */
-static bool may_measure = true;
+static bool may_measure = true, may_ask = true;
+
+/* While a new player's disc is translated there is time for it. Others are asked when they come back after an update. */
+static void ask_for_style(void)
+{
+    if (!may_ask || setting(SETTING_STYLE_ASKED) || style_box_is_open() || failed || plays_on || diving || update_box_is_open() || measure_box_is_open()
+        || screen != SCREEN_MAIN || screen_next != SCREENS || work_is_playing() || (work_chosen() < 0 && !work_is_preparing()))
+        return;
+    style_box_open();
+}
 
 /* A new player's computer is measured as soon as there is a game to do it with and the valley is awake. */
 static void measure_first(void)
 {
     static bool tried;
 
-    if (tried || !may_measure || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
+    if (tried || !may_measure || (may_ask && !setting(SETTING_STYLE_ASKED)) || style_box_is_open() || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
         || work_is_preparing() || work_is_playing() || remaster_working() || (ui_moves() && valley.front < SCENE_AWAKE)
         || profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
         return;
@@ -642,7 +651,7 @@ static void draw(void)
         wants_image = false;
         prepare_disc(image, -1);
     }
-    ui_disabled(failed || measure_box_is_open() || update_box_is_open());
+    ui_disabled(failed || style_box_is_open() || measure_box_is_open() || update_box_is_open());
     switch (screen) {
     case SCREEN_DISCS:
         draw_discs();
@@ -665,6 +674,8 @@ static void draw(void)
     ui_disabled(false);
     if (failed)
         draw_fault();
+    else if (style_box_is_open())
+        draw_style_box();
     else if (measure_box_is_open())
         draw_measure_box();
     else if (update_box_is_open())
@@ -679,6 +690,7 @@ static void draw(void)
 static struct {
     char *text, *next;
     Uint64 wait_until;
+    bool wants_shot;
 } script;
 
 /* A controller that only SDL knows. The first press connects it. */
@@ -727,7 +739,7 @@ static void load_script(void)
     if (!script.text)
         return;
     ui_calm(true);
-    may_measure = false;
+    may_measure = may_ask = false;
     /* The window is hidden then, and SDL would keep the controller for itself. */
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 }
@@ -744,6 +756,10 @@ static bool until(const char *what)
         return work_is_playing();
     if (!SDL_strcmp(what, "measured"))
         return !work_is_measuring();
+    if (!SDL_strcmp(what, "asked"))
+        return style_box_is_open();
+    if (!SDL_strcmp(what, "measuring"))
+        return work_is_measuring();
     if (!SDL_strcmp(what, "rested"))
         return !remaster_working();
     if (!SDL_strcmp(what, "looked"))
@@ -775,6 +791,8 @@ static bool run_script(void)
         script.wait_until = SDL_GetTicks() + (Uint64)SDL_atoi(rest);
     else if (!SDL_strcmp(word, "measures"))
         may_measure = true;
+    else if (!SDL_strcmp(word, "asks"))
+        may_ask = true;
     else if (!SDL_strcmp(word, "motion"))
         ui_calm(false);
     else if (!SDL_strcmp(word, "choose"))
@@ -793,9 +811,10 @@ static bool run_script(void)
         SDL_strlcpy(script_answer, rest, sizeof script_answer);
     else if (!SDL_strcmp(word, "valley") && sscanf(rest, "%f %f", &valley_alone, &valley_dark) >= 1)
         ;
-    else if (!SDL_strcmp(word, "shot"))
+    else if (!SDL_strcmp(word, "shot")) {
         ui_shot(rest);
-    else if (!SDL_strcmp(word, "quit"))
+        script.wants_shot = true;
+    } else if (!SDL_strcmp(word, "quit"))
         quit = true;
     else if (word[0] && word[0] != '#' && SDL_strcmp(word, "until"))
         log_line(LOG_ERROR, "launcher", "script: what is %s?", line);
@@ -804,8 +823,23 @@ static bool run_script(void)
 
 /* ---- */
 
-/* Between two pictures while the computer is measured, in milliseconds */
-enum { STILL = 100 };
+/* While the computer is measured the graphics card is needed elsewhere: a picture only comes when there is something new to see, or
+ * for whoever moves the pointer. In milliseconds. */
+enum { STILL = 250, STILLER = 4000 };
+
+static bool nothing_new(Uint64 drawn, bool touched)
+{
+    static int seen;
+    const WorkMeasure *now = work_measured();
+    const int news = 1000 * now->looks_done + 100 * now->pictures + now->count;
+    const Uint64 since = SDL_GetTicks() - drawn;
+    const bool is_new = news != seen;
+
+    if (!is_new && !(touched && since > STILL) && since < STILLER)
+        return true;
+    seen = news;
+    return false;
+}
 
 /* How long to wait for something to happen before the next picture, in milliseconds. With a picture that moves, the
  * screen's own pace is the pause. */
@@ -817,7 +851,7 @@ static int pause_after(bool again, bool busy)
         return 60;
     /* The graphics card is needed elsewhere. */
     if (work_is_measuring())
-        return STILL;
+        return 100;
     if (flags & SDL_WINDOW_HIDDEN)
         return again ? 5 : 15;
     if (flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED))
@@ -850,6 +884,7 @@ int launcher_run(const char *home, const char *user)
         const UpdateState update = update_state();
         const bool busy = work_is_preparing() || work_is_playing() || script.next || update == UPDATE_LOOKING || update_box_is_open();
         SDL_Event event;
+        bool touched = false;
 
         if (SDL_WaitEventTimeout(&event, pause_after(again, busy))) {
             do {
@@ -858,19 +893,21 @@ int launcher_run(const char *home, const char *user)
                 if (event.type == SDL_EVENT_KEYMAP_CHANGED)
                     controls_learn_keys();
                 ui_event(&event);
+                touched = true;
             } while (SDL_PollEvent(&event));
         }
         follow_work();
         play_on();
+        ask_for_style();
         measure_first();
         /* Make room for the new version. */
         quit |= update == UPDATE_RESTART;
         again = run_script();
         hide_for_game();
-        /* A mouse that moves would otherwise ask for a picture each time. */
-        if (away || (work_is_measuring() && SDL_GetTicks() - drawn < STILL))
+        if (away || (work_is_measuring() && !ui_choosing() && !script.wants_shot && nothing_new(drawn, touched)))
             continue;
         drawn = SDL_GetTicks();
+        script.wants_shot = false;
         draw();
         again |= ui_end();
     }

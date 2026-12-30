@@ -15,6 +15,7 @@
 #include "library_host.h"
 #include "menu_pointer.h"
 #include "pointer.h"
+#include "probe.h"
 #include "recomp_types.h"
 #include "seek.h"
 #include "settings.h"
@@ -555,9 +556,11 @@ static uint32_t menu_bits(uint32_t *pressed)
 
 static uint32_t walk(void)
 {
-    const float x = (float)act(KEY_RIGHT) - (float)act(KEY_LEFT), y = (float)act(KEY_FORWARD) - (float)act(KEY_BACK);
-    const float length = sqrtf(x * x + y * y), wanted = act(KEY_WALK) ? 0.4f : 1.0f;
+    float x = (float)act(KEY_RIGHT) - (float)act(KEY_LEFT), y = (float)act(KEY_FORWARD) - (float)act(KEY_BACK), length;
+    const float wanted = act(KEY_WALK) ? 0.4f : 1.0f;
 
+    probe_walks(&x, &y);
+    length = sqrtf(x * x + y * y);
     if (length == 0)
         return 0;
     walk_x = x * wanted / length;
@@ -774,6 +777,7 @@ void controls_read(const ControlAddresses *game)
     frame_number++;
     run_test();
     seek_frame(played, game->frame_time, game->breaths);
+    probe_frame(lately(figure_frame) ? played : 0);
     grass_frame(lately(alive_frame) ? stands : NULL, controls_in_menu() ? 0 : MEMF(game->frame_time) / 60);
     for (int code = 1; code < KEY_CODES; code++) {
         const bool wheel = code >= MOUSE_WHEEL_UP, rests = wheel && keys[code];

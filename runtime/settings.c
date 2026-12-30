@@ -41,8 +41,9 @@ static Setting settings[SETTINGS] = {
     [SETTING_ANTI_ALIASING] = { "anti-aliasing", 1, 8, 1, { 1 } },
     [SETTING_ANISOTROPY] = { "anisotropy", 1, 16, 1, { 1 } },
     [SETTING_TEXTURE_PACKS] = { "texture-packs", 0, 0x7FFFFFFF, 0, { 0 } },
-    [SETTING_STYLE] = { "style", 0, STYLES - 1, STYLE_AWAKENED, { STYLE_AWAKENED } },
+    [SETTING_STYLE] = { "style", 0, STYLES - 1, STYLE_ORIGINAL, { STYLE_ORIGINAL } },
     STYLE_PARTS(PART_ROW)
+    [SETTING_STYLE_ASKED] = { "style-asked", 0, 1, 0, { 0 } },
     [SETTING_WRITE_TEXTURES] = { "write-textures", 0, 1, 0, { 0 } },
     [SETTING_GRAPHICS] = { "graphics", 0, 2, 0, { 0 } },
     [SETTING_VSYNC] = { "vsync", 0, 1, 1, { 1 } },
@@ -74,6 +75,9 @@ static Setting settings[SETTINGS] = {
     [SETTING_AUTO_SCALE] = { "auto-scale", 0, 8, 0, { 0 } },
     [SETTING_AUTO_ANTI_ALIASING] = { "auto-anti-aliasing", 1, 8, 1, { 1 } },
     [SETTING_AUTO_FRAME_RATE] = { "auto-frame-rate", 0, FRAME_RATE_UNLIMITED, 60, { 60 } },
+    [SETTING_AWAKENED_SCALE] = { "awakened-scale", 0, 8, 0, { 0 } },
+    [SETTING_AWAKENED_ANTI_ALIASING] = { "awakened-anti-aliasing", 1, 8, 1, { 1 } },
+    [SETTING_AWAKENED_FRAME_RATE] = { "awakened-frame-rate", 0, FRAME_RATE_UNLIMITED, 60, { 60 } },
     [SETTING_FRAME_RATE] = { "frame-rate", 0, FRAME_RATE_UNLIMITED, 0, { 0 } },
     KEY_ACTS(KEY_ROWS)
     PAD_ACTS(PAD_ROW)
@@ -82,7 +86,7 @@ static Setting settings[SETTINGS] = {
 static char path[1200];
 static SDL_Mutex *lock;
 static SDL_AtomicInt revision;
-static bool has_profile, has_style;
+static bool has_profile, was_asked;
 
 int settings_find(const char *name)
 {
@@ -194,12 +198,12 @@ static void find_profile(void)
     SDL_SetAtomicInt(&settings[SETTING_PROFILE].value, PROFILE_ORIGINAL);
 }
 
-/* The profile Original has no style of ours, also in a file from before there were styles. */
+/* Files from before anybody was asked name Awakened, though releases never showed it. */
 static void find_style(void)
 {
-    if (has_style || settings[SETTING_PROFILE].saved != PROFILE_ORIGINAL)
+    if (was_asked)
         return;
-    has_style = true;
+    was_asked = true;
     settings[SETTING_STYLE].saved = STYLE_ORIGINAL;
     if (!settings[SETTING_STYLE].overridden)
         SDL_SetAtomicInt(&settings[SETTING_STYLE].value, STYLE_ORIGINAL);
@@ -223,6 +227,7 @@ void settings_load(const char *folder)
     file = fopen(path, "r");
     if (!file) {
         has_profile |= first;
+        was_asked |= first;
         return;
     }
     while (fgets(line, sizeof line, file)) {
@@ -237,7 +242,7 @@ void settings_load(const char *folder)
         }
         settings[id].saved = value;
         has_profile |= id == SETTING_PROFILE;
-        has_style |= id == SETTING_STYLE;
+        was_asked |= id == SETTING_STYLE_ASKED;
         if (!settings[id].overridden)
             SDL_SetAtomicInt(&settings[id].value, value);
     }

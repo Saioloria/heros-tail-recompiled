@@ -110,6 +110,7 @@ decided.
 - [x] [Graphics profiles](architecture/runtime.md#graphics-profiles) from Original to Epic, and an automatic one that is measured
 - [x] The [frame rate](architecture/runtime.md#the-frame-rate-on-the-screen) on the screen with F3, and how long the last frames took
 - [x] A [style](architecture/runtime.md#the-style) of our own beside the original one, "Awakened", made of parts and switched with F10
+  - [x] the launcher asks for it, measures both on a run through a level, compares them and recommends one
 - [x] [Sun and shadows](architecture/renderer.md#sun-and-shadows) in it, for the levels below an open sky
 - [x] [Light](architecture/renderer.md#light) in it
   - [x] fire, lightning and ice light up what is around them

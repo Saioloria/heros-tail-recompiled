@@ -8,6 +8,7 @@
 
 #include "console.h"
 #include "menu_texts.h"
+#include "profiles.h"
 #include "rate_display.h"
 #include "recomp_types.h"
 
@@ -32,7 +33,7 @@ void style_change_part(SettingId part, PartStrength strength)
 {
     for (int id = FIRST_PART; style_is_part(id); id++)
         setting_change((SettingId)id, id == (int)part ? strength : style_part((SettingId)id));
-    setting_change(SETTING_STYLE, STYLE_CUSTOM);
+    profile_choose_style(STYLE_CUSTOM);
 }
 
 int style_text(Style style)
@@ -54,7 +55,7 @@ void style_next(void)
 
     if (next == STYLE_CUSTOM && !has_own())
         next = STYLE_ORIGINAL;
-    setting_change(SETTING_STYLE, next);
+    profile_choose_style(next);
     SDL_SetAtomicInt(&shown_until, (int)SDL_GetTicks() + SHOWN);
     fprintf(stderr, "[STYLE] F10: %s\n", menu_text((MenuText)style_text((Style)next), LANGUAGE_ENGLISH));
 }

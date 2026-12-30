@@ -38,7 +38,7 @@ static const Value sizes[] = { { 1, T_SIZE_1 }, { 2, T_SIZE_2 }, { 3, T_SIZE_3 }
 static const Value scales[] = { { 0, T_AS_WINDOW }, { 1, T_SIZE_1 }, { 2, T_SIZE_2 }, { 3, T_SIZE_3 }, { 4, T_SIZE_4 },
                                 { 5, T_SIZE_5 }, { 6, T_SIZE_6 }, { 7, T_SIZE_7 }, { 8, T_SIZE_8 } };
 static const Value samples[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 } };
-static const Value profiles[] = { { PROFILE_ORIGINAL, T_ORIGINAL }, { PROFILE_AUTOMATIC, T_AUTOMATIC }, { PROFILE_LOW, T_LOW },
+static const Value profiles[] = { { PROFILE_ORIGINAL, T_AS_ON_XBOX }, { PROFILE_AUTOMATIC, T_AUTOMATIC }, { PROFILE_LOW, T_LOW },
                                   { PROFILE_MEDIUM, T_MEDIUM }, { PROFILE_HIGH, T_HIGH }, { PROFILE_ULTRA, T_ULTRA },
                                   { PROFILE_EPIC, T_EPIC }, { PROFILE_CUSTOM, T_CUSTOM } };
 static const Value rate_displays[] = { { RATE_HIDDEN, T_OFF }, { RATE_NUMBER, T_FPS }, { RATE_DETAILS, T_DETAILS } };
@@ -284,6 +284,8 @@ void row_choose(MenuPage page, int row, int value)
         profile_choose((Profile)found->values[value].value);
     else if (style_is_part(found->target))
         style_change_part((SettingId)found->target, (PartStrength)found->values[value].value);
+    else if (found->target == SETTING_STYLE)
+        profile_choose_style(found->values[value].value);
     else if (found->target == SETTING_TEXTURE_PACKS)
         packs_choose(value);
     else
@@ -297,6 +299,8 @@ void page_defaults(MenuPage page)
 
         if (row->kind == ROW_PAGE)
             page_defaults((MenuPage)row->target);
+        else if (row->kind == ROW_CHOICE && row->target == SETTING_STYLE)
+            profile_choose_style(setting_default(SETTING_STYLE));
         else if (row->kind == ROW_CHOICE)
             setting_change((SettingId)row->target, setting_default((SettingId)row->target));
         else if (row->kind == ROW_PAD)
