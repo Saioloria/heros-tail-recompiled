@@ -23,7 +23,7 @@ make run GAME=usa ARGS="--window-size 3"
 | `--software` | draw on the CPU with the toolkit's renderer, slow (Windows) |
 | `--save-textures` | write every texture of the disc to `Textures of the game` in the user folder and end ([texture packs](../user/texture-packs.md)) |
 | `--make-shaders` | make [all shaders](../architecture/renderer.md#shaders-ahead-of-the-game) for these settings and end, so that the driver has them |
-| `--measure SCREEN` | find out what this computer can draw for a screen such as `2560x1440@60`, for the profile "automatic", in both styles, and end. Leaves pictures in `measure` in the user folder |
+| `--measure SCREEN` | find out what this computer can draw for a screen such as `2560x1440@60`, for the profile "automatic", in both styles, and end. Leaves pictures and films in `measure` in the user folder |
 | `--texture-pack NAME` | draw this folder of `Texture packs` for this run |
 | `--test-library FILE` | run the library that `tools/translator.py --check` makes |
 

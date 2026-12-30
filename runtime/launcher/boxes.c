@@ -198,7 +198,7 @@ void box_follow(const UiTouch *touch)
 
 void box_alone_open(float w, float h, UiEdge edge, KitPart icon, const char *title)
 {
-    const float x = (STAGE_W - w) / 2, y = (STAGE_H - h) / 2 + 20;
+    const float x = (STAGE_W - w) / 2, y = (STAGE_H - h) / 2 + BOX_LOWER;
 
     if (!alone.open) {
         alone.open = true;

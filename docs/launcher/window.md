@@ -38,9 +38,16 @@ to another page meanwhile.
 ## Measuring
 
 Once there is a disc and the valley is awake, a box shows how the computer is tried out for the profile
-[Automatic](../architecture/runtime.md#graphics-profiles): Spyro on his run, and beside him each step with its resolution and smooth edges, and whether it is smooth or
-too close, first for the look of the disc and then for [Awakened](../architecture/runtime.md#the-style). It takes about half a minute and can be cancelled; a new
-player then gets it again with the next start. "Measure again" in the settings under Graphics does the same at any time and chooses that profile.
+[Automatic](../architecture/runtime.md#graphics-profiles): a film of Spyro on his run, and beside it each step with its resolution and smooth edges, and for how
+many frames a second it is fast enough, first for the look of the disc and then for [Awakened](../architecture/runtime.md#the-style). It takes less than a minute and
+can be cancelled; a new player then gets it again with the next start. "Measure again" in the settings under Graphics does the same at any time and chooses that
+profile.
+
+The film was drawn before the trials, on the same way that is run in each of them. Drawing the page anew for it would take the graphics card away from the game: at 10
+pictures a second that cost a whole step. So the page is kept as one picture, and only the film changes in it (`ui_again()`), 30 times a second for 0.4 ms each on an M4.
+
+How many pictures a second the screen has is what the system says, or what the window saw itself when that was more (`ui_screen_rate()`): Gamescope can say 60 for
+a screen that does 120.
 
 ## The style
 
@@ -57,8 +64,7 @@ this computer manages with each, and what follows from that:
 The original is the chosen button, unless Awakened is in use already and smooth. Whoever comes back after an update from a version that did not ask yet is asked once
 as well (`style-asked`), and a profile other than Automatic stays as it is then. Cancelling counts as the original.
 
-The launcher draws nothing new while a trial runs, because both use the same graphics card: at 10 pictures a second it cost a whole step. While the remaster works,
-nothing can be measured.
+While the remaster works, nothing can be measured, as both need the graphics card.
 
 ## Choosing
 

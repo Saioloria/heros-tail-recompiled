@@ -239,20 +239,30 @@ a sixtieth of a second, however long they take, so the way is the same each time
 | Part of a trial | Frames |
 |---|---|
 | the figure stands a little before the beginning, so that the camera comes to be behind it, then at the beginning | 60 |
-| it runs to the best view, where the launcher's picture is taken | 65 |
-| it runs on, and nothing counts, as the picture held a frame up | 12 |
+| it runs to the best view, and on for a moment | 77 |
 | it runs on, and these count | 200 |
 
-A trial begins once the shaders are made. One that is too slow is run once more, because something else may have used the card, and one that is far too slow
-ends early. The best step has to do it a second time, or it is the one below it. Everything is done for the look of the disc and for Awakened, or the player's
+A trial begins once the shaders are made. One that is a little too slow is run once more, because something else may have used the card, and one that is far too
+slow ends early. The best step has to do it a second time, or it is the one below it. Everything is done for the look of the disc and for Awakened, or the player's
 own mix, the wanted one first. When Awakened does not reach twice the Xbox's size but the look of the disc does, all of its parts are tried once more at low.
-All of it takes 25 to 40 seconds on an M4.
+All of it takes 40 to 50 seconds on an M4.
 
 | What | How it is chosen |
 |---|---|
-| the picture | the best step of `profile_steps[]` whose frames need at most 40 % of the time there is at 60 a second, and the slowest tenth of them at most 60 %. The rest is for a computer that gets warm and for the system. The steps go from cheap to dear, so half of the rest falls away with each one tried |
+| the picture | the best step of `profile_steps[]` that is fast enough for 60 a second. The steps go from cheap to dear, so half of the rest falls away with each one tried |
 | its limit | one pixel of the picture for each of the screen, but at least twice the Xbox's |
-| the frame rate | 240, 144 or 120 when the screen has it and the chosen step stays below the same limits there, else 60. Sharpness comes first |
+| the frame rate | 120, when the screen has it and a step does it that is as sharp as the screen: with four lines for five of the screen's, or more. Then it is the best step for that. Else 60, with the sharper picture. More than 120 is left to the player |
+
+What a frame may take, of the time there is for it at this rate (`limits[]`):
+
+| Rate | The card is what the rest waits for | The processor is | The slowest tenth |
+|---|---|---|---|
+| 60 | 55 % | 85 % | 95 % |
+| 120 | 90 % | 100 % | 150 % |
+
+A card gets slower as it gets warm, and it is what a larger picture costs. The processor takes the same time at every size, so it may use more. Which of the two
+it is, is told by how long the game waited for the card: up to 5 % of the frame it is the processor, from 33 % on the card, and between them the limit goes over
+from one to the other. 120 may be close, as no place in the game is dearer than this one and `measure_watch()` takes it back where it is not kept up.
 
 Each style keeps its own result (`auto-` and `awakened-` in the settings), and Automatic goes over to it with the style. At the end the world stands still at the
 best view, and it is drawn in both styles.
@@ -262,13 +272,14 @@ The [launcher](../launcher/window.md#measuring) starts it and follows its lines:
 | `[MEASURE]` | What follows |
 |---|---|
 | `look` | the look that is tried now: 0 the disc's, 1 ours, 2 a little of ours |
-| `step` | number, how many at most, scale, samples, ms a frame, whether that is fast enough |
-| `picture` | a file with a picture of the run |
+| `film` | how many frames it has, and a file with the run in this look: every second frame, 640x480, three bytes a pixel |
+| `try` | scale and samples of the step that begins |
+| `step` | number, how many at most, scale, samples, ms a frame, for how many frames a second that is fast enough: 0, 60 or 120 |
 | `found` | the look, scale, samples, frame rate, what was reached, whether it is fast enough |
 | `view` | the look and a file with the view in it |
 | `done` | both results are in `settings.ini` |
 
-The pictures lie in `measure` in the user folder, and the launcher deletes them. A `settings.ini` from before there were profiles keeps its picture and is not
+The pictures and films lie in `measure` in the user folder, and the launcher deletes them. A `settings.ini` from before there were profiles keeps its picture and is not
 measured by itself.
 
 While Automatic is played, `measure_watch()` looks at each second. After four in a row with less than 93 % of the pictures, and

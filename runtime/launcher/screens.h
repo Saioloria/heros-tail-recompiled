@@ -33,6 +33,9 @@ bool measure_box_open(bool automatic);
 bool measure_box_is_open(void);
 void measure_box_ended(void);
 void draw_measure_box(void);
+/* The next picture of the film in it, when it is time for that and nothing else is drawn. Returns how many ms there are until the one after, -1
+ * without a film. */
+int measure_box_film(void);
 
 /* The box in front of every page with a newer version of the program, and whether there is one to be had now. */
 bool update_box_offers(void);

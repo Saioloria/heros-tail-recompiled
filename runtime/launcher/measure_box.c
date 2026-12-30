@@ -2,6 +2,7 @@
 
 #include <math.h>
 
+#include "../gpu/gpu.h"
 #include "../menu_texts.h"
 #include "../more_options.h"
 #include "../profiles.h"
@@ -15,8 +16,18 @@
 
 static bool is_open, shows_result;
 static float line;
-static SDL_Texture *run, *views[2];
-static int run_number;
+static SDL_Texture *views[2];
+/* The film of the run (gpu_film()), which one it is and what is seen of it. */
+enum { FILM_SIZE = 3 * GPU_FILM_W * GPU_FILM_H };
+static struct { SDL_IOStream *file; SDL_Texture *picture; void *pixels; int number, frames, at; bool shown; Uint64 began; } film;
+
+static void end_film(void)
+{
+    SDL_CloseIO(film.file);
+    SDL_DestroyTexture(film.picture);
+    SDL_free(film.pixels);
+    SDL_zero(film);
+}
 
 bool measure_box_open(bool automatic)
 {
@@ -28,9 +39,8 @@ bool measure_box_open(bool automatic)
         setting_change(SETTING_PROFILE, PROFILE_AUTOMATIC);
     work_measure_tidy();
     is_open = work_measure((int)lroundf((float)mode->w * mode->pixel_density), (int)lroundf((float)mode->h * mode->pixel_density),
-                           (int)lroundf(mode->refresh_rate));
+                           ui_screen_rate());
     shows_result = false;
-    run_number = 0;
     return is_open;
 }
 
@@ -66,7 +76,7 @@ void measure_box_ended(void)
         return;
     shows_result = true;
     line = 1;
-    let_go(&run);
+    end_film();
     views[0] = read_picture(now->views[LOOK_PLAIN]);
     views[1] = read_picture(now->views[ours()]);
     work_measure_tidy();
@@ -76,8 +86,8 @@ void measure_box_ended(void)
 static void close_box(void)
 {
     work_measure_stop();
+    end_film();
     work_measure_tidy();
-    let_go(&run);
     let_go(&views[0]);
     let_go(&views[1]);
     is_open = false;
@@ -109,9 +119,23 @@ static void name_step(int scale, int samples, char *text, size_t room)
     }
 }
 
+/* How many pictures it was says little, as there has to be room: it is said for how many it is fast enough. */
+static void draw_trial(float x, float y, float w, const WorkTrial *trial, bool runs)
+{
+    char text[80];
+
+    ui_part(trial->rate || runs ? KIT_DOT_ON : KIT_DOT_OFF, x + 14, y, 1.1f);
+    name_step(trial->scale, trial->samples, text, sizeof text);
+    ui_text_in(FONT_TEXT, x + 44, y, w * 0.55f, ALIGN_LEFT, runs ? INK_GOLD : trial->rate ? INK_WHITE : INK_FADED, text);
+    SDL_snprintf(text, sizeof text, "%d %s", trial->rate, word(T_FPS));
+    ui_text_in(FONT_TEXT, x + w, y, w * 0.32f, ALIGN_RIGHT, runs ? INK_GOLD : trial->rate ? INK_GREEN : INK_FADED,
+               runs ? "..." : trial->rate ? text : tr(L_TOO_CLOSE));
+}
+
 static void draw_trials(float x, float y, float w)
 {
     const WorkMeasure *now = work_measured();
+    bool known = false;
     const float heading = box_next_line(&y, FONT_ROW, true);
 
     ui_part(now->look == LOOK_PLAIN ? KIT_EGG_WHOLE : KIT_EGG_OPEN, x + 34, heading - 6, 0.72f);
@@ -121,45 +145,88 @@ static void draw_trials(float x, float y, float w)
     y += box_gap() / 2;
     for (int i = 0; i < now->count; i++) {
         const WorkTrial *trial = &now->trials[i];
-        const float row = box_next_line(&y, FONT_TEXT, false);
-        const UiInk ink = trial->good ? INK_WHITE : INK_FADED;
-        char text[80];
+        const bool runs = trial->scale == now->tries.scale && trial->samples == now->tries.samples;
 
-        ui_part(trial->good ? KIT_DOT_ON : KIT_DOT_OFF, x + 14, row, 1.1f);
-        name_step(trial->scale, trial->samples, text, sizeof text);
-        ui_text_in(FONT_TEXT, x + 44, row, w * 0.55f, ALIGN_LEFT, ink, text);
-        /* How many pictures it was says little: twice as many as are shown are still too few to be safe. */
-        ui_text_in(FONT_TEXT, x + w, row, w * 0.32f, ALIGN_RIGHT, trial->good ? INK_GREEN : INK_FADED, tr(trial->good ? L_SMOOTH : L_TOO_CLOSE));
+        known |= runs;
+        draw_trial(x, box_next_line(&y, FONT_TEXT, false), w, trial, runs);
     }
+    if (now->tries.scale && !known)
+        draw_trial(x, box_next_line(&y, FONT_TEXT, false), w, &now->tries, true);
+}
+
+/* The one before it is of no use any more, and they are large. */
+static void open_film(void)
+{
+    static char path[1200];
+    const WorkMeasure *now = work_measured();
+    const int number = now->films;
+
+    end_film();
+    if (number > 1)
+        SDL_RemovePath(path);
+    SDL_strlcpy(path, now->film, sizeof path);
+    film.number = number;
+    film.frames = now->frames;
+    film.file = now->frames > 0 ? SDL_IOFromFile(path, "rb") : NULL;
+    film.pixels = film.file ? SDL_malloc(FILM_SIZE) : NULL;
+    film.picture = film.pixels ? ui_film(GPU_FILM_W, GPU_FILM_H) : NULL;
+    film.began = SDL_GetTicks();
+}
+
+/* Thirty a second, over and over, dark for a moment where it begins anew. Returns how light it is. */
+static float next_frame(void)
+{
+    enum { DARK = 8 };
+    const int at = (int)((SDL_GetTicks() - film.began) * 30 / 1000 % (Uint64)film.frames);
+
+    if (at != film.at || !film.shown) {
+        film.at = at;
+        film.shown = SDL_SeekIO(film.file, (Sint64)at * FILM_SIZE, SDL_IO_SEEK_SET) >= 0 && SDL_ReadIO(film.file, film.pixels, FILM_SIZE) == FILM_SIZE;
+        if (film.shown)
+            ui_film_frame(film.picture, film.pixels, GPU_FILM_W);
+    }
+    return SDL_min(1.0f, (float)SDL_min(at + 1, film.frames - at) / DARK);
+}
+
+enum { RUN_W = 1560, RUN_H = 840, RUN_X = 60, RUN_Y = 96, RUN_PICTURE_W = 900, RUN_PICTURE_H = 506 };
+
+int measure_box_film(void)
+{
+    const int before = film.at;
+    float light;
+
+    if (!is_open || shows_result || !film.picture)
+        return -1;
+    light = next_frame();
+    if (film.at != before && !ui_again(film.picture, (STAGE_W - RUN_W) / 2 + RUN_X, (STAGE_H - RUN_H) / 2 + BOX_LOWER + RUN_Y, RUN_PICTURE_W,
+                                       RUN_PICTURE_H, light))
+        return -1;
+    return 1 + (int)((1000 - (SDL_GetTicks() - film.began) * 30 % 1000) / 30);
 }
 
 static void draw_run(void)
 {
-    enum { W = 1560, H = 840, X = 60, Y = 96, PICTURE_W = 900, PICTURE_H = 506, LEFT = X - FRAME, SIDE = X + PICTURE_W + FRAME + 46, BUTTON = 400 };
+    enum { W = RUN_W, H = RUN_H, X = RUN_X, Y = RUN_Y, PICTURE_W = RUN_PICTURE_W, PICTURE_H = RUN_PICTURE_H };
+    enum { LEFT = X - FRAME, SIDE = X + PICTURE_W + FRAME + 46, BUTTON = 400 };
     const WorkMeasure *now = work_measured();
     const int looks = now->found[LOOK_LITTLE].known || now->look == LOOK_LITTLE ? 3 : 2;
     const float part = now->steps ? now->count / (float)SDL_max(now->steps, now->count + 1) : 0;
     float y = Y + PICTURE_H + FRAME;
-    const float done = !now->pictures ? 0.06f : 0.10f + 0.84f * SDL_min((now->looks_done + part) / looks, 1.0f);
+    const float done = !now->films ? 0.06f : 0.10f + 0.84f * SDL_min((now->looks_done + part) / looks, 1.0f);
 
-    if (now->pictures != run_number) {
-        SDL_Texture *next = read_picture(now->picture);
-
-        run_number = now->pictures;
-        if (next) {
-            let_go(&run);
-            run = next;
-        }
-    }
+    if (now->films != film.number)
+        open_film();
     box_alone_open(W, H, EDGE_GREEN, KIT_ICON_GRAPHICS, tr(L_MEASURING));
     ui_box(LEFT, Y - FRAME, PICTURE_W + 2 * FRAME, PICTURE_H + 2 * FRAME, EDGE_WHITE, 71);
-    if (run) {
-        ui_picture_draw(run, X, Y, PICTURE_W, PICTURE_H, 0, 1);
+    if (film.picture) {
+        next_frame();
+        ui_picture_draw(film.picture, X, Y, PICTURE_W, PICTURE_H, 0, 1);
+        ui_keep();
     } else {
         ui_part(KIT_EGG_CRACKED, X + PICTURE_W / 2, Y + PICTURE_H / 2 - 40, 1.7f);
         ui_text(FONT_ROW, X + PICTURE_W / 2, Y + PICTURE_H / 2 + 80, ALIGN_MIDDLE, INK_WHITE, tr(L_LEVEL_COMES));
     }
-    if (now->pictures)
+    if (now->films)
         draw_trials(SIDE, Y - FRAME, W - SIDE - LEFT);
     y += box_gap();
     ui_text_in(FONT_TEXT, LEFT, box_next_line(&y, FONT_TEXT, false), W - 2 * LEFT, ALIGN_LEFT, INK_WHITE, tr(L_RUNS));

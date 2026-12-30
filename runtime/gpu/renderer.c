@@ -1080,6 +1080,49 @@ static void save_every_frame(Surface *surface)
     number = 0;
 }
 
+static struct { FILE *file; uint32_t seen; int count; } film;
+
+static void film_frame(Surface *surface)
+{
+    static uint8_t row[3 * GPU_FILM_W];
+    uint32_t *pixels;
+
+    if (!film.file || surface->width != GPU_FILM_W || surface->height != GPU_FILM_H || film.seen++ % 2 || !(pixels = surface_read(surface, 1)))
+        return;
+    SDL_LockMutex(output.lock);
+    for (int y = 0; film.file && y < GPU_FILM_H; y++) {
+        for (int x = 0; x < GPU_FILM_W; x++)
+            for (int k = 0; k < 3; k++)
+                row[3 * x + k] = (uint8_t)(pixels[y * GPU_FILM_W + x] >> (16 - 8 * k));
+        fwrite(row, sizeof row, 1, film.file);
+    }
+    film.count += film.file != NULL;
+    SDL_UnlockMutex(output.lock);
+    free(pixels);
+}
+
+void gpu_film(const char *path)
+{
+    SDL_LockMutex(output.lock);
+    film.file = fopen(path, "wb");
+    film.seen = 0;
+    film.count = 0;
+    SDL_UnlockMutex(output.lock);
+}
+
+int gpu_film_ends(void)
+{
+    int count;
+
+    SDL_LockMutex(output.lock);
+    if (film.file && fclose(film.file))
+        film.count = 0;
+    film.file = NULL;
+    count = film.count;
+    SDL_UnlockMutex(output.lock);
+    return count;
+}
+
 void gpu_screenshot(const char *path)
 {
     SDL_LockMutex(output.lock);
@@ -1298,6 +1341,7 @@ static void present(uint32_t address, uint32_t pitch)
                 batch_list = fopen(getenv("HT_GPU_BATCHES"), "w");
         }
         save_every_frame(surface);
+        film_frame(surface);
         publish(surface);
     } else {
         commands_flush();

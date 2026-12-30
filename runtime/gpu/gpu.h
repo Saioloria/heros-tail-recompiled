@@ -60,6 +60,11 @@ uint32_t gpu_shaders_left(uint32_t *all);
 void gpu_screenshot(const char *path);
 /* The same so many times larger than the game's, and whether one of them is still to be written. Any thread. */
 void gpu_screenshot_larger(const char *path, int times);
+/* Writes every second frame into a file from now on, one after the other in the game's size, a byte each for red, green and blue. The other ends it
+ * and returns how many there are. Any thread. */
+enum { GPU_FILM_W = 640, GPU_FILM_H = 480 };
+void gpu_film(const char *path);
+int gpu_film_ends(void);
 bool gpu_screenshot_waits(void);
 
 typedef struct {

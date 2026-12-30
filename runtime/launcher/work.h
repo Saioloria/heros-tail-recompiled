@@ -80,22 +80,23 @@ bool work_make_shaders(void);
 /* 0 to 1, or -1 when nothing is made. */
 float work_shaders_made(void);
 
-typedef struct { int scale, samples, fps; bool good; } WorkTrial;
+/* `rate` is how many frames a second it is fast enough for, 0 for not even 60. */
+typedef struct { int scale, samples, rate; } WorkTrial;
 /* What came of a look: the best that is smooth enough, or the least there is when not even that was `good`. */
 typedef struct { bool known, good; int scale, samples, rate, fps; } WorkFound;
 typedef struct {
     MeasuredLook look;          /* the one on trial, and how many are done */
     int looks_done;
     int steps, count;           /* of its trials there will be so many at most, and those that ended */
-    WorkTrial trials[12];
+    WorkTrial trials[12], tries;        /* `tries` is the one that runs */
     WorkFound found[LOOKS_MEASURED];
-    char picture[1200];         /* the newest one of the run, "" for none, and how many there were */
-    int pictures;
+    char film[1200];            /* of the run in this look (gpu_film()), how many frames it has, and how many films there were */
+    int frames, films;
     char views[LOOKS_MEASURED][1200];       /* the same moment in two looks, to compare them */
     bool done;
 } WorkMeasure;
 const WorkMeasure *work_measured(void);
-/* Its pictures are of no use any more. */
+/* Its pictures and films are of no use any more. */
 void work_measure_tidy(void);
 
 /* To be called often. Each end is told once. */

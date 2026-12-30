@@ -139,12 +139,12 @@ void timing_left_out(int draws, int stays)
                 stays ? "the last picture stays" : "shown without them");
 }
 
-uint32_t timing_since(uint64_t start, float *mean, float *slowest)
+uint32_t timing_since(uint64_t start, TimingTook *out)
 {
     float *took = SDL_malloc(KEPT * sizeof *took);
     uint32_t count = 0, slow;
 
-    *mean = *slowest = 0;
+    memset(out, 0, sizeof *out);
     if (!took)
         return 0;
     SDL_LockSpinlock(&kept.lock);
@@ -154,14 +154,16 @@ uint32_t timing_since(uint64_t start, float *mean, float *slowest)
         if (frame->at < start)
             break;
         took[count] = frame->took;
+        out->waits += frame->waiting;
     }
     SDL_UnlockSpinlock(&kept.lock);
+    out->waits /= (float)SDL_max(count, 1u);
     slow = (count + 9) / 10;
     SDL_qsort(took, count, sizeof *took, longer_first);
     for (uint32_t i = 0; i < count; i++) {
-        *mean += took[i] / (float)count;
+        out->mean += took[i] / (float)count;
         if (i < slow)
-            *slowest += took[i] / (float)slow;
+            out->slowest += took[i] / (float)slow;
     }
     SDL_free(took);
     return count;

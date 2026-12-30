@@ -228,12 +228,6 @@
       "Se está cargando el nivel", \
       "Il livello si sta caricando", \
       "Het level wordt geladen") \
-    X(SMOOTH, "smooth", \
-      "flüssig", \
-      "fluide", \
-      "fluido", \
-      "fluido", \
-      "vloeiend") \
     X(TOO_CLOSE, "too close", \
       "zu knapp", \
       "trop juste", \

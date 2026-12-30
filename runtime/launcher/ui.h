@@ -69,6 +69,14 @@ void ui_hold(float x, float y);
 void ui_choose(const char *label);
 bool ui_choosing(void);
 void ui_shot(const char *path);
+/* A picture whose pixels change, a byte each for red, green and blue. */
+SDL_Texture *ui_film(int width, int height);
+void ui_film_frame(SDL_Texture *film, const void *pixels, int width);
+/* This page is kept. ui_again() shows it again with only one picture in it anew, from 0 dark to 1, which costs next to nothing. False without one. */
+void ui_keep(void);
+bool ui_again(SDL_Texture *picture, float x, float y, float w, float h, float light);
+/* The pictures a second of the screen: what the system says, or what the window saw when that was more. */
+int ui_screen_rate(void);
 
 /* What follows is moved, scaled around x, y of the stage, turned, and shines through; ui_pop() ends it. */
 void ui_push(float x, float y, float scale, float degrees, float alpha);

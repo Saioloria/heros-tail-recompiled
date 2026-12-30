@@ -853,7 +853,7 @@ static bool nothing_new(Uint64 drawn, bool touched)
 {
     static int seen;
     const WorkMeasure *now = work_measured();
-    const int news = 1000 * now->looks_done + 100 * now->pictures + now->count;
+    const int news = 1000 * now->looks_done + 100 * now->films + now->count + 10 * now->tries.scale * now->tries.samples;
     const Uint64 since = SDL_GetTicks() - drawn;
     const bool is_new = news != seen;
 
@@ -872,8 +872,11 @@ static int pause_after(bool again, bool busy)
     if (away)
         return 60;
     /* The graphics card is needed elsewhere. */
-    if (work_is_measuring())
-        return 100;
+    if (work_is_measuring()) {
+        const int next = measure_box_film();
+
+        return next < 0 ? 100 : next;
+    }
     if (flags & SDL_WINDOW_HIDDEN)
         return again ? 5 : 15;
     if (flags & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED))

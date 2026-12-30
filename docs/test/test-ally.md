@@ -1,7 +1,17 @@
 # ROG Ally
 
-Not tested yet. It is the first Windows computer and the first small one for the
-[automatic graphics](../architecture/runtime.md#graphics-profiles), which have only been tried on a Mac with an M4.
+The first small computer for the [automatic graphics](../architecture/runtime.md#graphics-profiles), which have otherwise only been tried on a Mac with an M4.
+The steps are for Windows, where it was not tested yet.
+
+Seen on 2026-12-30 on an Ally with a Z1 Extreme, on Linux with Gamescope, screen at 120 Hz, style Awakened, without a limit, in the Dragon Swamp:
+
+| Picture | Pictures a second |
+|---|---|
+| 640x480 | 140 |
+| 640x480, 4x smooth edges | 126 |
+
+So the processor needs about 7 ms for a frame there, and the card is not what the rest waits for. The limits of the measurement have allowed for that since then; it was
+not measured again yet.
 
 ## Before
 
@@ -50,6 +60,6 @@ Other things that were noticed:
 
 ## What depends on it
 
-- Whether 55 % of a frame's time is the right limit for a small computer.
+- Whether the [limits](../architecture/runtime.md#graphics-profiles) are right for a small computer, at 60 and at 120.
 - Whether pictures smaller than the screen need a better way to be enlarged, such as FSR 1. Automatic can choose at most
   1920x1440 here; if it chooses less, that would help.

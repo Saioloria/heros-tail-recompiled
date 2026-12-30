@@ -307,9 +307,10 @@ static void take_measure(const char *line)
     if (sscanf(found, "[MEASURE] look %d", &look) == 1) {
         measured.look = (MeasuredLook)SDL_clamp(look, 0, LOOKS_MEASURED - 1);
         measured.count = measured.steps = 0;
-    } else if (sscanf(found, "[MEASURE] step %d %d %d %d %f %d", &step, &steps, &trial.scale, &trial.samples, &time, &good) == 6) {
-        trial.fps = (int)(1000 / SDL_max(time, 0.1f));
-        trial.good = good != 0;
+        SDL_zero(measured.tries);
+    } else if (sscanf(found, "[MEASURE] try %d %d", &measured.tries.scale, &measured.tries.samples) == 2) {
+        ;
+    } else if (sscanf(found, "[MEASURE] step %d %d %d %d %f %d", &step, &steps, &trial.scale, &trial.samples, &time, &trial.rate) == 6) {
         measured.steps = steps;
         /* The chosen one is tried once more. */
         for (at = 0; at < measured.count; at++)
@@ -322,8 +323,8 @@ static void take_measure(const char *line)
         result.good = good != 0;
         measured.found[SDL_clamp(look, 0, LOOKS_MEASURED - 1)] = result;
         measured.looks_done++;
-    } else if (sscanf(found, "[MEASURE] picture %1199[^\r\n]", measured.picture) == 1) {
-        measured.pictures++;
+    } else if (sscanf(found, "[MEASURE] film %d %1199[^\r\n]", &measured.frames, measured.film) == 2) {
+        measured.films++;
     } else if (sscanf(found, "[MEASURE] view %d", &look) == 1) {
         look = SDL_clamp(look, 0, LOOKS_MEASURED - 1);
         sscanf(found, "[MEASURE] view %*d %1199[^\r\n]", measured.views[look]);
@@ -486,6 +487,7 @@ bool work_measure(int width, int height, int rate)
     SDL_strlcpy(folder, work_disc_folder(chosen), sizeof folder);
     SDL_strlcpy(library, library_of(chosen), sizeof library);
     SDL_snprintf(screen, sizeof screen, "%dx%d@%d", width, height, rate);
+    log_line(LOG_INFO, "launcher", "measuring for a screen of %s", screen);
     SDL_zero(measured);
     return start(&measuring, arguments, "measure", true);
 }

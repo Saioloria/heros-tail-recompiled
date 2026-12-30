@@ -917,6 +917,86 @@ bool ui_choosing(void)
     return input.wanted[0];
 }
 
+static struct { bool wanted; SDL_Texture *page; } kept;
+
+SDL_Texture *ui_film(int width, int height)
+{
+    return SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, width, height);
+}
+
+void ui_film_frame(SDL_Texture *film, const void *pixels, int width)
+{
+    SDL_UpdateTexture(film, NULL, pixels, 3 * width);
+}
+
+void ui_keep(void)
+{
+    kept.wanted = true;
+}
+
+static void keep_page(void)
+{
+    SDL_Surface *page = kept.wanted ? SDL_RenderReadPixels(renderer, NULL) : NULL;
+
+    SDL_DestroyTexture(kept.page);
+    kept.page = page ? SDL_CreateTextureFromSurface(renderer, page) : NULL;
+    SDL_SetTextureBlendMode(kept.page, SDL_BLENDMODE_NONE);
+    SDL_DestroySurface(page);
+    kept.wanted = false;
+}
+
+bool ui_again(SDL_Texture *picture, float x, float y, float w, float h, float light)
+{
+    const SDL_FRect place = { left + x * scale, top + y * scale, w * scale, h * scale };
+
+    if (!kept.page || !picture)
+        return false;
+    SDL_RenderTexture(renderer, kept.page, NULL, NULL);
+    SDL_SetTextureColorModFloat(picture, light, light, light);
+    SDL_RenderTexture(renderer, picture, NULL, &place);
+    SDL_SetTextureColorModFloat(picture, 1, 1, 1);
+    SDL_RenderPresent(renderer);
+    return true;
+}
+
+/* ---- the screen's own pace ---- */
+
+enum { PACES = 64 };
+static struct { Uint64 last; float took[PACES]; uint32_t count; } pace;
+
+static void note_pace(void)
+{
+    const Uint64 now = SDL_GetTicksNS();
+
+    if (pace.last)
+        pace.took[pace.count++ % PACES] = (float)(now - pace.last) / 1e6f;
+    pace.last = now;
+}
+
+static int SDLCALL shorter_first(const void *a, const void *b)
+{
+    return (*(const float *)a > *(const float *)b) - (*(const float *)a < *(const float *)b);
+}
+
+int ui_screen_rate(void)
+{
+    static const int usual[] = { 120, 144, 165, 240 };
+    const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(window));
+    const int said = mode ? (int)lroundf(mode->refresh_rate) : 60;
+    float took[PACES], seen;
+
+    /* Gamescope tells programs 60 for screens that do more. Nothing holds a hidden window back. */
+    if (pace.count < PACES || SDL_GetWindowFlags(window) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_OCCLUDED | SDL_WINDOW_MINIMIZED))
+        return said;
+    memcpy(took, pace.took, sizeof took);
+    SDL_qsort(took, PACES, sizeof *took, shorter_first);
+    seen = 1000 / SDL_max(took[PACES / 2], 0.1f);
+    for (size_t i = 0; i < SDL_arraysize(usual); i++)
+        if (usual[i] > said && fabsf(seen - (float)usual[i]) < 0.04f * (float)usual[i])
+            return usual[i];
+    return said;
+}
+
 void ui_shot(const char *path)
 {
     SDL_strlcpy(shot_path, path, sizeof shot_path);
@@ -1034,7 +1114,10 @@ bool ui_end(void)
         SDL_DestroySurface(picture);
         shot_path[0] = 0;
     }
+    if (kept.wanted || kept.page)
+        keep_page();
     SDL_RenderPresent(renderer);
+    note_pace();
     speak();
     input.released = input.taken = false;
     input.back = input.back_next;

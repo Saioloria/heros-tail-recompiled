@@ -26,6 +26,7 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
 void boxes_close(void);
 /* A box in the middle, in front of everything. Positions in it are from its top left. Whoever draws it says when it is
  * over, and then the page has the choice back that it had before. */
+enum { BOX_LOWER = 20 /* than the middle, for the plate on it */ };
 void box_alone_open(float w, float h, UiEdge edge, KitPart icon, const char *title);
 void box_alone_close(void);
 void box_alone_over(void);
