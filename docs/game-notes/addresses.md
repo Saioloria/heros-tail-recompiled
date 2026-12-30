@@ -71,6 +71,18 @@ Functions and variables of the program, for both versions.
 | 0x001782F0 | 0x00177900 | from how far away gems are taken |
 | 0x00143F10, 0x00139CD0 | 0x00143610, 0x00139390 | bring the follow camera and the one behind the ball to their place |
 
+## A frame and orders to the engine
+
+[program.md](program.md#a-frame)
+
+| Europe | USA | What |
+|---|---|---|
+| 0x001C1B10, 0x001D0CC0 | 0x001C0DA0, 0x001CFF20 | draws a frame, hands it over |
+| 0x0042CAE8, 0x0042CAF0 | 0x0042BB18, 0x0042BB20 | point to the views of the world and of the interface |
+| 0x00018510, 0x00018570 | 0x000182C0, 0x00018320 | a step of a fade, whether it is over |
+| 0x001CC8F0, 0x001CD6E0 | 0x001CBB70, 0x001CC960 | writes an order, hands the list over |
+| 0x00438570, 0x0001E840 | 0x004375A0, 0x0001E520 | the archives, how many are on their way |
+
 ## Direct3D
 
 | Europe | USA | What |

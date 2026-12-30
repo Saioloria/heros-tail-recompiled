@@ -133,6 +133,36 @@ is slow enough to stand, 0x000DF510, how sharply he turns while he glides, 0x001
 
 The engine's particles go in steps of a fixed time, as many as fit into the frame.
 
+## A frame
+
+0x001B92A0 is one turn of the engine's loop. It begins once a vertical blank has gone by (+0x978 of the device at `[0x004713C0]` counts
+them) and runs:
+
+| Function | What it does |
+|---|---|
+| 0x001C1A70 | everything that lives: controllers, scripts, objects, sound, loading |
+| 0x001C1B10 | draws all views, the world's and those that lie in it. About half of the time of a frame |
+| 0x001D0CC0 | hands the picture to the graphics chip and waits for it |
+
+Nearly all that drawing changes is worked out anew each time. Only one thing was found that goes on from frame to frame: the fade of a view.
+0x00018510 adds the same step to it whenever it is drawn, whatever the rate. +0x270 of the view is how dark it is, +0x274 the step, +0x278 how
+often it came to an end. The views are those at `[0x0042CAE8]`, the world, and `[0x0042CAF0]`, the interface. Whatever waits for a fade asks
+0x00018570, so without drawing it waits for good.
+
+## Orders to the engine
+
+The game loads archives, voices and music, and plays effects, by orders in a list, which 0x001CC8F0 writes. The object is the one at
+`[0x004713E0]`:
+
+| Place | What |
+|---|---|
+| +0x750 | how full the list is, of 0x3000 bytes. Every frame writes 168 even when nothing happens |
+| +0x758 | when it was last taken, in milliseconds |
+
+0x001CD6E0 hands the list over in every frame, but not before 16 ms have gone by since the last time, and then a loading file goes on by
+128 KB. When 70 frames or so come between, the list is full, and what it held is lost. The game asks for an archive only once: the object
+0x00438570 then counts it as on its way for good (0x0001E840 says how many are), and a level that needs it stays black.
+
 ## From the GameCube version
 
 Seen there, not checked in this one:

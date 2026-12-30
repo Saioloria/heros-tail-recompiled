@@ -441,6 +441,11 @@ bool controls_by_keys(void)
 
 bool controls_skip_held(void)
 {
+    return controller & B || keys[SDL_SCANCODE_ESCAPE] || keys[SDL_SCANCODE_BACKSPACE] || keys[MOUSE_RIGHT];
+}
+
+bool controls_confirm_held(void)
+{
     return controller & A || keys[SDL_SCANCODE_SPACE] || keys[SDL_SCANCODE_RETURN] || act(KEY_JUMP);
 }
 
@@ -491,8 +496,8 @@ int controls_key_for(char letter)
 {
     const uint32_t bit = bit_of(letter);
 
-    if (letter == 'A' && (skip_offered() || skip_talks()))
-        return SDL_SCANCODE_SPACE;
+    if ((letter == 'A' || letter == 'B') && skip_offered())
+        return letter == 'A' ? SDL_SCANCODE_SPACE : SDL_SCANCODE_ESCAPE;
     /* START: the title takes what confirms, everything else Escape. */
     if (letter == 'T')
         return controls_at_title() ? SDL_SCANCODE_RETURN : SDL_SCANCODE_ESCAPE;
@@ -718,8 +723,16 @@ void controls_action_begun(uint32_t original)
 /* The game's thread: a key that is to be caught, was caught, and is still down since. */
 static bool catching;
 static int caught, silent;
-/* The buttons of the controller that were down meanwhile, until they are let go. */
+/* The buttons of the controller and the keys that do nothing until they are let go. */
 static uint32_t mute;
+static bool mute_keys[KEY_CODES];
+
+void controls_mute(void)
+{
+    mute = controller;
+    for (int code = 1; code < KEY_CODES; code++)
+        mute_keys[code] = keys[code];
+}
 
 void controls_catch(void)
 {
@@ -785,6 +798,8 @@ void controls_read(const ControlAddresses *game)
 
         again[code] = count > 0;
         keys[code] = count > 0 || SDL_GetAtomicInt(&down[code]);
+        mute_keys[code] &= keys[code] && !again[code];
+        keys[code] &= !mute_keys[code];
         /* One notch of the wheel at a time and a frame without after it, or two would be one long press. */
         if (wheel && count > 1)
             SDL_AddAtomicInt(&presses[code], count - 1);

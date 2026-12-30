@@ -21,9 +21,10 @@ void dialog_draw(const DialogAddresses *game);
 /* On entry of the frame of a line. */
 void dialog_frame(const DialogAddresses *game);
 
-/* How many lines were begun, and whether one of a scene is there now. */
-uint32_t dialog_lines(void);
+/* Whether a line of a scene is there now. */
 bool dialog_open(const DialogAddresses *game);
+/* Whether the box waits for an answer. */
+bool dialog_asks(const DialogAddresses *game);
 /* Shows more of it at once. False when all of it was there already. */
 bool dialog_complete(const DialogAddresses *game);
 

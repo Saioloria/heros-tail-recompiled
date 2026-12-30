@@ -16,13 +16,13 @@
 enum {
     /* From the state on. */
     FLAGS = 0x08, TEXT = 0x18, ENDS = 0x20, NOW = 0x24, TYPED = 0x2C,
-    TYPES = 2,
+    TYPES = 2, ASKS = 4,
     ENDS_BY_ITSELF = 1, TAKES_NO_BUTTON = 2, HINT = 0x10,
     /* The painter's function that breaks a text into rows, and what it says of them. */
     LAYOUT = 0xF0, FIT = 0x01, LETTERS = 0x08, ROW = 0x0C, ROW_SIZE = 0x10, ROW_LENGTH = 0x04, MOST = 20
 };
 
-static uint32_t box, lines;
+static uint32_t box;
 /* The rows of the line, 0 before it was drawn, how many go into the box, and how many the player has asked for. */
 static struct { int count, fit, wanted, letters, length[MOST]; uint32_t begin[MOST]; } rows;
 
@@ -32,13 +32,7 @@ void dialog_begins(void)
     if (ARGUMENT(2) & HINT)
         return;
     box = g_ecx;
-    lines++;
     skip_line_begins();
-}
-
-uint32_t dialog_lines(void)
-{
-    return lines;
 }
 
 bool dialog_open(const DialogAddresses *game)
@@ -46,6 +40,11 @@ bool dialog_open(const DialogAddresses *game)
     const uint32_t state = box + game->state;
 
     return box && MEM32(state) == TYPES && MEM32(state + FLAGS) & TAKES_NO_BUTTON && !(MEM32(state + FLAGS) & HINT);
+}
+
+bool dialog_asks(const DialogAddresses *game)
+{
+    return box && MEM32(box + game->state) == ASKS;
 }
 
 /* Without the place of the painter the line counts as one row, which is shown at once. */
@@ -126,7 +125,8 @@ void dialog_frame(const DialogAddresses *game)
 {
     const uint32_t state = g_ecx + game->state;
 
-    if (!setting(SETTING_SKIP_SCENES) || MEM32(state) != TYPES || MEM32(state + FLAGS) & (ENDS_BY_ITSELF | TAKES_NO_BUTTON | HINT) || !controls_line_skipped())
+    if (!setting(SETTING_SKIP_SCENES) || MEM32(state) != TYPES || MEM32(state + FLAGS) & (ENDS_BY_ITSELF | TAKES_NO_BUTTON | HINT)
+        || (!controls_line_skipped() && !skip_running()))
         return;
     MEMF(state + NOW) = MEMF(state + ENDS);
     MEM32(state + FLAGS) |= ENDS_BY_ITSELF;

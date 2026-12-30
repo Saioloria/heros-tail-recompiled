@@ -187,21 +187,34 @@ the disc's, into a block of memory the graphics chip can read, and points the ga
 
 ## Skipping
 
-With `skip-scenes` holding A, Space, Return or the key for jumping for a second skips a film or a scene. `skip.c` says so at the bottom in the
-game's font for three seconds, and again after each press; in a scene only once nobody has talked for a while. While the button is held, a bar
-grows below that line from its first letter to its last, and goes back when it is let go. A that was down before does not count.
+With `skip-scenes` holding B, Escape, Backspace or the right mouse button for 0.7 seconds skips a film or a whole scene, also in the middle of
+what somebody says. As long as nobody talks, holding A, Space, Return or the key for jumping does it too. `skip.c` says so at the bottom in the
+game's font for three seconds, and again after each press while nobody talks. While the button is held, a bar grows below that line from its
+first letter to its last, and goes back when it is let go. A button that was down before the scene does not count, and one that is still down
+after it does nothing in the game until it is let go (`controls_mute()`).
 
 | | How |
 |---|---|
-| a [line](../game-notes/menus.md#what-somebody-says) in a scene | the first press shows all of it, and the voice goes on: `dialog_draw()` only lets the letters be drawn as if the time were over. Of a line with more rows than the box has room for it shows as many as fit, by ending the text there while it is drawn, and each further press shows the next ones. So nothing goes by unread. One more press stops the voice and goes on to the next line, and so does B, Escape, Backspace or the right mouse button at once. The scene runs as below until that line begins or this one has gone, so that nothing is lost of what happens between them, while the last picture stays in the window. Holding does nothing as long as a line is there |
+| a [line](../game-notes/menus.md#what-somebody-says) in a scene | the first press of A shows all of it, and the voice goes on: `dialog_draw()` only lets the letters be drawn as if the time were over. Of a line with more rows than the box has room for it shows as many as fit, by ending the text there while it is drawn, and each further press shows the next ones. So nothing goes by unread. One more press stops the voice and goes on to the next line, and so does a short press of B at once, when it is let go. The scene runs as below until that line begins or this one has gone, so that nothing is lost of what happens between them |
 | a line that waits for A | has those two steps already in the game. `dialog_frame()` lets B end it as well |
 | a film | is stopped as the game does it with the trailers, the [only ones](../game-notes/program.md#films) it lets one skip |
-| a scene | runs to its end, because its [script](../game-notes/levels.md#scenes) also does what comes after it. Every frame has the greatest length the engine takes and follows the last one at once. Nothing is drawn, so that a minute takes about a second. `sound_device.c` is silent meanwhile, and at the end the game stops the voices that were begun |
+| a scene | the picture goes dark, the scene runs to its end, because its [script](../game-notes/levels.md#scenes) also does what comes after it, and the picture comes back. A question with an answer to choose stops it |
+
+A scene that is skipped runs unseen and silent. A minute of it takes about 0.15 seconds, and the way to the next line 0.02 to 0.05, both on an M4:
+
+| | |
+|---|---|
+| time | every frame is a fifteenth of a second long, the most the engine takes, and follows the last one at once |
+| the picture | the game's functions that [draw a frame and hand it over](../game-notes/program.md#a-frame) are left out, which are nine tenths of its work. The last picture stays in the window |
+| the game's own fades | take their steps while they are drawn, so they get them here |
+| loading | the engine takes the game's [orders](../game-notes/program.md#orders-to-the-engine) in every frame, and the scene nearly stands still as long as an archive of the disc is on its way |
+| the sound | `sound_device.c` is silent, and at the end the game stops the voices that were begun |
 
 A scene that is not over after 30 seconds of that is shown again, with a line in the log.
 
 While somebody talks in a scene, the box says which button or key goes on: with the [text, the colour and the place](../game-notes/menus.md#what-somebody-says)
-the game has for lines that wait for A. On a keyboard it shows Space. Return, the left mouse button and the key for talking do the same.
+the game has for lines that wait for A. On a keyboard it shows Space. Return, the left mouse button and the key for talking do the same. The line about
+skipping below it shows B or Escape.
 
 ## The frame rate on the screen
 
@@ -402,6 +415,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `startup_sequence`, `startup_notice` | before the first of the logos is made, and in each frame of the legal text | `skip-intro` begins with the text, the last part, and ends it at once ([program.md](../game-notes/program.md#start-up)) |
 | `skip_film`, `paint` | before the frame of a film; in place of the game's, which runs inside | [skipping](#skipping) and the line for it |
+| `draw_frame`, `hand_over` | in place of the functions that draw a frame and hand the picture over, which run inside | neither is done while a scene is [skipped](#skipping) |
 | `dialog_begins`, `line_frame`, `line_drawn` | before a line begins, before its frame; in place of the function that draws its letters | the same for what is said |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |

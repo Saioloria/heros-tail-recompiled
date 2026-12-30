@@ -137,7 +137,7 @@ static bool counts(SDL_Window *window)
 {
     const SDL_WindowFlags away = SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED;
 
-    return SDL_GetAtomicU32(&level_now) && (Uint32)SDL_GetTicks() - SDL_GetAtomicU32(&level_since) > SETTLES && !skip_running() && !skip_film_runs()
+    return SDL_GetAtomicU32(&level_now) && (Uint32)SDL_GetTicks() - SDL_GetAtomicU32(&level_since) > SETTLES && !skip_ran() && !skip_film_runs()
            && (!(SDL_GetWindowFlags(window) & away) || SDL_getenv("HT_HIDE_WINDOW"));
 }
 

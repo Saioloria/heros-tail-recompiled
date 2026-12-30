@@ -415,7 +415,7 @@
     {
       "id": "skip_scenes",
       "label": "Skip Scenes",
-      "help": "Holding A or Space skips films and scenes.",
+      "help": "Holding B or Escape skips films and scenes. In dialogue a short press goes on to the next line.",
       "group": "Enhancements",
       "choices": [{"label": "Off", "set": {"skip-scenes": "0"}}, {"label": "On", "set": {"skip-scenes": "1"}}],
       "defaults": {"skip-scenes": "1"}

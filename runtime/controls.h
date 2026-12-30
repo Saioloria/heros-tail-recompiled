@@ -80,8 +80,12 @@ void controls_direction(float *right, float *forward);
 
 /* Whether the keyboard or the mouse was used last. */
 bool controls_by_keys(void);
-/* Whether something that skips is down: A on the controller, Space, Return or the key for jumping. */
+/* Whether something that skips is down: B on the controller, Escape, Backspace or the right mouse button. */
 bool controls_skip_held(void);
+/* The same for A, Space, Return or the key for jumping. */
+bool controls_confirm_held(void);
+/* What is down now does nothing any more until it is let go. */
+void controls_mute(void);
 /* Whether A was just pressed, or what stands for it where nobody is played, and the same for B. */
 bool controls_line_next(void);
 bool controls_line_skipped(void);

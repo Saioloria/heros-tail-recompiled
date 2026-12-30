@@ -18,7 +18,7 @@
 #include "skip.h"
 
 enum {
-    DEVICE_REFRESH = 0x84, DEVICE_KNOWN = 0x980,
+    DEVICE_REFRESH = 0x84, DEVICE_BLANKS = 0x978, DEVICE_KNOWN = 0x980,
     RATE = 0x0, HALF = 0x4, WANTED = 0x8, MEASURED = 0x10, SECONDS = 0x14, OF_60 = 0x18, LENGTH = 0x1C, OF_60_TOO = 0x20,
     LENGTH_TOO = 0x24, SCALE = 0x28, OF_60_SCALED = 0x2C, LENGTH_SCALED = 0x30, OF_60_SCALED_TOO = 0x34, LENGTH_SCALED_TOO = 0x38
 };
@@ -99,9 +99,12 @@ FrameShare frame_share = { 1, 1, part_of_the_way, watch, late };
 
 void frame_rate_frame(const FrameRateAddresses *game)
 {
-    const int wanted = skip_running() ? FRAME_RATE_UNLIMITED : setting(SETTING_FRAME_RATE), rate = wanted ? wanted : disc->refresh;
+    const int wanted = setting(SETTING_FRAME_RATE), rate = wanted ? wanted : disc->refresh;
     const uint32_t device = MEM32(game->device);
 
+    /* The game begins no frame before a vertical blank. */
+    if (skip_running() && device)
+        MEM32(device + DEVICE_BLANKS) = 1;
     if (wanted == SDL_GetAtomicInt(&pace) || !device)
         return;
     xbox_SetVblankRate((unsigned)wanted);
@@ -126,7 +129,7 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
     last = now;
     frame_number++;
     print_watched();
-    if (!rate || took <= 0) {
+    if ((!rate && !skip_running()) || took <= 0) {
         frame_share.length = 1;
         frame_share.count = 1;
         return;
@@ -134,7 +137,7 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
     /* The game measures in whole frames a second and lags behind. A paced frame takes a whole number of blanks. */
     if (rate < FRAME_RATE_UNLIMITED)
         took = SDL_max(SDL_roundf(took * (float)rate), 1) / (float)rate;
-    took = skip_running() ? longest : probe_length(SDL_min(took, longest));
+    took = skip_running() ? skip_step() : probe_length(SDL_min(took, longest));
     frame_share.length = 60 * took;
     sixtieths += frame_share.length;
     part += frame_share.length;

@@ -15,7 +15,7 @@ corner. That is copied to a texture and the corner cleared; a board above the pa
 | 4 | 160x120, 160x120, 80x60, 40x30, 20x15, 10x7 | the [glow](#glow): bright parts of the picture, then nine draws for each size |
 | 5 | 320x240, then the picture | the five sizes added up, then added to the picture |
 | 6 | the picture | display, menus and text, with the depth test on at a depth of 17.8 of 16777215 |
-| 7 | the picture | when the screen fades: one rectangle in the fade's colour over everything |
+| 7 | the picture | when the screen fades: one rectangle in the [fade](program.md#a-frame)'s colour over everything |
 
 In the frames looked at, everything in the world took the shadow texture on the European disc, and only a
 tenth of it on the US one. Whether the discs differ or the moment did is not known.

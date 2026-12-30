@@ -41,9 +41,6 @@ typedef struct {
 } GpuPicture;
 
 void gpu_set_picture(const GpuPicture *picture);
-/* From the next frame on nothing is drawn: all is black, or the last picture stays. Any thread. */
-typedef enum { GPU_DRAWS, GPU_DARK, GPU_STANDS } GpuCurtain;
-void gpu_set_curtain(GpuCurtain curtain);
 /* The scale that was asked for last. On any thread. */
 int gpu_picture_scale(void);
 

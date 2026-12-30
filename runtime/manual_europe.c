@@ -141,7 +141,9 @@ static const SkipAddresses skipping = {
     .text = 0x00017860, .texts = 0x0042BDA0,
     .scenes = 0x004474F8, .paint = 0x0001DD50, .painter = 0x003369B8, .style = 0x0001CDB0, .write = 0x0001CD20, .fonts = 0x0042BDD4,
     .fill = 0x0001CA00, .dialog = { .state = 0x34, .draw = 0x001A3310, .painter = 0x30, .letters = 0x20 },
-    .sound = 0x004713E0, .hush = 0x001CDAC0, .language = 0x0042BDA4
+    .sound = 0x004713E0, .hush = 0x001CDAC0, .language = 0x0042BDA4,
+    .archives = 0x00438570, .loading = 0x0001E840,
+    .views = { 0x0042CAE8, 0x0042CAF0 }, .fades = 0x00018510
 };
 
 static const LevelChange levels = {
@@ -174,6 +176,16 @@ static void paint(void)
     rate_display_paint(&skipping, painter);
     style_paint(&skipping, painter);
     shader_notice_paint(&skipping, painter);
+}
+
+static void draw_frame(void)
+{
+    skip_draw(0x001C1B10);
+}
+
+static void hand_over(void)
+{
+    skip_hand_over(0x001D0CC0);
 }
 
 static void page_map(void)
@@ -339,6 +351,8 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x00013050, startup_notice),
     HOOK_REPLACE(0x001D2FA0, read_pads),
     HOOK_REPLACE(0x0001DD50, paint),
+    HOOK_REPLACE(0x001C1B10, draw_frame),
+    HOOK_REPLACE(0x001D0CC0, hand_over),
     HOOK_ENTER(0x00012300, skip_film),
     HOOK_ENTER(0x001A36A0, dialog_begins),
     HOOK_REPLACE(0x001A3310, line_drawn),

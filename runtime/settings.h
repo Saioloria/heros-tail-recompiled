@@ -43,7 +43,7 @@ typedef enum {
     SETTING_SMOOTH_MENUS,       /* small pictures and letters get smooth edges when they are drawn larger */
     SETTING_REPAIR_TEXTURES,    /* what the original draws scrambled is put right */
     SETTING_VOLUME_PERCENT,     /* a number beside the bars of the volumes in the game's options */
-    SETTING_SKIP_SCENES,        /* holding A skips films and scenes */
+    SETTING_SKIP_SCENES,        /* holding B skips films and scenes */
     SETTING_WIDE_MENUS,         /* the game's pages use a wide picture, and its display goes to the edges */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */

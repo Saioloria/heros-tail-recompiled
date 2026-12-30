@@ -8,8 +8,9 @@
 
 #include "console.h"
 #include "controls.h"
+#include "disc.h"
 #include "engine.h"
-#include "gpu/gpu.h"
+#include "frame_rate.h"
 #include "library_host.h"
 #include "measure.h"
 #include "menu_texts.h"
@@ -20,32 +21,34 @@
 enum {
     FILM_ENGINE = 0x78, FILM_STATE = 0x8C, FILM_ENDS_BY_ITSELF = 0x90, ENGINE_STOP = 0xBC,
     PLAYS = 2, ENDS = 3,
-    PAINTER_BOX = 0x3DC, PAINTER_MEASURE = 0x120,
+    VIEW_FADE = 0x270, PAINTER_BOX = 0x3DC, PAINTER_MEASURE = 0x120,
     FONTS = 0x01000028, FONT = 0x07000001, CENTRED = 4,
-    SCREEN = 640, LINE_Y = 426, LINE_HEIGHT = 40, BAR_Y = 463, BAR_HEIGHT = 3, LETTERS = 64,
+    SCREEN = 640, SCREEN_HEIGHT = 480, LINE_Y = 426, LINE_HEIGHT = 40, BAR_Y = 463, BAR_HEIGHT = 3, LETTERS = 64,
     /* What a line that waits for A says itself, and where: right, at the end of the box. */
     PRESS_A = 0x28000166, PRESS_RIGHT = 540, PRESS_BOTTOM = 411
 };
 
 /* Milliseconds. A scene that has not ended by GIVE_UP waits for something that time alone does not bring. */
-enum { HOLD = 1000, BACK = 250, LATER = 700, SILENCE = 3000, SHOWN = 3000, FADE = 250, GIVE_UP = 30000 };
+enum { HOLD = 700, TAP = 250, BACK = 250, LATER = 700, SHOWN = 3000, FADE = 250, DARKENS = 150, LOADS = 5000, GIVE_UP = 30000 };
+
+/* Frames a second while a scene runs unseen, the fewest the engine was made for. */
+enum { UNSEEN_RATE = 15 };
 
 static const SkipAddresses *known;
-static SDL_AtomicInt offered, running, talking, filming;
+static SDL_AtomicInt offered, running, filming;
+static SDL_AtomicU32 ran_until;
 static uint32_t frame, film, film_frame;
-static bool chosen, only_line;
-static Uint64 since, shown_from, shown_until;
+static bool chosen, talks, only_line, unseen, loads;
+static Uint64 since, shown_from, shown_until, runs_since;
+/* When the picture began to go dark before a scene is skipped, and to come back after it. 0 for neither. */
+static Uint64 dark_from, light_from;
+static bool is_dark;
 /* How much of the time to hold is over, 0 to 1. */
 static float held;
 
 bool skip_offered(void)
 {
     return SDL_GetAtomicInt(&offered);
-}
-
-bool skip_talks(void)
-{
-    return SDL_GetAtomicInt(&talking);
 }
 
 bool skip_film_runs(void)
@@ -56,6 +59,18 @@ bool skip_film_runs(void)
 bool skip_running(void)
 {
     return SDL_GetAtomicInt(&running);
+}
+
+float skip_step(void)
+{
+    return loads ? 1.0f / FRAME_RATE_UNLIMITED : 1.0f / UNSEEN_RATE;
+}
+
+bool skip_ran(void)
+{
+    enum { MOMENT = 1000 };
+
+    return skip_running() || (SDL_GetAtomicU32(&ran_until) && (Uint32)SDL_GetTicks() - SDL_GetAtomicU32(&ran_until) < MOMENT);
 }
 
 /* HT_SKIP=1 skips everything that can be skipped, by itself. */
@@ -74,63 +89,124 @@ static void hush(void)
     engine_call(known->hush, MEM32(known->sound), 1, (const uint32_t[1]){ 1 });
 }
 
-static void run(GpuCurtain curtain)
+/* The picture that is in the window stays there meanwhile. */
+static void run(bool to_next_line)
 {
-    SDL_SetAtomicInt(&running, curtain != GPU_DRAWS);
-    gpu_set_curtain(curtain);
+    hush();
+    unseen = true;
+    runs_since = SDL_GetTicks();
+    only_line = to_next_line;
+    SDL_SetAtomicInt(&running, true);
+}
+
+static void stop(void)
+{
+    hush();
+    SDL_SetAtomicU32(&ran_until, (Uint32)SDL_GetTicks());
+    SDL_SetAtomicInt(&running, false);
+    unseen = false;
 }
 
 void skip_line_begins(void)
 {
-    if (!skip_running())
-        return;
-    hush();
-    run(GPU_DRAWS);
+    if (skip_running() && only_line)
+        stop();
 }
 
-/* One press shows the whole line, the next one goes on. */
-static void talk(Uint64 now, Uint64 *runs_since)
+/* The game's own fades take a step with each frame that is drawn, and it waits for their end. */
+static void fades_go_on(void)
 {
-    if (!by_itself() && !controls_line_skipped() && (!controls_line_next() || dialog_complete(&known->dialog)))
+    enum { MOST = 240 };
+    const int rate = setting(SETTING_FRAME_RATE) ? setting(SETTING_FRAME_RATE) : disc->refresh;
+
+    for (size_t i = 0; i < SDL_arraysize(known->views); i++)
+        for (int step = 0; MEM32(known->views[i]) && step < SDL_min(rate, MOST); step += UNSEEN_RATE)
+            engine_call(known->fades, MEM32(known->views[i]) + VIEW_FADE, 0, NULL);
+}
+
+void skip_draw(uint32_t original)
+{
+    if (!unseen) {
+        library_original(original);
         return;
-    hush();
-    *runs_since = now;
-    only_line = true;
-    run(GPU_STANDS);
+    }
+    if (!loads)
+        fades_go_on();
+    g_esp += 4;
+}
+
+void skip_hand_over(uint32_t original)
+{
+    if (unseen)
+        g_esp += 4;
+    else
+        library_original(original);
+}
+
+/* docs/game-notes/program.md#orders-to-the-engine: orders that find no room are lost, and the game would wait for good for what
+ * they should have loaded. So they are taken in each frame, and the scene nearly stands still until all is loaded. */
+static void keep_loading(Uint64 now)
+{
+    enum { TAKEN_AT = 0x758 };
+
+    MEM32(MEM32(known->sound) + TAKEN_AT) = 0;
+    loads = now - runs_since < LOADS && engine_call(known->loading, known->archives, 0, NULL);
+}
+
+/* True as long as nothing else is to be done, while the picture goes dark. */
+static bool leaves(Uint64 now, bool in_scene)
+{
+    if (!dark_from)
+        return false;
+    if (in_scene && !is_dark && now - dark_from < 4 * DARKENS)
+        return true;
+    dark_from = 0;
+    if (in_scene)
+        run(false);
+    else
+        light_from = now;
+    return in_scene;
 }
 
 void skip_frame(const SkipAddresses *game)
 {
-    static uint32_t what, lines;
-    static bool let_go, given_up;
-    static Uint64 runs_since, before;
+    static uint32_t what;
+    static bool let_go, a_let_go, given_up;
+    static Uint64 before, down_since;
     const Uint64 now = SDL_GetTicks();
     const bool in_film = film && frame - film_frame < 2, in_scene = MEM32(game->scenes) != 0;
     const uint32_t found = in_film ? film : in_scene;
     const float step = (float)(now - before);
-    bool presses;
+    bool presses, skips, tapped;
 
     known = game;
     before = now;
     SDL_SetAtomicInt(&filming, in_film);
+    talks = in_scene && dialog_open(&game->dialog);
     frame++;
     if (skip_running()) {
         /* What happens between two lines is not skipped with the first one. */
-        const bool line_over = only_line && !dialog_open(&game->dialog);
+        const bool line_over = only_line && !talks, asks = dialog_asks(&game->dialog);
 
-        if (in_scene && !line_over && now - runs_since < GIVE_UP)
+        unseen = in_scene && !line_over && !asks && now - runs_since < GIVE_UP;
+        if (unseen) {
+            keep_loading(now);
             return;
-        given_up = in_scene && !line_over;
-        if (!line_over)
-            fprintf(stderr, "[SKIP] the scene %s after %u ms\n", in_scene ? "goes on" : "is over", (unsigned)(now - runs_since));
-        run(GPU_DRAWS);
-        hush();
+        }
+        given_up = in_scene && !line_over && !asks;
+        if (!only_line) {
+            fprintf(stderr, "[SKIP] the scene %s after %u ms\n", !in_scene ? "is over" : asks ? "asks something" : "goes on",
+                    (unsigned)(now - runs_since));
+            light_from = is_dark ? now : 0;
+        }
+        stop();
     }
+    if (leaves(now, in_scene))
+        return;
     if (!found)
         given_up = false;
-    if (!found || given_up || controls_in_menu() || !setting(SETTING_SKIP_SCENES)) {
+    if (!found || given_up || controls_in_menu() || dialog_asks(&game->dialog) || !setting(SETTING_SKIP_SCENES)) {
         SDL_SetAtomicInt(&offered, false);
-        SDL_SetAtomicInt(&talking, false);
         what = 0;
         held = 0;
         return;
@@ -138,34 +214,28 @@ void skip_frame(const SkipAddresses *game)
     if (what != found) {
         what = found;
         /* A scene can begin while the picture of loading still goes away. */
-        since = now + LATER;
-        /* In a talk it would only flash up before the first line. */
-        shown_from = in_film ? since : since + SILENCE;
+        since = shown_from = now + LATER;
         shown_until = shown_from + SHOWN;
         held = 0;
-        let_go = chosen = false;
-        lines = dialog_lines();
-    }
-    if (in_scene && dialog_open(&game->dialog)) {
-        SDL_SetAtomicInt(&offered, false);
-        SDL_SetAtomicInt(&talking, true);
-        /* Nothing is announced any more once somebody talks. */
-        lines = dialog_lines() - 1;
-        shown_until = 0;
-        since = now + LATER;
-        held = 0;
-        let_go = false;
-        talk(now, &runs_since);
-        return;
+        down_since = 0;
+        let_go = a_let_go = chosen = false;
     }
     SDL_SetAtomicInt(&offered, true);
-    SDL_SetAtomicInt(&talking, false);
-    /* Whoever glides into a scene with A held does not want to skip it. */
-    presses = controls_skip_held();
-    let_go |= !presses;
-    presses = presses && let_go && now >= since;
+    /* Whoever glides into a scene with a button held does not want to skip it. While somebody talks A goes on to the next line. */
+    skips = controls_skip_held();
+    let_go |= !skips;
+    a_let_go = !talks && (a_let_go || !controls_confirm_held());
+    presses = now >= since && ((skips && let_go) || (a_let_go && controls_confirm_held()));
+    tapped = !skips && down_since && now - down_since < TAP;
+    down_since = !skips || !let_go ? 0 : down_since ? down_since : now;
+    /* One press of A shows the whole line, the next one goes on. */
+    if (talks && !by_itself() && (tapped || (controls_line_next() && !dialog_complete(&game->dialog)))) {
+        held = 0;
+        run(true);
+        return;
+    }
     held = SDL_clamp(held + (presses ? step / HOLD : -step / BACK), 0.0f, 1.0f);
-    if (held > 0 || (controls_touched() && lines == dialog_lines())) {
+    if (held > 0 || (controls_touched() && !talks)) {
         const Uint64 at_once = SDL_max(now, since);
 
         shown_from = SDL_min(shown_from, at_once);
@@ -174,12 +244,15 @@ void skip_frame(const SkipAddresses *game)
     if (held < 1 && !(by_itself() && now >= since))
         return;
     held = 0;
+    controls_mute();
     if (in_film) {
         chosen = true;
+    } else if (by_itself()) {
+        run(false);
     } else {
-        runs_since = now;
-        only_line = false;
-        run(GPU_DARK);
+        SDL_SetAtomicInt(&offered, false);
+        dark_from = now;
+        is_dark = false;
     }
 }
 
@@ -253,6 +326,20 @@ static void paint_press(const SkipAddresses *game, uint32_t painter, uint32_t on
     engine_call(game->write, painter, 1, &line);
 }
 
+static void paint_dark(const SkipAddresses *game, uint32_t painter, Uint64 now)
+{
+    float dark = dark_from ? (float)(now - dark_from) / DARKENS : 1 - (float)(now - light_from) / FADE;
+
+    if ((!dark_from && !light_from) || MEM32(painter) != game->painter || !prepare())
+        return;
+    dark = SDL_clamp(dark, 0.0f, 1.0f);
+    is_dark = dark >= 1;
+    if (dark > 0)
+        fill(game, painter, 0, 0, SCREEN, SCREEN_HEIGHT, (uint32_t)(0x80 * dark) << 24);
+    else
+        light_from = 0;
+}
+
 void skip_paint(const SkipAddresses *game)
 {
     /* The last one is the line, the others are its dark edge: a film can be white. */
@@ -262,8 +349,9 @@ void skip_paint(const SkipAddresses *game)
     uint32_t strength;
 
     library_original(game->paint);
-    if (skip_talks() && !skip_running() && dialog_open(&game->dialog) && MEM32(game->fonts))
+    if (talks && skip_offered() && dialog_open(&game->dialog) && MEM32(game->fonts))
         paint_press(game, painter, one);
+    paint_dark(game, painter, now);
     if (!skip_offered() || skip_running() || now < shown_from || now >= shown_until || !MEM32(game->fonts)
         || !prepare_line(console_language_of(MEM8(game->language))))
         return;
