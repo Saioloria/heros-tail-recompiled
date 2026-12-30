@@ -27,7 +27,8 @@ uint64_t timing_start(void);
 void timing_end(TimeOf what, uint64_t start);
 /* A frame is drawn, and the window has given one to the screen that was not there before. */
 void timing_frame(void);
-void timing_shown(void);
+/* Returns how many ms after the one before, 0 for the first. */
+float timing_shown(void);
 /* So many draws were left out of this frame, and whether the last picture stays for it. Before timing_frame(). */
 void timing_left_out(int draws, int stays);
 
@@ -41,6 +42,10 @@ typedef struct {
 } TimingSeen;
 /* Any thread. */
 void timing_look(TimingSeen *seen);
+/* Of the longest frame drawn since a time of SDL_GetTicksNS(): ms in all, of that in the renderer, and of that for each of these. And how many frames
+ * lacked something whose shaders were new. Any thread. */
+typedef struct { float took, drawing, waiting, shaders, textures; int lacking; } TimingWhy;
+void timing_why(uint64_t start, TimingWhy *out);
 /* How long frames took in ms on the mean, the slowest tenth of them, and how much of it was waiting for the card. */
 typedef struct { float mean, slowest, waits; } TimingTook;
 /* Returns how many frames were drawn since a time of SDL_GetTicksNS(). Any thread. */

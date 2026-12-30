@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 
 #include "engine.h"
+#include "pace.h"
 #include "recomp_types.h"
 
 /* The figure that is played, its body, which has a place, and where that was before, by which the game knows how fast it goes. */
@@ -80,6 +81,7 @@ void seek_level(const LevelChange *game)
     static uint32_t level, part;
     const uint32_t map = MEM32(game->maps + 4 * MEM32(game->number));
 
+    pace_level(map && MEM32(map + PART) ? MEM32(map + MAP_HASH) : 0, map ? MEM32(map + PART) : 0);
     /* The part is 0 until the level is loaded. */
     if (map && MEM32(map + PART) && (MEM32(map + MAP_HASH) != level || MEM32(map + PART) != part)) {
         level = MEM32(map + MAP_HASH);

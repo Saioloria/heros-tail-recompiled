@@ -32,10 +32,11 @@ void skip_line_begins(void);
 /* In place of the function that draws the interface. */
 void skip_paint(const SkipAddresses *game);
 
-/* Whether there is something that can be skipped now, whether a press goes on in a talk, and whether a scene runs fast.
- * Any thread. */
+/* Whether there is something that can be skipped now, whether a press goes on in a talk, whether a film is shown, and whether a scene runs
+ * fast. Any thread. */
 bool skip_offered(void);
 bool skip_talks(void);
+bool skip_film_runs(void);
 bool skip_running(void);
 
 #endif

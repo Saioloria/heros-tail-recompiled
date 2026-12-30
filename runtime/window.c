@@ -12,6 +12,7 @@
 #include "icon.h"
 #include "measure.h"
 #include "menu_pointer.h"
+#include "pace.h"
 #include "packs.h"
 #include "recomp_exit_hook.h"
 #include "rate_display.h"
@@ -242,7 +243,7 @@ static void show_frame(void)
         };
         SDL_BlitGPUTexture(commands, &info);
         if (is_new)
-            timing_shown();
+            pace_shown(window, timing_shown());
     }
     SDL_SubmitGPUCommandBuffer(commands);
     timing_moment(MOMENT_SHOWN, start);
@@ -296,6 +297,7 @@ static int SDLCALL game_thread(void *unused)
 
 void window_close_game(void)
 {
+    pace_ends();
     saves_from_console(NULL);
     recomp_exit_hook_run("window");
     fflush(stdout);

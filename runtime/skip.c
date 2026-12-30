@@ -31,7 +31,7 @@ enum {
 enum { HOLD = 1000, BACK = 250, LATER = 700, SILENCE = 3000, SHOWN = 3000, FADE = 250, GIVE_UP = 30000 };
 
 static const SkipAddresses *known;
-static SDL_AtomicInt offered, running, talking;
+static SDL_AtomicInt offered, running, talking, filming;
 static uint32_t frame, film, film_frame;
 static bool chosen, only_line;
 static Uint64 since, shown_from, shown_until;
@@ -46,6 +46,11 @@ bool skip_offered(void)
 bool skip_talks(void)
 {
     return SDL_GetAtomicInt(&talking);
+}
+
+bool skip_film_runs(void)
+{
+    return SDL_GetAtomicInt(&filming);
 }
 
 bool skip_running(void)
@@ -107,6 +112,7 @@ void skip_frame(const SkipAddresses *game)
 
     known = game;
     before = now;
+    SDL_SetAtomicInt(&filming, in_film);
     frame++;
     if (skip_running()) {
         /* What happens between two lines is not skipped with the first one. */

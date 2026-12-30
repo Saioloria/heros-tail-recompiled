@@ -76,6 +76,14 @@ time, its level and who wrote it:
 | `prepare` | which translator and compiler, the free space, each step and how long it took, errors |
 | `game` | what the game prints |
 
+How smoothly the game ran stands there as `[PACE]` (`runtime/pace.c`). Loading, films, skipped scenes, two seconds after each of these and after a change of the picture,
+and what nobody sees do not count:
+
+| Line | When | What |
+|---|---|---|
+| `5.0 min: 118 pictures a second (131 drawn), ...` | every five minutes, before the picture is changed, and at the end; not for less than 20 seconds | pictures shown and drawn, the slowest hundredth, the longest, how many stutters, and the settings of the picture |
+| `a stutter of 84 ms where 8 are usual, ...`, a warning | a picture took as long as three usual ones, and at least 30 ms. At most every ten seconds, with how many there were since | the level, and what the longest frame spent its time on: the game's own code, the renderer, shaders, textures, waiting for the graphics card |
+
 `--log-level N` says what is kept. A change counts at once, also while the game runs:
 
 | Level | What it adds |

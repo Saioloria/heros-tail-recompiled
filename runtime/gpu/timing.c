@@ -1,5 +1,6 @@
 #include "timing.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +19,7 @@ static struct {
 
 /* The last frames, one after the other round and round. Not each that is drawn comes to the window. */
 enum { KEPT = 4096 };
-typedef struct { uint64_t at; float took, drawing, waiting; } KeptFrame;
+typedef struct { uint64_t at; float took, drawing, waiting, shaders, textures; bool lacks; } KeptFrame;
 typedef struct {
     KeptFrame frame[KEPT];
     uint32_t count;
@@ -73,14 +74,30 @@ static const KeptFrame *kept_at(const Kept *in, uint32_t back, uint64_t since)
     return frame && frame->at >= since ? frame : NULL;
 }
 
-void timing_shown(void)
+float timing_shown(void)
 {
     static uint64_t before;
     const uint64_t now = SDL_GetTicksNS();
+    const float took = before ? (float)milliseconds(now - before) : 0;
 
     if (before)
-        keep(&shown, (KeptFrame){ .at = now, .took = (float)milliseconds(now - before) });
+        keep(&shown, (KeptFrame){ .at = now, .took = took });
     before = now;
+    return took;
+}
+
+void timing_why(uint64_t start, TimingWhy *out)
+{
+    const KeptFrame *frame;
+
+    memset(out, 0, sizeof *out);
+    SDL_LockSpinlock(&lock);
+    for (uint32_t i = 0; (frame = kept_at(&drawn, i, start)) != NULL; i++) {
+        out->lacking += frame->lacks;
+        if (frame->took > out->took)
+            *out = (TimingWhy){ frame->took, frame->drawing, frame->waiting, frame->shaders, frame->textures, out->lacking };
+    }
+    SDL_UnlockSpinlock(&lock);
 }
 
 static int SDLCALL longer_first(const void *a, const void *b)
@@ -151,8 +168,11 @@ static double slow_limit(void)
     return limit;
 }
 
+static bool lacks;
+
 void timing_left_out(int draws, int stays)
 {
+    lacks = true;
     if (slow_limit() > 0)
         fprintf(stderr, "[SLOW] at %.2f s %d draws wait for their shaders, %s\n", milliseconds(SDL_GetTicksNS()) / 1000, draws,
                 stays ? "the last picture stays" : "shown without them");
@@ -205,7 +225,9 @@ void timing_frame(void)
     }
     if (before)
         keep(&drawn, (KeptFrame){ now, (float)milliseconds(now - before), (float)milliseconds(times[TIME_DRAWING].spent),
-                                  (float)milliseconds(times[TIME_WAITING].spent) });
+                                  (float)milliseconds(times[TIME_WAITING].spent),
+                                  (float)milliseconds(times[TIME_SHADERS].spent + times[TIME_PIPELINES].spent), (float)milliseconds(times[TIME_TEXTURES].spent), lacks });
     before = now;
+    lacks = false;
     memset(times, 0, sizeof times);
 }

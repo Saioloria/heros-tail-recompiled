@@ -33,6 +33,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
+| `pace.c` | how smoothly the game ran, for the [log](../launcher/README.md#the-log) |
 | `rate_display.c` | the [frame rate on the screen](#the-frame-rate-on-the-screen), with F3 |
 | `shader_screen.c` | what the window shows before the game runs, while [shaders are made](renderer.md#shaders-ahead-of-the-game) |
 | `shader_notice.c` | a small line at the top while [shaders are made](renderer.md#shaders-ahead-of-the-game), with how far that is |

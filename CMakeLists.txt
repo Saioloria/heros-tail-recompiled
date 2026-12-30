@@ -61,6 +61,7 @@ set(RUNTIME_SOURCES
     runtime/measure.c
     runtime/probe.c
     runtime/profiles.c
+    runtime/pace.c
     runtime/rate_display.c
     runtime/prompt_art.c
     runtime/prompt_shape.c

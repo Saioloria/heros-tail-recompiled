@@ -60,6 +60,8 @@ static const struct { const char *text; LogLevel level; } rules[] = {
     /* Known and harmless: the game turns interrupts off and on (docs/coverage.md). */
     { "`cli`", LOG_DEBUG }, { "`sti`", LOG_DEBUG },
 
+    { "[PACE] a stutter", LOG_WARN },
+
     { "[CRASH]", LOG_ERROR }, { "[ICALL]", LOG_ERROR }, { "[STUB]", LOG_ERROR }, { "[UNIMPL]", LOG_ERROR },
     { "[ABI]", LOG_ERROR }, { "[WATCHDOG]", LOG_ERROR }, { "KeBugCheck", LOG_ERROR },
     { "not found in dispatch", LOG_ERROR }, { "not in dispatch", LOG_ERROR }, { "no bridge for", LOG_ERROR },
