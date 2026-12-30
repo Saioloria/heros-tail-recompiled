@@ -1,6 +1,7 @@
 #include "screens.h"
 
 #include <math.h>
+#include <string.h>
 
 #include "../gpu/gpu.h"
 #include "../menu_texts.h"
@@ -15,6 +16,9 @@
  * the player's disc, so there are none to be shown before. */
 
 static bool is_open, shows_result;
+/* The game follows by itself, and nobody has pressed anything since the question was asked. */
+static bool goes_on, alone;
+static Uint64 asked_at;
 static float line;
 static SDL_Texture *views[2];
 /* The film of the run (gpu_film()), which one it is and what is seen of it. */
@@ -68,19 +72,14 @@ static MeasuredLook ours(void)
     return work_measured()->found[LOOK_LITTLE].known ? LOOK_LITTLE : LOOK_AWAKENED;
 }
 
-void measure_box_ended(void)
+void measure_box_goes_on(void)
 {
-    const WorkMeasure *now = work_measured();
+    goes_on = true;
+}
 
-    if (!is_open)
-        return;
-    shows_result = true;
-    line = 1;
-    end_film();
-    views[0] = read_picture(now->views[LOOK_PLAIN]);
-    views[1] = read_picture(now->views[ours()]);
-    work_measure_tidy();
-    ui_new_page(0);
+void measure_box_touched(void)
+{
+    alone = false;
 }
 
 static void close_box(void)
@@ -92,6 +91,28 @@ static void close_box(void)
     let_go(&views[1]);
     is_open = false;
     box_alone_over();
+}
+
+void measure_box_ended(void)
+{
+    const WorkMeasure *now = work_measured();
+
+    if (!is_open)
+        return;
+    if (goes_on && !now->done) {
+        setting_change(SETTING_STYLE_ASKED, 1);
+        close_box();
+        return;
+    }
+    shows_result = true;
+    alone = goes_on;
+    asked_at = SDL_GetTicks();
+    line = 1;
+    end_film();
+    views[0] = read_picture(now->views[LOOK_PLAIN]);
+    views[1] = read_picture(now->views[ours()]);
+    work_measure_tidy();
+    ui_new_page(0);
 }
 
 static const char *word(int number)
@@ -234,7 +255,7 @@ static void draw_run(void)
     ui_bar(X + PICTURE_W / 2, y, PICTURE_W + 2 * FRAME, done);
     if (box_alone_back(W - LEFT - BUTTON / 2, y, BUTTON, tr(L_CANCEL))) {
         /* A new player's computer has to be measured at some time, the others were asked now. */
-        if (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
+        if (goes_on || profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
             setting_change(SETTING_STYLE_ASKED, 1);
         close_box();
     }
@@ -313,11 +334,20 @@ static float draw_side(float x, float y, float w, UiAlign align, MeasuredLook lo
 /* The original is the chosen one, unless Awakened is in use already and goes well. */
 static void draw_question(void)
 {
+    enum { WAITS = 30 /* s */ };
     enum { W = 1500, H = 964, PICTURE_W = 960, PICTURE_H = 540, X = (W - PICTURE_W) / 2, Y = 84, LEFT = X - FRAME, RIGHT = W - LEFT, BUTTON = 470 };
     const bool fits = is_smooth(&work_measured()->found[ours()]), best = fits && setting(SETTING_STYLE) != STYLE_ORIGINAL;
     const float below = Y + PICTURE_H + FRAME + box_gap();
+    const int left = alone ? SDL_max(WAITS - (int)((SDL_GetTicks() - asked_at) / 1000), 0) : WAITS;
     bool plain_chosen = false, ours_chosen = false;
+    char text[2][100];
     float y;
+
+    for (int i = 0; i < 2; i++) {
+        SDL_strlcpy(text[i], tr(!i ? L_TAKE_PLAIN : fits ? L_TAKE_OURS : L_TAKE_ANYWAY), sizeof text[i]);
+        if (alone && i == best)
+            SDL_snprintf(text[i] + strlen(text[i]), sizeof text[i] - strlen(text[i]), "  %d", left);
+    }
 
     box_alone_open(W, H, EDGE_GREEN, KIT_EGG_CRACKED, tr(L_STYLE_TITLE));
     draw_side(RIGHT, below, 480, ALIGN_RIGHT, ours(), best);
@@ -328,13 +358,13 @@ static void draw_question(void)
     /* The first one that is drawn is the chosen one. */
     for (int i = 0; i < 2; i++) {
         if ((i == 0) == best)
-            ours_chosen = box_alone_button(RIGHT - BUTTON / 2, y, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
+            ours_chosen = box_alone_button(RIGHT - BUTTON / 2, y, BUTTON, text[1]);
         else
-            plain_chosen = box_alone_button(LEFT + BUTTON / 2, y, BUTTON, tr(L_TAKE_PLAIN));
+            plain_chosen = box_alone_button(LEFT + BUTTON / 2, y, BUTTON, text[0]);
     }
     draw_comparison(X, Y, PICTURE_W, PICTURE_H);
     box_alone_close();
-    if (ours_chosen || plain_chosen || ui_take_back())
+    if (ours_chosen || plain_chosen || ui_take_back() || !left)
         take(ours_chosen || (!plain_chosen && best));
 }
 

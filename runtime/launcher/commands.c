@@ -11,6 +11,8 @@
 
 #include "../disc.h"
 #include "../log.h"
+#include "../profiles.h"
+#include "../settings.h"
 #include "../version.h"
 #include "texts.h"
 #include "work.h"
@@ -107,10 +109,22 @@ int launcher_prepare(const char *home, const char *user, const char *image)
     return 0;
 }
 
+/* Who plays from RecompLauncher never sees our launcher, where a new player's computer is measured. */
+static bool measures_first(const char *const *more, int count)
+{
+    const char *managed = SDL_getenv("RECOMPLAUNCHER");
+
+    for (int i = 0; i < count; i++)
+        if (!strcmp(more[i], "--headless"))
+            return false;
+    return managed && !strcmp(managed, "1")
+           && (setting(SETTING_MEASURE_NEXT) || (!setting(SETTING_STYLE_ASKED) && profile_now() == PROFILE_AUTOMATIC && !profile_is_measured()));
+}
+
 int launcher_play(const char *home, const char *user, const char *const *more, int count)
 {
     WorkEvent event;
-    int renewed;
+    int renewed, code;
 
     work_open(home, user);
     renewed = work_to_renew();
@@ -118,6 +132,8 @@ int launcher_play(const char *home, const char *user, const char *const *more, i
         log_line(LOG_ERROR, "launcher", "no disc is prepared in %s", home);
         return EXIT_NO_DISC;
     }
+    if (measures_first(more, count) && launcher_measure_and_play(more, count, &code))
+        return code;
 #ifdef _WIN32
     /* Only a program somebody just started may come to the front, and that is this one. */
     AllowSetForegroundWindow(ASFW_ANY);

@@ -20,6 +20,7 @@ GAME_FILE = re.compile(r"\.(xbe|iso|xiso|edb|sfx|xmv|xbx|bmp|wav|exe|dll)$|(^|/)
 OUR_SOUND = re.compile(r"^assets/launcher/sounds/[a-z_]+\.wav$")
 # A row of settings.c: name, lowest, highest and first value.
 SETTING = re.compile(r'\{ "([a-z-]+)", (\d+), ([^,]+), ([^,]+), \{')
+STYLE_PART = re.compile(r'X\(\w+, "(\w+)"\)')
 
 
 def anchors(markdown):
@@ -32,6 +33,8 @@ def anchors(markdown):
 def launcher_settings():
     """What RecompLauncher would write that the program does not take, and defaults that are not ours."""
     known = {name: rest for name, *rest in SETTING.findall((ROOT / "runtime/settings.c").read_text(encoding="utf-8"))}
+    # Off, low and high, and high at first.
+    known |= {f"style-{part}": ["0", "2", "2"] for part in STYLE_PART.findall((ROOT / "runtime/style_parts.h").read_text(encoding="utf-8"))}
     for setting in json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))["settings"]:
         slider = setting.get("slider")
         values = [choice["set"] for choice in setting.get("choices", [])]

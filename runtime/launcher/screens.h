@@ -32,6 +32,9 @@ void show_page(const char *address);
 bool measure_box_open(bool automatic);
 bool measure_box_is_open(void);
 void measure_box_ended(void);
+/* From now on the game follows by itself: the question answers itself after a while, unless somebody is there, and whoever cancels is not asked again. */
+void measure_box_goes_on(void);
+void measure_box_touched(void);
 void draw_measure_box(void);
 /* The next picture of the film in it, when it is time for that and nothing else is drawn. Returns how many ms there are until the one after, -1
  * without a film. */

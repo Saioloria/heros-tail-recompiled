@@ -25,6 +25,8 @@
 #define DISCORD "discord.gg/myfKsuTnYE"
 
 static Screen screen, screen_next = SCREENS;
+/* The game follows the measuring by itself and gets these options, and this program ends with it (launcher_measure_and_play()). */
+static struct { bool on, measured, played; const char *const *more; int count, code; } once;
 static int main_focus;
 static bool failed, quit;
 /* What went wrong on a page; LAUNCHER_TEXT_COUNT when it was the work. */
@@ -251,7 +253,7 @@ void play_disc(int disc_number)
     /* Only the program somebody uses may bring a window to the front, and the game is another one. */
     AllowSetForegroundWindow(ASFW_ANY);
 #endif
-    enter_game(work_play(NULL, 0));
+    enter_game(work_play(once.more, once.count));
 }
 
 void prepare_disc(const char *image, int disc_number)
@@ -301,12 +303,29 @@ static void measure_first(void)
 {
     static bool tried;
 
-    if (tried || !may_measure || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
+    if (tried || once.on || !may_measure || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
         || work_is_preparing() || work_is_playing() || remaster_working() || (ui_moves() && valley.front < SCENE_AWAKE)
         || (setting(SETTING_STYLE_ASKED) && (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())))
         return;
     tried = true;
     measure_box_open(false);
+}
+
+static void measure_and_play(void)
+{
+    const bool again = setting(SETTING_MEASURE_NEXT);
+
+    if (!once.on || once.played || failed || measure_box_is_open() || work_is_preparing() || work_is_playing() || work_chosen() < 0
+        || (ui_moves() && valley.front < SCENE_AWAKE))
+        return;
+    if (!once.measured) {
+        once.measured = true;
+        setting_change(SETTING_MEASURE_NEXT, 0);
+        if (measure_box_open(again))
+            return;
+    }
+    once.played = true;
+    play_disc(work_chosen());
 }
 
 /* After an update a disc is translated again before anybody has to ask, once: whoever cancels that begins it again by hand. */
@@ -334,7 +353,7 @@ static void make_shaders(void)
         wanted = needed;
         since = SDL_GetTicks();
     }
-    if (made == needed || SDL_GetTicks() - since < SETTLED || !may_measure || failed || plays_on || diving || measure_box_is_open() || remaster_working())
+    if (made == needed || SDL_GetTicks() - since < SETTLED || once.on || !may_measure || failed || plays_on || diving || measure_box_is_open() || remaster_working())
         return;
     if (work_make_shaders())
         made = needed;
@@ -348,6 +367,11 @@ static void follow_work(void)
         measure_box_ended();
     if (event == WORK_NOTHING || event == WORK_MEASURED)
         return;
+    if (once.played && (event == WORK_GAME_ENDED || (event == WORK_FAILED && work_progress()->fault == FAULT_GAME))) {
+        once.code = event == WORK_FAILED ? work_progress()->code : 0;
+        quit = true;
+        return;
+    }
     if (event == WORK_MAKES_AGAIN || event == WORK_GAME_ENDED || event == WORK_FAILED)
         come_back();
     if (event == WORK_MAKES_AGAIN)
@@ -939,20 +963,40 @@ static int pause_after(bool again, bool busy)
     return again ? 0 : busy ? 60 : 500;
 }
 
-int launcher_run(const char *home, const char *user)
+static bool open_window(void)
+{
+    const char *driver = setting(SETTING_GRAPHICS) == 1 ? "vulkan" : setting(SETTING_GRAPHICS) == 2 ? "direct3d12" : NULL;
+
+    answer_lock = SDL_CreateMutex();
+    if (!ui_open(version_project, driver)) {
+        log_line(LOG_ERROR, "launcher", "cannot open the window: %s", SDL_GetError());
+        return false;
+    }
+    return true;
+}
+
+/* Somebody is there. A stick that trembles and a pointer that a new window finds below it are nobody. */
+static bool is_press(const SDL_Event *event)
+{
+    enum { PUSHED = 18000, MOVED = 4 };
+
+    switch (event->type) {
+    case SDL_EVENT_KEY_DOWN: case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_WHEEL: case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        return true;
+    case SDL_EVENT_MOUSE_MOTION:
+        return fabsf(event->motion.xrel) + fabsf(event->motion.yrel) > MOVED;
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        return SDL_abs(event->gaxis.value) > PUSHED;
+    default:
+        return false;
+    }
+}
+
+static void run(void)
 {
     bool again = true;
     Uint64 drawn = 0;
-    const char *driver;
 
-    work_open(home, user);
-    answer_lock = SDL_CreateMutex();
-    driver = setting(SETTING_GRAPHICS) == 1 ? "vulkan" : setting(SETTING_GRAPHICS) == 2 ? "direct3d12" : NULL;
-    if (!ui_open(version_project, driver)) {
-        log_line(LOG_ERROR, "launcher", "cannot open the window: %s", SDL_GetError());
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, version_project, SDL_GetError(), NULL);
-        return 1;
-    }
     controls_learn_keys();
     sounds_open();
     load_script();
@@ -971,6 +1015,8 @@ int launcher_run(const char *home, const char *user)
                 if (event.type == SDL_EVENT_KEYMAP_CHANGED)
                     controls_learn_keys();
                 ui_event(&event);
+                if (is_press(&event))
+                    measure_box_touched();
                 touched |= is_touch(&event);
             } while (SDL_PollEvent(&event));
         }
@@ -978,6 +1024,7 @@ int launcher_run(const char *home, const char *user)
         play_on();
         renew_disc();
         measure_first();
+        measure_and_play();
         make_shaders();
         /* Make room for the new version. */
         quit |= update == UPDATE_RESTART;
@@ -996,5 +1043,30 @@ int launcher_run(const char *home, const char *user)
     sounds_close();
     ui_close();
     SDL_free(script.text);
+}
+
+int launcher_run(const char *home, const char *user)
+{
+    work_open(home, user);
+    if (!open_window()) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, version_project, SDL_GetError(), NULL);
+        return 1;
+    }
+    run();
     return 0;
+}
+
+bool launcher_measure_and_play(const char *const *more, int count, int *code)
+{
+    if (!open_window()) {
+        ui_close();
+        return false;
+    }
+    once.on = true;
+    once.more = more;
+    once.count = count;
+    measure_box_goes_on();
+    run();
+    *code = once.code;
+    return true;
 }

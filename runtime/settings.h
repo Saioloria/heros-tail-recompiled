@@ -49,6 +49,7 @@ typedef enum {
     SETTING_PROFILE,            /* Profile in profiles.h */
     SETTING_RATE_DISPLAY,       /* RateDisplay in rate_display.h */
     SETTING_STEADY,             /* automatic graphics go down when the card does not keep up */
+    SETTING_MEASURE_NEXT,       /* the computer is measured before the next game, for a program that starts games */
     SETTING_AUTO_SCALE,         /* what was measured for them, 0 before that */
     SETTING_AUTO_ANTI_ALIASING,
     SETTING_AUTO_FRAME_RATE,

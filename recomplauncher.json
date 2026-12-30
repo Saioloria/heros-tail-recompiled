@@ -39,7 +39,7 @@
     "done": ["{data}/prepared.txt"],
     "keeps_copy": true
   },
-  "config": [{"id": "main", "format": "ini", "file": [{"path": "{data}/settings.ini"}]}],
+  "config": [{"id": "main", "format": "ini", "file": [{"path": "{data}/settings.ini"}], "new": {"profile": "1", "style-asked": "0"}}],
   "saves": ["{data}/Saved games", "{data}/settings.ini"],
   "folders": {
     "game": [{"path": "{data}/work"}],
@@ -189,6 +189,56 @@
       "defaults": {"style": "0"}
     },
     {
+      "id": "style_sun",
+      "label": "Sun and Shadows",
+      "help": "Part of the style Custom: sunlight on land and houses, and the shadows of everything that stands on it.",
+      "group": "Graphics",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-sun": "0"}},
+        {"label": "Low", "set": {"style-sun": "1"}},
+        {"label": "High", "set": {"style-sun": "2"}}
+      ],
+      "defaults": {"style-sun": "2"}
+    },
+    {
+      "id": "style_light",
+      "label": "Light",
+      "help": "Part of the style Custom: fire, magic, lava and sparks light up what is around them, and corners get depth.",
+      "group": "Graphics",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-light": "0"}},
+        {"label": "Low", "set": {"style-light": "1"}},
+        {"label": "High", "set": {"style-light": "2"}}
+      ],
+      "defaults": {"style-light": "2"}
+    },
+    {
+      "id": "style_grass",
+      "label": "Grass",
+      "help": "Part of the style Custom: grass on the meadows, which moves in the wind and gives way to whoever walks through it.",
+      "group": "Graphics",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-grass": "0"}},
+        {"label": "Low", "set": {"style-grass": "1"}},
+        {"label": "High", "set": {"style-grass": "2"}}
+      ],
+      "defaults": {"style-grass": "2"}
+    },
+    {
+      "id": "graphics_test",
+      "label": "Graphics Test",
+      "help": "Finds the sharpest picture this computer draws smoothly, and asks for the style. It takes about a minute, comes before the first game by itself, and changes the resolution, smooth edges, sharp textures, widescreen and the frame rate.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "Once", "set": {"measure-next": "0"}},
+        {"label": "At the Next Start", "set": {"measure-next": "1"}}
+      ],
+      "defaults": {"measure-next": "0"}
+    },
+    {
       "id": "renderer",
       "label": "Renderer",
       "help": "For Windows. Change it if the picture has faults.",
@@ -249,6 +299,28 @@
         {"label": "GameCube", "set": {"button-pictures": "3"}}
       ],
       "defaults": {"button-pictures": "0"}
+    },
+    {
+      "id": "button_style",
+      "label": "Button Style",
+      "help": "How buttons and keys are drawn: as plain signs, or as on the disc.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Modern", "set": {"button-style": "0"}},
+        {"label": "Original", "set": {"button-style": "1"}}
+      ],
+      "defaults": {"button-style": "0"}
+    },
+    {
+      "id": "own_pointer",
+      "label": "Paw as Pointer",
+      "help": "A dragon's paw as the mouse pointer in menus.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Off", "set": {"own-pointer": "0"}},
+        {"label": "On", "set": {"own-pointer": "1"}}
+      ],
+      "defaults": {"own-pointer": "1"}
     },
     {
       "id": "mouse_camera",

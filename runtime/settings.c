@@ -72,6 +72,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_PROFILE] = { "profile", 0, PROFILES - 1, PROFILE_AUTOMATIC, { PROFILE_AUTOMATIC } },
     [SETTING_RATE_DISPLAY] = { "rate-display", 0, RATE_DISPLAYS - 1, RATE_HIDDEN, { RATE_HIDDEN } },
     [SETTING_STEADY] = { "steady", 0, 1, 1, { 1 } },
+    [SETTING_MEASURE_NEXT] = { "measure-next", 0, 1, 0, { 0 } },
     [SETTING_AUTO_SCALE] = { "auto-scale", 0, 8, 0, { 0 } },
     [SETTING_AUTO_ANTI_ALIASING] = { "auto-anti-aliasing", 1, 8, 1, { 1 } },
     [SETTING_AUTO_FRAME_RATE] = { "auto-frame-rate", 0, FRAME_RATE_UNLIMITED, 60, { 60 } },

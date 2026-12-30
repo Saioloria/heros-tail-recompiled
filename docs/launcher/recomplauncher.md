@@ -23,18 +23,22 @@ and its translation, saved games, settings, texture packs and the log. What the 
 
 - After every new release it sets up again. From the unpacked disc in `work/` that works without the image as well, and
   only what changed is compiled.
-- Our window does not open, so nobody's computer is [measured](window.md#measuring). Nobody is asked for the style either. The picture
-  begins as on the Xbox, and the player chooses from there.
+- Our window opens once, before the first game: there the computer is [measured](window.md#measuring) and the player is asked for the style. Then the game begins by
+  itself. Whoever does not touch anything for 30 seconds gets what we recommend, so Play needs no second press, as their guide wants it for `"opens": "game"`. Who
+  cancels plays as on the Xbox and is not asked again. "Graphics Test" among the settings there does it once more (`measure-next`).
+- Somebody who has changed the picture there before the first game is not measured. In Big Picture mode our window fills the screen.
 
 | Variable it sets | What we do with it |
 |---|---|
-| `RECOMPLAUNCHER=1` | our launcher neither looks for [updates](updates.md) nor has the row for them |
+| `RECOMPLAUNCHER=1` | our launcher neither looks for [updates](updates.md) nor has the row for them. `--play` measures a new player's computer first |
 | `RECOMPLAUNCHER_DATA` | the user folder, unless `--user-dir` or `HT_USER_DIR` names one |
+| `RECOMPLAUNCHER_MODE=bigpicture` | our window fills the screen |
 
 ## What is in the file
 
 - The rows are those of the menu in the game, with their English names ([running.md](../development/running.md#settings)). Keys,
-  buttons and the profile are left to the game. A setting that gets another name, range or default is changed there too;
+  buttons and the profile are left to the game. A settings file that RecompLauncher makes itself begins with the profile Automatic, or it would count as one from before there
+  were profiles. A setting that gets another name, range or default is changed there too;
   `tools/check.py` compares both.
 - The checksums of the discs are Redump's, for images of the whole disc. A smaller image (`.xiso.iso`) works the same, only without
   the launcher's note that it is a known one. Which disc it is, `--prepare` finds out.
@@ -42,7 +46,7 @@ and its translation, saved games, settings, texture packs and the log. What the 
 
 ## Testing
 
-`tools/recomplauncher_test.py` goes through a wrong file, setting up, Cancel, an update and playing with the arguments in the
+`tools/recomplauncher_test.py` goes through a wrong file, setting up, Cancel, an update, playing and the first game of a new player with the arguments in the
 file. `tools/package_test.py` looks whether each package has the file and the program it names.
 
 The file fits their [schema](https://recomplauncher.com/schema/recomplauncher.json). In RecompLauncher itself nobody has tried it

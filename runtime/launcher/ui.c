@@ -471,6 +471,9 @@ bool ui_open(const char *title, const char *driver)
     entries.activated = -1;
     if (!fit_window())
         return false;
+    /* Its players sit before a television then. */
+    if (SDL_getenv("RECOMPLAUNCHER_MODE") && !SDL_strcmp(SDL_getenv("RECOMPLAUNCHER_MODE"), "bigpicture"))
+        SDL_SetWindowFullscreen(window, true);
     /* As for the game's window: a test does everything but show it. */
     if (!SDL_getenv("HT_HIDE_WINDOW"))
         SDL_ShowWindow(window);

@@ -50,6 +50,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--style-grass N` | 2 | the same for the [grass](../architecture/renderer.md#grass) on the meadows |
 | `--rate-display N` | 0 | 1 shows the frame rate at the upper left of the game, 2 also [how long the frames took](../architecture/runtime.md#the-frame-rate-on-the-screen); F3 switches |
 | `--steady N` | 1 | 0 keeps automatic graphics as they were measured, also when the game stutters |
+| `--measure-next N` | 0 | 1 measures the computer once more before the next game that [RecompLauncher](../launcher/recomplauncher.md) starts |
 | `--auto-scale N`, `--auto-anti-aliasing N`, `--auto-frame-rate N` | 0, 1, 60 | what was measured for the profile "automatic"; the first is 0 until then |
 | `--awakened-scale N`, `--awakened-anti-aliasing N`, `--awakened-frame-rate N` | 0, 1, 60 | the same with a style that is not the original |
 | `--texture-packs N` | 0 | 1 draws all [texture packs](../user/texture-packs.md), any larger number a single one; F9 switches |

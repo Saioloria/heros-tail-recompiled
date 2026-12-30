@@ -7,7 +7,8 @@
 
 `wrong` offers files that are no disc. `updates` opens our launcher, which must not look for a new version then.
 `prepare` sets a disc up, is cancelled on the way and goes on; it compiles the whole game. `again` asks for the same once
-more, with and without the copy, and after an update. `play` starts the game with a setting changed from outside.
+more, with and without the copy, and after an update. `play` starts the game with a setting changed from outside. `measure` plays as somebody new
+does: the computer is measured in our window, which stays hidden here, nobody answers its question, and the game begins all the same; it takes two minutes.
 Everything is written into build/recomplauncher-test/<version>, which goes away after every case.
 """
 
@@ -27,7 +28,7 @@ from launcher_test import PROGRAMS, SUFFIX, image_of
 from run import ROOT, take_version
 
 MANIFEST = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))
-CASES = ["wrong", "updates", "prepare", "again", "play"]
+CASES = ["wrong", "updates", "prepare", "again", "play", "measure"]
 LOG = "heros-tail-recompiled.log"
 
 
@@ -169,6 +170,46 @@ def case_play(player, version):
     need(running and "SetDisplayMode" in text, f"the game did not get to its picture:\n{text[-1500:]}")
     need(f"[BOOT] {version} version" in text, "another disc was played")
     need(re.search(r"\] settings: .* widescreen 1 .*render-scale 2 ", text), "the settings did not arrive")
+
+
+def begins(player, seconds):
+    """Whether Play gets to the game by itself, and what the log says then."""
+    (player.data / LOG).unlink(missing_ok=True)
+    process = player.start("start", more=["--mute"])
+    threading.Thread(target=process.stdout.read, daemon=True).start()
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and process.poll() is None and "[game]" not in player.log():
+        time.sleep(0.5)
+    time.sleep(5)
+    running = process.poll() is None and "[game]" in player.log()
+    cancel(process)
+    return running, player.log()
+
+
+def case_measure(player, version):
+    need(player.is_done(), "the case measure needs prepare before it")
+    settings = player.data / "settings.ini"
+
+    def write(**values):
+        text = settings.read_text(encoding="utf-8")
+        for name, value in values.items():
+            text = re.sub(rf"(?m)^{name.replace('_', '-')} = .*$", f"{name.replace('_', '-')} = {value}", text)
+        settings.write_text(text, encoding="utf-8")
+
+    fresh = {"profile": 1, "style_asked": 0, "auto_scale": 0, "awakened_scale": 0, "render_scale": 1, "anti_aliasing": 1, "anisotropy": 1, "style": 0}
+    write(**fresh)
+    running, text = begins(player, 200)
+    need("measuring for a screen" in text and "[MEASURE] done" in text, f"nobody was measured:\n{text[-1500:]}")
+    need(running, f"the game did not follow by itself:\n{text[-1500:]}")
+    need(re.search(r"(?m)^style-asked = 1$", settings.read_text(encoding="utf-8")), "it would be asked again")
+    running, text = begins(player, 30)
+    need(running and "measuring for a screen" not in text, "measured a second time")
+    write(measure_next=1)
+    process = player.start("start", more=["--mute"])
+    time.sleep(8)
+    cancel(process)
+    need("measuring for a screen" in player.log(), "Graphics Test did not begin")
+    need(re.search(r"(?m)^measure-next = 0$", settings.read_text(encoding="utf-8")), "it would be measured at every start")
 
 
 def main():
