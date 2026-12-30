@@ -1,9 +1,9 @@
 #ifndef HEROS_TAIL_SKIP_H
 #define HEROS_TAIL_SKIP_H
 
-/* Hold B, or Escape, to skip a film or a scene with all that is said in it. A film is ended the way the game ends those it
- * lets one skip. A scene still runs on, as fast as the computer can, unseen and silent, so that everything happens that it
- * does. A press goes on to the next line only. */
+/* Hold B, or Space or the key for talking, to skip a film or a scene with all that is said in it. A film is ended the way the
+ * game ends those it lets one skip. A scene still runs on, as fast as the computer can, unseen and silent, so that everything
+ * happens that it does. A press goes on to the next line only. */
 
 #include <stdbool.h>
 #include <stdint.h>

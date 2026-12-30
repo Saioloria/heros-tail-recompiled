@@ -445,12 +445,12 @@
       "El original muestra revueltas seis texturas del disco y un borde en los cuadros de texto. Así se corrigen ambas cosas.", \
       "L'originale mostra sei texture del disco mescolate e un bordo nei riquadri di testo. Così sono corretti entrambi.", \
       "Het origineel toont zes texturen van de disc door elkaar en een rand in de tekstvakken. Zo klopt allebei.") \
-    X(ABOUT_SCENES, "Holding B or Escape skips films and whole cutscenes. In dialogue A or Space shows the whole line first, then moves on.", \
-      "B oder Escape halten überspringt Filme und ganze Szenen. In Dialogen zeigt A oder Leertaste erst den ganzen Text und geht dann weiter.", \
-      "Maintenir B ou Échap passe les films et les scènes entières. Dans les dialogues, A ou Espace affiche d'abord tout le texte, puis continue.", \
-      "Mantener B o Escape omite vídeos y escenas enteras. En los diálogos, A o Espacio muestra primero todo el texto y luego continúa.", \
-      "Tenere premuto B o Esc salta filmati e scene intere. Nei dialoghi A o Spazio mostra prima tutto il testo, poi va avanti.", \
-      "B of Escape vasthouden slaat films en hele scènes over. In gesprekken toont A of spatie eerst de hele tekst en gaat dan verder.") \
+    X(ABOUT_SCENES, "Holding B, Space or E skips films and whole cutscenes. In dialogue A, Space, E or a click shows the whole line first, then moves on.", \
+      "B, Leertaste oder E halten überspringt Filme und ganze Szenen. In Dialogen zeigen A, Leertaste, E oder ein Klick erst den ganzen Text und gehen dann weiter.", \
+      "Maintenir B, Espace ou E passe les films et les scènes entières. Dans les dialogues, A, Espace, E ou un clic affiche d'abord tout le texte, puis continue.", \
+      "Mantener B, Espacio o E omite vídeos y escenas enteras. En los diálogos, A, Espacio, E o un clic muestra primero todo el texto y luego continúa.", \
+      "Tenere premuto B, Spazio o E salta filmati e scene intere. Nei dialoghi A, Spazio, E o un clic mostra prima tutto il testo, poi va avanti.", \
+      "B, spatie of E vasthouden slaat films en hele scènes over. In gesprekken toont A, spatie, E of een klik eerst de hele tekst en gaat dan verder.") \
     X(ABOUT_WIDE_MENUS, "With widescreen: the atlas and the shop get wider, and the display goes closer to the edges. Still being tried out.", \
       "Mit Breitbild: Atlas und Shop werden breiter, und die Anzeigen rücken näher an den Rand. Noch in der Erprobung.", \
       "En écran large : l'atlas et la boutique s'élargissent, l'affichage se rapproche des bords. Encore à l'essai.", \

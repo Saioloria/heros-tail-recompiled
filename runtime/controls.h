@@ -82,16 +82,21 @@ void controls_direction(float *right, float *forward);
 bool controls_by_keys(void);
 /* Whether something that skips is down: B on the controller, Escape, Backspace or the right mouse button. */
 bool controls_skip_held(void);
-/* The same for A, Space, Return or the key for jumping. */
-bool controls_confirm_held(void);
+/* Whether A is down, and whether a key is that does the same: Space, Return, the keys for jumping and talking. */
+bool controls_a_held(void);
+bool controls_line_key_held(void);
 /* What is down now does nothing any more until it is let go. */
 void controls_mute(void);
 /* Whether A was just pressed, or what stands for it where nobody is played, and the same for B. */
 bool controls_line_next(void);
 bool controls_line_skipped(void);
+/* The first of them again, but only when the game does not see an A in it. It then sees nothing of that press. */
+bool controls_take_line_next(void);
 /* Whether anything was pressed in this frame, and whether a menu is open. */
 bool controls_touched(void);
 bool controls_in_menu(void);
+/* Whether somebody can be moved now. */
+bool controls_playing(void);
 /* The key that does now what a button does, by its letter in the game's texts. 0 when there is none. */
 int controls_key_for(char letter);
 /* The same in a menu or on a page, whatever happens now. */

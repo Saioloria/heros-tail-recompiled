@@ -17,12 +17,13 @@ enum {
     /* From the state on. */
     FLAGS = 0x08, TEXT = 0x18, ENDS = 0x20, NOW = 0x24, TYPED = 0x2C,
     TYPES = 2, ASKS = 4,
-    ENDS_BY_ITSELF = 1, TAKES_NO_BUTTON = 2, HINT = 0x10,
+    ENDS_BY_ITSELF = 1, TAKES_NO_BUTTON = 2, HINT = 0x10, SHOWN_AT_ONCE = 0x20,
     /* The painter's function that breaks a text into rows, and what it says of them. */
     LAYOUT = 0xF0, FIT = 0x01, LETTERS = 0x08, ROW = 0x0C, ROW_SIZE = 0x10, ROW_LENGTH = 0x04, MOST = 20
 };
 
 static uint32_t box;
+static bool answers, waits;
 /* The rows of the line, 0 before it was drawn, how many go into the box, and how many the player has asked for. */
 static struct { int count, fit, wanted, letters, length[MOST]; uint32_t begin[MOST]; } rows;
 
@@ -42,9 +43,20 @@ bool dialog_open(const DialogAddresses *game)
     return box && MEM32(state) == TYPES && MEM32(state + FLAGS) & TAKES_NO_BUTTON && !(MEM32(state + FLAGS) & HINT);
 }
 
-bool dialog_asks(const DialogAddresses *game)
+void dialog_look(const DialogAddresses *game)
 {
-    return box && MEM32(box + game->state) == ASKS;
+    answers = box && MEM32(box + game->state) == ASKS;
+    waits = false;
+}
+
+bool dialog_answers(void)
+{
+    return answers;
+}
+
+bool dialog_waits(void)
+{
+    return waits;
 }
 
 /* Without the place of the painter the line counts as one row, which is shown at once. */
@@ -120,14 +132,24 @@ void dialog_draw(const DialogAddresses *game)
         read_rows(game);
 }
 
-/* One that waits for A shows all of itself with the first press already. B ends it like the second one. */
+/* One that waits for A shows all of itself with the first press already. B ends it like the second one. Keys that are no A for the
+ * game do both here. */
 void dialog_frame(const DialogAddresses *game)
 {
     const uint32_t state = g_ecx + game->state;
 
-    if (!setting(SETTING_SKIP_SCENES) || MEM32(state) != TYPES || MEM32(state + FLAGS) & (ENDS_BY_ITSELF | TAKES_NO_BUTTON | HINT)
-        || (!controls_line_skipped() && !skip_running()))
+    if (!setting(SETTING_SKIP_SCENES) || MEM32(state) != TYPES || MEM32(state + FLAGS) & (ENDS_BY_ITSELF | TAKES_NO_BUTTON | HINT))
         return;
+    waits = true;
+    if (!controls_line_skipped() && !skip_running()) {
+        if (!controls_take_line_next())
+            return;
+        if (MEMF(state + NOW) < MEMF(state + TYPED)) {
+            MEMF(state + NOW) = MEMF(state + TYPED);
+            MEM32(state + FLAGS) |= SHOWN_AT_ONCE;
+            return;
+        }
+    }
     MEMF(state + NOW) = MEMF(state + ENDS);
     MEM32(state + FLAGS) |= ENDS_BY_ITSELF;
 }

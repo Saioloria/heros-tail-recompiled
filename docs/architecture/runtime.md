@@ -187,16 +187,24 @@ the disc's, into a block of memory the graphics chip can read, and points the ga
 
 ## Skipping
 
-With `skip-scenes` holding B, Escape, Backspace or the right mouse button for 0.7 seconds skips a film or a whole scene, also in the middle of
-what somebody says. As long as nobody talks, holding A, Space, Return or the key for jumping does it too. `skip.c` says so at the bottom in the
-game's font for three seconds, and again after each press while nobody talks. While the button is held, a bar grows below that line from its
-first letter to its last, and goes back when it is let go. A button that was down before the scene does not count, and one that is still down
-after it does nothing in the game until it is let go (`controls_mute()`).
+With `skip-scenes` a press goes on with what somebody says, and holding skips a film or a whole scene, also in the middle of a line:
+
+| | On to the next line | Skips all, held |
+|---|---|---|
+| controller | A | B for 0.7 seconds. A for a second where nobody talks |
+| keyboard and mouse | the key for talking, Space, Return, the key for jumping, the left mouse button | the same keys for a second, but not the mouse button |
+| also | a short press of B, Escape, Backspace or the right mouse button, without showing the whole line first | these for 0.7 seconds |
+
+`skip.c` says so in the game's font at the bottom right of the picture, or of a film, for three seconds, and again after each press while nobody talks. It
+names the key that was used last (`controls_key_for()`), and Space instead of a click. While something is held for longer than a press, a bar grows
+below that line from its first letter to its last, and goes back when it is let go. What was down before the scene does not count, and what is
+still down after it does nothing in the game until it is let go (`controls_mute()`).
 
 | | How |
 |---|---|
-| a [line](../game-notes/menus.md#what-somebody-says) in a scene | the first press of A shows all of it, and the voice goes on: `dialog_draw()` only lets the letters be drawn as if the time were over. Of a line with more rows than the box has room for it shows as many as fit, by ending the text there while it is drawn, and each further press shows the next ones. So nothing goes by unread. One more press stops the voice and goes on to the next line, and so does a short press of B at once, when it is let go. The scene runs as below until that line begins or this one has gone, so that nothing is lost of what happens between them |
-| a line that waits for A | has those two steps already in the game. `dialog_frame()` lets B end it as well |
+| a [line](../game-notes/menus.md#what-somebody-says) in a scene | the first press shows all of it, and the voice goes on: `dialog_draw()` only lets the letters be drawn as if the time were over. Of a line with more rows than the box has room for it shows as many as fit, by ending the text there while it is drawn, and each further press shows the next ones. So nothing goes by unread. One more press stops the voice and goes on to the next line. The scene runs as below until that line begins or this one has gone, so that nothing is lost of what happens between them |
+| a line that waits for A | has those two steps already in the game. `dialog_frame()` adds the keys that are no A for the game, and lets B end it |
+| a talk in a level | is no [scene](../game-notes/menus.md#what-somebody-says) for the game when the world goes on meanwhile, such as that of the professor's hologram. The same is done as long as a line is open and nobody can be moved |
 | a film | is stopped as the game does it with the trailers, the [only ones](../game-notes/program.md#films) it lets one skip |
 | a scene | the picture goes dark, the scene runs to its end, because its [script](../game-notes/levels.md#scenes) also does what comes after it, and the picture comes back. A question with an answer to choose stops it |
 
@@ -212,9 +220,8 @@ A scene that is skipped runs unseen and silent. A minute of it takes about 0.15 
 
 A scene that is not over after 30 seconds of that is shown again, with a line in the log.
 
-While somebody talks in a scene, the box says which button or key goes on: with the [text, the colour and the place](../game-notes/menus.md#what-somebody-says)
-the game has for lines that wait for A. On a keyboard it shows Space. Return, the left mouse button and the key for talking do the same. The line about
-skipping below it shows B or Escape.
+While somebody talks, the box says which button or key goes on: with the [text, the colour and the place](../game-notes/menus.md#what-somebody-says)
+the game has for lines that wait for A. A question takes the key for talking as "Yes" or whatever is chosen, like A.
 
 ## The frame rate on the screen
 

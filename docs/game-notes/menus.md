@@ -86,7 +86,8 @@ what it finds, 0, the scale and 1 for the rows that do not fit too:
 The letters are spread evenly over the time in +0x60. As soon as a row is begun that does not fit, 0x0001ABB0 leaves out the first
 one.
 
-Lines of scenes have 3. Their voice begins up to 0.2 seconds after them, and they go two seconds after the last letter. 0x00091070
+Lines of scenes have 3, and so have those of talks that are no scene: there the word at 0x004474F8 stays 0 and the world goes on, but the
+figure's frame (0x000F9570) does not run until the talk is over. Their voice begins up to 0.2 seconds after them, and they go two seconds after the last letter. 0x00091070
 begins lines with 0xC, and hints have 0x213.
 
 Once all of a line that waits for A is there, 0x001A3310 writes the text 0x28000166, "Press ~A.", into the box: in the colour

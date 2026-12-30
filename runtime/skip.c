@@ -16,20 +16,24 @@
 #include "menu_texts.h"
 #include "recomp_types.h"
 #include "settings.h"
+#include "widescreen.h"
 
 /* docs/game-notes/program.md#films, docs/game-notes/levels.md#scenes, docs/game-notes/menus.md#text-on-the-screen */
 enum {
     FILM_ENGINE = 0x78, FILM_STATE = 0x8C, FILM_ENDS_BY_ITSELF = 0x90, ENGINE_STOP = 0xBC,
     PLAYS = 2, ENDS = 3,
     VIEW_FADE = 0x270, PAINTER_BOX = 0x3DC, PAINTER_MEASURE = 0x120,
-    FONTS = 0x01000028, FONT = 0x07000001, CENTRED = 4,
-    SCREEN = 640, SCREEN_HEIGHT = 480, LINE_Y = 426, LINE_HEIGHT = 40, BAR_Y = 463, BAR_HEIGHT = 3, LETTERS = 64,
+    FONTS = 0x01000028, FONT = 0x07000001,
+    SCREEN = 640, SCREEN_HEIGHT = 480, EDGE = 16, LINE_Y = 426, LINE_HEIGHT = 40, BAR_Y = 463, BAR_HEIGHT = 3, LETTERS = 64, LEFT = 0,
     /* What a line that waits for A says itself, and where: right, at the end of the box. */
-    PRESS_A = 0x28000166, PRESS_RIGHT = 540, PRESS_BOTTOM = 411
+    PRESS_A = 0x28000166, PRESS_RIGHT = 540, PRESS_BOTTOM = 411,
+    /* In a level the scroll that offers help can lie there, unless the picture is wide enough. */
+    PRESS_BESIDE_SCROLL = 494, SCROLL_GOES = 60
 };
 
-/* Milliseconds. A scene that has not ended by GIVE_UP waits for something that time alone does not bring. */
-enum { HOLD = 700, TAP = 250, BACK = 250, LATER = 700, SHOWN = 3000, FADE = 250, DARKENS = 150, LOADS = 5000, GIVE_UP = 30000 };
+/* Milliseconds. What also goes on to the next line has to be held for longer. A scene that has not ended by GIVE_UP waits for
+ * something that time alone does not bring. */
+enum { HOLD = 700, HOLD_LINE = 1000, TAP = 200, BACK = 250, LATER = 700, SHOWN = 3000, FADE = 250, DARKENS = 150, LOADS = 5000, GIVE_UP = 30000 };
 
 /* Frames a second while a scene runs unseen, the fewest the engine was made for. */
 enum { UNSEEN_RATE = 15 };
@@ -153,6 +157,19 @@ static void keep_loading(Uint64 now)
     loads = now - runs_since < LOADS && engine_call(known->loading, known->archives, 0, NULL);
 }
 
+/* Some talks in a level are no scene for the game: the world goes on, but nobody can be moved until the last line is over. */
+static bool in_talk(Uint64 now)
+{
+    enum { BETWEEN_LINES = 3000 };
+    static Uint64 said;
+
+    if (controls_playing() || dialog_answers() || MEM32(known->scenes))
+        said = 0;
+    else if (dialog_open(&known->dialog))
+        said = now;
+    return said && now - said < BETWEEN_LINES;
+}
+
 /* True as long as nothing else is to be done, while the picture goes dark. */
 static bool leaves(Uint64 now, bool in_scene)
 {
@@ -171,22 +188,26 @@ static bool leaves(Uint64 now, bool in_scene)
 void skip_frame(const SkipAddresses *game)
 {
     static uint32_t what;
-    static bool let_go, a_let_go, given_up;
-    static Uint64 before, down_since;
+    static bool let_go, a_let_go, key_let_go, given_up;
+    static Uint64 before, down_since, held_since;
     const Uint64 now = SDL_GetTicks();
-    const bool in_film = film && frame - film_frame < 2, in_scene = MEM32(game->scenes) != 0;
-    const uint32_t found = in_film ? film : in_scene;
+    const bool in_film = film && frame - film_frame < 2;
     const float step = (float)(now - before);
-    bool presses, skips, tapped;
+    bool in_scene;
+    uint32_t found;
+    bool presses, skips, a, key, tapped;
 
     known = game;
     before = now;
     SDL_SetAtomicInt(&filming, in_film);
+    dialog_look(&game->dialog);
+    in_scene = MEM32(game->scenes) || in_talk(now);
+    found = in_film ? film : in_scene;
     talks = in_scene && dialog_open(&game->dialog);
     frame++;
     if (skip_running()) {
         /* What happens between two lines is not skipped with the first one. */
-        const bool line_over = only_line && !talks, asks = dialog_asks(&game->dialog);
+        const bool line_over = only_line && !talks, asks = dialog_answers();
 
         unseen = in_scene && !line_over && !asks && now - runs_since < GIVE_UP;
         if (unseen) {
@@ -205,7 +226,7 @@ void skip_frame(const SkipAddresses *game)
         return;
     if (!found)
         given_up = false;
-    if (!found || given_up || controls_in_menu() || dialog_asks(&game->dialog) || !setting(SETTING_SKIP_SCENES)) {
+    if (!found || given_up || controls_in_menu() || dialog_answers() || !setting(SETTING_SKIP_SCENES)) {
         SDL_SetAtomicInt(&offered, false);
         what = 0;
         held = 0;
@@ -218,14 +239,19 @@ void skip_frame(const SkipAddresses *game)
         shown_until = shown_from + SHOWN;
         held = 0;
         down_since = 0;
-        let_go = a_let_go = chosen = false;
+        let_go = a_let_go = key_let_go = chosen = false;
     }
     SDL_SetAtomicInt(&offered, true);
-    /* Whoever glides into a scene with a button held does not want to skip it. While somebody talks A goes on to the next line. */
+    /* Whoever glides into a scene with a button held does not want to skip it. While somebody talks A only goes on, as there is B
+     * beside it. The keys do both. */
     skips = controls_skip_held();
+    a = controls_a_held();
+    key = controls_line_key_held();
     let_go |= !skips;
-    a_let_go = !talks && (a_let_go || !controls_confirm_held());
-    presses = now >= since && ((skips && let_go) || (a_let_go && controls_confirm_held()));
+    a_let_go = !talks && (a_let_go || !a);
+    key_let_go |= !key;
+    presses = now >= since && ((skips && let_go) || (a && a_let_go) || (key && key_let_go));
+    held_since = !presses ? 0 : held_since ? held_since : now;
     tapped = !skips && down_since && now - down_since < TAP;
     down_since = !skips || !let_go ? 0 : down_since ? down_since : now;
     /* One press of A shows the whole line, the next one goes on. */
@@ -234,7 +260,9 @@ void skip_frame(const SkipAddresses *game)
         run(true);
         return;
     }
-    held = SDL_clamp(held + (presses ? step / HOLD : -step / BACK), 0.0f, 1.0f);
+    /* A short press does not make the line flash up. */
+    if (!presses || now - held_since >= TAP)
+        held = SDL_clamp(held + (presses ? step / (float)((skips ? HOLD : HOLD_LINE) - TAP) : -step / BACK), 0.0f, 1.0f);
     if (held > 0 || (controls_touched() && !talks)) {
         const Uint64 at_once = SDL_max(now, since);
 
@@ -321,7 +349,8 @@ static void paint_press(const SkipAddresses *game, uint32_t painter, uint32_t on
         return;
     engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, 0x80326480, one, 0 });
     engine_call_own(PAINTER_MEASURE, painter, 3, (const uint32_t[3]){ texts.size, line, one });
-    MEM32(painter + PAINTER_BOX) = PRESS_RIGHT - MEM32(texts.size);
+    MEM32(painter + PAINTER_BOX) = (MEM32(game->scenes) || widescreen_beside() > SCROLL_GOES ? PRESS_RIGHT : PRESS_BESIDE_SCROLL)
+                                   - MEM32(texts.size);
     MEM32(painter + PAINTER_BOX + 4) = PRESS_BOTTOM - MEM32(texts.size + 4);
     engine_call(game->write, painter, 1, &line);
 }
@@ -347,6 +376,7 @@ void skip_paint(const SkipAddresses *game)
     const uint32_t one = (union { float f; uint32_t u; }){ 1 }.u, painter = g_ecx;
     const Uint64 now = SDL_GetTicks();
     uint32_t strength;
+    int whole, x;
 
     library_original(game->paint);
     if (talks && skip_offered() && dialog_open(&game->dialog) && MEM32(game->fonts))
@@ -355,12 +385,17 @@ void skip_paint(const SkipAddresses *game)
     if (!skip_offered() || skip_running() || now < shown_from || now >= shown_until || !MEM32(game->fonts)
         || !prepare_line(console_language_of(MEM8(game->language))))
         return;
+    engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, 0x80808080, one, LEFT });
+    engine_call_own(PAINTER_MEASURE, painter, 3, (const uint32_t[3]){ texts.size, texts.line, one });
+    whole = (int)MEM32(texts.size);
+    /* A film is 4:3 in every window. */
+    x = SCREEN + (skip_film_runs() ? 0 : widescreen_beside()) - EDGE - whole;
     strength = held > 0 ? 0x80 : (uint32_t)(0x80 * SDL_min(SDL_min(now - shown_from, shown_until - now), FADE) / FADE);
     for (size_t i = 0; i < SDL_arraysize(edge); i++) {
         const uint32_t color = strength << 24 | (i + 1 < SDL_arraysize(edge) ? 0 : 0x808080);
 
-        engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, color, one, CENTRED });
-        MEM32(painter + PAINTER_BOX) = (uint32_t)edge[i][0];
+        engine_call(game->style, painter, 5, (const uint32_t[5]){ FONTS, FONT, color, one, LEFT });
+        MEM32(painter + PAINTER_BOX) = (uint32_t)(x + edge[i][0]);
         MEM32(painter + PAINTER_BOX + 4) = (uint32_t)(LINE_Y + edge[i][1]);
         MEM32(painter + PAINTER_BOX + 8) = SCREEN;
         MEM32(painter + PAINTER_BOX + 12) = LINE_HEIGHT;
@@ -368,11 +403,6 @@ void skip_paint(const SkipAddresses *game)
     }
     /* While it is held, a bar grows below it from the first letter to the last, and shrinks when it is let go. */
     if (held > 0) {
-        int whole, x;
-
-        engine_call_own(PAINTER_MEASURE, painter, 3, (const uint32_t[3]){ texts.size, texts.line, one });
-        whole = (int)MEM32(texts.size);
-        x = (SCREEN - whole) / 2;
         fill(game, painter, x - 1, BAR_Y - 1, whole + 2, BAR_HEIGHT + 2, 0x70000000);
         fill(game, painter, x, BAR_Y, whole, BAR_HEIGHT, 0x60303030);
         fill(game, painter, x, BAR_Y, (int)((float)whole * held + 0.5f), BAR_HEIGHT, 0x801E6680);

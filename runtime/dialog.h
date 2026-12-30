@@ -23,8 +23,10 @@ void dialog_frame(const DialogAddresses *game);
 
 /* Whether a line of a scene is there now. */
 bool dialog_open(const DialogAddresses *game);
-/* Whether the box waits for an answer. */
-bool dialog_asks(const DialogAddresses *game);
+/* Once a frame: whether the box waits for an answer now, and whether a line that waits for A was there in the last frame. */
+void dialog_look(const DialogAddresses *game);
+bool dialog_answers(void);
+bool dialog_waits(void);
 /* Shows more of it at once. False when all of it was there already. */
 bool dialog_complete(const DialogAddresses *game);
 

@@ -444,15 +444,46 @@ bool controls_skip_held(void)
     return controller & B || keys[SDL_SCANCODE_ESCAPE] || keys[SDL_SCANCODE_BACKSPACE] || keys[MOUSE_RIGHT];
 }
 
-bool controls_confirm_held(void)
+bool controls_a_held(void)
 {
-    return controller & A || keys[SDL_SCANCODE_SPACE] || keys[SDL_SCANCODE_RETURN] || act(KEY_JUMP);
+    return controller & A;
+}
+
+bool controls_line_key_held(void)
+{
+    return keys[SDL_SCANCODE_SPACE] || keys[SDL_SCANCODE_RETURN] || act(KEY_JUMP) || act(KEY_USE);
 }
 
 bool controls_line_next(void)
 {
     return new_buttons & A || again[SDL_SCANCODE_SPACE] || again[SDL_SCANCODE_RETURN] || again[SDL_SCANCODE_KP_ENTER] || again[MOUSE_LEFT]
            || act_again(KEY_JUMP) || act_again(KEY_USE);
+}
+
+bool controls_take_line_next(void)
+{
+    if (!controls_line_next() || (new_buttons | wish.pressed) & A)
+        return false;
+    /* Or the key for talking would begin the same talk anew. */
+    wish.pressed = actions.begun = 0;
+    return true;
+}
+
+/* The key that somebody goes on with in what is said, shown there. */
+static int line_key = SDL_SCANCODE_SPACE;
+
+static void learn_line_key(void)
+{
+    const bool line = skip_offered() || dialog_waits();
+    const int all[] = {
+        setting((SettingId)(SETTING_KEYS + 2 * KEY_USE)), setting((SettingId)(SETTING_KEYS + 2 * KEY_USE + 1)),
+        setting((SettingId)(SETTING_KEYS + 2 * KEY_JUMP)), setting((SettingId)(SETTING_KEYS + 2 * KEY_JUMP + 1)),
+        SDL_SCANCODE_SPACE, SDL_SCANCODE_RETURN, line ? MOUSE_LEFT : 0
+    };
+
+    for (size_t i = 0; i < SDL_arraysize(all); i++)
+        if (again[all[i]])
+            line_key = all[i];
 }
 
 bool controls_line_skipped(void)
@@ -463,6 +494,11 @@ bool controls_line_skipped(void)
 bool controls_touched(void)
 {
     return touched;
+}
+
+bool controls_playing(void)
+{
+    return SDL_GetAtomicInt(&playing_now);
 }
 
 bool controls_in_menu(void)
@@ -496,8 +532,11 @@ int controls_key_for(char letter)
 {
     const uint32_t bit = bit_of(letter);
 
-    if ((letter == 'A' || letter == 'B') && skip_offered())
-        return letter == 'A' ? SDL_SCANCODE_SPACE : SDL_SCANCODE_ESCAPE;
+    if (letter == 'A' && (skip_offered() || dialog_waits()))
+        return line_key;
+    /* What is held to skip. A click only goes on. */
+    if (letter == 'B' && skip_offered())
+        return line_key == MOUSE_LEFT ? SDL_SCANCODE_SPACE : line_key;
     /* START: the title takes what confirms, everything else Escape. */
     if (letter == 'T')
         return controls_at_title() ? SDL_SCANCODE_RETURN : SDL_SCANCODE_ESCAPE;
@@ -552,6 +591,11 @@ static uint32_t menu_bits(uint32_t *pressed)
             bits |= menu[i].bits;
         if (again[menu[i].code])
             *pressed |= menu[i].bits;
+    }
+    /* Whoever talks with a key answers with it too. */
+    if (dialog_answers()) {
+        bits |= act(KEY_USE) ? A : 0;
+        *pressed |= act_again(KEY_USE) ? A : 0;
     }
     /* The title asks for START and nothing else, and the first page of the pause goes away with it. */
     if (lately(title_frame) ? bits & A : escape_is_start())
@@ -805,6 +849,7 @@ void controls_read(const ControlAddresses *game)
             SDL_AddAtomicInt(&presses[code], count - 1);
     }
     keys[0] = again[0] = false;
+    learn_line_key();
     touched = new_buttons || memchr(again, true, sizeof again);
     /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
     if (frame_number - turn_frame > 4)
