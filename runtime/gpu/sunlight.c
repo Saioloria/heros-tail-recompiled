@@ -589,6 +589,26 @@ const SunPixel *sunlight_pixel(void)
     return &here->pixel;
 }
 
+const SunPixel *sunlight_pixel_of(int slot)
+{
+    return &shown[slot].pixel;
+}
+
+bool sunlight_shines_in(int slot)
+{
+    return shines_in(&shown[slot]);
+}
+
+float sunlight_painted(int slot)
+{
+    return shown[slot].level && shown[slot].level->paint ? shown[slot].paint : 0;
+}
+
+bool sunlight_is_land(void)
+{
+    return on_land;
+}
+
 /* ---- figures ---- */
 
 enum { MOST_FIGURES = 128, ATTRIBUTES = 16 };

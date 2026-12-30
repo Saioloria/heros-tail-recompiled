@@ -5,6 +5,7 @@
 #include <SDL3/SDL_atomic.h>
 
 #include "engine.h"
+#include "gpu/grass.h"
 #include "imports.h"
 #include "library_host.h"
 #include "recomp_types.h"
@@ -54,6 +55,7 @@ void widescreen_sees(uint32_t original)
     const float more = (float)SDL_GetAtomicInt(&beside);
     float ahead[3], there[3], length, level, forward, right, up, high, wide;
 
+    grass_spares((const float[3]){ MEMF(place), MEMF(place + 4), MEMF(place + 8) });
     library_original(original);
     if (!camera || more == 0 || g_eax & 0xFF)
         return;

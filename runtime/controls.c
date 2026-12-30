@@ -9,6 +9,7 @@
 
 #include "engine.h"
 #include "frame_rate.h"
+#include "gpu/grass.h"
 #include "imports.h"
 #include "keys.h"
 #include "library_host.h"
@@ -365,6 +366,8 @@ static bool walks_by_keys;
 static const ControlAddresses *known;
 /* Who is played, only for the log. */
 static uint32_t played;
+static float stands[3];             /* and where, for the grass, also while somebody else moves the figure */
+static uint32_t alive_frame;
 
 /* What the figure is gets asked here, while the game uses it: a level that ends takes it away at any time. */
 static const Meaning *meaning = on_foot;
@@ -372,8 +375,12 @@ static bool has_breaths;
 
 void controls_figure(void)
 {
-    const uint32_t figure = g_ecx;
+    enum { ITEM = 0x4, PLACE = 0xC8 };
+    const uint32_t figure = g_ecx, item = MEM32(figure + ITEM);
 
+    for (uint32_t i = 0; item && i < 3; i++)
+        stands[i] = MEMF(item + PLACE + 4 * i);
+    alive_frame = frame_number;
     if (MEM32(figure + FIGURE_FLAGS) & FIGURE_HELD_STILL)
         return;
     figure_frame = frame_number;
@@ -767,6 +774,7 @@ void controls_read(const ControlAddresses *game)
     frame_number++;
     run_test();
     seek_frame(played, game->frame_time, game->breaths);
+    grass_frame(lately(alive_frame) ? stands : NULL, controls_in_menu() ? 0 : MEMF(game->frame_time) / 60);
     for (int code = 1; code < KEY_CODES; code++) {
         const bool wheel = code >= MOUSE_WHEEL_UP, rests = wheel && keys[code];
         const int count = rests ? 0 : SDL_SetAtomicInt(&presses[code], 0);

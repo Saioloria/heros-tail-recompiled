@@ -6,6 +6,7 @@
 #include <SDL3/SDL_endian.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "gpu/texture_packs.h"
 #include "gpu/textures.h"
 
 /* docs/game-notes/archives.md */
@@ -93,6 +94,35 @@ static void *one_more(void *list, uint32_t count, uint32_t *room, size_t each)
     return SDL_realloc(list, *room * each);
 }
 
+/* Halved until it is small, each texel the middle of four. */
+static void make_small(LandMask *mask, uint32_t *pixels)
+{
+    uint32_t width = mask->width, height = mask->height;
+
+    while (width > LAND_SMALL || height > LAND_SMALL) {
+        const uint32_t across = width > 1 ? 2 : 1, down = height > 1 ? 2 : 1;
+
+        for (uint32_t y = 0; y < height / down; y++)
+            for (uint32_t x = 0; x < width / across; x++) {
+                uint32_t sum[4] = { 0 }, texel = 0;
+
+                for (uint32_t i = 0; i < across * down; i++)
+                    for (int k = 0; k < 4; k++)
+                        sum[k] += pixels[(y * down + i / across) * width + x * across + i % across] >> 8 * k & 0xFF;
+                for (int k = 0; k < 4; k++)
+                    texel |= sum[k] / (across * down) << 8 * k;
+                pixels[y * (width / across) + x] = texel;
+            }
+        width /= across;
+        height /= down;
+    }
+    mask->small = SDL_malloc(4ull * width * height);
+    if (mask->small)
+        memcpy(mask->small, pixels, 4ull * width * height);
+    mask->small_width = width;
+    mask->small_height = height;
+}
+
 /* The place of a picture in `masks`. One that lies in another archive counts as solid and black. */
 static uint32_t picture_of(const File *file, uint32_t row, Land *land)
 {
@@ -122,6 +152,8 @@ static uint32_t picture_of(const File *file, uint32_t row, Land *land)
             for (int k = 0; k < 3; k++)
                 mask.color[k] += (float)(pixels[i] >> (16 - 8 * k) & 0xFF) / (255.0f * (float)count);
         }
+        mask.id = texture_id(&texture, file->data + pixels_at, (size_t)count * bits[format] / 8);
+        make_small(&mask, pixels);
         SDL_free(pixels);
         if (!holes) {
             SDL_free(mask.solid);
@@ -218,6 +250,35 @@ static void add_corners(const File *file, uint32_t mesh, uint32_t count, const f
     }
 }
 
+/* What looks up, but no light that is added. */
+static void add_sheets(const File *file, const uint32_t of[3], uint32_t first_corner, uint32_t corners, uint32_t picture, uint32_t look, Land *land)
+{
+    const float steepest = 0.35f;
+    const LandMask *mask = &land->masks[picture];
+    const float *at[3];
+    float normal[3], size = 0;
+    LandSheet sheet = { .picture = picture, .blended = (look & SEEN_THROUGH) != 0 };
+
+    if (look & LIGHT_ADDED || !mask->small)
+        return;
+    for (int i = 0; i < 3; i++) {
+        sheet.corner[i] = first_corner + of[i];
+        at[i] = land->corners[sheet.corner[i]].at;
+        for (int k = 0; k < 2; k++)
+            sheet.on[i][k] = number(file, corners + CORNER * of[i] + CORNER_ON + 4 * (uint32_t)k);
+    }
+    for (int k = 0; k < 3; k++) {
+        const int a = (k + 1) % 3, b = (k + 2) % 3;
+
+        normal[k] = (at[1][a] - at[0][a]) * (at[2][b] - at[0][b]) - (at[1][b] - at[0][b]) * (at[2][a] - at[0][a]);
+        size += normal[k] * normal[k];
+    }
+    if (size < 1e-8f || normal[1] * normal[1] < steepest * steepest * size || land->corners[sheet.corner[0]].normal[1] < 0)
+        return;
+    land->sheets = one_more(land->sheets, land->sheet_count, &land->sheet_room, sizeof *land->sheets);
+    land->sheets[land->sheet_count++] = sheet;
+}
+
 static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], const Piece *piece, Land *land)
 {
     const uint32_t corners = follow(file, mesh + CORNERS), indices = follow(file, mesh + INDICES), count = word(file, mesh + CORNER_COUNT);
@@ -229,20 +290,24 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
     add_corners(file, mesh, count, matrix, piece, land);
     for (uint32_t strip = follow(file, mesh + STRIPS), at = 0; at + 2 < index_count; strip += STRIP) {
         const uint32_t triangles = word(file, strip);
-        const bool shades = !(word(file, strip + STRIP_LOOK) & (SEEN_THROUGH | LIGHT_ADDED));
-        const uint32_t picture = shades ? picture_of(file, half(file, strip + STRIP_PICTURE), land) : 0;
+        const uint32_t look = word(file, strip + STRIP_LOOK);
+        const bool shades = !(look & (SEEN_THROUGH | LIGHT_ADDED));
+        const uint32_t picture = picture_of(file, half(file, strip + STRIP_PICTURE), land);
         const uint32_t mask = shades && land->masks[picture].solid ? picture + 1 : 0;
 
         if (!triangles || triangles > index_count - at - 2)
             break;
         solid |= shades && !mask;
-        for (uint32_t i = 0; i < triangles && shades; i++) {
+        for (uint32_t i = 0; i < triangles; i++) {
             uint32_t of[3];
             LandTriangle *to;
 
             for (uint32_t k = 0; k < 3; k++)
                 of[k] = half(file, indices + 2 * (at + i + k));
             if (of[0] == of[1] || of[1] == of[2] || of[0] == of[2] || of[0] >= count || of[1] >= count || of[2] >= count)
+                continue;
+            add_sheets(file, of, first_corner, corners, picture, look, land);
+            if (!shades)
                 continue;
             land->triangles = one_more(land->triangles, land->triangle_count, &land->triangle_room, sizeof *land->triangles);
             to = &land->triangles[land->triangle_count++];
@@ -395,12 +460,15 @@ void land_close(Land *land, float x, float z, float around, float low, float hig
 
 void land_free(Land *land)
 {
-    for (uint32_t i = 0; i < land->mask_count; i++)
+    for (uint32_t i = 0; i < land->mask_count; i++) {
         SDL_free(land->masks[i].solid);
+        SDL_free(land->masks[i].small);
+    }
     SDL_free(land->triangles);
     SDL_free(land->masks);
     SDL_free(land->meshes);
     SDL_free(land->corners);
     SDL_free(land->glows);
+    SDL_free(land->sheets);
     memset(land, 0, sizeof *land);
 }

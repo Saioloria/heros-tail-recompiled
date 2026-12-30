@@ -22,6 +22,7 @@ executor's thread:
 | `wide.c` | [flat things](#widescreen) in a picture wider than 4:3 |
 | `sunlight.c` | what the [sun](#sun-and-shadows) shines on, and the figures as it sees them |
 | `lamps.c`, `glows.c` | the [light of fire and magic](#light), and of what [glows](#what-glows) without one |
+| `grass.c` | the [grass](#grass) on the meadows |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
@@ -223,6 +224,32 @@ and fixed to the world, so it cannot flicker, and costs next to nothing while on
 | figures and loose things are left alone | they must never get darker |
 
 The programs of the land read a second colour as input 14 but mix it in by a constant that is 0, so the changes to the paint come in as inputs 14 and 15.
+
+## Grass
+
+With the part [`style-grass`](runtime.md#the-style) single blades grow on the [meadows](../game-notes/graphics.md#meadows). Where they stand is worked out
+once for the whole level, when it is loaded, and all of them lie on the card from then on. Nothing is made or dropped while the camera moves.
+
+| Step | Where |
+|---|---|
+| the ground is read from the disc, sheet over sheet as the game draws it. That gives each place its share of meadow and its colour | `land.c`, `meadow.c` |
+| at every half unit a ray goes up: nothing grows below what lies close above, or inside a rock or a house | `meadow.c`, `rays.c` |
+| 9 tufts stand on each square unit, unevenly but never in rows, each with the sun and the sky of its place. This takes 0.05 to 0.6 s on half of the cores, before the [corners](#corners-and-the-colour-around-them) | `meadow.c`, `sun.c` |
+| squares of 8 by 8 units are drawn or left out as a whole. Tufts have 17 blades near the camera, 10 from 11 units on and 6 from 24 on | `grass.c` |
+| they are drawn after the land and the shadows of figures on it, before the first smoke or light | `renderer.c` |
+
+| Rule | Why |
+|---|---|
+| a blade has the colour of the ground below it, with its light, shadows and fog | the meadow goes over into the painted ground without an edge |
+| what the next distance lacks shrinks before it is reached, and tufts go one after the other up to 70 units | nothing pops |
+| grass gets lower towards paths and rocks over 2 units, but goes on to a ledge or a wall | there the ground itself ends |
+| pictures with holes in them, as of carpets, are asked for in the sheets and not by a ray | rays leave out leaves |
+| what lies blended on the ground, as paths and flowers, counts as a third of a meadow | none grows on a path, and it is low beside flowers |
+| around gems it is a seventh as high, and it bends away from the figure and stands up again within 2.4 s | they have to be seen |
+| the wind goes by the time of the game and not by the clock | it stands still in a pause |
+
+Low draws two thirds of the tufts, spread wider, up to 50 units. High costs 0.4 ms a frame on the mean while one runs and 0.8 ms at most, on an M4 at 1920x1440 with 4 samples.
+Its shaders are not on [the list](#the-list): a thread of its own makes them when the part is on, and nothing grows until they are there.
 
 ## Depth
 

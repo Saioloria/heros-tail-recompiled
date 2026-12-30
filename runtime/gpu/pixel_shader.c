@@ -261,6 +261,38 @@ static void write_smoothed(Text *out)
                   "}\n");
 }
 
+void pixel_shader_write_figures(Text *out)
+{
+    text_add(out, "layout(std140, set = 3, binding = 1) uniform Sun {\n"
+                  "    vec4 sun_across, sun_down, sun_toward, sun_direction, sun_light, sun_shade, sun_size;\n"
+                  "    vec4 figure_across, figure_down, figure_away, figure_whole, figure_area[8], figures;\n"
+                  "};\n");
+    /* The share of 4 by 4 texels, for whatever is farther from the sun than a figure. */
+    text_add(out, "float figure_covers() {\n"
+                  "    vec4 at = vec4(sun_at, 1.0);\n"
+                  "    vec2 on = vec2(dot(figure_across, at), dot(figure_down, at)), edge = abs(on - 0.5);\n"
+                  "    if (any(lessThan(on, figure_whole.xy)) || any(greaterThan(on, figure_whole.zw)))\n"
+                  "        return 0.0;\n"
+                  "    int area = 0;\n"
+                  "    while (area < int(figures.x) && (any(lessThan(on, figure_area[area].xy)) || any(greaterThan(on, figure_area[area].zw))))\n"
+                  "        area++;\n"
+                  "    if (area >= int(figures.x))\n"
+                  "        return 0.0;\n"
+                  "    vec2 place = on * figures.y - 0.5, corner = floor(place), f = place - corner;\n"
+                  "    float away = min(dot(figure_away, at), 0.98) - figures.z, sum = 0.0, all = 0.0;\n"
+                  "    for (int y = -1; y <= 1; y += 2)\n"
+                  "        for (int x = -1; x <= 1; x += 2) {\n"
+                  "            vec2 move = vec2(x, y);\n"
+                  "            vec4 found = textureGather(sun_figures, (corner + move + 1.0) / figures.y);\n"
+                  "            vec4 u = move.x - f.x + vec4(0.0, 1.0, 1.0, 0.0), v = move.y - f.y + vec4(1.0, 1.0, 0.0, 0.0);\n"
+                  "            vec4 weight = max(1.0 - u * u / 4.0, 0.0) * max(1.0 - v * v / 4.0, 0.0);\n"
+                  "            sum += dot(weight, clamp((away - found) * figures.w, 0.0, 1.0));\n"
+                  "            all += dot(weight, vec4(1.0));\n"
+                  "        }\n"
+                  "    return sum / all * (1.0 - smoothstep(0.42, 0.49, max(edge.x, edge.y)));\n"
+                  "}\n");
+}
+
 /* How much of the sun reaches a place: the share of 6 by 6 texels of the map that nothing nearer to the sun covers, those in the
  * middle counting most, so that an edge fades evenly wherever it lies between them. The map knows where there is none or nothing
  * throws a shadow, and one look is enough. Where the middle and the corners agree, five are.
@@ -269,11 +301,7 @@ static void write_smoothed(Text *out)
  * the light still fades: what is that near does not count there. */
 static void write_sun(Text *out)
 {
-    text_add(out, "layout(std140, set = 3, binding = 1) uniform Sun {\n"
-                  "    vec4 sun_across, sun_down, sun_toward, sun_direction, sun_light, sun_shade, sun_size;\n"
-                  "    vec4 figure_across, figure_down, figure_away, figure_whole, figure_area[8], figures;\n"
-                  "};\n"
-                  "vec4 sun_lights(vec4 found, vec2 move, vec2 f, vec2 rise, float height, inout float sum, inout float all) {\n"
+    text_add(out, "vec4 sun_lights(vec4 found, vec2 move, vec2 f, vec2 rise, float height, inout float sum, inout float all) {\n"
                   "    vec4 u = move.x - f.x + vec4(0.0, 1.0, 1.0, 0.0), v = move.y - f.y + vec4(1.0, 1.0, 0.0, 0.0);\n"
                   "    vec4 weight = max(1.0 - u * u / 9.0, 0.0) * max(1.0 - v * v / 9.0, 0.0);\n"
                   "    vec4 lit = clamp(1.0 - (found - (height + u * rise.x + v * rise.y)) * sun_size.z / sun_size.w, 0.0, 1.0);\n"
@@ -317,30 +345,6 @@ static void write_sun(Text *out)
                   "        most = max(most, max(max(lit.x, lit.y), max(lit.z, lit.w)));\n"
                   "    }\n"
                   "    return sum / all * smoothstep(0.0, 0.6, facing);\n"
-                  "}\n");
-    /* The same with 4 by 4 texels, for whatever is farther from the sun than a figure. */
-    text_add(out, "float figure_covers() {\n"
-                  "    vec4 at = vec4(sun_at, 1.0);\n"
-                  "    vec2 on = vec2(dot(figure_across, at), dot(figure_down, at)), edge = abs(on - 0.5);\n"
-                  "    if (any(lessThan(on, figure_whole.xy)) || any(greaterThan(on, figure_whole.zw)))\n"
-                  "        return 0.0;\n"
-                  "    int area = 0;\n"
-                  "    while (area < int(figures.x) && (any(lessThan(on, figure_area[area].xy)) || any(greaterThan(on, figure_area[area].zw))))\n"
-                  "        area++;\n"
-                  "    if (area >= int(figures.x))\n"
-                  "        return 0.0;\n"
-                  "    vec2 place = on * figures.y - 0.5, corner = floor(place), f = place - corner;\n"
-                  "    float away = min(dot(figure_away, at), 0.98) - figures.z, sum = 0.0, all = 0.0;\n"
-                  "    for (int y = -1; y <= 1; y += 2)\n"
-                  "        for (int x = -1; x <= 1; x += 2) {\n"
-                  "            vec2 move = vec2(x, y);\n"
-                  "            vec4 found = textureGather(sun_figures, (corner + move + 1.0) / figures.y);\n"
-                  "            vec4 u = move.x - f.x + vec4(0.0, 1.0, 1.0, 0.0), v = move.y - f.y + vec4(1.0, 1.0, 0.0, 0.0);\n"
-                  "            vec4 weight = max(1.0 - u * u / 4.0, 0.0) * max(1.0 - v * v / 4.0, 0.0);\n"
-                  "            sum += dot(weight, clamp((away - found) * figures.w, 0.0, 1.0));\n"
-                  "            all += dot(weight, vec4(1.0));\n"
-                  "        }\n"
-                  "    return sum / all * (1.0 - smoothstep(0.42, 0.49, max(edge.x, edge.y)));\n"
                   "}\n");
 }
 
@@ -479,6 +483,7 @@ void pixel_shader_write(Text *out, const PixelState *state)
     if (state->sun & SUN_SHINES) {
         text_add(out, "layout(set = 2, binding = %d) uniform sampler2D sun_map;\n"
                       "layout(set = 2, binding = %d) uniform sampler2D sun_figures;\n", samplers, samplers + 1);
+        pixel_shader_write_figures(out);
         write_sun(out);
     }
     for (int i = 0; i < 4; i++)

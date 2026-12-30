@@ -101,6 +101,8 @@ void pixel_state_read(PixelState *state, const uint32_t *reg);
  * the order of the stages, without gaps. */
 int pixel_stage_samples(uint32_t stage_program, int stage);
 void pixel_shader_write(Text *out, const PixelState *state);
+/* The block "Sun" as the pixel shader's second one, and figure_covers(), how much the shadow of a figure covers sun_at. */
+void pixel_shader_write_figures(Text *out);
 
 /* What the vertex shader hands to the pixel shader; `direction` is in or out,
  * and for the texture coordinates `coordinates`. */

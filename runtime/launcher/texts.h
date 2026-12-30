@@ -248,6 +248,12 @@
       "El fuego, la magia, la lava y las chispas iluminan lo que los rodea, y los rincones ganan profundidad.", \
       "Fuoco, magia, lava e scintille illuminano ciò che li circonda, e gli angoli acquistano profondità.", \
       "Vuur, magie, lava en vonken verlichten hun omgeving, en hoeken krijgen diepte.") \
+    X(ABOUT_STYLE_GRASS, "Grass on the meadows, which moves in the wind and gives way to whoever walks through it.", \
+      "Gras auf den Wiesen, das sich im Wind bewegt und nachgibt, wenn jemand hindurchläuft.", \
+      "De l'herbe sur les prés, qui bouge au vent et s'écarte sous les pas.", \
+      "Hierba en los prados, que se mueve con el viento y se aparta al pasar.", \
+      "Erba sui prati, che si muove al vento e si piega al passaggio.", \
+      "Gras op de weiden, dat beweegt in de wind en meegeeft als er iemand doorheen loopt.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

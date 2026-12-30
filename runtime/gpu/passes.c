@@ -8,11 +8,12 @@ enum { PASSES = 256, READS = 12, TEXTURES = 64 };
 
 typedef enum {
     OP_VIEWPORT, OP_SCISSOR, OP_BLEND_COLOR, OP_STENCIL, OP_PIPELINE, OP_VERTEX_DATA, OP_PIXEL_DATA, OP_TEXTURES, OP_DRAW,
-    OP_DRAW_INDEXED
+    OP_DRAW_INDEXED, OP_DRAW_OWN
 } OpKind;
 
 typedef struct { uint32_t kind, size; } Op;     /* and `size` bytes behind it */
 typedef struct { uint32_t vertex_offset, index_offset, wide, count; } IndexedDraw;
+typedef struct { SDL_GPUBuffer *first, *second, *indices; uint32_t offset, wide, first_index, count, times; } OwnDraw;
 
 typedef struct {
     Targets targets;
@@ -168,6 +169,13 @@ void pass_draw(uint32_t vertices)
 void pass_draw_indexed(uint32_t vertex_offset, uint32_t index_offset, int wide, uint32_t index_count)
 {
     *(IndexedDraw *)add(OP_DRAW_INDEXED, sizeof(IndexedDraw)) = (IndexedDraw){ vertex_offset, index_offset, wide != 0, index_count };
+    passes[open].draws = 1;
+}
+
+void pass_draw_own(SDL_GPUBuffer *first, uint32_t offset, SDL_GPUBuffer *second, SDL_GPUBuffer *indices, int wide, uint32_t first_index,
+                   uint32_t index_count, uint32_t times)
+{
+    *(OwnDraw *)add(OP_DRAW_OWN, sizeof(OwnDraw)) = (OwnDraw){ first, second, indices, offset, wide != 0, first_index, index_count, times };
     passes[open].draws = 1;
 }
 
@@ -467,6 +475,14 @@ static void send_op(SDL_GPUCommandBuffer *buffer, SDL_GPURenderPass *pass, const
         SDL_BindGPUIndexBuffer(pass, &(SDL_GPUBufferBinding){ indices, draw->index_offset },
                                draw->wide ? SDL_GPU_INDEXELEMENTSIZE_32BIT : SDL_GPU_INDEXELEMENTSIZE_16BIT);
         SDL_DrawGPUIndexedPrimitives(pass, draw->count, 1, 0, 0, 0);
+        break;
+    }
+    case OP_DRAW_OWN: {
+        const OwnDraw *draw = data;
+
+        SDL_BindGPUVertexBuffers(pass, 0, (const SDL_GPUBufferBinding[]){ { draw->first, draw->offset }, { draw->second, 0 } }, draw->second ? 2 : 1);
+        SDL_BindGPUIndexBuffer(pass, &(SDL_GPUBufferBinding){ draw->indices, 0 }, draw->wide ? SDL_GPU_INDEXELEMENTSIZE_32BIT : SDL_GPU_INDEXELEMENTSIZE_16BIT);
+        SDL_DrawGPUIndexedPrimitives(pass, draw->count, draw->times, draw->first_index, 0, 0);
         break;
     }
     }

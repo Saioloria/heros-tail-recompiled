@@ -102,6 +102,7 @@ set(RUNTIME_SOURCES
     runtime/startup.c
     runtime/style.c
     runtime/land.c
+    runtime/meadow.c
     runtime/bounce.c
     runtime/light.c
     runtime/rays.c
@@ -141,6 +142,7 @@ set(RUNTIME_SOURCES
     runtime/launcher/upscale.c
     runtime/launcher/work.c
     runtime/gpu/commands.c
+    runtime/gpu/grass.c
     runtime/gpu/disc_textures.c
     runtime/gpu/known_shaders.c
     runtime/gpu/passes.c

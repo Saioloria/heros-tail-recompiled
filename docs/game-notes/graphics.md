@@ -132,6 +132,21 @@ that is added), which leaves a dark violet.
 
 The professor's laboratory in Dragon Village, around x 173 and z -17, has no roof, which no camera shows.
 
+## Meadows
+
+Which pictures show a meadow, by their number in [texture packs](../architecture/texture-packs.md), the same on both discs:
+
+| Picture | Level |
+|---|---|
+| `34179A01` | Dragon Village |
+| `BCB2C543` | Dragon Swamp |
+| `C33B5372` | Dragon Shores |
+| `B9126184`, `CFA19ECE` | The Beach |
+
+The ground often lies in several sheets over the same corners. The meadow can be any of them, and a later one covers it by its alpha.
+`31667B74` only shades what lies below. What lies on the ground has sheets of its own a little higher: a carpet 0.03 to 0.06 units, a
+path, which is a model of its own and blended at its sides (`0A909E12` in Dragon Village), 0.05.
+
 ## Shadows
 
 Figures are drawn into the shadow texture as seen from straight above, from 52 units over the figure that is played and a few units beside

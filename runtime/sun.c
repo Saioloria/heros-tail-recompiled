@@ -7,9 +7,11 @@
 
 #include "bounce.h"
 #include "gpu/disc_textures.h"
+#include "gpu/grass.h"
 #include "gpu/sunlight.h"
 #include "land.h"
 #include "measure.h"
+#include "meadow.h"
 #include "recomp_types.h"
 #include "style.h"
 #include "sun_map.h"
@@ -63,9 +65,14 @@ typedef struct {
     SunLevel *made;             /* NULL when it did not work */
     bool lit;                   /* its corners are to be painted anew */
     SunPaint *paint;
+    bool grows;                 /* it is to have grass */
+    Meadow *meadow;
+    GrassLevel *grass, *grass_lit;      /* the second knows how open the ground is */
     uint64_t pieces;            /* tells whether other ones are loaded than when they were placed last */
     int slot;
 } Work;
+
+enum { TUFTS = 9 };         /* to a square unit of a meadow */
 
 static char disc_folder[1100];
 /* The sun comes first. The thread goes on with the land until it is finished, and then lets go of it. */
@@ -113,11 +120,26 @@ static int SDLCALL make(void *data)
     } else if (work->part || !file) {
         fprintf(stderr, "[SUN] 0x%08X:0x%08X cannot be read from the disc\n", work->level, work->part);
     }
+    if (work->made && work->grows) {
+        const Uint64 begun = SDL_GetTicksNS();
+
+        work->meadow = meadow_make(&work->land, map.nearness ? &map : NULL, (const uint8_t (*)[4])corners, TUFTS);
+        work->grass = grass_make(work->meadow);
+        if (work->meadow)
+            fprintf(stderr, "[GRASS] 0x%08X: %u tufts after %.0f ms\n", work->level, work->meadow->point_count, (double)(SDL_GetTicksNS() - begun) / 1e6);
+    }
     sun_map_free(&map);
     SDL_free(file);
     SDL_SetAtomicInt(&ready, 1);
-    if (work->made && work->lit)
-        work->paint = sunlight_paint_make(bounce_make(&work->land, &stopped));
+    if (work->made && work->lit) {
+        Bounce *bounce = bounce_make(&work->land, &stopped);
+
+        if (bounce && work->grass && bounce_ground(bounce)) {
+            meadow_open(work->meadow, bounce_ground(bounce));
+            work->grass_lit = grass_make(work->meadow);
+        }
+        work->paint = sunlight_paint_make(bounce);
+    }
     SDL_SetAtomicInt(&finished, 1);
     return 0;
 }
@@ -127,6 +149,7 @@ static void drop(Work **work)
     if (!*work)
         return;
     land_free(&(*work)->land);
+    meadow_free((*work)->meadow);
     SDL_free(*work);
     *work = NULL;
 }
@@ -209,19 +232,20 @@ static int find_wanted(const LevelAddresses *game, Wanted *wanted)
     return count;
 }
 
-static bool is_made_as(const Work *work, const Wanted *wanted, bool lights)
+static bool is_made_as(const Work *work, const Wanted *wanted, bool lights, bool grows)
 {
-    return work->level == wanted->level && (!wanted->part || work->part == wanted->part) && (work->sun || !wanted->sun) && (work->lit || !lights);
+    return work->level == wanted->level && (!wanted->part || work->part == wanted->part) && (work->sun || !wanted->sun) && (work->lit || !lights)
+           && (work->grows || !grows);
 }
 
-static void begin(const Wanted *wanted, int slot, bool lit)
+static void begin(const Wanted *wanted, int slot, bool lit, bool grows)
 {
     SDL_Thread *thread;
 
     working = SDL_calloc(1, sizeof *working);
     if (!working)
         return;
-    *working = (Work){ .level = wanted->level, .part = wanted->part, .sun = wanted->sun, .lit = lit, .slot = slot };
+    *working = (Work){ .level = wanted->level, .part = wanted->part, .sun = wanted->sun, .lit = lit, .grows = grows, .slot = slot };
     SDL_SetAtomicInt(&stopped, 0);
     thread = SDL_CreateThread(make, "sun", working);
     if (!thread)
@@ -235,6 +259,8 @@ static void slim(Land *land)
     SDL_free(land->triangles);
     SDL_free(land->corners);
     SDL_free(land->glows);
+    SDL_free(land->sheets);
+    land->sheets = NULL;
     land->triangles = NULL;
     land->corners = NULL;
     land->glows = NULL;
@@ -246,39 +272,46 @@ static void take_what_is_made(void)
         SDL_SetAtomicInt(&ready, 0);
         shown[working->slot] = working;
         sunlight_show(working->slot, working->made);
+        grass_show(working->slot, working->grass);
     }
     if (SDL_GetAtomicInt(&finished)) {
         SDL_SetAtomicInt(&finished, 0);
         if (shown[working->slot] != working) {
             sunlight_paint_free(working->paint);
+            grass_free(working->grass_lit);
             drop(&working);
             return;
         }
+        if (working->grass_lit)
+            grass_show(working->slot, working->grass_lit);
         if (working->paint)
             sunlight_paint_anew(working->slot, working->paint);
         slim(&working->land);
+        meadow_free(working->meadow);
+        working->meadow = NULL;
         working = NULL;
     }
 }
 
 void sun_frame(const LevelAddresses *game)
 {
-    const bool lights = style_part(SETTING_STYLE_LIGHT) != PART_OFF;
+    const bool lights = style_part(SETTING_STYLE_LIGHT) != PART_OFF, grows = style_part(SETTING_STYLE_GRASS) != PART_OFF;
     Wanted wanted[SUN_LEVELS];
     int count = find_wanted(game, wanted), free_slot = -1;
     bool known[SUN_LEVELS] = { false };
 
-    if (!lights && !style_part(SETTING_STYLE_SUN))
+    if (!lights && !grows && !style_part(SETTING_STYLE_SUN))
         count = 0;
     take_what_is_made();
     for (int slot = 0; slot < SUN_LEVELS; slot++) {
         Work *work = shown[slot];
         int is = 0;
 
-        while (work && is < count && !is_made_as(work, &wanted[is], lights))
+        while (work && is < count && !is_made_as(work, &wanted[is], lights, grows))
             is++;
         if (work && is == count) {
             sunlight_show(slot, NULL);
+            grass_show(slot, NULL);
             if (work == working)
                 SDL_SetAtomicInt(&stopped, 1);
             else
@@ -296,8 +329,8 @@ void sun_frame(const LevelAddresses *game)
         }
     }
     for (int i = 0; i < count && !working && free_slot >= 0; i++)
-        if (!known[i] && (wanted[i].sun || lights))
-            begin(&wanted[i], free_slot, lights);
+        if (!known[i] && (wanted[i].sun || lights || grows))
+            begin(&wanted[i], free_slot, lights, grows);
     SDL_SetAtomicInt(&all_lit, count && !working);
 }
 

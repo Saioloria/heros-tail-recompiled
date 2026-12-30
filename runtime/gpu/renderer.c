@@ -8,6 +8,7 @@
 
 #include "commands.h"
 #include "glows.h"
+#include "grass.h"
 #include "guest.h"
 #include "hash.h"
 #include "known_shaders.h"
@@ -444,10 +445,8 @@ static const uint8_t (*piece_of(const Nv2aRawBatch *batch, const uint32_t *reg, 
 {
     enum { ONE = 1 };
     const bool counts = target->width == 640 && target->height == 480 && !(REG(SET_BLEND_ENABLE) && REG(SET_BLEND_FUNC_DFACTOR) == ONE);
-    const uint8_t (*piece)[4] = counts ? sunlight_piece(batch) : NULL;
 
-    /* A passage below ground has no sun, though the level beside it has one. */
-    return sunlight_shines() || lamps_on() ? piece : NULL;
+    return counts ? sunlight_piece(batch) : NULL;
 }
 
 /* HT_LIGHT_ALONE=1 leaves out the textures of the land. */
@@ -559,6 +558,31 @@ static void list_batch(const Nv2aRawBatch *batch, const uint32_t *reg)
 /* How many draws were left out of this frame. */
 static int lacks;
 
+/* Grass comes once the land and the shadows of figures on it are there, and before smoke and light, which leave no depth. What it needs
+ * is taken from the last batch of land. */
+static struct {
+    bool waits, done;
+    float constants[VERTEX_CONSTANTS][4];
+    VertexUniforms vertex;
+    PixelUniforms pixel;
+    Targets targets;
+    const Surface *surface;
+    SDL_Rect clip;
+} meadow;
+
+static void draw_meadow(void)
+{
+    if (!meadow.waits || meadow.done)
+        return;
+    meadow.done = true;
+    begin_pass(&meadow.targets, meadow.surface);
+    set_scissor(meadow.surface, meadow.clip);
+    if (!grass_draw((const float (*)[4])meadow.constants, &meadow.vertex, &meadow.pixel, surfaces_samples()))
+        return;
+    bound.pipeline = NULL;
+    bound.constants_sent = bound.vertex_sent = bound.pixel_sent = bound.sun_vertex_sent = bound.sun_pixel_sent = bound.lamps_sent = 0;
+}
+
 /* The figures once more, now as the sun sees them: each pixel keeps the nearest to it. */
 static void draw_figures(const Nv2aRawBatch *land)
 {
@@ -618,6 +642,7 @@ static void draw(const Nv2aRawBatch *sent)
     const uint8_t (*piece)[4];
     const BounceCorner *paint;
     const Nv2aRawBatch *batch = sent;
+    bool is_land;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
         missing("the fixed vertex pipeline");
@@ -634,11 +659,17 @@ static void draw(const Nv2aRawBatch *sent)
     clip = clip_area(reg, color);
     if (!clip.w || !clip.h)
         return;
+    piece = piece_of(batch, reg, color);
+    is_land = piece && grass_on() && depth && clip.w == 640 && sunlight_is_land();
+    if ((REG(SET_BLEND_ENABLE) && !piece) || !depth || color->width != 640)
+        draw_meadow();
 
     memset(&state, 0, sizeof state);
     memset(&pixel_uniforms, 0, sizeof pixel_uniforms);
     pixel_state_read(&pixel_state, reg);
-    piece = piece_of(batch, reg, color);
+    /* A passage below ground has no sun, though the level beside it has one. */
+    if (!sunlight_shines() && !lamps_on())
+        piece = NULL;
     paint = piece && lamps_on() ? sunlight_paint() : NULL;
     pixel_state.sun = piece ? (sunlight_shines() ? SUN_SHINES : 0) | (lamps_on() ? LAMPS_SHINE : 0) : 0;
     if (pixel_state.sun && light_alone())
@@ -710,6 +741,15 @@ static void draw(const Nv2aRawBatch *sent)
     if (texture_count)
         pass_textures(textures, texture_count);
     pass_draw_indexed(range.vertex_offset, range.index_offset, range.wide, range.index_count);
+    if (is_land && !REG(SET_BLEND_ENABLE) && has_w_buffer(reg)) {
+        meadow.waits = true;
+        memcpy(meadow.constants, sent->constants, sizeof meadow.constants);
+        meadow.vertex = vertex_uniforms;
+        meadow.pixel = pixel_uniforms;
+        meadow.targets = targets;
+        meadow.surface = color;
+        meadow.clip = clip;
+    }
     color->drawn = 1;
     if (depth) {
         const DepthKind kind = has_w_buffer(reg) ? DEPTH_W : DEPTH_Z;
@@ -1182,6 +1222,7 @@ static void change_picture(void)
     smooth_menus = wanted.smooth_menus;
     sunlight_set(wanted.sun, wanted.light);
     lamps_strength(wanted.light);
+    grass_set(wanted.grass, samples);
     if (sun != wanted.sun || light != wanted.light) {
         sun = wanted.sun;
         light = wanted.light;
@@ -1247,6 +1288,8 @@ static void present(uint32_t address, uint32_t pitch)
     texture_packs_next_frame();
     surfaces_next_frame();
     sunlight_next_frame();
+    grass_next_frame();
+    meadow.waits = meadow.done = false;
     lamps_next_frame();
     world_is_over = false;
     SDL_AddAtomicInt(&frames_drawn, 1);
@@ -1286,6 +1329,7 @@ int gpu_start(const char *driver)
     textures_start(device);
     surfaces_start(device);
     sunlight_start(device);
+    grass_start(device);
     nv2a_raw_backend_register(&backend);
     fprintf(stderr, "[GPU] drawing with %s, %s\n", SDL_GetGPUDeviceDriver(device),
             SDL_GetStringProperty(SDL_GetGPUDeviceProperties(device),

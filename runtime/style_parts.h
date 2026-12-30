@@ -5,6 +5,7 @@
  * launcher/texts.h; the setting style-name and the rows of the menus come from here. */
 #define STYLE_PARTS(X) \
     X(SUN, "sun") \
-    X(LIGHT, "light")
+    X(LIGHT, "light") \
+    X(GRASS, "grass")
 
 #endif

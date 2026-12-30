@@ -41,6 +41,9 @@ void pass_pixel_data(uint32_t slot, const void *data, uint32_t size);
 void pass_textures(const SDL_GPUTextureSamplerBinding *textures, uint32_t count);
 void pass_draw(uint32_t vertices);
 void pass_draw_indexed(uint32_t vertex_offset, uint32_t index_offset, int wide, uint32_t count);
+/* From buffers that stay on the card: `first` from an offset on, for each corner or each of `times`, and `second`, NULL for none. */
+void pass_draw_own(SDL_GPUBuffer *first, uint32_t offset, SDL_GPUBuffer *second, SDL_GPUBuffer *indices, int wide, uint32_t first_index,
+                   uint32_t count, uint32_t times);
 
 /* Whether anything waits to be sent. */
 int passes_waiting(void);

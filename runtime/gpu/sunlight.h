@@ -54,6 +54,12 @@ const SunVertex *sunlight_vertex(void);
 /* A piece in this frame has told where the camera is, so what the above says about places is true. */
 bool sunlight_sees(void);
 const SunPixel *sunlight_pixel(void);
+/* The same for the level of a slot, whether it has a sun, and how much of what is painted anew is seen by now. */
+const SunPixel *sunlight_pixel_of(int slot);
+bool sunlight_shines_in(int slot);
+float sunlight_painted(int slot);
+/* The last batch that was a piece of a level is land, whose matrix is the camera's own. */
+bool sunlight_is_land(void);
 /* The heights of the ground and how open it is, and what the shader needs to know of them. */
 enum { GROUND_PICTURES = 2 };
 void sunlight_ground(SDL_GPUTextureSamplerBinding out[GROUND_PICTURES]);

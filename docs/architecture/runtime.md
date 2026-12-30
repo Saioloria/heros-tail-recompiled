@@ -275,6 +275,7 @@ The parts stand in `style_parts.h`. A new one needs a line there, its name in `m
 |---|---|
 | `style-sun` | [sun and shadows](renderer.md#sun-and-shadows) |
 | `style-light` | the [light](renderer.md#light) of fire, magic, lava and whatever else glows, and [corners and colours](renderer.md#corners-and-the-colour-around-them) |
+| `style-grass` | [grass](renderer.md#grass) on the meadows, which moves in the wind and gives way to the figure |
 
 ## Widescreen
 
