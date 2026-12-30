@@ -22,27 +22,27 @@ Playing closes whatever page is open. A disc that has to be translated again for
 it withers and wakes up as for a first disc, and then the way goes on through the gate into the game, unless somebody has gone
 to another page meanwhile.
 
-## The style
-
-While the first disc is translated a box asks how the game should look: the original or [Awakened](../architecture/runtime.md#the-style). Whoever comes back after
-an update from a version that did not ask yet is asked as well. The two examples are our own valley, once painted flat and once with its light
-(`scene_example()`): the game's pictures belong to the player's disc, and at that time there are none.
-
 ## Measuring
 
-Once there is a disc, the valley is awake and a style is chosen, a box shows how the computer is tried out for the profile
-[Automatic](../architecture/runtime.md#graphics-profiles), unless that style was measured before: Spyro on his run, and beside him each step with its
-resolution and smooth edges, and whether it is smooth or too close. It takes about half a minute and can be cancelled; then it comes again with the next start.
-"Measure again" in the settings under Graphics does the same at any time and chooses that profile.
+Once there is a disc and the valley is awake, a box shows how the computer is tried out for the profile
+[Automatic](../architecture/runtime.md#graphics-profiles): Spyro on his run, and beside him each step with its resolution and smooth edges, and whether it is smooth or
+too close, first for the look of the disc and then for [Awakened](../architecture/runtime.md#the-style). It takes about half a minute and can be cancelled; a new
+player then gets it again with the next start. "Measure again" in the settings under Graphics does the same at any time and chooses that profile.
 
-Then the same moment stands there in both styles, with a line between them that is dragged with the mouse or moved with left and right. Below it is what this
-computer manages with each, and what follows from that:
+## The style
+
+Then the box asks how the game should look. The same moment stands there in both styles, with a line between them that is dragged with the mouse or moved with
+left and right. The pictures were just drawn from the player's own disc: we have none of the game to show, so the question cannot come earlier. Below it is what
+this computer manages with each, and what follows from that:
 
 | Result | What the box says |
 |---|---|
-| the wanted style is smooth at twice the Xbox's size or more | that it is. With the original wanted, also whether Awakened would be |
-| Awakened only with its parts at low | that it takes a little less light and grass; choosing it makes that the player's own mix |
-| Awakened not even then | that the original is recommended, which is the chosen button. Awakened can be taken all the same |
+| Awakened is smooth at twice the Xbox's size or more | that both are smooth |
+| only with its parts at low | that it takes a little less light and grass; choosing it makes that the player's own mix |
+| not even then | that the original is recommended. Awakened can be taken all the same |
+
+The original is the chosen button, unless Awakened is in use already and smooth. Whoever comes back after an update from a version that did not ask yet is asked once
+as well (`style-asked`), and a profile other than Automatic stays as it is then. Cancelling counts as the original.
 
 The launcher draws nothing new while a trial runs, because both use the same graphics card: at 10 pictures a second it cost a whole step. While the remaster works,
 nothing can be measured.
@@ -80,8 +80,7 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `discs.c` | the discs somebody has, how each looks, their page |
 | `saves_page.c` | the saved games |
 | `settings_page.c` | the settings, and asking for a key or a button |
-| `style_box.c` | the box that asks for the [style](#the-style) |
-| `measure_box.c` | the box in which the computer is [measured](#measuring), and the comparison after it |
+| `measure_box.c` | the box in which the computer is [measured](#measuring) and the [style](#the-style) chosen |
 | `update.c`, `update_box.c` | finds, loads and installs a [newer version](updates.md); the box about it |
 | `textures_page.c` | the texture packs, the remaster, writing out |
 | `pack_list.c` | counts the texture packs, compares them with the disc, deletes them |

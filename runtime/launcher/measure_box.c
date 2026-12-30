@@ -9,22 +9,22 @@
 #include "../style.h"
 #include "work.h"
 
-/* Shows the run on which this computer is measured while it goes on. Then the same moment in both styles, beside each other as the
- * player drags the line between them, and what this computer manages with each. */
+/* Shows the run on which this computer is measured while it goes on. Then it asks for the style of the game, with the same moment in both of
+ * them, beside each other as the player drags the line between them, and with what this computer manages with each. The pictures come from
+ * the player's disc, so there are none to be shown before. */
 
 static bool is_open, shows_result;
 static float line;
 static SDL_Texture *run, *views[2];
 static int run_number;
 
-bool measure_box_open(void)
+bool measure_box_open(bool automatic)
 {
     const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(ui_window()));
 
     if (!mode)
         return false;
-    /* What it finds out is for this profile. */
-    if (setting(SETTING_PROFILE) != PROFILE_AUTOMATIC)
+    if (automatic && setting(SETTING_PROFILE) != PROFILE_AUTOMATIC)
         setting_change(SETTING_PROFILE, PROFILE_AUTOMATIC);
     work_measure_tidy();
     is_open = work_measure((int)lroundf((float)mode->w * mode->pixel_density), (int)lroundf((float)mode->h * mode->pixel_density),
@@ -157,8 +157,12 @@ static void draw_run(void)
         draw_trials(SIDE, Y + 22, W - SIDE - 60);
     ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 52, W - 2 * X, ALIGN_MIDDLE, INK_WHITE, tr(L_RUNS));
     ui_bar(X + PICTURE_W / 2, H - 76, PICTURE_W, done);
-    if (box_button(W - 60 - 220, H - 76, 400, tr(L_CANCEL)) || ui_take_back())
+    if (box_button(W - 60 - 220, H - 76, 400, tr(L_CANCEL)) || ui_take_back()) {
+        /* A new player's computer has to be measured at some time, the others were asked now. */
+        if (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
+            setting_change(SETTING_STYLE_ASKED, 1);
         close_box();
+    }
     box_alone_close();
 }
 
@@ -169,6 +173,7 @@ static void take(bool awakened)
 {
     const WorkFound *found = &work_measured()->found[ours()];
     const int style = setting(SETTING_STYLE);
+    const bool automatic = setting(SETTING_PROFILE) == PROFILE_AUTOMATIC;
 
     setting_change(SETTING_STYLE_ASKED, 1);
     if (!awakened) {
@@ -182,7 +187,8 @@ static void take(bool awakened)
     } else {
         setting_change(SETTING_STYLE, style == STYLE_CUSTOM ? STYLE_CUSTOM : STYLE_AWAKENED);
     }
-    profile_choose(PROFILE_AUTOMATIC);
+    if (automatic)
+        profile_choose(PROFILE_AUTOMATIC);
     close_box();
 }
 
@@ -230,17 +236,15 @@ static void draw_side(float x, float y, float w, UiAlign align, MeasuredLook loo
     ui_text_in(FONT_TEXT, x, y + 44, w, align, found->good ? INK_WHITE : INK_RED, text);
 }
 
-static void draw_result(void)
+/* The original is the chosen one, unless Awakened is in use already and goes well. */
+static void draw_question(void)
 {
     enum { W = 1500, H = 924, PICTURE_W = 1056, PICTURE_H = 594, X = (W - PICTURE_W) / 2, Y = 84, BUTTON = 420 };
-    const WorkMeasure *now = work_measured();
-    const bool wanted = setting(SETTING_STYLE) != STYLE_ORIGINAL, fits = is_smooth(&now->found[ours()]);
-    const bool best = wanted && fits;
-    const LauncherText verdict = !fits ? (wanted ? L_FITS_NOT : L_FITS_PLAIN) : !wanted ? L_FITS_BOTH : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_OURS;
+    const bool fits = is_smooth(&work_measured()->found[ours()]), best = fits && setting(SETTING_STYLE) != STYLE_ORIGINAL;
     bool plain_chosen = false, ours_chosen = false;
 
-    box_alone_open(W, H, EDGE_GREEN, best ? KIT_EGG_OPEN : KIT_EGG_WHOLE, tr(L_RESULT));
-    /* The one that suits this computer comes first, so that it is the chosen one. */
+    box_alone_open(W, H, EDGE_GREEN, KIT_EGG_CRACKED, tr(L_STYLE_TITLE));
+    /* The first one that is drawn is the chosen one. */
     for (int i = 0; i < 2; i++) {
         if ((i == 0) == best)
             ours_chosen = box_button(W - X - BUTTON / 2, H - 54, BUTTON, tr(fits ? L_TAKE_OURS : L_TAKE_ANYWAY));
@@ -250,7 +254,8 @@ static void draw_result(void)
     draw_comparison(X, Y, PICTURE_W, PICTURE_H);
     draw_side(X, Y + PICTURE_H + 48, 480, ALIGN_LEFT, LOOK_PLAIN, !best);
     draw_side(X + PICTURE_W, Y + PICTURE_H + 48, 480, ALIGN_RIGHT, ours(), best);
-    ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 132, W - 120, ALIGN_MIDDLE, best || !wanted ? INK_GREEN : INK_WHITE, tr(verdict));
+    ui_text_in(FONT_TEXT, W / 2, Y + PICTURE_H + 132, W - 120, ALIGN_MIDDLE, fits ? INK_GREEN : INK_WHITE,
+               tr(!fits ? L_FITS_NOT : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_BOTH));
     box_alone_close();
     if (ours_chosen || plain_chosen || ui_take_back())
         take(ours_chosen || (!plain_chosen && best));
@@ -272,7 +277,7 @@ void draw_measure_box(void)
     if (!shows_result)
         draw_run();
     else if (work_measured()->done)
-        draw_result();
+        draw_question();
     else
         draw_failure();
 }

@@ -222,30 +222,6 @@
       "¿Qué aspecto tendrá el juego?", \
       "Che aspetto avrà il gioco?", \
       "Hoe moet het spel eruitzien?") \
-    X(ABOUT_PLAIN, "As you know it, only sharper and smoother.", \
-      "So, wie du es kennst, nur schärfer und flüssiger.", \
-      "Comme vous le connaissez, en plus net et plus fluide.", \
-      "Como lo conoces, pero más nítido y fluido.", \
-      "Come lo conosci, ma più nitido e fluido.", \
-      "Zoals je het kent, maar scherper en vloeiender.") \
-    X(ABOUT_OURS, "With sunlight, shadows, glowing fire and grass in the wind.", \
-      "Mit Sonnenlicht, Schatten, leuchtendem Feuer und Gras im Wind.", \
-      "Avec soleil, ombres, feu lumineux et herbe au vent.", \
-      "Con luz del sol, sombras, fuego que ilumina y hierba al viento.", \
-      "Con luce del sole, ombre, fuoco che illumina ed erba al vento.", \
-      "Met zonlicht, schaduwen, gloeiend vuur en gras in de wind.") \
-    X(STYLE_LATER, "You can change this at any time, with F10 in the game or in the settings.", \
-      "Das kannst du jederzeit ändern, im Spiel mit F10 oder in den Einstellungen.", \
-      "Modifiable à tout moment, avec F10 en jeu ou dans les réglages.", \
-      "Puedes cambiarlo cuando quieras, con F10 en el juego o en los ajustes.", \
-      "Puoi cambiarlo quando vuoi, con F10 nel gioco o nelle impostazioni.", \
-      "Je kunt dit altijd wijzigen, met F10 in het spel of in de instellingen.") \
-    X(RUNS, "Spyro runs through a level while several resolutions are tried.", \
-      "Spyro läuft durch ein Level, während mehrere Auflösungen ausprobiert werden.", \
-      "Spyro traverse un niveau pendant que plusieurs résolutions sont essayées.", \
-      "Spyro recorre un nivel mientras se prueban varias resoluciones.", \
-      "Spyro attraversa un livello mentre si provano varie risoluzioni.", \
-      "Spyro rent door een level terwijl er meerdere resoluties worden geprobeerd.") \
     X(LEVEL_COMES, "The level is being loaded", \
       "Das Level wird geladen", \
       "Le niveau se charge", \
@@ -264,30 +240,18 @@
       "muy justo", \
       "al limite", \
       "te krap") \
-    X(RESULT, "This is how it runs here", \
-      "So läuft es bei dir", \
-      "Voici ce que cela donne", \
-      "Así funciona aquí", \
-      "Ecco come gira qui", \
-      "Zo draait het hier") \
-    X(FITS_PLAIN, "The original runs smoothly on this computer.", \
-      "Das Original läuft auf diesem Computer flüssig.", \
-      "L'original est fluide sur cet ordinateur.", \
-      "El original va fluido en este ordenador.", \
-      "L'originale è fluido su questo computer.", \
-      "Het origineel draait vloeiend op deze computer.") \
-    X(FITS_BOTH, "The original runs smoothly here, and this computer can do Awakened too.", \
-      "Das Original läuft hier flüssig, und dieser Computer schafft auch Awakened.", \
-      "L'original est fluide ici, et cet ordinateur peut aussi afficher Awakened.", \
-      "El original va fluido aquí, y este ordenador también puede con Awakened.", \
-      "L'originale è fluido qui, e questo computer regge anche Awakened.", \
-      "Het origineel draait hier vloeiend, en deze computer kan ook Awakened aan.") \
-    X(FITS_OURS, "Awakened runs smoothly on this computer.", \
-      "Awakened läuft auf diesem Computer flüssig.", \
-      "Awakened est fluide sur cet ordinateur.", \
-      "Awakened va fluido en este ordenador.", \
-      "Awakened è fluido su questo computer.", \
-      "Awakened draait vloeiend op deze computer.") \
+    X(RUNS, "Spyro tries out what this computer can do. Then you choose how the game looks.", \
+      "Spyro probiert aus, was dieser Computer schafft. Danach wählst du, wie das Spiel aussieht.", \
+      "Spyro essaie ce que peut cet ordinateur. Vous choisissez ensuite l'allure du jeu.", \
+      "Spyro prueba lo que puede este ordenador. Después eliges el aspecto del juego.", \
+      "Spyro prova che cosa regge questo computer. Poi scegli l'aspetto del gioco.", \
+      "Spyro probeert uit wat deze computer kan. Daarna kies je hoe het spel eruitziet.") \
+    X(FITS_BOTH, "Both run smoothly on this computer. F10 switches while you play.", \
+      "Beides läuft auf diesem Computer flüssig. F10 wechselt beim Spielen.", \
+      "Les deux sont fluides sur cet ordinateur. F10 change en jeu.", \
+      "Ambos van fluidos en este ordenador. F10 cambia al jugar.", \
+      "Entrambi sono fluidi su questo computer. F10 cambia in gioco.", \
+      "Allebei draaien vloeiend op deze computer. F10 wisselt tijdens het spelen.") \
     X(FITS_LITTLE, "Awakened runs smoothly here with a little less light and grass.", \
       "Awakened läuft hier flüssig, mit etwas weniger Licht und Gras.", \
       "Awakened est fluide ici, avec un peu moins de lumière et d'herbe.", \

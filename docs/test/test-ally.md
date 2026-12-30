@@ -16,7 +16,7 @@ Not tested yet. It is the first Windows computer and the first small one for the
 | | Do | Look at |
 |---|---|---|
 | 1 | Install, open the launcher, choose the disc image | does it get through, how long does it take |
-| 2 | Choose Awakened while the disc is translated, then wait for "Testing the graphics" | does it come by itself, how long does it take; what the result says for both styles |
+| 2 | Wait for "Testing the graphics" after the valley has woken up | does it come by itself, how long does it take; what the question after it says for both styles |
 | 3 | Play for ten minutes, plugged in, in Dragon Village and in one level after it | is it smooth, is it sharp, does anything stop for a moment |
 | 4 | Pull the plug, "Measure again" under Settings, Graphics | does it choose less than before |
 | 5 | Plug it in, measure again, pull the plug and play for five minutes | does the picture go down by itself, and is it smooth afterwards |

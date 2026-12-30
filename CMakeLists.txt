@@ -132,7 +132,6 @@ set(RUNTIME_SOURCES
     runtime/launcher/saves_page.c
     runtime/launcher/scene.c
     runtime/launcher/measure_box.c
-    runtime/launcher/style_box.c
     runtime/launcher/settings_page.c
     runtime/launcher/sounds.c
     runtime/launcher/system_tools.c

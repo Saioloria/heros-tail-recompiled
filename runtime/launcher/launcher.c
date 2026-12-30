@@ -291,28 +291,20 @@ static void come_back(void)
 }
 
 /* What test scripts have to ask for. */
-static bool may_measure = true, may_ask = true;
+static bool may_measure = true;
 
-/* While a new player's disc is translated there is time for it. Others are asked when they come back after an update. */
-static void ask_for_style(void)
-{
-    if (!may_ask || setting(SETTING_STYLE_ASKED) || style_box_is_open() || failed || plays_on || diving || update_box_is_open() || measure_box_is_open()
-        || screen != SCREEN_MAIN || screen_next != SCREENS || work_is_playing() || (work_chosen() < 0 && !work_is_preparing()))
-        return;
-    style_box_open();
-}
-
-/* A new player's computer is measured as soon as there is a game to do it with and the valley is awake. */
+/* A new player's computer is measured as soon as there is a game to do it with and the valley is awake, and that of somebody who was never
+ * asked for the style. */
 static void measure_first(void)
 {
     static bool tried;
 
-    if (tried || !may_measure || (may_ask && !setting(SETTING_STYLE_ASKED)) || style_box_is_open() || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
+    if (tried || !may_measure || failed || plays_on || update_box_is_open() || screen != SCREEN_MAIN || screen_next != SCREENS || work_chosen() < 0
         || work_is_preparing() || work_is_playing() || remaster_working() || (ui_moves() && valley.front < SCENE_AWAKE)
-        || profile_now() != PROFILE_AUTOMATIC || profile_is_measured())
+        || (setting(SETTING_STYLE_ASKED) && (profile_now() != PROFILE_AUTOMATIC || profile_is_measured())))
         return;
     tried = true;
-    measure_box_open();
+    measure_box_open(false);
 }
 
 static void follow_work(void)
@@ -651,7 +643,7 @@ static void draw(void)
         wants_image = false;
         prepare_disc(image, -1);
     }
-    ui_disabled(failed || style_box_is_open() || measure_box_is_open() || update_box_is_open());
+    ui_disabled(failed || measure_box_is_open() || update_box_is_open());
     switch (screen) {
     case SCREEN_DISCS:
         draw_discs();
@@ -674,8 +666,6 @@ static void draw(void)
     ui_disabled(false);
     if (failed)
         draw_fault();
-    else if (style_box_is_open())
-        draw_style_box();
     else if (measure_box_is_open())
         draw_measure_box();
     else if (update_box_is_open())
@@ -739,7 +729,7 @@ static void load_script(void)
     if (!script.text)
         return;
     ui_calm(true);
-    may_measure = may_ask = false;
+    may_measure = false;
     /* The window is hidden then, and SDL would keep the controller for itself. */
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 }
@@ -756,8 +746,6 @@ static bool until(const char *what)
         return work_is_playing();
     if (!SDL_strcmp(what, "measured"))
         return !work_is_measuring();
-    if (!SDL_strcmp(what, "asked"))
-        return style_box_is_open();
     if (!SDL_strcmp(what, "measuring"))
         return work_is_measuring();
     if (!SDL_strcmp(what, "rested"))
@@ -791,8 +779,6 @@ static bool run_script(void)
         script.wait_until = SDL_GetTicks() + (Uint64)SDL_atoi(rest);
     else if (!SDL_strcmp(word, "measures"))
         may_measure = true;
-    else if (!SDL_strcmp(word, "asks"))
-        may_ask = true;
     else if (!SDL_strcmp(word, "motion"))
         ui_calm(false);
     else if (!SDL_strcmp(word, "choose"))
@@ -898,7 +884,6 @@ int launcher_run(const char *home, const char *user)
         }
         follow_work();
         play_on();
-        ask_for_style();
         measure_first();
         /* Make room for the new version. */
         quit |= update == UPDATE_RESTART;

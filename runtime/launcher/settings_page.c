@@ -328,7 +328,7 @@ static void draw_measure(float y)
     if (touch.hot)
         box_about(tr(L_ABOUT_MEASURE));
     if (touch.chosen && !off)
-        measure_box_open();
+        measure_box_open(true);
 }
 
 static void draw_rows(MenuPage page)
