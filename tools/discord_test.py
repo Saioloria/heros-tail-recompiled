@@ -1,6 +1,6 @@
 """Check what the game tells Discord, without Discord.
 
-    python tools/discord_test.py                 every disc there is, side by side; it takes about two minutes
+    python tools/discord_test.py                 every disc there is, one after another; it takes about two minutes
     python tools/discord_test.py usa             only this one
 
 A stand-in takes the place of the Discord app on a pipe of its own (HT_DISCORD), so nobody's profile changes. The game runs without a
@@ -19,7 +19,6 @@ import sys
 import tempfile
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 from run import ROOT, start, unpacked
 
@@ -174,8 +173,11 @@ def check(version):
 
 def main():
     versions = sys.argv[1:] or unpacked()
-    with ThreadPoolExecutor(2) as pool:
-        list(pool.map(check, versions))
+    if not versions:
+        raise SystemExit("no disc is unpacked in work/")
+    # Four games at once can be too slow for the presses.
+    for version in versions:
+        check(version)
 
 
 if __name__ == "__main__":
