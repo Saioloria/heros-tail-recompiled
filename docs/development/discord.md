@@ -6,19 +6,18 @@ The player's Discord profile can show the level and, one after another, how much
 
 ## The application
 
-Discord shows it under the name and with the pictures of an application, which belongs to the owner's account:
+Discord shows it under the name and with the pictures of an application, which belongs to the owner's account. Its Application ID is
+`APPLICATION` in `runtime/discord.c`; without one nothing is sent and the launcher has no switch for it.
 
-| Step | Where |
+| At <https://discord.com/developers/applications> | What is there |
 |---|---|
-| New Application, named "Hero's Tail Recompiled", as profiles say "Playing" before it | <https://discord.com/developers/applications> |
-| the five pictures of `assets/discord/`, each under the name of its file | Rich Presence, Art Assets |
-| `logo.png` as its icon | General Information |
-| its Application ID into `APPLICATION` in `runtime/discord.c` | here |
+| General Information | the name, which profiles show after "Playing", and `logo.png` as the icon |
+| Rich Presence, Art Assets | the five pictures of `assets/discord/`, each under the name of its file |
 
-Until that number is there, nothing is sent and the launcher has no switch for it. Together with it come:
+`https://discord.com/api/v10/oauth2/applications/<Application ID>/assets` lists the pictures that are there.
 
-- `"handles_discord_presence": true` and the setting `discord` in `recomplauncher.json`, so that
-  [RecompLauncher](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md) leaves the profile to us
-- what is told to whom in [PRIVACY.md](../../PRIVACY.md)
+`"handles_discord_presence": true` in `recomplauncher.json` makes
+[RecompLauncher](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md) leave the profile to us. What is told to whom is in
+[PRIVACY.md](../../PRIVACY.md).
 
 `tools/discord_art.py` makes the pictures. They are our own art, on the ground of the program's icon.

@@ -21,4 +21,10 @@ The launcher and the two buttons in the title's menu open a page of this project
 not know, that page is a new report with the day the game was built, its region, its version and its hash filled in.
 Nothing is sent before you send it there.
 
+## Discord
+
+If the Discord app runs on your computer, the game tells it what your profile shows: the name of the game, the level, how much is done, how many
+gems and eggs you have, and since when you play. It hands this to the app on the same computer and to nobody else; what Discord does with it is up to
+Discord and your settings there. "Discord Presence" in the launcher's settings, under System, turns it off. Without the app nothing happens.
+
 This page changes together with every feature that goes online.

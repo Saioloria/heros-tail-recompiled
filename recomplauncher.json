@@ -3,6 +3,7 @@
   "format": 1,
   "name": "Hero's Tail Recompiled",
   "repo": "fthomys/heros-tail-recompiled",
+  "handles_discord_presence": true,
   "inputs": [
     {
       "id": "game",
@@ -504,6 +505,14 @@
         {"label": "Dutch", "set": {"language": "6"}}
       ],
       "defaults": {"language": "0"}
+    },
+    {
+      "id": "discord",
+      "label": "Discord Presence",
+      "help": "Your Discord profile shows where you are in the game and how much you have done.",
+      "group": "System",
+      "choices": [{"label": "Off", "set": {"discord": "0"}}, {"label": "On", "set": {"discord": "1"}}],
+      "defaults": {"discord": "1"}
     },
     {
       "id": "log_level",

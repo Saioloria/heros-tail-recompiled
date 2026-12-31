@@ -156,7 +156,7 @@ decided.
   - [x] a change counts at once where possible and is kept; what needs a new start says so on the screen
   - [x] nothing of ours gets into the game's saved games, and the game's font has every character in all six languages
   - [x] every page tried from the title and from the pause
-- [ ] The game on the player's Discord profile: [made](development/discord.md), waits for its application at Discord
+- [x] The game on the player's [Discord profile](development/discord.md)
 - [x] The source code and the Discord server at the lower corners of the title's menu
 - [x] "Exit Game" in the title's menu and "Exit to Desktop" in the pause, which end the program after a question
 - [x] A quick start, straight to the title screen (`skip-intro`)
@@ -185,7 +185,6 @@ decided.
 - [x] Importing saved games from an Xbox and from the PlayStation 2 version, in the launcher or by a folder
       ([saved-games.md](architecture/saved-games.md#importing))
 - [x] Importing from images of whole PlayStation 2 memory cards
-- [ ] The game on the player's Discord profile
 - [ ] Dolby Digital 5.1, which the Xbox made for its digital output, in place of Pro Logic II, which this
       version never had
 - [ ] Sound modes by ear: surround 5.1, spatial sound on headphones

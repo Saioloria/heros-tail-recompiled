@@ -20,8 +20,8 @@
 
 #include "settings.h"
 
-/* Names our application at Discord; public, it is in every message. Empty until there is one. */
-#define APPLICATION ""
+/* Names our application at Discord; public, it is in every message. */
+#define APPLICATION "1588259121583366248"
 #define ABOUT "Static recompilation of Spyro: A Hero's Tail (Xbox, 2004)"
 
 enum { HANDSHAKE, FRAME, CLOSE, PING, PONG };
