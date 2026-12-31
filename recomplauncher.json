@@ -328,10 +328,10 @@
     },
     {
       "id": "mouse_y",
-      "label": "Mouse Y-Axis",
-      "help": "Reversed looks down when the mouse moves away from you.",
+      "label": "Mouse Forwards",
+      "help": "Where you look when you push the mouse away from you.",
       "group": "Controls",
-      "choices": [{"label": "Normal", "set": {"mouse-invert": "0"}}, {"label": "Reversed", "set": {"mouse-invert": "1"}}],
+      "choices": [{"label": "Looks Up", "set": {"mouse-invert": "0"}}, {"label": "Looks Down", "set": {"mouse-invert": "1"}}],
       "defaults": {"mouse-invert": "0"},
       "when": {"mouse-camera": "1"}
     },
@@ -381,34 +381,34 @@
     },
     {
       "id": "stick_x",
-      "label": "Controller X-Axis",
-      "help": "Which way the right stick turns the camera.",
+      "label": "Right Stick to the Right",
+      "help": "Where you look when the right stick goes to the right. In the original it is to the left.",
       "group": "Controls",
-      "choices": [{"label": "Normal", "set": {"stick-invert": "0"}}, {"label": "Reversed", "set": {"stick-invert": "1"}}],
+      "choices": [{"label": "Looks Left", "set": {"stick-invert": "0"}}, {"label": "Looks Right", "set": {"stick-invert": "1"}}],
       "defaults": {"stick-invert": "0"}
     },
     {
       "id": "first_person_y",
-      "label": "First-Person Y-Axis",
-      "help": "Reversed changes over up and down while you look through a figure's eyes.",
+      "label": "Looking Around, Stick Up",
+      "help": "While you look through a figure's eyes, such as to aim. In the original you look up.",
       "group": "Controls",
-      "choices": [{"label": "Normal", "set": {"first-person-invert": "0"}}, {"label": "Reversed", "set": {"first-person-invert": "1"}}],
+      "choices": [{"label": "Looks Up", "set": {"first-person-invert": "0"}}, {"label": "Looks Down", "set": {"first-person-invert": "1"}}],
       "defaults": {"first-person-invert": "0"}
     },
     {
       "id": "byrd_y",
-      "label": "Sgt. Byrd Flying Y-Axis",
-      "help": "Reversed changes over up and down while you fly as Sgt. Byrd.",
+      "label": "Sgt. Byrd, Stick Up",
+      "help": "While you fly as Sgt. Byrd. In the original he dives, like a plane.",
       "group": "Controls",
-      "choices": [{"label": "Normal", "set": {"byrd-invert": "0"}}, {"label": "Reversed", "set": {"byrd-invert": "1"}}],
+      "choices": [{"label": "Dives", "set": {"byrd-invert": "0"}}, {"label": "Climbs", "set": {"byrd-invert": "1"}}],
       "defaults": {"byrd-invert": "0"}
     },
     {
       "id": "sparx_y",
-      "label": "Sparx Flying Y-Axis",
-      "help": "Reversed changes over up and down while you fly as Sparx.",
+      "label": "Sparx, Stick Up",
+      "help": "While you fly as Sparx. In the original he climbs.",
       "group": "Controls",
-      "choices": [{"label": "Normal", "set": {"sparx-invert": "0"}}, {"label": "Reversed", "set": {"sparx-invert": "1"}}],
+      "choices": [{"label": "Climbs", "set": {"sparx-invert": "0"}}, {"label": "Dives", "set": {"sparx-invert": "1"}}],
       "defaults": {"sparx-invert": "0"}
     },
     {

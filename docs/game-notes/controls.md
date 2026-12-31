@@ -103,6 +103,17 @@ Everything else that reads the object itself. Most other functions that touch it
 | 0x001C9410, 0x001F3390 | A on port 1 |
 | 0x000C7ED0, 0x0011C580 | A and Y by pressure and the sticks, not seen in the game |
 
+## Up and down
+
+What the game calls "Normal" is not the same everywhere, measured with the stick held for a second:
+
+| | Normal | Reversed |
+|---|---|---|
+| through a figure's eyes, stick up | looks up | looks down |
+| Sgt. Byrd, stick up | dives | climbs |
+| Sparx, stick up | climbs | dives |
+| right stick to the right, for which the original has no option | looks to the left | |
+
 ## What the buttons do
 
 From the hints of the game:

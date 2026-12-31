@@ -26,7 +26,7 @@ In memory they are at 0x00348524 (USA 0x00347604). Loading a game brings them al
 | 0x00 | the language ([discs.md](discs.md#language)) | |
 | 0x04 | the volume of the effects, a float up to 100 | 90 |
 | 0x08 | the volume of the music, up to 100 | 50 |
-| 0x0C, 0x10, 0x14 | 1 with up and down changed over: through a figure's eyes, as Sgt. Byrd, as Sparx | 0 |
+| 0x0C, 0x10, 0x14 | [up and down](controls.md#up-and-down) through a figure's eyes, as Sgt. Byrd, as Sparx: 1 is the other way round | 0 |
 | 0x18 | the camera, 1 for [active](controls.md#cameras) | 0 |
 | 0x1C | 1 without vibration. While the game runs that counts which each controller has at +0xB6C of the block at 0x00470F68 (USA 0x0046FF98), as a byte, with the number at 0x0044DC60 (USA 0x0044CC90) added | 0 |
 | 0x20 | 1 at first, not looked into | 1 |

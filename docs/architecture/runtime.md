@@ -145,6 +145,8 @@ The options in the game and the settings of the launcher are the same tree with 
 | only in the game | "Language" in the title on the European disc, "Save Game" in the pause, which are the game's own |
 | only in the launcher | System: language, updates, portable, log |
 
+The axes are named by what happens, such as "Sgt. Byrd, stick up: dives", because "Normal" [is not the same for everybody](../game-notes/controls.md#up-and-down).
+
 What only repairs something has no line: `smooth-menus`, `repair-textures` and `volume-percent` are on and can be turned off in `settings.ini`.
 
 The options of the original (volumes, vibration, camera, axes) are settings of ours too. The game keeps them in its [saved games](../game-notes/saved-games.md#the-options),
