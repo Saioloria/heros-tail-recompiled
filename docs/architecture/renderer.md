@@ -193,7 +193,8 @@ come and go. Twelve lights at once are the most, those of the game first, then t
 are the flash of a hit, and beside a light of the game a glow gives none.
 
 Figures have [room for three lamps](../game-notes/graphics.md#the-light-of-figures) and the game uses one, so the light of glows and lava goes
-into the second. Loose things only become brighter. Nothing gets darker by any of this.
+into the second. Loose things only become brighter, by where their middle is. The sky is left out: its middle is at the figure.
+Nothing gets darker by any of this.
 
 ### Lava
 

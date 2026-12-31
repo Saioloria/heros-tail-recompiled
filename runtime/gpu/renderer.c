@@ -474,6 +474,18 @@ static uint32_t program_name(const Nv2aRawBatch *batch)
     return name;
 }
 
+/* The sky is a ball around the figure. By its middle it would be lit by whatever glows beside that. */
+static bool is_vast(const Nv2aRawBatch *batch)
+{
+    const float farthest = 150;
+    float low, high;
+
+    for (int axis = 0; axis < 3; axis++)
+        if (vertices_span(batch, 0, axis, &low, &high) && SDL_max(-low, high) > farthest)
+            return true;
+    return false;
+}
+
 /* The game has other programs while one of its lights shines on a batch, with two of them in the constants 14 to 19. A piece of the
  * level gets that light for each pixel instead, and figures more of it. What glows shines on figures and loose things too. */
 static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, const uint32_t *reg, const Surface *target, SDL_Rect clip, bool is_piece)
@@ -486,18 +498,20 @@ static const Nv2aRawBatch *with_lamps(const Nv2aRawBatch *batch, const uint32_t 
     const int kind = name == 0x6F90C3EC || name == 0x18E2AC76 || name == 0x7E462041 || name == 0x75A29284 ? FIGURE
                    : name == 0x6C207AB0 || name == 0xCCCB4C72 || name == LAND_LIT || name == LOOSE_LIT ? LOOSE : NONE;
     const bool in_world = !world_is_over && target->width == 640 && target->height == 480 && clip.w == 640 && sunlight_sees();
+    bool glows_on;
 
     /* The black around a dark crystal is a yellow disc that is taken away from the picture. */
     if (in_world && ((blends && REG(SET_BLEND_EQUATION) == ADDS) || name == 0x31C8C6BE) && !is_piece)
         glows_see(batch, reg, name, REG(SET_BLEND_FUNC_DFACTOR) == ONE);
-    if (!lit && (!in_world || is_piece || kind == NONE || (kind == LOOSE && blends)))
+    glows_on = in_world && !is_piece && kind != NONE && !(kind == LOOSE && (blends || is_vast(batch)));
+    if (!lit && !glows_on)
         return batch;
     memcpy(constants, batch->constants, sizeof constants);
     for (int k = 0; lit && k < 3; k++) {
         constants[96 + 15][k] *= is_piece ? 0 : lamps_figures();
         constants[96 + 19][k] *= is_piece ? 0 : lamps_figures();
     }
-    if (in_world && !is_piece && kind != NONE && !(kind == LOOSE && blends))
+    if (glows_on)
         lamps_shine_on(constants, kind == FIGURE);
     changed = *batch;
     changed.constants = (const float (*)[4])constants;
