@@ -3,7 +3,7 @@
 What is broken, missing or untested, and known. If you run into something that is not here, please
 [tell us](README.md#something-went-wrong).
 
-- **Nobody has played it through yet.** Every level, boss and minigame of both discs was only tried for a moment. The
+- **Every level, boss and minigame** of both discs loads and runs, but each was only tried for a moment. The
   [roadmap](docs/roadmap.md) says how far it is.
 - **Hours of play in one go are untested.**
 - **On Windows the launcher and the installer were only tried by automatic tests**, not by a person.
