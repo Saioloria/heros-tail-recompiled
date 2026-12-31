@@ -173,9 +173,8 @@ void controls_window(SDL_Window *window)
         pointer_show(SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_LMASK ? POINTER_DOWN : menu_pointer_is_over() ? POINTER_OVER : POINTER_PLAIN);
 }
 
-/* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the
- * mouse, at that many milliseconds; point:320:240 puts it on that place of the game's 640x480. It goes the whole
- * way through the window's thread. */
+/* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the mouse at that many
+ * milliseconds; point:320:240 puts it there in the game's 640x480. It goes the whole way through the window's thread. */
 static void run_test(void)
 {
     static const char *const names[] = { "mouse-left", "mouse-middle", "mouse-right", "mouse-back", "mouse-forward",

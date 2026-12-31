@@ -11,8 +11,7 @@
 #include "../style.h"
 #include "work.h"
 
-/* Shows the run on which this computer is measured while it goes on. Then it asks for the style of the game, with the same moment in both of
- * them, beside each other as the player drags the line between them, and with what this computer manages with each. The pictures come from
+/* Shows the run on which this computer is measured, then asks for the style with the same moment in both beside each other. The pictures come from
  * the player's disc, so there are none to be shown before. */
 
 static bool is_open, shows_result;
@@ -128,7 +127,7 @@ static const char *look_name(MeasuredLook look)
 /* How far the white frame goes out around a picture. What stands below begins and ends with it. */
 enum { FRAME = 14 };
 
-/* ---- while it runs ---- */
+/* While it runs */
 
 /* A step in the words of the menus. The text of options_text() may be gone with the next one. */
 static void name_step(int scale, int samples, char *text, size_t room)
@@ -262,7 +261,7 @@ static void draw_run(void)
     box_alone_close();
 }
 
-/* ---- what came of it ---- */
+/* What came of it */
 
 /* The style, its light when all of it is too much, and what was measured for that. */
 static void take(bool awakened)

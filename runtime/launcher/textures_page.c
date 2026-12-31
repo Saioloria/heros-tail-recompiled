@@ -37,7 +37,7 @@ static void open_folder(const char *name)
     show_path(path);
 }
 
-/* ---- packs ---- */
+/* Packs */
 
 static void size_text(char *text, size_t size, const PackEntry *pack)
 {
@@ -125,7 +125,7 @@ static void draw_doom(void)
     box_alone_close();
 }
 
-/* ---- the remaster ---- */
+/* The remaster */
 
 enum { VIEW_X = LINES_X + 192, VIEW_Y = 556, VIEW = 372, TEXT_X = LINES_X + 425, TEXT_W = 745, TEXT_Y = 340 };
 
@@ -352,7 +352,7 @@ static void draw_remaster(void)
     }
 }
 
-/* ---- the game's own ---- */
+/* The game's own */
 
 static struct { SDL_Thread *thread; SDL_AtomicInt done, total, runs, written; char game[1200], user[1100]; } writing;
 
@@ -408,8 +408,6 @@ static void draw_originals(void)
         setting_change(SETTING_WRITE_TEXTURES, !on);
     box_list_close();
 }
-
-/* ---- */
 
 int textures_progress(void)
 {

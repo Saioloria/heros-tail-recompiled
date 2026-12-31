@@ -280,9 +280,8 @@ static void choose_first(void)
     }
 }
 
-/* HT_STICK=31000:0:1,32500:0:1,32540:0:0 for tests: where the left stick is at these milliseconds since the game asked
- * first, and on a straight way in between, as a real one goes back when it is let go. Right and up are 1. With
- * HT_STICK_RIGHT=1 it is the right one. */
+/* HT_STICK=31000:0:1,32500:0:1,32540:0:0 for tests: where the left stick is at these milliseconds since the game asked first, on a straight way
+ * in between as a real one. Right and up are 1. HT_STICK_RIGHT=1 makes it the right one. */
 static bool scripted_stick(XBOX_GAMEPAD *out)
 {
     static struct { float at, x, y; } places[256];

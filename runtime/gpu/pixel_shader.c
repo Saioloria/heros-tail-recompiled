@@ -265,9 +265,8 @@ static void write_texture(Text *out, const PixelState *state, int i)
     }
 }
 
-/* For small pictures and letters. A wide filter takes the steps out of their edges and a steep curve makes the edges firm
- * again, but only where something ends: what fades softly goes on doing so. Black ones are the dark edge of something and lie
- * on top of each other, so firm ones would add up to steps. The faintest of them is the letter beside it in the picture. */
+/* A wide filter takes the steps out of the edges of small pictures and letters, and a steep curve makes them firm again, but only where something
+ * ends. Black ones are dark edges that lie on top of each other: firm, they would add up to steps. The faintest is the letter beside it. */
 static void write_smoothed(Text *out)
 {
     text_add(out, "vec4 smoothed(sampler2D picture, vec2 at, bool dark) {\n"
@@ -327,12 +326,8 @@ void pixel_shader_write_figures(Text *out)
                   "}\n");
 }
 
-/* How much of the sun reaches a place: the share of 6 by 6 texels of the map that nothing nearer to the sun covers, those in the
- * middle counting most, so that an edge fades evenly wherever it lies between them. The map knows where there is none or nothing
- * throws a shadow, and one look is enough. Where the middle and the corners agree, five are.
- * Each is compared with the plane of the surface below it, or a slope would shade itself in stripes; tufts have the normal of the
- * ground and take that. A flat piece of something round that is turned away already would shade itself with a hard edge, while
- * the light still fades: what is that near does not count there. */
+/* The share of 6 by 6 texels of the map that nothing nearer to the sun covers, compared with the plane of the surface, or a slope would shade
+ * itself in stripes. Something round that is turned away already would do so with a hard edge: what is that near does not count there. */
 static void write_sun(Text *out)
 {
     text_add(out, "vec4 sun_lights(vec4 found, vec2 move, vec2 f, vec2 rise, float height, inout float sum, inout float all) {\n"
@@ -382,9 +377,8 @@ static void write_sun(Text *out)
                   "}\n");
 }
 
-/* The colour the land is painted in, lit or shaded. What is painted dark is mostly a shadow already and gets no second one, what
- * sees no sky stays as it is, and what is warm stays warm: a cool shade over orange is grey. White sand and snow are as bright as
- * they can be without the sun, and lava has its own light. */
+/* What is painted dark is mostly a shadow already and gets no second one, what sees no sky stays as it is, and warm colours stay warm. White sand
+ * and snow are as bright as they can be without the sun, and lava has its own light. */
 static void write_sunlit(Text *out, const PixelState *state)
 {
     /* Below a roof nothing changes, and the looks at the maps are saved. */
@@ -432,9 +426,8 @@ static void write_lamps(Text *out, int binding)
                   "}\n", binding, LAMPS, LAMPS);
 }
 
-/* How open the ground is at a place, from the four texels around it. Each has several floors, of which the one at this height counts.
- * Where there is none, as on walls, it is what the corners say. The lowest bit of a height says that there is one floor only, which goes
- * on evenly: then one look at all four is enough. */
+/* From the four texels around a place, each with several floors, of which the one at this height counts. Without one it is what the corners say.
+ * The lowest bit of a height says that one floor only goes on evenly: then one look at all four is enough. */
 static void write_ground(Text *out)
 {
     text_add(out, "layout(location = 9) in vec4 painted_anew;\nlayout(location = 10) in vec3 lava;\n"

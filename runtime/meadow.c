@@ -38,7 +38,7 @@ typedef struct {
     Found *found;                       /* for each part */
 } Work;
 
-/* ---- on several threads ---- */
+/* On several threads */
 
 typedef struct { void (*job)(Work *work, int number); Work *work; int count; SDL_AtomicInt next; } Jobs;
 
@@ -64,7 +64,7 @@ static void run(Work *work, void (*job)(Work *work, int number), int count)
         SDL_WaitThread(helpers[i], NULL);
 }
 
-/* ---- the ground ---- */
+/* The ground */
 
 static uint32_t mix_bits(uint32_t a, uint32_t b, uint32_t c)
 {
@@ -470,7 +470,7 @@ static void point_job(Work *work, int number)
     SDL_qsort(found->points, found->count, sizeof *found->points, by_rank);
 }
 
-/* ---- all of it ---- */
+/* All of it */
 
 static bool sort_into_bins(Work *work)
 {

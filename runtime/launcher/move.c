@@ -58,7 +58,7 @@ bool move_can_write(const char *path)
     return SDL_CreateDirectory(probe) && SDL_RemovePath(probe);
 }
 
-/* ---- on the thread ---- */
+/* On the thread */
 
 static bool goes_on(Sint64 now)
 {
@@ -232,8 +232,6 @@ static int SDLCALL move_all(void *unused)
     SDL_SetAtomicInt(&state, result);
     return 0;
 }
-
-/* ---- */
 
 void move_start(const char *source, const char *target)
 {

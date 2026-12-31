@@ -157,7 +157,7 @@ static void made(Place *place)
     SDL_UnlockMutex(lock);
 }
 
-/* ---- names ---- */
+/* Names */
 
 static Vertex *vertex_of(const uint32_t (*program)[4], uint32_t start, uint32_t length, int kind)
 {
@@ -205,7 +205,7 @@ uint64_t known_pixel(const PixelState *state)
     return pixel_of(state)->place.hash;
 }
 
-/* ---- making ---- */
+/* Making */
 
 static SDL_GPUShader *make_vertex(uint64_t name)
 {
@@ -347,7 +347,7 @@ void known_hurry(void)
     start_threads(SDL_max(SDL_GetNumLogicalCPUCores() - 2, 1), true);
 }
 
-/* ---- pipelines ---- */
+/* Pipelines */
 
 static uint64_t name_of(uint64_t vertex, uint64_t pixel, const PipelineState *state)
 {
@@ -549,7 +549,7 @@ uint32_t known_left(uint32_t *all)
     return left;
 }
 
-/* ---- the file ---- */
+/* The file */
 
 /* Another version may have joined two shaders that no longer hand over the same, or had one for a level without fog. Called with the lock held. */
 static bool still_fit(uint64_t vertex, uint64_t pixel, const PipelineState *state)

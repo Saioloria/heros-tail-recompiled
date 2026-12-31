@@ -248,7 +248,7 @@ void glows_see(const Nv2aRawBatch *batch, const uint32_t *reg, uint32_t program,
         see_disc(batch, reg, added);
 }
 
-/* ---- many into few ---- */
+/* Many into few */
 
 static const float gathers = 5, too_close = 2.5f;
 

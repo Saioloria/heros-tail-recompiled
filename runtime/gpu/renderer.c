@@ -205,9 +205,8 @@ static void read_vertex_uniforms(VertexUniforms *out, const uint32_t *reg, const
     out->screen[0] = 2.0f / (float)surface->width;
     out->screen[1] = 2.0f / (float)surface->height;
     out->screen[2] = 1.0f / (deep ? 16777215.0f : 65535.0f);
-    /* From the middle of the chip's pixel to that of the first smaller one. With several samples an edge there would
-     * give half a pixel to each of two rectangles, and one of them reads its texture behind its end: between the
-     * pixels it covers the same ones as a whole. */
+    /* From the middle of the chip's pixel to that of the first smaller one. With several samples an edge there would give half a pixel to each of
+     * two rectangles, and one would read its texture behind its end. Between the pixels it covers whole ones. */
     out->screen[3] = surfaces_samples() == SDL_GPU_SAMPLECOUNT_1 ? 0.5f / (float)surface_scale(surface) - 0.5f : -0.5f;
     if (REG(SET_FOG_ENABLE)) {
         out->fog[0] = bits_to_float(REG(SET_FOG_PARAMS));
@@ -345,9 +344,8 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
     return count;
 }
 
-/* Leaves and grass are rectangles with holes in their texture, which anti-aliasing does not see:
- * their shader runs for every sample, unless blending already softens the edges of the holes.
- * Never for light that is only added, which has no edges. */
+/* Anti-aliasing does not see the holes in the textures of leaves and grass: their shader runs for every sample, unless blending softens the edges
+ * already. Never for light that is only added, which has none. */
 static uint32_t has_holes(const uint32_t *reg, const PixelState *state, const Sampled *sampled)
 {
     enum { HARD_EDGE = 0x20, ONE = 1 };

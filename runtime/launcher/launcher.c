@@ -85,7 +85,7 @@ static void turn_page(void)
         textures_page_open();
 }
 
-/* ---- the dialog for files ---- */
+/* The dialog for files */
 
 /* It may answer on a thread of its own. */
 static SDL_Mutex *answer_lock;
@@ -158,7 +158,7 @@ void show_path(const char *path)
     show_page(address);
 }
 
-/* ---- the valley ---- */
+/* The valley */
 
 /* When the way into the gate began, 0 while nobody plays. */
 static Uint64 diving;
@@ -249,7 +249,7 @@ static void draw_board(bool in_the_valley)
         ui_pop();
 }
 
-/* ---- playing and preparing ---- */
+/* Playing and preparing */
 
 /* The way through the gate. Whatever page was open is closed, so that the launcher is at its front after the game. */
 static void enter_game(bool started)
@@ -406,7 +406,7 @@ static void play_on(void)
         enter_game(work_play_on());
 }
 
-/* ---- the pages ---- */
+/* The pages */
 
 /* A line in a box of its own around x, y, or two with one above it. */
 static void draw_notes(float x, float y, UiEdge edge, const char *above, const char *text)
@@ -783,7 +783,7 @@ static void draw(void)
         go_back();
 }
 
-/* ---- test scripts (docs/launcher/testing.md) ---- */
+/* Test scripts (docs/launcher/testing.md) */
 
 static struct {
     char *text, *next;
@@ -933,8 +933,6 @@ static bool run_script(void)
         log_line(LOG_ERROR, "launcher", "script: what is %s?", line);
     return true;
 }
-
-/* ---- */
 
 /* While the computer is measured the graphics card is needed elsewhere: a picture only comes when there is something new to see, or
  * for whoever moves the pointer. In milliseconds. */

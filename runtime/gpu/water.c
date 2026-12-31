@@ -79,7 +79,7 @@ static WaterPixel pixel;
 static ShinePixel shine;
 static struct { float at[8]; int count; } heights;      /* of the water in this frame */
 
-/* ---- pictures ---- */
+/* Pictures */
 
 static SDL_GPUTexture *upload(SDL_GPUTextureFormat format, uint32_t each, uint32_t width, uint32_t height, const void *pixels, bool smaller)
 {
@@ -242,7 +242,7 @@ static SDL_GPUTexture *make_nets(void)
     return texture;
 }
 
-/* ---- what lies on the card ---- */
+/* What lies on the card */
 
 WaterLevel *water_make(const Shore *shore, const LandWater *pictures, uint32_t count)
 {
@@ -336,7 +336,7 @@ static int wanted_strength(void)
     return !strength || is < 0 ? strength : is;
 }
 
-/* ---- the figure ---- */
+/* The figure */
 
 static void add_ring(float x, float z, float strong)
 {
@@ -374,7 +374,7 @@ void water_frame(const float at[3], float seconds)
     SDL_UnlockSpinlock(&figure_lock);
 }
 
-/* ---- the mirror ---- */
+/* The mirror */
 
 static SDL_GPUTexture *target(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, SDL_GPUSampleCount samples)
 {
@@ -407,7 +407,7 @@ bool water_mirrors(bool sky)
     return mirror.now && (way > 1 || sky);
 }
 
-/* ---- drawing ---- */
+/* Drawing */
 
 void water_next_frame(void)
 {
@@ -560,7 +560,7 @@ void water_pictures(SDL_GPUTextureSamplerBinding out[WATER_PICTURES - 1])
     out[2] = (SDL_GPUTextureSamplerBinding){ mirror.picture ? mirror.picture : nothing, clamps };
 }
 
-/* ---- what only mirrors ---- */
+/* What only mirrors */
 
 void water_shine(WaterKind kind, bool blended, uint32_t width, uint32_t height_in_pixels, const float fog_color[4])
 {
@@ -592,7 +592,7 @@ void water_shine_pictures(SDL_GPUTextureSamplerBinding out[SHINE_PICTURES])
     out[2] = (SDL_GPUTextureSamplerBinding){ nets, repeats };
 }
 
-/* ---- the shaders ---- */
+/* The shaders */
 
 static const char *const shine_text =
     "layout(std140, set = 3, binding = SHINE) uniform Shine { vec4 shine_eye, shine_screen, shine_empty, shine_drift[2], shine_look, shine_more; };\n"

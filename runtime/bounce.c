@@ -98,7 +98,7 @@ static void receive(const Bounce *bounce, const float at[3], const float *normal
             }
 }
 
-/* ---- how open a corner is ---- */
+/* How open a corner is */
 
 enum { DIRECTIONS = 72, BATCH = 1024 };
 /* How far a ray goes, and how much of the light corners lose and get from around them. */
@@ -254,7 +254,7 @@ static void all_around(Work *work)
     work->lift = 1 + 0.4f * (counted > 0 ? (float)(counted / kept) - 1 : 0);
 }
 
-/* ---- the ground ---- */
+/* The ground */
 
 /* Every triangle one can stand on, each texel whose middle it covers. Two floors closer than this are one. */
 static const float one_floor = 0.6f, steepest = 0.5f;
@@ -428,7 +428,7 @@ static void make_ground(Work *work)
     SDL_free(before);
 }
 
-/* ---- into the paint ---- */
+/* Into the paint */
 
 static float brightness(const float color[3])
 {

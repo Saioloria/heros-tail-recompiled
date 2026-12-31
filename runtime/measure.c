@@ -16,9 +16,8 @@
 #include "style.h"
 #include "sun.h"
 
-/* How much of the time of a frame may be used on the mean, by a card or by a processor that the rest waits for, and by the slowest tenth.
- * The card needs room for getting warm. A larger picture costs the processor nothing. At 120 it may be close: no place in the game is dearer than
- * this one, and whoever does not keep it up goes on at 60 (measure_watch()). */
+/* How much of a frame's time may be used on the mean, by the card or the processor, and by the slowest tenth. The card needs room for getting warm.
+ * At 120 it may be close: no place in the game is dearer, and whoever does not keep it up goes on at 60 (measure_watch()). */
 enum { USUAL, FAST };
 static const struct { int rate; float card, processor, slowest; } limits[] = { [USUAL] = { 60, 0.55f, 0.85f, 0.95f }, [FAST] = { 120, 0.90f, 1.00f, 1.50f } };
 /* Whoever is that much slower need not run to the end. */
@@ -137,7 +136,7 @@ static void draw_as(Step step, int largest)
     setting_override(SETTING_ANTI_ALIASING, step.samples);
 }
 
-/* ---- trials ---- */
+/* Trials */
 
 static void try_step(int number, bool again)
 {
@@ -373,7 +372,7 @@ static void judge(void)
     learn_from_trial(good);
 }
 
-/* ---- the comparison ---- */
+/* The comparison */
 
 /* Everything stands still, so that the two pictures differ in nothing but the look. The one that is worn anyway comes first. */
 static void draw_view(MeasuredLook look)
@@ -395,7 +394,7 @@ static void write_down(void)
     fprintf(stderr, "[MEASURE] done after %.1f s\n", (double)(SDL_GetTicks() - measure.began) / 1000);
 }
 
-/* ---- all of it ---- */
+/* All of it */
 
 static bool is_over(Uint64 spent)
 {
@@ -482,7 +481,7 @@ bool measure_step(void)
     return false;
 }
 
-/* ---- while somebody plays ---- */
+/* While somebody plays */
 
 /* The rate that can be seen: the screen holds the game back with vsync. */
 int measure_rate_wanted(SDL_Window *window)

@@ -198,7 +198,7 @@ float outline_word(Outline *outline, const char *word, float x, float y, float w
     return (high_x - low_x) * size;
 }
 
-/* ---- from lines to areas ---- */
+/* From lines to areas */
 
 static float area(const ShapePoint *points, int count)
 {

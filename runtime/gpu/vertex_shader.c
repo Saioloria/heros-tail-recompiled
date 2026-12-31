@@ -283,10 +283,8 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
 
     /* The program ends with D3D's own viewport transform and division by w,
      * which are undone here. w is 0 or infinite in what was never projected. */
-    /* The chip cuts positions to 1/16 of a pixel. D3D counts on it and moves everything by 17/32: uncut, that is
-     * behind the middle of the first pixel, and a picture as large as the screen leaves a row and a column free.
-     * Drawn larger or smoother, the edge belongs elsewhere (screen.w). Flat things get 17/32 from the
-     * game or not at all: then their edges are between two pixels and stay there. */
+    /* The chip cuts positions to 1/16 of a pixel, and D3D moves everything by 17/32 for that: uncut, a picture as large as the screen would leave a
+     * row and a column free. Drawn larger or smoother, the edge belongs elsewhere (screen.w). Flat things stay between two pixels. */
     /* Depth is kept upside down, 1 being nearest, in floats, which are finest near 0. For a W buffer it is 1 / w:
      * the card draws that evenly across a triangle, as it cannot draw w, and it puts the same things in front. */
     text_add(out, "    vec4 p = r[12];\n"

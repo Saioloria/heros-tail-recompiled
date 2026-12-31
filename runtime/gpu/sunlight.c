@@ -55,7 +55,7 @@ static int heard_count, steady_count;
 static int kept_count;                      /* figures of this frame */
 static uint32_t frame;
 
-/* ---- matrices ---- */
+/* Matrices */
 
 static void read_matrix(const float (*constants)[4], double out[4][3])
 {
@@ -107,7 +107,7 @@ static bool undo(double m[4][3], double out[4][3])
     return true;
 }
 
-/* ---- the level ---- */
+/* The level */
 
 static SDL_GPUTexture *upload(SDL_GPUTextureFormat format, uint32_t width, uint32_t height, const void *pixels, uint32_t each)
 {
@@ -283,9 +283,8 @@ static float mean(const float color[3])
     return 0.3f * color[0] + 0.59f * color[1] + 0.11f * color[2];
 }
 
-/* A level that is painted dark would go black below the same shadow, and one with little land in the sun would be all shadow. The
- * darker the paint, the milder is the shadow, and both are made brighter until the whole level is as bright as it was, or a fifth
- * less where the paint is bright. */
+/* The darker the paint, the milder is the shadow, or a dark level would go black. Both are made brighter until the whole level is as bright as it was,
+ * or a fifth less where the paint is bright. */
 static void read_light(const SunLevel *level, SunPixel *pixel)
 {
     static const float day[3] = { 1.13f, 1.04f, 0.90f }, moon[3] = { 0.96f, 1.06f, 1.18f }, shade[3] = { 0.54f, 0.55f, 0.78f }, brightest = 1.35f;
@@ -415,7 +414,7 @@ void sunlight_next_frame(void)
     }
 }
 
-/* ---- the land ---- */
+/* The land */
 
 /* The first place with these corners; others follow it. */
 static const SunPlace *find(const Places *places, uint32_t address)
@@ -690,7 +689,7 @@ bool sunlight_is_land(void)
     return on_land;
 }
 
-/* ---- figures ---- */
+/* Figures */
 
 enum { MOST_FIGURES = 128, ATTRIBUTES = 16 };
 /* What the sun sees of them is a square with this many units to each side of its middle, and as many up and down. */

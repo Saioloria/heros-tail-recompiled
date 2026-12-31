@@ -188,7 +188,7 @@ void pass_draw_own(SDL_GPUBuffer *first, uint32_t offset, SDL_GPUBuffer *second,
     passes[open].draws = 1;
 }
 
-/* ---- joining ---- */
+/* Joining */
 
 static int writes(const Pass *pass, const SDL_GPUTexture *texture)
 {
@@ -342,7 +342,7 @@ static void arrange(void)
             i--;
 }
 
-/* ---- what is kept ---- */
+/* What is kept */
 
 static int place_of(const SDL_GPUTexture *texture, int make)
 {
@@ -442,7 +442,7 @@ static void set_depth(const Pass *pass, int at, int frame_ends, SDL_GPUDepthSten
         known[place].dropped = drops || empty;
 }
 
-/* ---- sending ---- */
+/* Sending */
 
 static void send_op(SDL_GPUCommandBuffer *buffer, SDL_GPURenderPass *pass, const Op *op, SDL_GPUBuffer *vertices, SDL_GPUBuffer *indices)
 {

@@ -962,7 +962,7 @@ bool ui_again(SDL_Texture *picture, float x, float y, float w, float h, float li
     return true;
 }
 
-/* ---- the screen's own pace ---- */
+/* The screen's own pace */
 
 enum { PACES = 64 };
 static struct { Uint64 last; float took[PACES]; uint32_t count; } pace;

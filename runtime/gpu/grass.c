@@ -64,7 +64,7 @@ static SDL_AtomicInt made[4], making;
 /* How far each shape goes. A blade that the next one lacks shrinks before that. */
 static const float shape_ends[SHAPES] = { 11, 24, 1000 };
 
-/* ---- shaders ---- */
+/* Shaders */
 
 static const char *const vertex_text =
     "layout(std140, set = 1, binding = 0) uniform Grass {\n"
@@ -251,7 +251,7 @@ static SDL_GPUGraphicsPipeline *make_pipeline(SDL_GPUShader *vertex, SDL_GPUShad
     return pipeline;
 }
 
-/* ---- what lies on the card ---- */
+/* What lies on the card */
 
 static SDL_GPUBuffer *upload(SDL_GPUBufferUsageFlags usage, const void *data, uint32_t size)
 {
@@ -487,7 +487,7 @@ void grass_frame(const float at[3], float seconds)
     SDL_UnlockSpinlock(&steps_lock);
 }
 
-/* ---- drawing ---- */
+/* Drawing */
 
 /* As the shader puts it on the screen, before the division by the fourth number. */
 static bool is_seen(const GrassVertex *u, const MeadowPart *part)
