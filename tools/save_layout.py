@@ -39,6 +39,15 @@ def run(version, preset="release"):
     log = process.stdout.read()
     timer.cancel()
     (folder / "run.log").write_text(log, encoding="utf-8")
+    return known(version)
+
+
+def known(version, preset="release"):
+    """The same from the last run, where there was one."""
+    folder = FOLDER / version
+    if not (folder / "run.log").exists():
+        return run(version, preset)
+    log = (folder / "run.log").read_text(encoding="utf-8")
     maps = {int(n): (int(a, 16), int(b, 16)) for n, a, b in
             re.findall(r"^\[MAP\] +(\d+) (0x\w+), second hash (0x\w+)", log, re.M)}
     kinds = {(int(a, 16), int(b, 16)): int(n) for a, b, n in re.findall(r"^\[KIND\] (\w+) (\w+) (\d+)", log, re.M)}

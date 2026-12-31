@@ -47,6 +47,7 @@ nothing then.
 | find where a level has something, such as poles | `places.py europe 0x01000039 Pole` |
 | find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
+| have a saved game with everything done, 100 % and all shop pads | `finished_save.py FROM.sav TO.sav`, from any other game of the same disc |
 | compare the objects of every level on both discs, for saved games | `save_layout.py` |
 | compare the [style](../architecture/runtime.md#the-style) Awakened with the original: picture, brightness, time a frame | `compare_styles.py europe 0x01000039`, with nothing else running |
 | look at every level with a part of the style and without it | `compare_part.py light usa`: F10 takes it away in between, three levels in a line |

@@ -30,18 +30,52 @@ What we make of it is in [architecture](../architecture/saved-games.md). On the 
 | 0x0010 | how many marks there are, then 256 of them of 32 bytes: an object of a level (the map in the lower half of the word, the object's number in the upper), its place and a text |
 | 0x2018 | when the game was begun: the year in 2 bytes, then month, day, hour and minute in one each |
 | 0x2020 | seconds played, a float |
-| 0x2028 | the figures: the breath, what was learned, where they stood last (0x2088) and on which map (0x20B0) |
-| 0x2144 | 88 bytes of tasks |
+| 0x2028 | [the figures](#the-figures) |
+| 0x2144 | 512 bits, one for each [task](#tasks) |
+| 0x2184 | what the atlas says about its tasks |
 | 0x21A0 | 0x4000 bytes of [bits](#objects), then how many of them are in use, then 0xFFFFFFFF |
 | 0x6428 | 200 records of 100 bytes, one for each map |
 
 | In a map's record | What |
 |---|---|
 | +0x00 | where the figure starts: a hash such as 0x4A000003, or an object of the level by its number. 0xFFFFFFFF before the first visit |
-| +0x08, +0x0C, +0x10 | what there is to collect in it, three kinds. 0xFFFFFFFF in a level that does not count |
+| +0x08, +0x0C, +0x10 | how many dark gems, light gems and eggs there are in it. 0xFFFFFFFF in a level that does not count |
+| +0x30, +0x34 | how many dark and light gems were found |
+| +0x38 | how many eggs were found, a word for each of the eight kinds |
+| +0x58 | 1 once it was visited |
 | +0x5C, +0x60 | the first of its bits and how many. 0x7FFFFFFF before the first visit |
 
+| In a mark | What |
+|---|---|
+| +0x04 | its place, three floats |
+| +0x14 | bit 1: this shop pad was stepped on |
+| +0x18 | 0x4A000012 a shop pad, 0x4A00000B the shop of a first level, 0x4A000000 another place |
+| +0x1C | the text with its name |
+
 0x000165D0 copies a state and shows how it is divided.
+
+## The figures
+
+| At 0x2028 | What |
+|---|---|
+| +0x00 | [the breath](controls.md#what-the-buttons-do) |
+| +0x04 | health, 0xA0 when full |
+| +0x08, +0x0C | gems, now and all that were ever found |
+| +0x10 | lock picks, 4 bytes: how many, how many fit, how many can ever fit, how often more room was bought |
+| +0x14, +0x18, +0x1C, +0x20 | the same for the shots of the breaths |
+| +0x24, +0x26 | 2 bytes each: fire arrows, how many fit |
+| +0x28 | what was learned |
+| +0x56, +0x57, +0x58 | light gems, dark gems and eggs, a byte each |
+| +0x59 | a bit for each kind of egg of which all ten were found |
+| +0x60, +0x88 | where they stood last, and on which map |
+
+0x00021BB0 makes the percentage: light gems, dark gems, eggs and task 0x84, of 221.
+
+## Tasks
+
+Task n is bit n - 1, and 0x44000000 + n in the levels and in the code. A task is something that happened: a talk, a hint that was
+shown, a dark gem that broke. 0x000CCBB0 sets one, 0x000CCD90 asks for it. The bosses are 0x81 to 0x84. The highest one in use is
+0x19B; the credits set and clear 0x156 and 0x157.
 
 ## Objects
 
@@ -57,12 +91,40 @@ needs none has none. In a new game each object has 1, whatever its kind.
 |---|---|
 | 0x84 | the maps in it: how many, then where they are. 16 bytes each, with the hash at 0x0 and the place of the map at 0x8 |
 | +0x58 of a map | its objects: how many, where their list is, and at 0xC where the kinds are |
-| an object | the number of its kind in 2 bytes, at 0xC its place |
+| an object | the number of its kind in 2 bytes, at 0xC its place, and [more](#finished-objects) |
 | a kind | two words, looked up by 0x00028750 in the table at `[0x004474A4]`. An entry there has 40 bytes, with the record of its class at 0x10 and its bits at 0x18 |
 
 The discs have the same maps and kinds. They differ in 33 places of 11 levels, where the US disc has 34 objects the
 other one lacks and the European one 23, and in the squares of one map (row 8 of the table), 16 instead of 20 units wide on the European disc. That is 280 bits, and also
 the difference between their checksums. The PlayStation 2 version for Europe has the objects and squares of the European disc.
+
+### Finished objects
+
+Behind the bit that says that an object is there come the flags its class keeps, written by its function at +0x50. The lowest flag
+comes last (0x0001E070), so the bits below begin with the highest.
+
+| Class | Bits | When |
+|---|---|---|
+| `DarkXtal`, `LightXtal`, `DragonEgg`, `SingleGem`, `Vase`, `MetalChest`, `DestroyMe` and most others | 11 | taken, opened, broken |
+| `GemChain` | 11 | taken. Before it a bit for each gem of the chain |
+| `LockedChest`, `StrongChest`, `HorndiveChest` | 111 | opened and empty |
+| `EggThief` | 1111 | caught. Before it where that was, three floats |
+| `Switch_...`, `WeightSwitch` and what looks like them | 011, 101 | at rest, pressed. One that does not stay down is always at rest |
+| `GenericGate` | 011, 101 | closed, open |
+| `ScriptedGate` | 0111, 1011, 0101 | locked, open, opens by itself when somebody is near |
+| `FlippingPlatform` | 111 | turned by its switch |
+| enemies with 0x2000 in their flags | 11 | dead for good |
+| `XSEItemHandler_GnastyGnorc`, `..._Red`, `..._MechaRed` | 0011 | beaten |
+
+001 is an object that was never loaded. An object of a level's list has its links to others as numbers in that list: which gate a
+switch opens, or an enemy when it is dead. `tools/finished_save.py` goes by these.
+
+| In the list | What |
+|---|---|
+| +0x00 | the number of its kind, 2 bytes |
+| +0x04, +0x08 | its flags, and which of the words below it has |
+| +0x0C | place, angles and size, three floats each |
+| +0x30 | up to 16 words for its class (bits 0 to 15 of +0x08), then up to 8 links (bits 16 to 23) |
 
 ## The PlayStation 2
 
