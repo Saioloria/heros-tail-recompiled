@@ -993,6 +993,7 @@ static bool open_window(void)
         log_line(LOG_ERROR, "launcher", "cannot open the window: %s", SDL_GetError());
         return false;
     }
+    settings_use_screen();
     return true;
 }
 

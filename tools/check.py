@@ -35,6 +35,8 @@ def anchors(markdown):
 def launcher_settings():
     """What RecompLauncher would write that the program does not take, and defaults that are not ours."""
     known = {name: rest for name, *rest in SETTING.findall((ROOT / "runtime/settings.c").read_text(encoding="utf-8"))}
+    # The program begins without a screen, and nearly all of them are wide (settings_use_screen()).
+    known["widescreen"][2] = "1"
     # Off, low and high, and high at first.
     known |= {f"style-{part}": ["0", "2", "2"] for part in STYLE_PART.findall((ROOT / "runtime/style_parts.h").read_text(encoding="utf-8"))}
     names = {name.lower() for file in ("menu_texts.c", "launcher/texts.h")

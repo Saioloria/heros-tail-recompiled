@@ -240,6 +240,9 @@ static int run(int argc, char **argv)
         return 2;
     }
     if (start_gpu()) {
+        /* Measuring writes the settings down, a test does not follow the screen it runs beside. */
+        if (!options.headless || measure_runs())
+            settings_use_screen();
         if (options.shots_dir[0])
             screenshots_start(options.shots_dir, gpu_screenshot);
         return window_run(prepare_gpu, boot, !options.headless, options.user_dir);

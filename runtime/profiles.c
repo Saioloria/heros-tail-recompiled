@@ -79,7 +79,11 @@ static void use_look(Profile profile)
 
 void profile_choose(Profile profile)
 {
+    const bool leaves_original = setting(SETTING_PROFILE) == PROFILE_ORIGINAL && profile != PROFILE_ORIGINAL;
+
     setting_change(SETTING_PROFILE, profile);
+    if (leaves_original && setting_default(SETTING_WIDESCREEN))
+        setting_change(SETTING_WIDESCREEN, 1);
     if (profile == PROFILE_CUSTOM)
         return;
     use_look(profile);

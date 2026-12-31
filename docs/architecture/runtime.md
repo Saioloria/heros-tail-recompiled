@@ -371,6 +371,9 @@ The parts stand in `style_parts.h`. A new one needs a line there, its name in `m
 
 With `widescreen` the picture has the shape of the window, from 4:3 to 32:9, and the window becomes 16:9 when the setting changes.
 
+It is on by default where the screen is wider than 4:3 (`settings_use_screen()`), so also for a new player who cancels the measuring. That counts only while `settings.ini`
+does not name it, and not with the profile "As on the Xbox". Going from there to another profile turns it on again on such a screen.
+
 | Part | How |
 |---|---|
 | the world | the game's own [wide mode](../game-notes/graphics.md#the-camera), but for any shape: `widescreen_camera()` lets the function that makes a camera's matrices see another size of the picture |

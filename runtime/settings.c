@@ -9,6 +9,7 @@
 #include <SDL3/SDL_locale.h>
 #include <SDL3/SDL_mutex.h>
 #include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_video.h>
 
 #include "disc.h"
 #include "frame_rate.h"
@@ -218,6 +219,18 @@ void setting_adopt(SettingId id, int value)
         SDL_SetAtomicInt(&settings[id].value, value);
     SDL_AddAtomicInt(&revision, 1);
     SDL_UnlockMutex(lock);
+}
+
+void settings_use_screen(void)
+{
+    const SDL_DisplayMode *screen = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+    Setting *wide = &settings[SETTING_WIDESCREEN];
+
+    if (!screen)
+        return;
+    wide->standard = screen->w * 3 > screen->h * 4;
+    if (!wide->known && setting(SETTING_PROFILE) != PROFILE_ORIGINAL)
+        setting_adopt(SETTING_WIDESCREEN, wide->standard);
 }
 
 /* A file from before there were profiles keeps the picture it has. */

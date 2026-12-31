@@ -90,6 +90,8 @@ void setting_change(SettingId id, int value);
 bool setting_is_known(SettingId id);
 /* The player's choice from somewhere else, for one that is not known yet. It goes into the file with the next change. */
 void setting_adopt(SettingId id, int value);
+/* Widescreen is on by default where the screen is wider than the Xbox's picture. On the main thread, once SDL has the screens. */
+void settings_use_screen(void);
 
 /* Borderless is a window as large as the screen, full screen has the screen for itself. */
 typedef enum { DISPLAY_WINDOW, DISPLAY_BORDERLESS, DISPLAY_FULLSCREEN } DisplayKind;

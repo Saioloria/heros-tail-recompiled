@@ -102,7 +102,7 @@
       "help": "Shows more of the world to the left and right instead of stretching. Menus and films keep 4:3.",
       "group": "Display",
       "choices": [{"label": "Off", "set": {"widescreen": "0"}}, {"label": "On", "set": {"widescreen": "1"}}],
-      "defaults": {"widescreen": "0"}
+      "defaults": {"widescreen": "1"}
     },
     {
       "id": "vsync",
