@@ -25,6 +25,7 @@ nothing then.
 | what the translated instructions do | `lift_test.py`: scalar SSE, comparisons and every condition after them, run by the real processor and by translated code. The code is assembled by the tool, so it needs no disc. It belongs to every change in `recomp/lift.c` |
 | the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |
 | what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows |
+| what [Discord](discord.md) is told | `discord_test.py`: stands in for the Discord app, so nobody's profile changes |
 | the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script; `remaster_test.py` its remaster; `portable_test.py` the folder [beside the program](../user/portable.md) |
 | `recomplauncher.json` | `recomplauncher_test.py usa`: sets a disc up and plays it as [RecompLauncher](../launcher/recomplauncher.md#testing) does |
 | the program and the translator without a disc | `translator.py FOLDER`, then `translator.py FOLDER --check PROGRAM`: compiles and loads a library of a few lines |
@@ -122,6 +123,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_PADS=1` | every shop pad counts as stepped on once the shop opens, for a teleport pass |
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas, the shop and the extras |
 | `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
+| `HT_DISCORD=PIPE` | a stand-in for the Discord app. Without it and without a window the game never looks for Discord |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did, and those that lack something whose shaders are not made yet |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |

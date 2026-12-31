@@ -103,6 +103,7 @@ static void usage(const char *program)
            "                   the European disc; 0 is the computer's\n"
            "  --updates N      where the launcher of a package looks for new versions: 1 nowhere, 2 stable,\n"
            "                   3 nightly; 0 is where the package came from\n"
+           "  --discord N      0 keeps the game off the player's Discord profile\n"
            "  --log-level N    what the launcher's log keeps: 1 trace, 2 debug, 3 info, 4 warn,\n"
            "                   5 error\n",
            program);

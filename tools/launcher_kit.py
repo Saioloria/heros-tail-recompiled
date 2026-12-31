@@ -5,6 +5,7 @@
     blender -b -P tools/launcher_kit.py -- WORK panel     the leather behind the pages, WORK/panel.npz
     blender -b -P tools/launcher_kit.py -- WORK pointer   the mouse pointer, by day and in the light of its gem
     blender -b -P tools/launcher_kit.py -- WORK crest     the logo on a shield, for the program's icon (tools/icon_art.py)
+    blender -b -P tools/launcher_kit.py -- WORK star      one of the things in PRESENCE, for Discord (tools/discord_art.py)
 
 x goes to the right and z up, one unit is 100 pixels of the stage. tools/launcher_art.py calls it and turns the
 sheet into assets/launcher/kit.png and runtime/launcher/kit_places.h. All shapes are our own.
@@ -29,6 +30,7 @@ ARGUMENTS = sys.argv[sys.argv.index("--") + 1:]
 WORK, MODE = ARGUMENTS[0], (ARGUMENTS[1:] or ["kit"])[0]
 FONTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "third_party", "fonts")
 GEM_FRAMES = 12
+PRESENCE = ("star", "light-gem", "dark-gem", "egg")
 ICONS = ("play", "discs", "saves", "settings", "textures", "tools", "quit", "display", "graphics", "sound", "controls", "keys", "pad", "star", "system", "folder", "log", "plus", "cross", "back")
 # Left, top, width and height of each part on the sheet.
 SHEET, LOGO = (1500, 1290), (860, 570)
@@ -415,6 +417,22 @@ def make_eggs(m):
                 tube(line, .014, m["crack"])
 
 
+def make_presence(m, name):
+    """One thing alone in the middle of ten units."""
+    at = Vector((5.12, 0, -5.12))
+    if name == "star":
+        points = [tuple(at + Vector((math.sin(k * math.pi / 5) * (4.0 if k % 2 == 0 else 1.9) * s, y, math.cos(k * math.pi / 5) * (4.0 if k % 2 == 0 else 1.9) * s)))
+                  for s, y in ((1, .6), (1, -.4), (.02, -1.6)) for k in range(10)]
+        mesh("star", points, grid(10, 3, True), m["gold"], False).modifiers.new("bevel", "BEVEL").width = .12
+    elif name == "egg":
+        # As small as in the launcher and then scaled, or its spots would be tiny.
+        lathe("egg", [(r * .33, z * .42) for r, z in EGG], m["egg"], 96, at=at).scale = (9.2, 9.2, 9.2)
+    else:
+        stone = m["gem light" if name == "light-gem" else "gem dark"]
+        for lean, turn, length, radius, seed in ((0, 0, 7.6, 1.45, 3), (-30, 10, 5.4, 1.05, 5), (32, -8, 5.0, 1.0, 8), (-58, 0, 3.4, .75, 11), (60, 6, 3.2, .75, 14)):
+            crystal(at + Vector((0, -.4 * abs(lean) / 30, -3.7)), Euler((math.radians(turn), math.radians(lean), 0)), length, radius, seed, stone)
+
+
 def make_icons(m):
     at = {name: middle(f"icon {name}") for name in ICONS}
     p = at["play"]
@@ -647,7 +665,7 @@ def materials():
     z = face.math("ADD", face.math("DIVIDE", face.n("SeparateXYZ", v0=face.n("TexCoord").outputs["Object"]).outputs[1], high), .5)
     tone = face.ramp(face.math("ADD", z, face.math("MULTIPLY", face.math("SUBTRACT", face.noise(2.2, 3, .5), .5), .30)), [(.12, (.90, .26, .04)), (.42, (1.0, .56, .08)), (.68, (1.0, .84, .26)), (.95, (1.0, .97, .66))])
     m["letter"] = face.finish(dabs(face, tone, 5, .25), .26, .1, face.bump(face.noise(6, 3, .5), .12, .02), .5, Coat_Weight=.6, Coat_Roughness=.12)
-    for name, base, light in (("gem lit", (.78, .035, .92), .30), ("gem white", (.85, .95, 1.0), .5), ("gem red", (.95, .030, .16), .30), ("gem choice", (.010, .72, .66), .36)):
+    for name, base, light in (("gem lit", (.78, .035, .92), .30), ("gem white", (.85, .95, 1.0), .5), ("gem red", (.95, .030, .16), .30), ("gem choice", (.010, .72, .66), .36), ("gem light", (.42, .82, 1.0), .30), ("gem dark", (.30, .020, .50), .10)):
         gem = Material(name)
         # Every facet has its own tone, from the way it looks.
         normal = gem.n("SeparateXYZ", v0=gem.n("NewGeometry").outputs["Normal"]).outputs
@@ -746,7 +764,7 @@ def make_panel():
 
 
 def main():
-    size = {"kit": SHEET, "logo": LOGO, "pointer": (420, 420), "crest": (1024, 1024)}.get(MODE, (1280, 960))
+    size = {"kit": SHEET, "logo": LOGO, "pointer": (420, 420), "crest": (1024, 1024), **dict.fromkeys(PRESENCE, (1024, 1024))}.get(MODE, (1280, 960))
     scene = start((int(size[0] * 1.5), int(size[1] * 1.5)), int(os.environ.get("HT_ART_PERCENT", 100)), 128)
     if MODE == "kit":
         worn.update(edge=.022, corner=.30)
@@ -767,6 +785,10 @@ def main():
     elif MODE == "crest":
         worn.update(edge=.022, corner=.30)
         make_crest(materials())
+        light(None)
+    elif MODE in PRESENCE:
+        worn.update(edge=.10, corner=.35)
+        make_presence(materials(), MODE)
         light(None)
     elif MODE == "pointer":
         worn.update(edge=.030, corner=.35)

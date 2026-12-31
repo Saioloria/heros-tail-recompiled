@@ -2,6 +2,7 @@
 #define HEROS_TAIL_SAVES_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include <SDL3/SDL_time.h>
@@ -18,6 +19,8 @@ typedef struct SaveAddresses {
 void saves_to_console(const char *user_dir, const char *console);
 /* Once a frame on the game's thread, and at the end without addresses: takes over what the game wrote. */
 void saves_from_console(const SaveAddresses *game);
+/* The name of a level by its place in the list of maps, "" for one without. False while the game has not loaded its texts yet. */
+bool saves_level_title(const SaveAddresses *game, uint32_t map, char *title, size_t size);
 
 /* For the launcher, while no game runs. */
 enum { SAVE_PLACES = 3, SAVE_TITLE = 96, SAVE_NAME = 256 };

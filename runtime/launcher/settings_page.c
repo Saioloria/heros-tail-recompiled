@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "../controls.h"
+#include "../discord.h"
 #include "../gamepads.h"
 #include "../menu_texts.h"
 #include "../option_pages.h"
@@ -243,6 +244,17 @@ static void draw_own(float y, LauncherText caption, LauncherText help, SettingId
         box_about(tr(help));
 }
 
+static void draw_switch(float y, LauncherText caption, LauncherText help, SettingId id)
+{
+    const bool on = setting(id);
+    const BoxChange change = box_switch(y, tr(caption), text_of(on ? T_ON : T_OFF), on, false);
+
+    if (change.step)
+        setting_change(id, !on);
+    if (change.hot)
+        box_about(tr(help));
+}
+
 /* Only a package can be replaced by a newer one. */
 static void draw_updates(float y)
 {
@@ -272,15 +284,8 @@ static void draw_portable(float y)
 /* Not in the game, whose own options stay without them. */
 static void draw_cheats(void)
 {
-    const bool on = setting(SETTING_COLLECT_GEMS);
-    BoxChange change;
-
     box_list_open(1, 0);
-    change = box_switch(box_list_line(0), tr(L_COLLECT_GEMS), text_of(on ? T_ON : T_OFF), on, false);
-    if (change.step)
-        setting_change(SETTING_COLLECT_GEMS, !on);
-    if (change.hot)
-        box_about(tr(L_ABOUT_COLLECT_GEMS));
+    draw_switch(box_list_line(0), L_COLLECT_GEMS, L_ABOUT_COLLECT_GEMS, SETTING_COLLECT_GEMS);
     box_list_close();
 }
 
@@ -293,18 +298,20 @@ static void draw_system(void)
     UiTouch touch;
     int line = 0;
 
-    box_list_open(3 + update_packaged() + portable_is_possible(), 0);
+    box_list_open(3 + update_packaged() + portable_is_possible() + discord_is_ready(), 0);
     draw_own(box_list_line(line++), L_LANGUAGE, L_ABOUT_LANGUAGE, SETTING_LANGUAGE, language_values, languages, LANGUAGES);
     if (update_packaged())
         draw_updates(box_list_line(line++));
     if (portable_is_possible())
         draw_portable(box_list_line(line++));
+    if (discord_is_ready())
+        draw_switch(box_list_line(line++), L_DISCORD, L_ABOUT_DISCORD, SETTING_DISCORD);
     draw_own(box_list_line(line++), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
     touch = box_line(box_list_line(line), KIT_ICON_BACK, text_of(T_DEFAULTS), NULL, INK_WHITE, false);
     if (touch.hot)
         box_about(tr(L_ABOUT_DEFAULTS_SYSTEM));
     if (touch.chosen) {
-        static const SettingId ours[] = { SETTING_LANGUAGE, SETTING_UPDATES, SETTING_LOG_LEVEL };
+        static const SettingId ours[] = { SETTING_LANGUAGE, SETTING_UPDATES, SETTING_DISCORD, SETTING_LOG_LEVEL };
 
         for (size_t i = 0; i < SDL_arraysize(ours); i++)
             setting_change(ours[i], setting_default(ours[i]));

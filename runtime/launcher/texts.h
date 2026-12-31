@@ -232,6 +232,18 @@
     X(NO_ROOM, "There is not enough free space. %d MB are needed.", "Es ist nicht genug Platz frei. Nötig sind %d MB.", \
       "Espace libre insuffisant. Il faut %d Mo.", "No hay espacio suficiente. Se necesitan %d MB.", \
       "Spazio libero insufficiente. Servono %d MB.", "Er is niet genoeg vrije ruimte. Er is %d MB nodig.") \
+    X(DISCORD, "Discord Presence", \
+      "Discord Presence", \
+      "Discord Presence", \
+      "Discord Presence", \
+      "Discord Presence", \
+      "Discord Presence") \
+    X(ABOUT_DISCORD, "Your Discord profile shows where you are in the game and how much you have done.", \
+      "Dein Discord-Profil zeigt, wo du im Spiel bist und wie viel du geschafft hast.", \
+      "Votre profil Discord montre où vous êtes dans le jeu et ce que vous avez accompli.", \
+      "Tu perfil de Discord muestra dónde estás en el juego y cuánto has completado.", \
+      "Il tuo profilo Discord mostra dove sei nel gioco e quanto hai completato.", \
+      "Je Discord-profiel laat zien waar je bent in het spel en hoeveel je hebt voltooid.") \
     X(LOG, "Log", "Log", "Journal", "Registro", "Registro", "Logboek") \
     X(LOG_ERRORS, "Errors only", "Nur Fehler", "Erreurs seules", "Solo errores", "Solo errori", "Alleen fouten") \
     X(LOG_WARNINGS, "And warnings", "Und Warnungen", "Et avertissements", "Y avisos", "E avvisi", "En waarschuwingen") \

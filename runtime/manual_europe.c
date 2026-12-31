@@ -1,3 +1,4 @@
+#include "activity.h"
 #include "atlas.h"
 #include "console.h"
 #include "controls.h"
@@ -157,11 +158,14 @@ static const LevelAddresses level = { .archives = 0x0034FC2C, .maps = 0x00446FD8
 
 static const GameOptionAddresses options = { .words = 0x00348524, .pads = 0x00470F68, .port = 0x0044DC60, .vibrate = 0x000154D0 };
 
+static const ActivityAddresses activity = { .mode = 0x0043BA10, .state = 0x0043BCB8, .language = 0x0042BDA4 };
+
 static void read_pads(void)
 {
     frame_rate_frame(&frame_rate);
     saves_from_console(&saves);
     game_options_frame(&options);
+    activity_frame(&activity, &saves);
     controls_read(&controls);
     skip_frame(&skipping);
     seek_level(&levels);

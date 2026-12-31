@@ -440,10 +440,8 @@ void saves_to_console(const char *user_dir, const char *console)
         known_time = info.modify_time;
 }
 
-/* False while the game has not loaded its texts yet. */
-static bool title_of(const SaveAddresses *game, const Place *place, char *title, size_t size)
+bool saves_level_title(const SaveAddresses *game, uint32_t map, char *title, size_t size)
 {
-    const uint32_t map = word(place->state + SAVE_MAP);
     uint32_t object, number, text;
     size_t at = 0;
 
@@ -489,7 +487,7 @@ void saves_from_console(const SaveAddresses *game)
     }
     for (int i = 0; i < PLACES; i++)
         if (known[i].used && !stored[i]) {
-            if (title_of(game, &known[i], title, sizeof title) || !game)
+            if (saves_level_title(game, word(known[i].state + SAVE_MAP), title, sizeof title) || !game)
                 stored[i] = store(i, &known[i], title);
         }
     SDL_UnlockSpinlock(&busy);

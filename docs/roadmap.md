@@ -156,6 +156,7 @@ decided.
   - [x] a change counts at once where possible and is kept; what needs a new start says so on the screen
   - [x] nothing of ours gets into the game's saved games, and the game's font has every character in all six languages
   - [x] every page tried from the title and from the pause
+- [ ] The game on the player's Discord profile: [made](development/discord.md), waits for its application at Discord
 - [x] The source code and the Discord server at the lower corners of the title's menu
 - [x] "Exit Game" in the title's menu and "Exit to Desktop" in the pause, which end the program after a question
 - [x] A quick start, straight to the title screen (`skip-intro`)

@@ -53,6 +53,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_LANGUAGE] = { "language", 0, LANGUAGES - 1, 0, { 0 } },
     [SETTING_DISC] = { "disc", 0, DISCS, 0, { 0 } },
     [SETTING_UPDATES] = { "updates", 0, 3, 0, { 0 } },
+    [SETTING_DISCORD] = { "discord", 0, 1, 1, { 1 } },
     [SETTING_LOG_LEVEL] = { "log-level", 1, 5, 3, { 3 } },
     [SETTING_BUTTON_PICTURES] = { "button-pictures", 0, BUTTON_KINDS, 0, { 0 } },
     [SETTING_BUTTON_STYLE] = { "button-style", 0, 1, 0, { 0 } },

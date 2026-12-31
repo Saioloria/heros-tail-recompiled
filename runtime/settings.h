@@ -31,6 +31,7 @@ typedef enum {
     SETTING_LANGUAGE,           /* Language, of the launcher and the game */
     SETTING_DISC,               /* played last. 0: none yet, then as in discs[] */
     SETTING_UPDATES,            /* UpdateChannel in launcher/update.h */
+    SETTING_DISCORD,            /* the game on the player's Discord profile */
     SETTING_LOG_LEVEL,          /* LogLevel in log.h: what the launcher's log keeps */
     SETTING_BUTTON_PICTURES,    /* 0: those of the controller in use, else a ButtonKind and 1 */
     SETTING_BUTTON_STYLE,       /* 0: Kenney's keys and buttons, 1: those of the disc and what is drawn to match them */

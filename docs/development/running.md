@@ -84,6 +84,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--skip-intro N` | 0 | 1 goes straight to the title, without the logos and the legal text |
 | `--disc N` | 0 | which disc `--play` takes, 1 Europe, 2 USA; the one played last |
 | `--updates N` | 0 | where the launcher of a package looks for [new versions](../launcher/updates.md): 1 nowhere, 2 stable, 3 nightly; 0 is where the package came from |
+| `--discord N` | 1 | 0 keeps the game off the player's [Discord profile](discord.md) |
 | `--log-level N` | 3 | what the [launcher's log](../launcher/README.md#the-log) keeps |
 | `--graphics N` | 0 | 1 for Vulkan, 2 for Direct3D 12; 0 chooses, Vulkan first. If the chosen one does not work, the other is taken. `--gpu` wins over it |
 
