@@ -2,6 +2,51 @@
 
 What changed for players in each release.
 
+## v1.0.0 (2026-12-31)
+
+Awakened is here: a new look for the old game, with sun and shadows, light, grass and water. It is off until you choose it, and F10 switches between it and the original while you play.
+
+After the update the launcher translates your disc again by itself, which takes a moment. Then it tries out your computer and asks once which look you want.
+
+### Awakened (Optional)
+
+- **Sun and shadows.** Sunlight falls on land and houses, and whatever stands there throws a shadow. The next level, seen through a passage, has its own.
+- **Light.** Spyro's breath, fire, magic, crystals, lava and sparks light up what is around them, and corners get depth.
+- **Grass.** It grows on the meadows, moves in the wind and gives way to whoever walks through it. Where a large dark gem is broken, it turns green together with the land.
+- **Water.** It is clear, with waves, foam at the shore and mirror images. Ice mirrors too.
+- Each part can be off, low or high, on the page Awakened in the launcher and in the game. That makes your own mix, the style
+  Custom. Low is for slower graphics cards.
+- Awakened can be combined with texture packs and the remaster of the textures.
+
+### Playing
+
+- Holding B skips a film or a whole scene, also while somebody talks. A goes on to the next line. On a keyboard Space and E do
+  both.
+- The launcher makes all shaders before the game begins, so a new level no longer has to wait for them.
+- When the graphics card could not keep up, more than half of the finished pictures never got to the screen. Now they do, and the game looks smoother there.
+- Above 60 frames a second cannons turned too fast. Now they turn the same at every frame rate.
+- The black dots at the upper edge, left over from the numbers of eggs and gems, are gone.
+- Your Discord profile shows where you are and how much you have done. If you do not want that, turn off "Discord Presence" in the launcher under System.
+- A cheat, only in the launcher: all gems around you come to you by themselves.
+
+### Settings
+
+- All settings are sorted anew and stand directly in the game's options, with a sentence for each that says what it does. The launcher has the same pages.
+- Widescreen is on from the start when your screen is wide. Whoever has settings already keeps them.
+- "Resolution" is now "Render resolution", because it is the size of the game's picture and not that of your monitor.
+- The axes are "Normal" or "Inverted", and the sentence says what that means for the camera, Sgt. Byrd and Sparx.
+- Volumes, camera and vibration are kept without saving the game.
+
+### Launcher
+
+- The graphics test lets Spyro run through a level, for the original and for Awakened. It takes about a minute, tries for 120 frames a second if your screen has them, and then shows both looks side by side, drawn from your own disc.
+- After an update it translates your disc as soon as it opens, and no longer only when you press Play.
+- "Portable" under System keeps discs, saved games and settings in one folder beside the program.
+- The launcher's questions can be answered with a controller too, and show its buttons.
+- There is a [guide to texture packs](docs/guides/texturepacks.md), also for making your own.
+- Players who come from [RecompLauncher](https://recomplauncher.com) get the graphics test too, once before their first game.
+- The launcher and the title screen lead to the project's page and to its [Discord server](https://discord.gg/myfKsuTnYE).
+
 ## v0.1.4 (2026-12-30)
 
 After the update the launcher translates your disc again by itself, which takes a moment.
