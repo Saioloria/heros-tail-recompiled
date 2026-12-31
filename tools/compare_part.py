@@ -11,7 +11,6 @@ part changes the picture, is printed for each level.
 
 import argparse
 import concurrent.futures
-import re
 import shutil
 import statistics
 import threading

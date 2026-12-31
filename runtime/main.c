@@ -24,7 +24,6 @@
 #include "saves.h"
 #include "screenshots.h"
 #include "settings.h"
-#include "sha256.h"
 #include "sound_mix.h"
 #include "sun.h"
 #include "switch2.h"

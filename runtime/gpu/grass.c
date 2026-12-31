@@ -7,7 +7,6 @@
 
 #include <SDL3/SDL.h>
 
-#include "commands.h"
 #include "lamps.h"
 #include "passes.h"
 #include "shader_compiler.h"

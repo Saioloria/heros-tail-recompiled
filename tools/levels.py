@@ -20,7 +20,6 @@ import re
 import shutil
 import sys
 import threading
-from pathlib import Path
 
 from program import VERSIONS
 from run import ROOT, convert_pictures, read_bmp, start, write_png

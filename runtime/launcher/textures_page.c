@@ -6,7 +6,6 @@
 #include "../menu_texts.h"
 #include "../packs.h"
 #include "../settings.h"
-#include "discs.h"
 #include "pack_list.h"
 #include "remaster.h"
 #include "work.h"

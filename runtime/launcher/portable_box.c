@@ -5,7 +5,6 @@
 #include "../folders.h"
 #include "../log.h"
 #include "move.h"
-#include "remaster.h"
 #include "update.h"
 #include "work.h"
 

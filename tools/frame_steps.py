@@ -32,7 +32,6 @@ from collections import Counter, defaultdict
 from compare_objects import visit, ways
 from float_flow import flow
 from levels import levels
-from program import VERSIONS
 from run import ROOT, start
 
 FOLDER = ROOT / "build" / "runs" / "frames"

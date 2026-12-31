@@ -11,7 +11,6 @@ docs/game-notes/archives.md. --sheet needs Pillow.
 import argparse
 import struct
 import zlib
-from pathlib import Path
 
 from program import VERSIONS
 from run import ROOT

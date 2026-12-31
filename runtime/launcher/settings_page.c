@@ -2,7 +2,6 @@
 
 #include <math.h>
 
-#include "../controls.h"
 #include "../discord.h"
 #include "../gamepads.h"
 #include "../menu_texts.h"

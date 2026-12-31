@@ -8,9 +8,8 @@ import random
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Quaternion, Vector, noise
+from mathutils import Euler, Vector, noise
 
-rng = random.Random(4)
 switched = {}       # the strength of what glows by itself, by the light it belongs to
 lamps = []          # each with its group and its power
 worn = {"edge": .10, "corner": 1.0}     # how wide the painted edges are, and the dark in corners as a share
