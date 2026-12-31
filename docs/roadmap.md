@@ -139,17 +139,18 @@ decided.
       air and water, found by reading it
 - [ ] The same for what no run has reached so far, found by playing above 60
 - [ ] Frame rates above 60 played by hand, on a screen that shows them
-- [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
+- [ ] All settings in the game's own options, sorted together with those of the original and drawn by the game so
       that it looks like the original team's work:
   - [x] how the game builds its options written down in the [game notes](game-notes/menus.md#how-a-menu-is-made)
-  - [x] pages for Display, Graphics, Awakened, Sound, Controls, Keys and Enhancements
-  - [ ] pages for Performance and System once there is something for them
+  - [x] pages for Display, Graphics, Awakened, Sound, Controls and Comfort, the same in the launcher
+  - [x] volumes, vibration, camera and axes of the original kept in `settings.ini`, without saving a game
+  - [x] a sentence below the page about the chosen setting
   - [x] the game's own pages, fonts, cursor, movements, sounds and button pictures, loaded from the player's copy
         while it runs
   - [x] on and off, choices, greyed-out lines, back to the defaults
   - [x] changing keys; the pressed key does nothing else
-  - [x] changing the buttons of a controller, but for the four breaths, which the launcher has as well
-  - [ ] sliders, headings, long lists that scroll
+  - [x] changing the buttons of a controller
+  - [ ] headings, long lists that scroll
   - [x] with the keyboard and the mouse: left click chooses, right click goes back, and the hints show what is in use
   - [ ] the same with a controller, and changing its buttons, tried only with one that SDL plays
   - [x] a change counts at once where possible and is kept; what needs a new start says so on the screen

@@ -1028,23 +1028,11 @@ static void print_moves(const ControlAddresses *game, uint32_t camera)
                 MEMF(figure + FACING), turned);
 }
 
-/* HT_ACTIVE_CAMERA=1 sets the option "Camera" to active, for tools/mouse_turns.py. */
-static bool active_for_test(void)
-{
-    static int wanted = -1;
-
-    if (wanted < 0)
-        wanted = getenv("HT_ACTIVE_CAMERA") != NULL;
-    return wanted;
-}
-
 /* The figure sets these bits once and clears them when the charge ends, so they have to be back before its next frame. */
 void controls_follow_frame(const ControlAddresses *game, uint32_t original)
 {
     const uint32_t camera = g_ecx;
 
-    if (active_for_test())
-        MEM32(game->active) = 1;
     follow_camera = camera;
     let_go = 0;
     pitch_kept = 0;

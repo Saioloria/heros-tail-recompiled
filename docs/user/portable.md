@@ -25,7 +25,7 @@ is in the user folder stays there.
 - [Updates](../launcher/updates.md) leave the folder alone. The zip for Windows does not update itself: unpack the new one over
   the old one. The installer can put the program into any folder, also on a stick, and does update itself there.
 - A program that somebody puts into a folder without the right to write, such as `C:\Program Files`, cannot be portable.
-- On another computer choose "Measure again" in the settings under Graphics, as the graphics were chosen for the first one.
+- On another computer choose "Graphics test" in the settings under Graphics, as the graphics were chosen for the first one.
 - Windows, Linux and macOS each need the disc translated for themselves. The launcher does that from the same folder, without
   the disc image.
 - When both places have files, the folder beside the program counts, and the launcher moves nothing.

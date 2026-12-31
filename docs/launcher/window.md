@@ -8,7 +8,7 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 | Main | playing, or choosing a disc image while there is no disc; the ways to the other pages; a [newer version](updates.md) when there is one; the Discord server of the project behind its logo at the bottom right; the build |
 | Discs | a tab for each disc somebody has: playing it, translating it again, how far it is while it is translated, cancelling. The last tab adds one |
 | Saved games | a tab for each of the three places: level, playing time and dates, importing a game, and what was saved over there, to be brought back. What it takes the place of goes to the backups ([saved-games.md](../architecture/saved-games.md)) |
-| Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language, the updates, [Portable](#portable) and what the log keeps |
+| Settings | the [pages of the options in the game](../architecture/runtime.md#options) with all their rows and names, both keys of each act, and what only the launcher has: the graphics test, its own sounds, and System with the language, the updates, [Portable](#portable) and what the log keeps |
 | Textures | the texture packs with their size, choosing and deleting one; the [remaster](remaster.md); writing out the game's own textures |
 | Tools | the log, the user folder, the project's page, its Discord server |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
@@ -43,7 +43,7 @@ is unpacked is never asked for again.
 Once there is a disc and the valley is awake, but only the first time and not after updates, a box shows how the computer is tried out for the profile
 [Automatic](../architecture/runtime.md#graphics-profiles): a film of Spyro on his run, and beside it each step with its resolution and smooth edges, and for how
 many frames a second it is fast enough, first for the look of the disc and then for [Awakened](../architecture/runtime.md#the-style). It takes less than a minute and
-can be cancelled; a new player then gets it again with the next start. "Measure again" in the settings under Graphics does the same at any time and chooses that
+can be cancelled; a new player then gets it again with the next start. "Graphics test" in the settings under Graphics does the same at any time and chooses that
 profile.
 
 The film was drawn before the trials, on the same way that is run in each of them. Drawing the page anew for it would take the graphics card away from the game: at 10
@@ -77,8 +77,10 @@ the wooden buttons say it themselves to whoever has a controller in hand: the ch
 on the wooden button at the bottom right go back.
 Lists that do not fit are moved by the wheel, and follow what is chosen.
 
-The settings are those of the menu in the game and lie in the same `settings.ini`, so a change in one shows in the
-other. Both take their rows from `more_options.c`.
+The settings are those of the options in the game and lie in the same `settings.ini`, so a change in one shows in the
+other. Both take their rows from `option_pages.c`. A line with only an arrow to the right leads to a page behind it, such as "Keys"
+under Controls; going back leads out of it again, and so does its tab. "Texture pack" leads to the page Textures, the one
+place where packs are chosen, and back.
 
 The mouse pointer is a dragon's paw. Its gem sparkles over whatever can be clicked, in the menus of the game too.
 

@@ -86,7 +86,8 @@ set(RUNTIME_SOURCES
     runtime/menu_pointer.c
     runtime/shop.c
     runtime/menu_texts.c
-    runtime/more_options.c
+    runtime/option_pages.c
+    runtime/game_options.c
     runtime/packs.c
     runtime/pointer.c
     runtime/sha256.c

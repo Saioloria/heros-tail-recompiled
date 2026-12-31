@@ -30,6 +30,8 @@ typedef struct {
 } SavedGame;
 
 void saves_open(const char *user_dir);
+/* What the newest saved game has for all places, SAVE_COMMON bytes. False without one. */
+bool saves_newest_common(const char *user_dir, uint8_t *common);
 const char *saves_folder(void);
 /* The game in a place, from 0 on. False for an empty one. */
 bool saves_look(int place, SavedGame *game);

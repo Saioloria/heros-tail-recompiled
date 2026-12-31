@@ -10,6 +10,8 @@
 typedef enum { SCREEN_MAIN, SCREEN_DISCS, SCREEN_SAVES, SCREEN_SETTINGS, SCREEN_TEXTURES, SCREEN_TOOLS, SCREENS } Screen;
 
 void screen_open(Screen screen);
+/* The same, but going back leads here again. */
+void screen_visit(Screen screen);
 
 /* Both show what went wrong when they fail. Without an image the disc is translated again. */
 void play_disc(int disc);

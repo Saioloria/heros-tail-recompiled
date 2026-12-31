@@ -1,6 +1,8 @@
 #ifndef HEROS_TAIL_LAUNCHER_TEXTS_H
 #define HEROS_TAIL_LAUNCHER_TEXTS_H
 
+#include "../settings.h"
+
 /* What the launcher says beside the texts of the menu in the game (menu_texts.h), in the game's six languages:
  * English, German, French, Spanish, Italian, Dutch. */
 #define LAUNCHER_TEXTS(X) \
@@ -235,6 +237,18 @@
     X(ABOUT_DEFAULTS, "Everything on this page as it was at the beginning.", "Alles auf dieser Seite so wie am Anfang.", \
       "Tout sur cette page comme au début.", "Todo en esta página como al principio.", \
       "Tutto in questa pagina com'era all'inizio.", "Alles op deze pagina zoals in het begin.") \
+    X(ABOUT_DEFAULTS_BELOW, "Everything here as it was at the beginning, also on the pages behind it.", \
+      "Alles hier so wie am Anfang, auch auf den Seiten dahinter.", \
+      "Tout ici comme au début, y compris sur les pages suivantes.", \
+      "Todo aquí como al principio, también en las páginas de detrás.", \
+      "Tutto qui com'era all'inizio, anche nelle pagine successive.", \
+      "Alles hier zoals in het begin, ook op de pagina's erachter.") \
+    X(ABOUT_DEFAULTS_SYSTEM, "Language, updates and log as they were at the beginning. Everything stays in its folder.", \
+      "Sprache, Updates und Log so wie am Anfang. Alles bleibt in seinem Ordner.", \
+      "Langue, mises à jour et journal comme au début. Tout reste dans son dossier.", \
+      "Idioma, actualizaciones y registro como al principio. Todo sigue en su carpeta.", \
+      "Lingua, aggiornamenti e registro com'erano all'inizio. Tutto resta nella sua cartella.", \
+      "Taal, updates en logboek zoals in het begin. Alles blijft in zijn map.") \
     X(ABOUT_MODE, "In a window, as a window that fills the screen, or with the screen for itself.", \
       "Im Fenster, als Fenster über den ganzen Bildschirm oder mit dem Bildschirm für sich allein.", \
       "Dans une fenêtre, dans une fenêtre qui remplit l'écran, ou avec l'écran pour lui seul.", \
@@ -251,13 +265,13 @@
       "Llena una ventana ancha y muestra más del mundo a izquierda y derecha. Los vídeos siguen en 4:3.", \
       "Riempie una finestra larga e mostra più mondo a sinistra e a destra. I filmati restano in 4:3.", \
       "Vult een breed venster en toont links en rechts meer van de wereld. Filmpjes blijven 4:3.") \
-    X(MEASURE, "Measure again", "Neu messen", "Mesurer à nouveau", "Medir de nuevo", "Misura di nuovo", "Opnieuw meten") \
-    X(ABOUT_MEASURE, "Tries out for a few seconds what this computer can draw, with the game itself.", \
-      "Probiert ein paar Sekunden lang aus, was dieser Computer schafft, mit dem Spiel selbst.", \
-      "Essaie pendant quelques secondes ce que cet ordinateur peut dessiner, avec le jeu lui-même.", \
-      "Prueba durante unos segundos lo que puede dibujar este ordenador, con el propio juego.", \
-      "Prova per qualche secondo che cosa riesce a disegnare questo computer, con il gioco stesso.", \
-      "Probeert een paar seconden uit wat deze computer kan tekenen, met het spel zelf.") \
+    X(GRAPHICS_TEST, "Graphics test", "Grafiktest", "Test graphique", "Prueba gráfica", "Test grafico", "Grafische test") \
+    X(ABOUT_MEASURE, "Finds the sharpest picture that runs smoothly on this computer. It takes less than a minute, with the game itself.", \
+      "Findet das schärfste Bild, das auf diesem Computer flüssig läuft. Dauert unter einer Minute, mit dem Spiel selbst.", \
+      "Trouve l'image la plus nette qui reste fluide sur cet ordinateur. Moins d'une minute, avec le jeu lui-même.", \
+      "Busca la imagen más nítida que va fluida en este ordenador. Tarda menos de un minuto, con el propio juego.", \
+      "Trova l'immagine più nitida che resta fluida su questo computer. Meno di un minuto, con il gioco stesso.", \
+      "Zoekt het scherpste beeld dat op deze computer vloeiend loopt. Duurt nog geen minuut, met het spel zelf.") \
     X(MEASURING, "Testing the graphics", "Grafik wird getestet", "Test des graphismes", "Probando los gráficos", \
       "Prova della grafica", "Beeld wordt getest") \
     X(NOT_MEASURED, "This computer could not be tested. The log says why.", \
@@ -328,24 +342,24 @@
       "Toch Awakened") \
     X(PICTURES, "%d pictures a second", "%d Bilder pro Sekunde", "%d images par seconde", "%d imágenes por segundo", \
       "%d immagini al secondo", "%d beelden per seconde") \
-    X(ABOUT_PROFILE, "Resolution, smooth edges and sharp textures in one. Automatic is what was measured on this computer.", \
-      "Auflösung, glatte Kanten und scharfe Texturen in einem. Automatisch ist, was auf diesem Computer gemessen wurde.", \
-      "Résolution, bords lisses et textures nettes en un. Automatique suit ce qui a été mesuré sur cet ordinateur.", \
-      "Resolución, bordes suaves y texturas nítidas en uno. Automático es lo que se midió en este ordenador.", \
-      "Risoluzione, bordi morbidi e texture nitide in uno. Automatico è ciò che è stato misurato su questo computer.", \
-      "Resolutie, gladde randen en scherpe texturen in één. Automatisch is wat op deze computer is gemeten.") \
+    X(ABOUT_PROFILE, "How sharp the picture is, in one step. Automatic is the sharpest that runs smoothly on this computer.", \
+      "Wie scharf das Bild ist, in einem Schritt. Automatisch ist das schärfste, das auf diesem Computer flüssig läuft.", \
+      "La netteté de l'image, en une fois. Automatique est la plus nette qui reste fluide sur cet ordinateur.", \
+      "La nitidez de la imagen, de una vez. Automático es la más nítida que va fluida en este ordenador.", \
+      "Quanto è nitida l'immagine, in un solo passo. Automatico è la più nitida che resta fluida su questo computer.", \
+      "Hoe scherp het beeld is, in één stap. Automatisch is het scherpste dat op deze computer vloeiend loopt.") \
     X(ABOUT_RATE_DISPLAY, "At the upper left of the game: the frame rate, or how long the last frames took too. F3 switches while you play.", \
       "Oben links im Spiel: die Bildrate, oder auch wie lange die letzten Bilder gebraucht haben. F3 wechselt beim Spielen.", \
       "En haut à gauche du jeu : les images par seconde, ou aussi la durée des dernières. F3 change en jeu.", \
       "Arriba a la izquierda del juego: los fotogramas por segundo, o también lo que tardaron los últimos. F3 cambia al jugar.", \
       "In alto a sinistra nel gioco: le immagini al secondo, o anche quanto sono durate le ultime. F3 cambia in gioco.", \
       "Linksboven in het spel: de beeldsnelheid, of ook hoe lang de laatste beelden duurden. F3 wisselt tijdens het spelen.") \
-    X(ABOUT_AWAKENED, "The look of the game: as on the disc, awakened with everything there is, or your own mix. F10 switches while you play.", \
-      "Wie das Spiel aussieht: wie auf der Disc, erwacht mit allem, was es gibt, oder deine eigene Mischung. F10 wechselt beim Spielen.", \
-      "L'allure du jeu : comme sur le disque, éveillée avec tout ce qu'il y a, ou votre propre mélange. F10 change en jeu.", \
-      "El aspecto del juego: como en el disco, despertado con todo lo que hay, o tu propia mezcla. F10 cambia al jugar.", \
-      "L'aspetto del gioco: come sul disco, risvegliato con tutto ciò che c'è, o la tua combinazione. F10 cambia in gioco.", \
-      "Hoe het spel eruitziet: zoals op de disc, ontwaakt met alles wat er is, of je eigen mix. F10 wisselt tijdens het spelen.") \
+    X(ABOUT_AWAKENED, "The look of the game: Original as on the disc, Awakened with everything there is, or your own mix. F10 switches while you play.", \
+      "Wie das Spiel aussieht: Original wie auf der Disc, Awakened mit allem, was es gibt, oder deine eigene Mischung. F10 wechselt beim Spielen.", \
+      "L'allure du jeu : D'origine comme sur le disque, Awakened avec tout ce qu'il y a, ou votre propre mélange. F10 change en jeu.", \
+      "El aspecto del juego: Original como en el disco, Awakened con todo lo que hay, o tu propia mezcla. F10 cambia al jugar.", \
+      "L'aspetto del gioco: Originale come sul disco, Awakened con tutto ciò che c'è, o la tua combinazione. F10 cambia in gioco.", \
+      "Hoe het spel eruitziet: Origineel zoals op de disc, Awakened met alles wat er is, of je eigen mix. F10 wisselt tijdens het spelen.") \
     X(ABOUT_STYLE_SUN, "Sunlight on land and houses, and the shadows of everything that stands on it.", \
       "Sonnenlicht auf Land und Häusern, und die Schatten von allem, was darauf steht.", \
       "La lumière du soleil sur le décor et les maisons, et les ombres de tout ce qui s'y trouve.", \
@@ -370,42 +384,57 @@
       "Agua clara con olas, espuma en la orilla y reflejos.", \
       "Acqua limpida con onde, schiuma a riva e riflessi.", \
       "Helder water met golven, schuim langs de kant en spiegelbeelden.") \
-    X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
-      "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
-      "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \
-      "Para el perfil Automático: baja un nivel si el juego va a tirones durante varios segundos.", \
-      "Per il profilo Automatico: scende di un gradino se il gioco va a scatti per alcuni secondi.", \
-      "Voor het profiel Automatisch: gaat een stap omlaag als het spel een paar seconden hapert.") \
-    X(ABOUT_VSYNC, "On: each picture waits for the screen. Off: less delay, but pictures may tear.", \
-      "Ein: Jedes Bild wartet auf den Bildschirm. Aus: weniger Verzögerung, aber Bilder können zerreißen.", \
-      "On : chaque image attend l'écran. Off : moins de délai, mais l'image peut se déchirer.", \
-      "Sí: cada imagen espera a la pantalla. No: menos retraso, pero la imagen puede cortarse.", \
-      "On: ogni immagine aspetta lo schermo. Off: meno ritardo, ma l'immagine può spezzarsi.", \
-      "Aan: elk beeld wacht op het scherm. Uit: minder vertraging, maar beelden kunnen scheuren.") \
-    X(ABOUT_RESOLUTION, "How finely the game is drawn. The Xbox had 640x480. More is more work for the graphics card.", \
-      "Wie fein das Spiel gezeichnet wird. Die Xbox hatte 640x480. Mehr ist mehr Arbeit für die Grafikkarte.", \
-      "La finesse du dessin. La Xbox avait 640x480. Plus demande plus de travail à la carte graphique.", \
-      "Con qué detalle se dibuja el juego. La Xbox tenía 640x480. Más es más trabajo para la tarjeta gráfica.", \
-      "Quanto è fine il disegno. La Xbox aveva 640x480. Di più è più lavoro per la scheda grafica.", \
-      "Hoe fijn het spel wordt getekend. De Xbox had 640x480. Meer is meer werk voor de grafische kaart.") \
+    X(ABOUT_STEADY, "When the game stutters for several seconds, the picture gets a little less sharp. Only with the profile Automatic.", \
+      "Wenn das Spiel mehrere Sekunden ruckelt, wird das Bild etwas weniger scharf. Nur mit dem Profil Automatisch.", \
+      "Si le jeu saccade pendant plusieurs secondes, l'image devient un peu moins nette. Seulement avec le profil Automatique.", \
+      "Si el juego va a tirones varios segundos, la imagen pierde algo de nitidez. Solo con el perfil Automático.", \
+      "Se il gioco va a scatti per alcuni secondi, l'immagine diventa un po' meno nitida. Solo con il profilo Automatico.", \
+      "Als het spel een paar seconden hapert, wordt het beeld iets minder scherp. Alleen met het profiel Automatisch.") \
+    X(ABOUT_VSYNC, "On: a calm picture. Off: the game answers a little faster, but the picture may tear.", \
+      "Ein: ein ruhiges Bild. Aus: Das Spiel reagiert etwas schneller, aber das Bild kann zerreißen.", \
+      "On : une image stable. Off : le jeu réagit un peu plus vite, mais l'image peut se déchirer.", \
+      "Sí: una imagen estable. No: el juego responde algo más rápido, pero la imagen puede cortarse.", \
+      "On: un'immagine stabile. Off: il gioco risponde un po' prima, ma l'immagine può spezzarsi.", \
+      "Aan: een rustig beeld. Uit: het spel reageert iets sneller, maar het beeld kan scheuren.") \
+    X(ABOUT_RESOLUTION, "How sharp the game looks. The Xbox had 640x480. More needs a faster graphics card.", \
+      "Wie scharf das Spiel aussieht. Die Xbox hatte 640x480. Mehr braucht eine schnellere Grafikkarte.", \
+      "La netteté du jeu. La Xbox avait 640x480. Plus demande une carte graphique plus rapide.", \
+      "Lo nítido que se ve el juego. La Xbox tenía 640x480. Más necesita una tarjeta gráfica más rápida.", \
+      "Quanto è nitido il gioco. La Xbox aveva 640x480. Di più richiede una scheda grafica più veloce.", \
+      "Hoe scherp het spel eruitziet. De Xbox had 640x480. Meer vraagt een snellere grafische kaart.") \
     X(ABOUT_EDGES, "Takes the stair steps out of slanted edges.", "Nimmt schrägen Kanten die Treppenstufen.", \
       "Supprime l'effet d'escalier des bords obliques.", "Quita los escalones de los bordes inclinados.", \
       "Toglie le scalette dai bordi obliqui.", "Haalt de traptreden uit schuine randen.") \
-    X(ABOUT_SHARP, "Keeps the ground sharp in the distance.", "Hält den Boden auch in der Ferne scharf.", \
-      "Garde le sol net au loin.", "Mantiene nítido el suelo a lo lejos.", "Mantiene nitido il terreno in lontananza.", \
-      "Houdt de grond ook in de verte scherp.") \
-    X(ABOUT_PACK, "Textures from a folder in place of the game's own. The page Textures says where they belong.", \
-      "Texturen aus einem Ordner statt der eigenen des Spiels. Wohin sie gehören, steht auf der Seite Texturen.", \
-      "Des textures d'un dossier à la place de celles du jeu. La page Textures dit où les mettre.", \
-      "Texturas de una carpeta en lugar de las del juego. La página Texturas dice dónde ponerlas.", \
-      "Texture da una cartella al posto di quelle del gioco. La pagina Texture dice dove metterle.", \
-      "Texturen uit een map in plaats van die van het spel. De pagina Texturen zegt waar ze horen.") \
-    X(ABOUT_RENDERER, "Automatic suits nearly every computer. Try another one when the picture is wrong.", \
-      "Automatisch passt fast immer. Probiere ein anderes, wenn das Bild nicht stimmt.", \
-      "Automatique convient presque toujours. Essayez-en un autre si l'image est fausse.", \
-      "Automático vale casi siempre. Prueba otro si la imagen sale mal.", \
-      "Automatico va bene quasi sempre. Provane un altro se l'immagine è sbagliata.", \
-      "Automatisch past bijna altijd. Probeer een andere als het beeld niet klopt.") \
+    X(ABOUT_SHARP, "Keeps the ground and walls sharp in the distance.", \
+      "Hält Boden und Wände auch in der Ferne scharf.", \
+      "Garde le sol et les murs nets au loin.", \
+      "Mantiene nítidos el suelo y las paredes a lo lejos.", \
+      "Mantiene nitidi il terreno e i muri in lontananza.", \
+      "Houdt de grond en muren ook in de verte scherp.") \
+    X(ABOUT_PACK, "Other textures in place of the game's own. They are chosen on the page Textures.", \
+      "Andere Texturen statt der eigenen des Spiels. Gewählt werden sie auf der Seite Texturen.", \
+      "D'autres textures à la place de celles du jeu. Elles se choisissent sur la page Textures.", \
+      "Otras texturas en lugar de las del juego. Se eligen en la página Texturas.", \
+      "Altre texture al posto di quelle del gioco. Si scelgono nella pagina Texture.", \
+      "Andere texturen in plaats van die van het spel. Je kiest ze op de pagina Texturen.") \
+    X(ABOUT_RENDERER, "Automatic suits nearly every computer. Try another one when the picture is wrong. It counts from the next start on.", \
+      "Automatisch passt fast immer. Probiere einen anderen, wenn das Bild nicht stimmt. Gilt ab dem nächsten Start.", \
+      "Automatique convient presque toujours. Essayez-en un autre si l'image est fausse. Compte dès le prochain démarrage.", \
+      "Automático vale casi siempre. Prueba otro si la imagen sale mal. Cuenta desde el próximo inicio.", \
+      "Automatico va bene quasi sempre. Provane un altro se l'immagine è sbagliata. Vale dal prossimo avvio.", \
+      "Automatisch past bijna altijd. Probeer een andere als het beeld niet klopt. Geldt vanaf de volgende start.") \
+    X(ABOUT_MUSIC, "How loud the music of the game is.", \
+      "Wie laut die Musik im Spiel ist.", \
+      "Le volume de la musique du jeu.", \
+      "El volumen de la música del juego.", \
+      "Il volume della musica del gioco.", \
+      "Hoe luid de muziek van het spel is.") \
+    X(ABOUT_EFFECTS, "How loud the sounds of the game are.", \
+      "Wie laut die Geräusche im Spiel sind.", \
+      "Le volume des bruits du jeu.", \
+      "El volumen de los sonidos del juego.", \
+      "Il volume dei suoni del gioco.", \
+      "Hoe luid de geluiden van het spel zijn.") \
     X(ABOUT_SPEAKERS, "Automatic follows your sound device. Pro Logic is for older receivers.", \
       "Automatisch richtet sich nach deinem Audiogerät. Pro Logic ist für ältere Receiver.", \
       "Automatique suit votre appareil audio. Pro Logic est fait pour les anciens amplis.", \
@@ -414,12 +443,12 @@
       "Automatisch volgt je geluidsapparaat. Pro Logic is voor oudere receivers.") \
     X(SOUNDS, "Sounds of the launcher", "Töne im Launcher", "Sons du lanceur", "Sonidos del lanzador", \
       "Suoni del launcher", "Geluiden van de launcher") \
-    X(ABOUT_SOUNDS, "How loud a click is in the launcher. The game has its own volume in its options.", \
-      "Wie laut ein Klick im Launcher ist. Das Spiel hat seine eigene Lautstärke in den Optionen.", \
-      "Le volume des clics dans le lanceur. Le jeu a le sien dans ses options.", \
-      "El volumen de los clics en el lanzador. El juego tiene el suyo en sus opciones.", \
-      "Il volume dei clic nel launcher. Il gioco ha il suo nelle opzioni.", \
-      "Hoe luid een klik in de launcher is. Het spel heeft zijn eigen volume in de opties.") \
+    X(ABOUT_SOUNDS, "How loud a click is in the launcher.", \
+      "Wie laut ein Klick im Launcher ist.", \
+      "Le volume des clics dans le lanceur.", \
+      "El volumen de los clics en el lanzador.", \
+      "Il volume dei clic nel launcher.", \
+      "Hoe luid een klik in de launcher is.") \
     X(ABOUT_MOUSE_CAMERA, "The mouse turns the camera.", "Die Maus dreht die Kamera.", "La souris tourne la caméra.", \
       "El ratón gira la cámara.", "Il mouse gira la telecamera.", "De muis draait de camera.") \
     X(ABOUT_MOUSE_SPEED, "How far the camera turns when the mouse moves.", \
@@ -432,24 +461,54 @@
       "Normal: el ratón hacia delante mira arriba. Invertido: abajo.", \
       "Normale: il mouse in avanti guarda in alto. Invertito: in basso.", \
       "Normaal: de muis naar voren kijkt omhoog. Omgekeerd: omlaag.") \
+    X(ABOUT_CAMERA, "Passive: the camera only goes behind you once you stand still. Active: it also follows while you walk.", \
+      "Passiv: Die Kamera geht erst hinter dich, wenn du stehst. Aktiv: Sie folgt dir auch beim Laufen.", \
+      "Passive : la caméra ne passe derrière vous qu'à l'arrêt. Active : elle vous suit aussi en marchant.", \
+      "Pasiva: la cámara solo se pone detrás cuando te paras. Activa: también te sigue al andar.", \
+      "Passiva: la telecamera va dietro di te solo da fermo. Attiva: ti segue anche mentre cammini.", \
+      "Passief: de camera gaat pas achter je staan als je stilstaat. Actief: hij volgt je ook tijdens het lopen.") \
     X(ABOUT_STICK_X, "Which way the right stick turns the camera. Normal is as in the original.", \
       "In welche Richtung der rechte Stick die Kamera dreht. Normal ist wie im Original.", \
       "Dans quel sens le stick droit tourne la caméra. Normal est comme dans l'original.", \
       "Hacia qué lado gira la cámara el stick derecho. Normal es como en el original.", \
       "In che verso la levetta destra gira la telecamera. Normale è come nell'originale.", \
       "Welke kant de rechterstick de camera op draait. Normaal is zoals in het origineel.") \
+    X(ABOUT_FIRST_PERSON_Y, "Reversed changes over up and down while you look through a figure's eyes.", \
+      "Umgekehrt vertauscht oben und unten, während du durch die Augen einer Figur schaust.", \
+      "Inversé échange le haut et le bas quand vous regardez par les yeux d'un personnage.", \
+      "Invertido cambia arriba y abajo mientras miras por los ojos de un personaje.", \
+      "Invertito scambia su e giù mentre guardi con gli occhi di un personaggio.", \
+      "Omgekeerd wisselt omhoog en omlaag om terwijl je door de ogen van een figuur kijkt.") \
+    X(ABOUT_BYRD_Y, "Reversed changes over up and down while you fly as Sgt. Byrd.", \
+      "Umgekehrt vertauscht hoch und runter, während du als Sgt. Byrd fliegst.", \
+      "Inversé échange le haut et le bas quand vous volez avec le Sgt. Byrd.", \
+      "Invertido cambia arriba y abajo mientras vuelas con el Sgto. Byrd.", \
+      "Invertito scambia su e giù mentre voli con il Serg. Byrd.", \
+      "Omgekeerd wisselt omhoog en omlaag om terwijl je als Sgt. Vooghel vliegt.") \
+    X(ABOUT_SPARX_Y, "Reversed changes over up and down while you fly as Sparx.", \
+      "Umgekehrt vertauscht hoch und runter, während du als Sparx fliegst.", \
+      "Inversé échange le haut et le bas quand vous volez avec Sparx.", \
+      "Invertido cambia arriba y abajo mientras vuelas con Sparx.", \
+      "Invertito scambia su e giù mentre voli con Sparx.", \
+      "Omgekeerd wisselt omhoog en omlaag om terwijl je als Sparx vliegt.") \
+    X(ABOUT_VIBRATION, "The controller shakes along in the game.", \
+      "Der Controller rüttelt im Spiel mit.", \
+      "La manette vibre pendant le jeu.", \
+      "El mando vibra durante el juego.", \
+      "Il controller vibra durante il gioco.", \
+      "De controller trilt mee tijdens het spel.") \
     X(ABOUT_RETURN, "How long after the last move of the mouse the game turns the camera by itself again.", \
       "Wie lange nach der letzten Mausbewegung das Spiel die Kamera wieder selbst dreht.", \
       "Combien de temps après le dernier mouvement de la souris le jeu reprend la caméra.", \
       "Cuánto tarda el juego en volver a mover la cámara tras el último movimiento del ratón.", \
       "Dopo quanto dall'ultimo movimento del mouse il gioco riprende la telecamera.", \
       "Hoelang na de laatste muisbeweging het spel de camera weer zelf draait.") \
-    X(ABOUT_POINTER, "A dragon's paw instead of the system's mouse pointer, here and in the menus of the game.", \
-      "Eine Drachenpfote statt des Mauszeigers vom System, hier und in den Menüs des Spiels.", \
-      "Une patte de dragon à la place du pointeur du système, ici et dans les menus du jeu.", \
-      "Una pata de dragón en lugar del puntero del sistema, aquí y en los menús del juego.", \
-      "Una zampa di drago al posto del puntatore di sistema, qui e nei menu del gioco.", \
-      "Een drakenpoot in plaats van de muisaanwijzer van het systeem, hier en in de menu's van het spel.") \
+    X(ABOUT_POINTER, "In menus a dragon's paw in place of the system's mouse pointer.", \
+      "In Menüs eine Drachenpfote statt des Mauszeigers vom System.", \
+      "Dans les menus, une patte de dragon à la place du pointeur du système.", \
+      "En los menús, una pata de dragón en lugar del puntero del sistema.", \
+      "Nei menu, una zampa di drago al posto del puntatore di sistema.", \
+      "In menu's een drakenpoot in plaats van de muisaanwijzer van het systeem.") \
     X(ABOUT_SHOULDERS, "Where aiming and the strong attack are. On the Xbox they were on the triggers.", \
       "Wo Zielen und der starke Angriff liegen. Auf der Xbox waren sie auf den Triggern.", \
       "Où sont la visée et l'attaque forte. Sur Xbox, elles étaient sur les gâchettes.", \
@@ -474,24 +533,6 @@
       "El ratón gira la cámara también al embestir, algo que el original no permite.", \
       "Il mouse gira la telecamera anche durante la carica, cosa che l'originale non permette.", \
       "De muis draait de camera ook tijdens het rammen, wat het origineel niet toestaat.") \
-    X(ABOUT_PERCENT, "The game's options show both volumes as a number too, beside their bars.", \
-      "Die Optionen des Spiels zeigen beide Lautstärken auch als Zahl neben den Balken.", \
-      "Les options du jeu affichent aussi les deux volumes en chiffres, à côté de leurs barres.", \
-      "Las opciones del juego muestran los dos volúmenes también en números, junto a sus barras.", \
-      "Le opzioni del gioco mostrano i due volumi anche in cifre, accanto alle barre.", \
-      "De opties van het spel tonen beide volumes ook als getal, naast hun balken.") \
-    X(ABOUT_SMOOTH, "The game's icons and letters were made for 640x480. This way they grow with smooth edges, not as blocks.", \
-      "Symbole und Schrift des Spiels sind für 640x480 gemacht. So werden sie glatt größer, nicht als Klötzchen.", \
-      "Les icônes et les lettres du jeu sont faites pour 640x480. Elles grandissent ainsi avec des bords lisses, sans blocs.", \
-      "Los iconos y las letras del juego son para 640x480. Así crecen con bordes suaves, no a bloques.", \
-      "Icone e lettere del gioco sono fatte per 640x480. Così crescono con bordi lisci, non a blocchi.", \
-      "Iconen en letters van het spel zijn gemaakt voor 640x480. Zo groeien ze met gladde randen, niet als blokjes.") \
-    X(ABOUT_REPAIR, "The original draws six textures of the disc scrambled and an edge inside its text boxes. This way both are put right.", \
-      "Das Original zeigt sechs Texturen der Disc verwürfelt und eine Kante in den Textfeldern. So stimmt beides.", \
-      "L'original affiche six textures du disque brouillées et un bord dans les cadres de texte. Ici, les deux sont corrigés.", \
-      "El original muestra revueltas seis texturas del disco y un borde en los cuadros de texto. Así se corrigen ambas cosas.", \
-      "L'originale mostra sei texture del disco mescolate e un bordo nei riquadri di testo. Così sono corretti entrambi.", \
-      "Het origineel toont zes texturen van de disc door elkaar en een rand in de tekstvakken. Zo klopt allebei.") \
     X(ABOUT_SCENES, "Holding B, Space or E skips films and whole cutscenes. In dialogue A, Space, E or a click shows the whole line first, then moves on.", \
       "B, Leertaste oder E halten überspringt Filme und ganze Szenen. In Dialogen zeigen A, Leertaste, E oder ein Klick erst den ganzen Text und gehen dann weiter.", \
       "Maintenir B, Espace ou E passe les films et les scènes entières. Dans les dialogues, A, Espace, E ou un clic affiche d'abord tout le texte, puis continue.", \
@@ -824,7 +865,10 @@ typedef enum { LAUNCHER_TEXTS(LAUNCHER_ID) LAUNCHER_TEXT_COUNT } LauncherText;
 
 /* In the language of the setting. UTF-8. */
 const char *tr(LauncherText text);
+const char *tr_in(LauncherText text, Language language);
 const char *tr_english(LauncherText text);
+/* What a SettingId does, in a sentence; LAUNCHER_TEXT_COUNT for one nobody chooses in the pages. */
+LauncherText text_about(int setting_id);
 /* By its name without L_, for test scripts; LAUNCHER_TEXT_COUNT when there is none. */
 LauncherText text_named(const char *name);
 

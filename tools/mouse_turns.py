@@ -50,8 +50,7 @@ def play(version, rate, stick, preset, active, counts, count):
     pad = ["4000:start", "5000:start"] + [f"{t}000:a" for t in range(7, 27)] + ["44000:b", "46000:b", "48000:b"]
     env = {"HT_START_MAP": "0x01000037", "HT_SKIP": 1, "HT_MOVES": 1, "HT_PLACE": ",".join(places), "RECOMP_PAD_SCRIPT": ",".join(pad)}
     env |= {"HT_STICK": ",".join(sticks), "HT_STICK_RIGHT": 1} if stick else {"HT_KEYS": ",".join(mouse)}
-    env |= {"HT_ACTIVE_CAMERA": 1} if active else {}
-    process = start(version, folder, ["--skip-intro", "1", "--frame-rate", str(rate)], env, preset, shots=False)
+    process = start(version, folder, ["--skip-intro", "1", "--frame-rate", str(rate), "--active-camera", str(int(active))], env, preset, shots=False)
     timer = threading.Timer((READY + count * EACH) / 1000, process.kill)
     timer.start()
     log = process.stdout.read()

@@ -14,6 +14,7 @@ static struct { bool open, over; int focus; float t; } alone;
 static const char *about;
 /* What the hints below the boxes say. */
 static bool changes, removes, waits;
+static bool waits_for_button, tab_chosen;
 static struct {
     float at, goal;             /* how far it is moved, and how far it is going to be */
     float below;
@@ -21,11 +22,21 @@ static struct {
     bool open, pushed;
 } list;
 
+void box_list_top(void)
+{
+    SDL_zero(list);
+    list.followed = -1;
+}
+
 void boxes_pop(void)
 {
     popped = 0;
-    SDL_zero(list);
-    list.followed = -1;
+    box_list_top();
+}
+
+bool boxes_tab_chosen(void)
+{
+    return tab_chosen;
 }
 
 /* From 0 to 1, a little beyond on the way. */
@@ -65,7 +76,7 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
     const float tab_h = SDL_min((float)TAB_H, (HIGH - 130.0f) / (float)count);
 
     about = NULL;
-    changes = removes = waits = false;
+    changes = removes = waits = waits_for_button = tab_chosen = false;
     pop_from(TABS_X, TOP, TABS_W, HIGH, SDL_min(1.0f, popped));
     ui_box(TABS_X, TOP, TABS_W, HIGH, EDGE_WHITE, 11 + icon);
     ui_wide_part(KIT_PLATE, TABS_X + TABS_W / 2, TOP + 6, TABS_W - 10, 1.06f, plain);
@@ -78,6 +89,7 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
 
         if (touch.chosen || touch.keyed)
             open = i;
+        tab_chosen |= touch.chosen;
         if (touch.hot)
             ui_glow(TABS_X + TABS_W / 2, y, TABS_W - 30, 54, 1);
         else if (open == i)
@@ -89,10 +101,8 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
             ui_part_as(KIT_SMALL_STONE_LIGHT, TABS_X + 66, y, size, 0, *tabs[i].shine);
         ui_text_in(FONT_ROW, TABS_X + 112, y, TABS_W - 140, ALIGN_LEFT, tabs[i].off ? INK_FADED : open == i ? INK_GOLD : INK_WHITE, tabs[i].text);
     }
-    if (open != before) {
-        SDL_zero(list);
-        list.followed = -1;
-    }
+    if (open != before || tab_chosen)
+        box_list_top();
     ui_pop();
     pop_from(RIGHT_X, TOP, RIGHT_W, HIGH, t);
     ui_box(RIGHT_X, TOP, RIGHT_W, HIGH, EDGE_VIOLET, 23 + icon);
@@ -108,9 +118,10 @@ void box_removes(void)
     removes = true;
 }
 
-void box_waits(void)
+void box_waits(bool for_button)
 {
     waits = true;
+    waits_for_button = for_button;
 }
 
 void boxes_close(void)
@@ -399,6 +410,19 @@ UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, 
     return touch;
 }
 
+UiTouch box_door(float y, const char *caption, const char *value)
+{
+    const UiTouch touch = ui_touch(LINES_X - 24, y - LINE_H / 2.0f, LINES_W + 48, LINE_H, caption, false);
+    const float nudge = touch.hot ? 3 * sinf(ui_now() * 6) : 0;
+
+    box_follow(&touch);
+    box_caption(y, caption, touch.hot, false);
+    if (value)
+        ui_text_in(FONT_ROW, VALUE_X, y, VALUE_W - 10, ALIGN_MIDDLE, INK_GOLD, value);
+    ui_part_as(KIT_ARROW, VALUE_X + VALUE_W / 2.0f + 22 + nudge, y, touch.hot ? 0.92f : 0.74f, 0, plain);
+    return touch;
+}
+
 void box_about(const char *text)
 {
     about = text;
@@ -474,7 +498,7 @@ static float draw_key(float x, float y, BoxKey key)
     const char *name = key == DOES_SELECT ? "Enter" : key == DOES_REMOVE ? tr(L_DELETE_KEY) : "Esc";
     float w;
 
-    if (key != DOES_CHANGE && ui_with_pad())
+    if (key != DOES_CHANGE && ui_with_pad() && !waits_for_button)
         return box_pad_button(x + 26, y, buttons[key] + 1, ui_pad_type());
     if (key != DOES_CHANGE) {
         w = ui_text_width(FONT_SMALL, name) + 44;

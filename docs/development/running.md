@@ -30,7 +30,7 @@ make run GAME=usa ARGS="--window-size 3"
 ## Settings
 
 They are in `settings.ini` in the user folder (`runtime/settings.c`) and take effect while
-the game runs. Most can be changed in the game, under Options and then More Options. Each is an option as well, which
+the game runs. Most can be changed in the game's [options](../architecture/runtime.md#options) and in the launcher. Each is an option as well, which
 then counts for this run only. The defaults
 give the picture of the Xbox until the launcher has [measured](../launcher/window.md#measuring) the computer.
 
@@ -58,6 +58,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--write-textures N` | 0 | 1 writes what the game draws to `Textures of the game` |
 | `--vsync N` | 1 | 0 shows each picture at once, which can tear |
 | `--sound-mode N` | 0 | 1 stereo, 2 surround 5.1, 3 Pro Logic II, 4 mono; 0 gives surround to a device with six channels or more and to headphones with Windows' spatial sound on, stereo to the rest. The console tells the game the same |
+| `--music-volume N`, `--effects-volume N` | 50, 90 | the game's two volumes, in percent |
 | `--launcher-volume N` | 20 | how loud a click is in the launcher, in percent; 0 is off. The game has its own volume in its options |
 | `--language N` | 0 | on the European disc 1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch; 0 is the computer's. A language chosen in the game's options is kept here |
 | `--button-pictures N` | 0 | the buttons in texts: 1 Xbox, 2 PlayStation 2 and 3, 3 GameCube, 4 keys, 5 Xbox One and Series, 6 Xbox 360, 7 Switch, 8 PlayStation 4, 9 PlayStation 5; 0 is what is in use |
@@ -67,11 +68,14 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
 | `--stick-invert N` | 0 | 1 turns the camera the other way with the right stick of a controller |
+| `--vibration N` | 1 | 0 keeps the controller still |
+| `--active-camera N` | 0 | the game's option "Camera": 1 is [active](../game-notes/controls.md#cameras) and goes behind the figure while it walks too |
+| `--first-person-invert N`, `--byrd-invert N`, `--sparx-invert N` | 0 | 1 changes over up and down through a figure's eyes, as Sgt. Byrd and as Sparx |
 | `--own-pointer N` | 1 | the paw as the mouse pointer, in the launcher and in menus; 0 is the system's |
 | `--camera-return N` | 3 | seconds without the mouse until the game turns the camera again; 0 is never |
 | `--charge-camera N` | 1 | 0 keeps the camera behind Spyro during a charge, as in the original; with 1 the mouse turns it then too |
 | `--frame-rate N` | 0 | frames a second: 0 the disc's 50 or 60, else 60 to 1000, where 1000 is without a limit. The game keeps its speed; `tools/pace.py` measures it at each |
-| `--volume-percent N` | 1 | the two volumes in the game's options have a number beside their bars; 0 leaves the bars alone, as in the original |
+| `--volume-percent N` | 1 | the two volumes in the game's options have a number beside their bars; 0 leaves the bars alone, as in the original. No menu has this one and the next two |
 | `--smooth-menus N` | 1 | small pictures and letters get [smooth edges](../architecture/renderer.md#small-pictures-and-letters) when the picture is larger than on the Xbox; 0 leaves them as blocks |
 | `--repair-textures N` | 1 | the [six textures](../game-notes/archives.md#pictures) that the original draws scrambled and the paler rectangle inside its boxes are put right; 0 leaves them |
 | `--wide-menus N` | 0 | 1 lets the atlas and the shop use a [wide picture](../architecture/runtime.md#wide-menus) and brings the display closer to its edges. An experiment |
@@ -84,7 +88,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 
 ### Keys
 
-The game has a page for them under More Options. A new key takes the place of an act's first one; if it belonged to
+The options have a page for them under Controls. A new key takes the place of an act's first one; if it belonged to
 another act, the two change places. Escape leaves the key as it was. Escape, F3, F9, F10 and F11 cannot be had.
 
 `settings.ini` has two for each act, `key-jump` and `key-jump-2`, as SDL's numbers for the place on the keyboard, 0 for
@@ -118,7 +122,7 @@ In menus these do not change:
 
 ### Controller
 
-What each button does can be changed too, on a page under More Options. The new button is asked for; if another act had
+What each button does can be changed too, under Controls and Controller. The new button is asked for; if another act had
 it, the two change places. Any key leaves it as it was. `settings.ini` has a number for each act: 0 is the usual button,
 else SDL's number for it and 1, 101 for the left trigger and 102 for the right one.
 

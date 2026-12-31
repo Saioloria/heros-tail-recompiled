@@ -11,6 +11,7 @@
 
 #include "../disc.h"
 #include "../folders.h"
+#include "../game_options.h"
 #include "../library_host.h"
 #include "../log.h"
 #include "../measure.h"
@@ -205,6 +206,7 @@ void work_open(const char *home, const char *user)
     SDL_strlcpy(home_dir, home, sizeof home_dir);
     SDL_strlcpy(user_dir, user, sizeof user_dir);
     settings_load(user_dir);
+    game_options_adopt(user_dir);
     SDL_CreateDirectory(home_dir);
     log_open(user_dir);
     version_build_line(build, sizeof build);

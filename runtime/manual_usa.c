@@ -6,6 +6,7 @@
 #include "font_places.h"
 #include "frame_rate.h"
 #include "game_menu.h"
+#include "game_options.h"
 #include "menu_pointer.h"
 #include "rate_display.h"
 #include "recomp_types.h"
@@ -145,10 +146,13 @@ static const LevelChange levels = {
 
 static const LevelAddresses level = { .archives = 0x0034ECA4, .maps = 0x00446008, .map_count = 0x00446000, .number = 0x0043ACF0 };
 
+static const GameOptionAddresses options = { .words = 0x00347604, .pads = 0x0046FF98, .port = 0x0044CC90, .vibrate = 0x000152F0 };
+
 static void read_pads(void)
 {
     frame_rate_frame(&frame_rate);
     saves_from_console(&saves);
+    game_options_frame(&options);
     controls_read(&controls);
     skip_frame(&skipping);
     seek_level(&levels);
@@ -169,6 +173,7 @@ static void paint(void)
     rate_display_paint(&skipping, painter);
     style_paint(&skipping, painter);
     shader_notice_paint(&skipping, painter);
+    game_menu_paint(&skipping, painter);
 }
 
 static void draw_frame(void)
@@ -255,17 +260,18 @@ static void extras_frame(void)
     atlas_extras(&menus);
 }
 
-static const GameMenuAddresses more_options = {
+static const GameMenuAddresses option_pages = {
     .text = 0x00017610, .language = 0x0042ADD4, .row_table = 0x002EF1FC, .row_class = 0x0033627C,
     .row_frame = 0x001AE260, .lay_out = 0x001AB240,
     .choice_table = 0x002EF5A8, .choice_make = 0x00015150, .menu_table = 0x002EF4F8,
     .menu_init = 0x000125F0, .menu_setup = 0x00014210, .menu_frame = 0x001AE640, .menu_rows = 0x001AECC0,
-    .title_make = 0x00014890, .hold = 0x00022840, .attach = 0x000260F0, .answer = 0x00013E90, .title_confirm = 0x00033000
+    .title_make = 0x00014890, .hold = 0x00022840, .attach = 0x000260F0, .answer = 0x00013E90, .title_confirm = 0x00033000,
+    .rows = { .music = 1001, .effects = 1004, .save = 1007 }
 };
 
 static void menu_rows(void)
 {
-    game_menu_rows(&more_options);
+    game_menu_rows(&option_pages);
 }
 
 static void letter_measured(void)
@@ -280,7 +286,7 @@ static void letter_drawn(void)
 
 static void text(void)
 {
-    game_menu_text(&more_options);
+    game_menu_text(&option_pages);
 }
 
 /* Functions that look at the controller themselves: figures, then menus, pages and films. */

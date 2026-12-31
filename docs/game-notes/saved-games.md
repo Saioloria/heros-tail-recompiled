@@ -13,9 +13,25 @@ What we make of it is in [architecture](../architecture/saved-games.md). On the 
 | 0x44 | the number of each place, three words. 0 for an empty one | | |
 | 0x50 | size of a game's state | 0xB248 | 0xB270 |
 | 0x54 | 16 minigames of 12 bytes: the map's hash ([levels.md](levels.md#the-maps)) and two words | | |
-| 0x118 | the options. The first is the language ([discs.md](discs.md#language)); 0x00348524 in memory | 9 words | 10 words |
+| 0x118 | [the options](#the-options) | 9 words | 10 words |
 | | the three places, one after the other | from 0x13C, 0xB250 bytes each | from 0x140, 0xB280 bytes each |
 | | the end | rests of memory up to 0x21A00, then its signature: HMAC-SHA1 over everything before, with the key the kernel gives the game, zeros in ours | 4 bytes |
+
+### The options
+
+In memory they are at 0x00348524 (USA 0x00347604). Loading a game brings them along, saving one is the only way the original keeps them.
+
+| Offset | What | At first |
+|---|---|---|
+| 0x00 | the language ([discs.md](discs.md#language)) | |
+| 0x04 | the volume of the effects, a float up to 100 | 90 |
+| 0x08 | the volume of the music, up to 100 | 50 |
+| 0x0C, 0x10, 0x14 | 1 with up and down changed over: through a figure's eyes, as Sgt. Byrd, as Sparx | 0 |
+| 0x18 | the camera, 1 for [active](controls.md#cameras) | 0 |
+| 0x1C | 1 without vibration. While the game runs that counts which each controller has at +0xB6C of the block at 0x00470F68 (USA 0x0046FF98), as a byte, with the number at 0x0044DC60 (USA 0x0044CC90) added | 0 |
+| 0x20 | 1 at first, not looked into | 1 |
+
+### The places
 
 | In a place | Xbox | PlayStation 2 |
 |---|---|---|

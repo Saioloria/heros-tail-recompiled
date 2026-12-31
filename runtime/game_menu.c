@@ -6,17 +6,22 @@
 
 #include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_timer.h>
 #include <xbox/xboxrecomp.h>
 
 #include "button_pictures.h"
 #include "console.h"
 #include "controls.h"
 #include "engine.h"
+#include "gpu/gpu.h"
 #include "imports.h"
+#include "launcher/texts.h"
 #include "library_host.h"
+#include "game_options.h"
 #include "gamepads.h"
 #include "menu_texts.h"
-#include "more_options.h"
+#include "option_pages.h"
+#include "rate_display.h"
 #include "start_word.h"
 #include "xbox_words.h"
 #include "window.h"
@@ -28,6 +33,7 @@ enum {
     MENU_LIST = 0x15C, MENU_FLAGS = 0x1A0, MENU_OPEN = 1, MENU_GOES_BACK = 4,
     NEXT = 0x0, NODE_ROW = 0xC,
 
+    MENU_STATE = 0x16C, MENU_RUNS = 1, MENU_CHOSEN = 0x1A8,
     ROW_SIZE = 0x48, ROW_NUMBER = 0x4, ROW_CLASS = 0x10, ROW_ARCHIVE = 0x14, ROW_TEXT = 0x18, ROW_LABEL = 0x24, ROW_FLAGS = 0x44,
     ROW_OFF = 1,
     TEXT_ARCHIVE = 0x0100002D, TEXT_SELECT_EXIT = 0x280005BE,
@@ -41,7 +47,7 @@ enum {
     CLASS_MAKES = 0xC,
 
     /* Numbers the game does not use: of our texts, those with a colon behind them, and of our rows. */
-    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, ROW_MORE = 0x5FFF, ROW_LEAVE = 0x5FFE,
+    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, FIRST_ROWS = 0x5F00, ROW_LEAVE = 0x5FFE,
 
     LIST_MOST = 16, TEXT_LENGTH = 96
 };
@@ -56,6 +62,7 @@ static struct {
     uint32_t menus, menu_table, choice_table, choice_class, key_table, key_class;
     uint32_t rows, titles, last_line, values, options, title_rows, pause_rows, pause_table, label;
     uint32_t texts[2];          /* a place for each text without and with a colon */
+    uint32_t music_class, effects_class;    /* the game's rows with a bar */
 } ours;
 static const GameMenuAddresses *game;
 /* What the pause menu does with a row that was confirmed. */
@@ -182,6 +189,37 @@ static void add_row(uint32_t menu, uint32_t copy, uint32_t number, MenuText text
     MEM32(menu + MENU_COUNT) = count + 1;
 }
 
+static uint32_t row_numbered(uint32_t rows, uint32_t count, uint32_t number)
+{
+    for (uint32_t i = 0; i < count; i++)
+        if (MEM32(rows + i * ROW_SIZE + ROW_NUMBER) == number)
+            return rows + i * ROW_SIZE;
+    return 0;
+}
+
+/* Our pages take the place of the game's options, which are on them too. Only what opens something of the game's own stays:
+ * the languages, which the game hides in the pause, and saving, which it hides in the title. */
+static void lead_to_pages(uint32_t menu)
+{
+    const uint32_t stays[] = { game->rows.language, game->rows.save };
+    const uint32_t rows = MEM32(menu + MENU_ROWS), count = MEM32(menu + MENU_COUNT);
+    uint32_t at = ours.options;
+
+    if (rows == ours.options)
+        return;
+    ours.music_class = MEM32(row_numbered(rows, count, game->rows.music) + ROW_CLASS);
+    ours.effects_class = MEM32(row_numbered(rows, count, game->rows.effects) + ROW_CLASS);
+    for (int page = 0; page < FIRST_PAGES; page++, at += ROW_SIZE)
+        describe(at, FIRST_ROWS + (uint32_t)page, game->row_class, TEXTS + (uint32_t)page_title((MenuPage)page), false);
+    for (size_t i = 0; i < SDL_arraysize(stays); i++)
+        if (stays[i]) {
+            copy_words(at, row_numbered(rows, count, stays[i]), ROW_SIZE / 4);
+            at += ROW_SIZE;
+        }
+    MEM32(menu + MENU_ROWS) = ours.options;
+    MEM32(menu + MENU_COUNT) = (at - ours.options) / ROW_SIZE;
+}
+
 /* The menu's own table with our answer to a row in it, which needs no address of either disc. */
 static void answer_pause(uint32_t menu)
 {
@@ -203,7 +241,7 @@ void game_menu_rows(const GameMenuAddresses *addresses)
     if ((!options && !title && !pause) || !prepare(addresses))
         return;
     if (options) {
-        add_row(menu, ours.options, ROW_MORE, T_MORE_OPTIONS);
+        lead_to_pages(menu);
     } else if (title) {
         add_row(menu, ours.title_rows, ROW_LEAVE, T_EXIT_GAME);
     } else {
@@ -224,11 +262,13 @@ static void open_over(uint32_t menu, MenuPage page)
 
 void game_menu_answer(void)
 {
-    if (!ours.menus || ARGUMENT(0) != ROW_MORE) {
+    const uint32_t page = ARGUMENT(0) - FIRST_ROWS;
+
+    if (!ours.menus || page >= FIRST_PAGES) {
         library_original(game->answer);
         return;
     }
-    open_over(g_ecx, PAGE_ROOT);
+    open_over(g_ecx, (MenuPage)page);
     g_esp += 4 + 4;
 }
 
@@ -361,6 +401,8 @@ static void refresh(uint32_t menu)
         const int row = row_of(item, &page);
 
         MEM32(item + ITEM_FLAGS) = (MEM32(item + ITEM_FLAGS) & ~(uint32_t)ROW_OFF) | (row_off(page, row) ? ROW_OFF : 0);
+        if (row_kind(page, row) == ROW_VOLUME && !game_options_bar_moves())
+            MEMF(item + ITEM_VALUE) = (float)setting((SettingId)row_act(page, row));
         if (!has_value(page, row))
             continue;
         MEM32(item + ITEM_VALUE) = (uint32_t)row_value(page, row);
@@ -429,12 +471,13 @@ static void make_rows(void)
     const MenuPage page = page_of(menu);
 
     for (int row = 0; row < page_rows(page); row++) {
-        const bool choice = has_value(page, row);
+        const bool choice = has_value(page, row), volume = row_kind(page, row) == ROW_VOLUME;
         const uint32_t text = (uint32_t)row_text(page, row);
 
         describe(row_at(page, row), ROWS + (uint32_t)page * ROWS_OF_A_PAGE + (uint32_t)row,
-                 !choice ? game->row_class : asks(row_kind(page, row)) ? ours.key_class : ours.choice_class,
-                 choice ? LABELS + text : TEXTS + text, row_off(page, row));
+                 volume ? (row_act(page, row) == SETTING_MUSIC_VOLUME ? ours.music_class : ours.effects_class)
+                 : !choice ? game->row_class : asks(row_kind(page, row)) ? ours.key_class : ours.choice_class,
+                 choice || volume ? LABELS + text : TEXTS + text, row_off(page, row));
         if (choice)
             name_values(page, row);
     }
@@ -474,8 +517,66 @@ static void confirm(void)
         window_close_game();
     }
     /* The game makes a sound for whatever is not 0. */
-    g_eax = kind != ROW_CHOICE;
+    g_eax = kind != ROW_CHOICE && kind != ROW_VOLUME;
     g_esp += 4 + 4;
+}
+
+/* The row somebody is on, and when that was seen last. */
+static struct { MenuPage page; int row; Uint64 seen; } on;
+
+static void note_chosen(uint32_t menu)
+{
+    const uint32_t number = MEM32(menu + MENU_CHOSEN) - ROWS - page_of(menu) * ROWS_OF_A_PAGE;
+
+    if (MEM32(menu + MENU_STATE) != MENU_RUNS || number >= (uint32_t)page_rows(page_of(menu)))
+        return;
+    on.page = page_of(menu);
+    on.row = (int)number;
+    on.seen = SDL_GetTicks();
+}
+
+static LauncherText about_row(MenuPage page, int row)
+{
+    switch (row_kind(page, row)) {
+    case ROW_CHOICE: case ROW_VOLUME: return text_about(row_act(page, row));
+    case ROW_KEY:                     return L_ABOUT_KEY;
+    case ROW_PAD:                     return L_ABOUT_PAD;
+    case ROW_DEFAULTS:                return page_leads_on(page) ? L_ABOUT_DEFAULTS_BELOW : L_ABOUT_DEFAULTS;
+    default:                          return LAUNCHER_TEXT_COUNT;
+    }
+}
+
+void game_menu_paint(const SkipAddresses *drawing, uint32_t painter)
+{
+    enum { BOTTOM = 461, MOST = 62, LINES = 3, GONE = 100 };
+    const bool sharp = gpu_picture_scale() > 1;
+    const int step = sharp ? 15 : 19;
+    char lines[LINES][4 * MOST] = { "" };
+    LauncherText about;
+    const char *text;
+    int count = 0, letters = 0;
+
+    if (!on.seen || SDL_GetTicks() - on.seen > GONE || (about = about_row(on.page, on.row)) == LAUNCHER_TEXT_COUNT)
+        return;
+    text = tr_in(about, console_language_of(MEM8(game->language)));
+    while (*text && count < LINES) {
+        const size_t word = strcspn(text, " ");
+        const int more = (int)SDL_utf8strnlen(text, word);
+
+        if (letters && letters + 1 + more > MOST) {
+            count++;
+            letters = 0;
+            continue;
+        }
+        if (letters)
+            SDL_strlcat(lines[count], " ", sizeof *lines);
+        SDL_strlcat(lines[count], text, SDL_min(sizeof *lines, strlen(lines[count]) + word + 1));
+        letters += more + (letters > 0);
+        text += word + (text[word] == ' ');
+    }
+    count += letters > 0;
+    for (int i = 0; i < count; i++)
+        rate_display_say(drawing, painter, lines[i], BOTTOM - (count - i) * step, sharp ? 0.75f : 1.0f, 0x68);
 }
 
 /* Any menu's frame, and what came in for a row that waits for a key or a button. Escape, and for a button any key, leaves it
@@ -510,6 +611,7 @@ static void menu_frame(void)
     if (seen[page_of(menu)] != settings_revision())
         refresh(menu);
     seen[page_of(menu)] = settings_revision();
+    note_chosen(menu);
     recomp_lookup(game->menu_frame)();
 }
 

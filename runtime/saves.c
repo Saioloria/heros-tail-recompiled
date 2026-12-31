@@ -9,6 +9,7 @@
 
 #include "disc.h"
 #include "engine.h"
+#include "game_options.h"
 #include "recomp_types.h"
 #include "save_convert.h"
 #include "save_import.h"
@@ -336,6 +337,7 @@ static void import_games(void)
             known[place].saved = info.modify_time;
             memcpy(known[place].state, game.state, SAVE_STATE);
             memcpy(known[place].common, game.common, COMMON_LENGTH);
+            game_options_adopt_from(game.common);
             stored[place] = false;
             SDL_snprintf(line, sizeof line, "%s  game %d of %s is in place %d\n", check, k + 1, names[i], place + 1);
             SDL_WriteIO(notes, line, strlen(line));
@@ -493,6 +495,22 @@ void saves_from_console(const SaveAddresses *game)
     SDL_UnlockSpinlock(&busy);
 }
 
+bool saves_newest_common(const char *user_dir, uint8_t *common)
+{
+    static Place place;
+    SDL_Time newest = 0;
+    bool found = false;
+
+    saves_open(user_dir);
+    for (int i = 0; i < PLACES; i++)
+        if (read_place(i, &place, NULL, NULL) && (!found || place.saved > newest)) {
+            memcpy(common, place.common, COMMON_LENGTH);
+            newest = place.saved;
+            found = true;
+        }
+    return found;
+}
+
 const char *saves_folder(void)
 {
     return folder;
@@ -619,5 +637,8 @@ bool saves_take(const char *path, int number, int into)
     static Place place;
     char title[TITLE];
 
-    return read_any(path, number, &place, title) && store(into, &place, title);
+    if (!read_any(path, number, &place, title) || !store(into, &place, title))
+        return false;
+    game_options_adopt_from(place.common);
+    return true;
 }

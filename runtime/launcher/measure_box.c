@@ -5,7 +5,7 @@
 
 #include "../gpu/gpu.h"
 #include "../menu_texts.h"
-#include "../more_options.h"
+#include "../option_pages.h"
 #include "../profiles.h"
 #include "../settings.h"
 #include "../style.h"

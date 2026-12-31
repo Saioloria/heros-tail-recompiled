@@ -11,6 +11,7 @@
 
 #include "crash.h"
 #include "disc.h"
+#include "game_options.h"
 #include "gpu/gpu.h"
 #include "gpu/texture_packs.h"
 #include "launcher/launcher.h"
@@ -229,6 +230,7 @@ static int run(int argc, char **argv)
     setvbuf(stderr, NULL, _IONBF, 0);
     crash_handler_install(options.library);
     settings_load(options.user_dir);
+    game_options_adopt(options.user_dir);
     if (options.dump_threads > 0)
         threads_dump_every(options.dump_threads);
     if (options.measure[0] && !measure_begin(options.measure, options.user_dir)) {

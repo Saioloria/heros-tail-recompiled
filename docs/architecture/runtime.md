@@ -28,9 +28,10 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
 | `camera_room.c` | how near the camera has to come when the [mouse](#keyboard-and-mouse) turns it to where something is in the way |
 | `menu_pointer.c`, `atlas.c`, `shop.c` | the mouse in [menus](#keyboard-and-mouse), in the atlas and the extras, and in the shop |
-| `more_options.c`, `menu_texts.c` | the pages behind [More Options](#more-options), their texts in six languages |
+| `option_pages.c`, `menu_texts.c` | the pages of the [options](#options), their texts in six languages |
+| `game_options.c` | keeps the original's options in `settings.ini` |
 | `game_menu.c` | puts those pages into the game |
-| `volume_bars.c` | a number beside the two volumes in the game's options, unless `volume-percent` is 0. Their rows get a copy of their table with our function for drawing, which runs the game's first |
+| `volume_bars.c` | a number beside the two volumes in the game's options, unless `volume-percent` is 0. Their rows get a copy of their table with our functions for drawing and for a new value, which run the game's first |
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
 | `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
@@ -128,17 +129,39 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
 thread takes both when it reads the controllers.
 
-## More Options
+## Options
 
-The last line of the game's options leads to pages of our own. They are menus and rows of the game's classes
+The options in the game and the settings of the launcher are the same tree with the same names. A setting stands in one place:
+
+| Page | What |
+|---|---|
+| Display | display mode, window size, widescreen, VSync, showing the frame rate |
+| Graphics | profile, adjusting while playing, resolution, frame rate, smooth edges, sharp textures, texture pack, renderer on Windows. The launcher adds the graphics test |
+| Awakened | the style and its parts |
+| Sound | both volumes of the game, speakers. The launcher adds its own sounds |
+| Controls | pages for the mouse, for camera and flying, for keys, and for the controller with its buttons; button pictures and style |
+| Comfort | skipping scenes and the intro, wide menus |
+| only in the game | "Language" in the title on the European disc, "Save Game" in the pause, which are the game's own |
+| only in the launcher | System: language, updates, portable, log |
+
+What only repairs something has no line: `smooth-menus`, `repair-textures` and `volume-percent` are on and can be turned off in `settings.ini`.
+
+The options of the original (volumes, vibration, camera, axes) are settings of ours too. The game keeps them in its [saved games](../game-notes/saved-games.md#the-options),
+where they were lost unless somebody saved. `game_options_frame()` writes the settings into the game's memory in every frame, also after a game was loaded, and takes over
+a volume 0.3 seconds after its bar stands still. A `settings.ini` that does not have them yet gets those of the newest saved game (`game_options_adopt()`), and an
+imported game brings its own along as long as nobody changed any.
+
+The game's options lead to pages of our own. They are menus and rows of the game's classes
 ([menus.md](../game-notes/menus.md#how-a-menu-is-made)): the game draws them, moves through them, makes the sounds and
 closes them, and `menu_pointer.c` finds their rows like any others.
 
 | Part | How |
 |---|---|
-| the line in the options | the game's list of descriptions is copied with one more at its end |
+| the options themselves | get a list of ours, with the game's descriptions of "Language" and "Save Game" at its end |
 | pages | objects like the one of "Language", with four functions of ours in their table: what rows there are, what happens on confirming, any menu's frame, and one that never deletes them |
 | settings | `MenuItem_OneOf` with two functions of ours, which read and change a setting |
+| volumes | the game's two classes, whose records come from the list that ours takes the place of |
+| the sentence below a page | `game_menu_paint()` writes that of the launcher (`text_about()`) in the game's font, for the row that is chosen |
 | keys | the same class again, but with the frame of a row that is only confirmed. `controls_catch()` then keeps the next key for the page, until it is let go. After a change the game measures the page anew |
 | texts | numbers from 0x2800F000 on, which the game does not use, are answered by `options_text()` |
 
@@ -150,9 +173,8 @@ the program. The pause has "Exit to Desktop" below the game's own "Quit", which 
 what is not saved is lost. The pause menu gets a copy of its table for that, in which the function that answers a row is ours: it takes
 our row and leaves all others to the game's.
 
-What the original cannot do at all, and what is put right in it, is switched on the page "Enhancements". The first page ends with "Skip intro", which
-belongs to none of the others; the launcher has it under "System". A new setting needs a line in `more_options.c` and
-its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
+A new setting needs a line in `option_pages.c`, its name in `menu_texts.c`, a sentence in `launcher/texts.h` that says what one sees, and a row in
+`recomplauncher.json`; a language without a text shows the English. A page has room for 12 rows. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
 
 ## Keys and buttons
@@ -324,7 +346,7 @@ style that releases never showed.
 
 Changing a part while another style is in use makes Custom out of what is seen, with that part changed. Custom keeps its mix while
 another style is in use. F10 goes on to the next style and shows its name for a moment; it leaves Custom out as long as that is the same as
-Awakened. The rows are on the page "Awakened" of More Options and of the launcher.
+Awakened. The rows are on the page "Awakened" of the options and of the launcher.
 
 The parts stand in `style_parts.h`. A new one needs a line there, its name in `menu_texts.c` and a sentence for the launcher in
 `launcher/texts.h`; the setting, its option on the command line and the rows follow from that. `style_part()` answers how strong it is now.
@@ -432,7 +454,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `frame_length`, `field_status`, `fall` | in place of the game's, which run inside | [frame rates](#frame-rates) |
 | `butterfly_start` | before a butterfly begins | the game forgets to give it a [speed](../game-notes/program.md#the-length-of-a-frame), it gets 0 |
 | `cloud_start` | before a cloud of Cloud City begins | the game forgets to say that it has no effect yet, and crashed when the level went at that moment |
-| `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |
+| `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [the options](#options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows, and the volumes get their number |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
 | `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |

@@ -66,8 +66,8 @@ runs on Linux too, so far played there with a keyboard and a mouse.
   ([keys](docs/development/running.md#keys)).
 - Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. One has been
   played with so far.
-- Settings for the picture, the sound and the controls are in the game's own options, under More Options, in its six
-  languages. Its main menu has "Exit Game", and the pause "Exit to Desktop".
+- Settings for the picture, the sound and the controls are in the game's own options, in its six languages, and the same ones
+  in the launcher. The main menu has "Exit Game", and the pause "Exit to Desktop".
 - Each saved game is a file of its own, with backups, and goes on on either disc. Those of an Xbox and of the European
   PlayStation 2 version can be [imported](docs/architecture/saved-games.md#importing).
 - [RecompLauncher](docs/launcher/recomplauncher.md) can set the game up, change its settings and start it.

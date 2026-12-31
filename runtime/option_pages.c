@@ -1,4 +1,4 @@
-#include "more_options.h"
+#include "option_pages.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -52,6 +52,7 @@ static const Value speakers[] = { { SOUND_AUTOMATIC, T_AUTOMATIC }, { SOUND_STER
 static const Value speeds[] = { { 25, T_PERCENT_25 }, { 50, T_PERCENT_50 }, { 75, T_PERCENT_75 }, { 100, T_PERCENT_100 },
                                 { 125, T_PERCENT_125 }, { 150, T_PERCENT_150 }, { 200, T_PERCENT_200 },
                                 { 300, T_PERCENT_300 }, { 400, T_PERCENT_400 } };
+static const Value cameras[] = { { 0, T_PASSIVE }, { 1, T_ACTIVE } };
 static const Value directions[] = { { 0, T_NORMAL }, { 1, T_REVERSED } };
 static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECONDS_2 }, { 3, T_SECONDS_3 },
                                  { 5, T_SECONDS_5 }, { 10, T_SECONDS_10 } };
@@ -93,24 +94,12 @@ static bool mouse_is_free(void)
     return !setting(SETTING_MOUSE_CAMERA);
 }
 
-/* Then a texel is a pixel, and nothing has to be made larger. */
-static bool original_size(void)
-{
-    return setting(SETTING_RENDER_SCALE) == 1;
-}
-
 static bool not_wide(void)
 {
     return !setting(SETTING_WIDESCREEN);
 }
 
-static const Row root[] = {
-    { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_AWAKENED, PAGE_AWAKENED },
-    { ROW_PAGE, T_SOUND, PAGE_SOUND },
-    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
-    { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS },
-    CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL)
-}, display[] = {
+static const Row display[] = {
     CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
     CHOICE(T_WIDESCREEN, SETTING_WIDESCREEN, on_off, NULL),
@@ -119,10 +108,11 @@ static const Row root[] = {
     { ROW_DEFAULTS, T_DEFAULTS }
 }, graphics[] = {
     CHOICE(T_PROFILE, SETTING_PROFILE, profiles, NULL),
+    CHOICE(T_STEADY, SETTING_STEADY, on_off, not_automatic),
     CHOICE(T_RESOLUTION, SETTING_RENDER_SCALE, scales, NULL),
+    CHOICE(T_FRAME_RATE, SETTING_FRAME_RATE, rates, NULL),
     CHOICE(T_SMOOTH_EDGES, SETTING_ANTI_ALIASING, samples, NULL),
     CHOICE(T_SHARP_TEXTURES, SETTING_ANISOTROPY, anisotropy, NULL),
-    CHOICE(T_STEADY, SETTING_STEADY, on_off, not_automatic),
     { ROW_CHOICE, T_TEXTURE_PACK, SETTING_TEXTURE_PACKS, NULL, 0, no_packs },
 #ifdef _WIN32
     CHOICE(T_RENDERER, SETTING_GRAPHICS, renderers, NULL),
@@ -133,35 +123,38 @@ static const Row root[] = {
     STYLE_PARTS(PART)
     { ROW_DEFAULTS, T_DEFAULTS }
 }, sound[] = {
+    { ROW_VOLUME, T_MUSIC_VOLUME, SETTING_MUSIC_VOLUME }, { ROW_VOLUME, T_EFFECTS_VOLUME, SETTING_EFFECTS_VOLUME },
     CHOICE(T_SPEAKERS, SETTING_SOUND_MODE, speakers, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, controls[] = {
+    { ROW_PAGE, T_MOUSE, PAGE_MOUSE }, { ROW_PAGE, T_CAMERA_AND_FLYING, PAGE_CAMERA }, { ROW_PAGE, T_KEYS, PAGE_KEYS },
+    { ROW_PAGE, T_PADS, PAGE_PADS },
+    CHOICE(T_BUTTON_PICTURES, SETTING_BUTTON_PICTURES, buttons, NULL),
+    CHOICE(T_BUTTON_STYLE, SETTING_BUTTON_STYLE, styles, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, comfort[] = {
+    CHOICE(T_SKIP_SCENES, SETTING_SKIP_SCENES, on_off, NULL),
+    CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL),
+    CHOICE(T_WIDE_MENUS, SETTING_WIDE_MENUS, on_off, not_wide),
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, mouse[] = {
     CHOICE(T_MOUSE_CAMERA, SETTING_MOUSE_CAMERA, on_off, NULL),
     CHOICE(T_MOUSE_SPEED, SETTING_MOUSE_SPEED, speeds, mouse_is_free),
     CHOICE(T_MOUSE_Y, SETTING_MOUSE_INVERT, directions, mouse_is_free),
     CHOICE(T_CAMERA_RETURN, SETTING_CAMERA_RETURN, returns, mouse_is_free),
-    CHOICE(T_OWN_POINTER, SETTING_OWN_POINTER, on_off, NULL),
-    CHOICE(T_STICK_X, SETTING_STICK_INVERT, directions, NULL),
-    CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
-    CHOICE(T_BUTTON_PICTURES, SETTING_BUTTON_PICTURES, buttons, NULL),
-    CHOICE(T_BUTTON_STYLE, SETTING_BUTTON_STYLE, styles, NULL),
-    { ROW_DEFAULTS, T_DEFAULTS }
-}, enhancements[] = {
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
-    CHOICE(T_FRAME_RATE, SETTING_FRAME_RATE, rates, NULL),
-    CHOICE(T_SMOOTH_MENUS, SETTING_SMOOTH_MENUS, on_off, original_size),
-    CHOICE(T_REPAIR_TEXTURES, SETTING_REPAIR_TEXTURES, on_off, NULL),
-    CHOICE(T_VOLUME_PERCENT, SETTING_VOLUME_PERCENT, on_off, NULL),
-    CHOICE(T_SKIP_SCENES, SETTING_SKIP_SCENES, on_off, NULL),
-    CHOICE(T_WIDE_MENUS, SETTING_WIDE_MENUS, on_off, not_wide),
+    CHOICE(T_OWN_POINTER, SETTING_OWN_POINTER, on_off, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, camera[] = {
+    CHOICE(T_CAMERA, SETTING_ACTIVE_CAMERA, cameras, NULL),
+    CHOICE(T_STICK_X, SETTING_STICK_INVERT, directions, NULL),
+    CHOICE(T_FIRST_PERSON_Y, SETTING_FIRST_PERSON_INVERT, directions, NULL),
+    CHOICE(T_BYRD_Y, SETTING_BYRD_INVERT, directions, NULL),
+    CHOICE(T_SPARX_Y, SETTING_SPARX_INVERT, directions, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },
     { ROW_DEFAULTS, T_DEFAULTS }
-}, pads[] = {
-    PAD(JUMP, T_ACTS + KEY_JUMP), PAD(CHARGE, T_ACTS + KEY_CHARGE), PAD(BREATH, T_ACTS + KEY_ATTACK), PAD(USE, T_ACTS + KEY_USE),
-    PAD(AIM, T_ACTS + KEY_AIM), PAD(SPECIAL, T_ACTS + KEY_SPECIAL), PAD(CAMERA, T_ACTS + KEY_CAMERA_BEHIND),
-    PAD(COUNTS, T_ACTS + KEY_COUNTS), PAD(ATLAS, T_ACTS + KEY_ATLAS), PAD(PAUSE, T_PAUSE), { ROW_DEFAULTS, T_DEFAULTS }
 }, moving[] = {
     KEY(FORWARD), KEY(BACK), KEY(LEFT), KEY(RIGHT), KEY(WALK), KEY(JUMP), KEY(CHARGE), KEY(BRAKE)
 }, acting[] = {
@@ -169,25 +162,34 @@ static const Row root[] = {
     KEY(BREATH_ICE), KEY(BREATH_NEXT), KEY(BREATH_BEFORE)
 }, looking[] = {
     KEY(CAMERA_LEFT), KEY(CAMERA_RIGHT), KEY(CAMERA_UP), KEY(CAMERA_DOWN), KEY(CAMERA_BEHIND), KEY(COUNTS), KEY(ATLAS)
+}, pads[] = {
+    CHOICE(T_VIBRATION, SETTING_VIBRATION, on_off, NULL),
+    CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
+    { ROW_PAGE, T_BUTTON_LAYOUT, PAGE_BUTTONS }, { ROW_DEFAULTS, T_DEFAULTS }
+}, layout[] = {
+    { ROW_PAGE, T_ACTING, PAGE_PAD_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_PAD_LOOKING }, { ROW_DEFAULTS, T_DEFAULTS }
+}, pad_acting[] = {
+    PAD(JUMP, T_ACTS + KEY_JUMP), PAD(CHARGE, T_ACTS + KEY_CHARGE), PAD(BREATH, T_ACTS + KEY_ATTACK), PAD(USE, T_ACTS + KEY_USE),
+    PAD(AIM, T_ACTS + KEY_AIM), PAD(SPECIAL, T_ACTS + KEY_SPECIAL),
+    PAD(FIRE, T_ACTS + KEY_BREATH_FIRE), PAD(ELECTRIC, T_ACTS + KEY_BREATH_ELECTRIC), PAD(WATER, T_ACTS + KEY_BREATH_WATER),
+    PAD(ICE, T_ACTS + KEY_BREATH_ICE)
+}, pad_looking[] = {
+    PAD(CAMERA, T_ACTS + KEY_CAMERA_BEHIND), PAD(COUNTS, T_ACTS + KEY_COUNTS), PAD(ATLAS, T_ACTS + KEY_ATLAS), PAD(PAUSE, T_PAUSE)
 }, leaving[] = {
     { ROW_BACK, T_NO }, { ROW_EXIT, T_YES }
 };
 
+#define PAGE_OF(title, rows) { title, rows, SDL_arraysize(rows) }
 static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
-    [PAGE_ROOT] = { T_MORE_OPTIONS, root, SDL_arraysize(root) },
-    [PAGE_DISPLAY] = { T_DISPLAY, display, SDL_arraysize(display) },
-    [PAGE_GRAPHICS] = { T_GRAPHICS, graphics, SDL_arraysize(graphics) },
-    [PAGE_AWAKENED] = { T_AWAKENED, awakened, SDL_arraysize(awakened) },
-    [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
-    [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) },
-    [PAGE_KEYS] = { T_KEYS, all_keys, SDL_arraysize(all_keys) },
-    [PAGE_PADS] = { T_PADS, pads, SDL_arraysize(pads) },
-    [PAGE_ENHANCEMENTS] = { T_ENHANCEMENTS, enhancements, SDL_arraysize(enhancements) },
-    [PAGE_MOVING] = { T_MOVING, moving, SDL_arraysize(moving) },
-    [PAGE_ACTING] = { T_ACTING, acting, SDL_arraysize(acting) },
-    [PAGE_LOOKING] = { T_LOOKING, looking, SDL_arraysize(looking) },
-    [PAGE_EXIT] = { T_EXIT_QUESTION, leaving, SDL_arraysize(leaving) },
-    [PAGE_EXIT_PLAYING] = { T_DESKTOP_QUESTION, leaving, SDL_arraysize(leaving) }
+    [PAGE_DISPLAY] = PAGE_OF(T_DISPLAY, display), [PAGE_GRAPHICS] = PAGE_OF(T_GRAPHICS, graphics),
+    [PAGE_AWAKENED] = PAGE_OF(T_AWAKENED, awakened), [PAGE_SOUND] = PAGE_OF(T_SOUND, sound),
+    [PAGE_CONTROLS] = PAGE_OF(T_CONTROLS, controls), [PAGE_COMFORT] = PAGE_OF(T_COMFORT, comfort),
+    [PAGE_MOUSE] = PAGE_OF(T_MOUSE, mouse), [PAGE_CAMERA] = PAGE_OF(T_CAMERA_AND_FLYING, camera),
+    [PAGE_KEYS] = PAGE_OF(T_KEYS, all_keys), [PAGE_MOVING] = PAGE_OF(T_MOVING, moving),
+    [PAGE_ACTING] = PAGE_OF(T_ACTING, acting), [PAGE_LOOKING] = PAGE_OF(T_LOOKING, looking),
+    [PAGE_PADS] = PAGE_OF(T_PADS, pads), [PAGE_BUTTONS] = PAGE_OF(T_BUTTON_LAYOUT, layout),
+    [PAGE_PAD_ACTING] = PAGE_OF(T_ACTING, pad_acting), [PAGE_PAD_LOOKING] = PAGE_OF(T_LOOKING, pad_looking),
+    [PAGE_EXIT] = PAGE_OF(T_EXIT_QUESTION, leaving), [PAGE_EXIT_PLAYING] = PAGE_OF(T_DESKTOP_QUESTION, leaving)
 };
 
 /* The act whose key is being asked for, and the one whose button is; -1 for none. */
@@ -292,6 +294,11 @@ void row_choose(MenuPage page, int row, int value)
         setting_change((SettingId)found->target, found->values[value].value);
 }
 
+bool page_leads_on(MenuPage page)
+{
+    return pages[page].rows[0].kind == ROW_PAGE || page == PAGE_PADS;
+}
+
 void page_defaults(MenuPage page)
 {
     for (int i = 0; i < pages[page].count; i++) {
@@ -301,7 +308,7 @@ void page_defaults(MenuPage page)
             page_defaults((MenuPage)row->target);
         else if (row->kind == ROW_CHOICE && row->target == SETTING_STYLE)
             profile_choose_style(setting_default(SETTING_STYLE));
-        else if (row->kind == ROW_CHOICE)
+        else if (row->kind == ROW_CHOICE || row->kind == ROW_VOLUME)
             setting_change((SettingId)row->target, setting_default((SettingId)row->target));
         else if (row->kind == ROW_PAD)
             gamepads_usual();
@@ -329,16 +336,6 @@ static bool can_be_had(int code)
 int row_act(MenuPage page, int row)
 {
     return row_of(page, row)->target;
-}
-
-int pad_act_text(PadAct act)
-{
-    static const int breaths[] = { KEY_BREATH_FIRE, KEY_BREATH_ELECTRIC, KEY_BREATH_WATER, KEY_BREATH_ICE };
-
-    for (size_t i = 0; i < SDL_arraysize(pads); i++)
-        if (pads[i].kind == ROW_PAD && pads[i].target == (int)act)
-            return pads[i].text;
-    return T_ACTS + breaths[act - PAD_FIRE];
 }
 
 bool row_take_key(MenuPage page, int row, int code)

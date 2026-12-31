@@ -671,7 +671,9 @@ static bool pad_event(const SDL_Event *event)
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
         input.with_pad = true;
         if (input.catching) {
-            if (input.catching_pad && input.caught < 0)
+            if (!input.catching_pad)
+                input.back = true;
+            else if (input.caught < 0)
                 input.caught = event->gbutton.button + 1;
             return true;
         }
@@ -832,9 +834,9 @@ bool ui_back(void)
 
 bool ui_take_back(void)
 {
-    const bool now = input.back;
+    const bool now = input.back && !entries.disabled;
 
-    input.back = false;
+    input.back &= entries.disabled;
     if (now)
         ui_says(SOUND_BACK);
     return now;

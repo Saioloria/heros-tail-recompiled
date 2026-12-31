@@ -163,6 +163,8 @@ Functions and variables of the program, for both versions.
 | 0x0034FBE4 | 0x0034EC5C | how long this frame is, 1 at full speed |
 | 0x00348530, 0x00348538 | 0x00347610, 0x00347618 | up and down turned around in a figure's eyes, for Sparx |
 | 0x0034853C | 0x0034761C | the option "Camera": 0 passive, 1 [active](controls.md#cameras) |
+| 0x00348524 | 0x00347604 | all [options](saved-games.md#the-options), nine words |
+| 0x000154D0 | 0x000152F0 | turns the vibration on (1) and off (0) for the controller in use |
 | 0x00033550 | 0x00033190 | a frame of the title, which waits for START |
 | 0x0043DCE0 | 0x0043CD10 | Spyro's breath |
 | 0x0043DD08 | 0x0043CD38 | what he has learned |

@@ -1,18 +1,22 @@
-#ifndef HEROS_TAIL_MORE_OPTIONS_H
-#define HEROS_TAIL_MORE_OPTIONS_H
+#ifndef HEROS_TAIL_OPTION_PAGES_H
+#define HEROS_TAIL_OPTION_PAGES_H
 
-/* The pages behind "More Options" and the questions before the program ends: which rows they have and what those change.
- * game_menu.c lets the game draw them. */
+/* The pages of the options and the questions before the program ends: which rows they have and what those change. The game
+ * draws them for game_menu.c, and the launcher shows the same ones. */
 
 #include <stdbool.h>
 
 #include "settings.h"
 
-typedef enum { PAGE_ROOT, PAGE_DISPLAY, PAGE_GRAPHICS, PAGE_AWAKENED, PAGE_SOUND, PAGE_CONTROLS, PAGE_KEYS, PAGE_PADS,
-               PAGE_ENHANCEMENTS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING, PAGE_EXIT, PAGE_EXIT_PLAYING, PAGES } MenuPage;
+/* The first ones are those the options themselves lead to. */
+typedef enum { PAGE_DISPLAY, PAGE_GRAPHICS, PAGE_AWAKENED, PAGE_SOUND, PAGE_CONTROLS, PAGE_COMFORT, FIRST_PAGES,
+               PAGE_MOUSE = FIRST_PAGES, PAGE_CAMERA, PAGE_KEYS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING, PAGE_PADS, PAGE_BUTTONS,
+               PAGE_PAD_ACTING, PAGE_PAD_LOOKING, PAGE_EXIT, PAGE_EXIT_PLAYING, PAGES } MenuPage;
+/* With more rows the box of a page goes beyond the picture. */
 enum { PAGE_ROWS = 12, ROW_VALUES = 16 };
 
-typedef enum { ROW_PAGE, ROW_CHOICE, ROW_KEY, ROW_PAD, ROW_DEFAULTS, ROW_BACK, ROW_EXIT } RowKind;
+/* A ROW_VOLUME is a setting in percent. */
+typedef enum { ROW_PAGE, ROW_CHOICE, ROW_VOLUME, ROW_KEY, ROW_PAD, ROW_DEFAULTS, ROW_BACK, ROW_EXIT } RowKind;
 
 /* A text by its number: a MenuText, a texture pack's name, the keys of an act, or the button of one. */
 enum { TEXT_PACKS = 0x100, TEXT_KEYS = 0x140, TEXT_PADS = 0x160, TEXT_NUMBERS = 0x170 };
@@ -38,11 +42,11 @@ void row_wait(MenuPage page, int row, bool waits);
 bool row_take_key(MenuPage page, int row, int code);
 /* The same for one of an act's two keys; 0 leaves it without. */
 bool act_take_key(KeyAct act, int which, int code);
-/* What a ROW_KEY or ROW_PAD is about: a KeyAct or a PadAct. */
+/* What a row is about: a SettingId, a KeyAct or a PadAct. */
 int row_act(MenuPage page, int row);
-/* Its name, a MenuText. */
-int pad_act_text(PadAct act);
 
+/* Whether other pages are behind it. */
+bool page_leads_on(MenuPage page);
 /* Also of the pages it leads to. */
 void page_defaults(MenuPage page);
 /* UTF-8, "" for a number without a text. */

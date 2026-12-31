@@ -24,6 +24,7 @@ recomp_func_t imports_lookup(uint32_t va)
     case IMPORT_PS_CREATE_SYSTEM_THREAD_EX: return on_ps_create_system_thread_ex;
     case THREAD_START: return on_thread_start;
     case VOLUME_BARS_DRAW: return volume_bars_draw;
+    case VOLUME_BARS_SET: return volume_bars_set;
     default: return game_menu_lookup(va);
     }
 }

@@ -24,6 +24,7 @@ typedef struct {
     SDL_AtomicInt value;
     int overridden;
     int standard;               /* what `saved` was before the file was read */
+    bool known;                 /* the file has it */
 } Setting;
 
 #define KEY_ROWS(name, text, first, second) \
@@ -62,6 +63,13 @@ static Setting settings[SETTINGS] = {
     [SETTING_STICK_INVERT] = { "stick-invert", 0, 1, 0, { 0 } },
     [SETTING_OWN_POINTER] = { "own-pointer", 0, 1, 1, { 1 } },
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
+    [SETTING_MUSIC_VOLUME] = { "music-volume", 0, 100, 50, { 50 } },
+    [SETTING_EFFECTS_VOLUME] = { "effects-volume", 0, 100, 90, { 90 } },
+    [SETTING_VIBRATION] = { "vibration", 0, 1, 1, { 1 } },
+    [SETTING_ACTIVE_CAMERA] = { "active-camera", 0, 1, 0, { 0 } },
+    [SETTING_FIRST_PERSON_INVERT] = { "first-person-invert", 0, 1, 0, { 0 } },
+    [SETTING_BYRD_INVERT] = { "byrd-invert", 0, 1, 0, { 0 } },
+    [SETTING_SPARX_INVERT] = { "sparx-invert", 0, 1, 0, { 0 } },
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
     [SETTING_SMOOTH_MENUS] = { "smooth-menus", 0, 1, 1, { 1 } },
     [SETTING_REPAIR_TEXTURES] = { "repair-textures", 0, 1, 1, { 1 } },
@@ -135,7 +143,7 @@ Language setting_language(void)
 
 void settings_print(void)
 {
-    char line[512];
+    char line[1400];
     int used = snprintf(line, sizeof line, "[BOOT] settings:");
 
     for (int i = 0; i < SETTING_KEYS && used < (int)sizeof line; i++)
@@ -169,8 +177,12 @@ static void save(void)
     }
     for (int i = 0; i < SETTINGS; i++)
         fprintf(file, "%s = %d\n", settings[i].name, settings[i].saved);
-    if (fclose(file) || !SDL_RenamePath(draft, path))
+    if (fclose(file) || !SDL_RenamePath(draft, path)) {
         fprintf(stderr, "[SETTINGS] cannot write %s\n", path);
+        return;
+    }
+    for (int i = 0; i < SETTINGS; i++)
+        settings[i].known = true;
 }
 
 void setting_change(SettingId id, int value)
@@ -187,6 +199,23 @@ void setting_change(SettingId id, int value)
     /* The launcher keeps the log and learns of a change in the game from this line. */
     if (id == SETTING_LOG_LEVEL)
         fprintf(stderr, "[SETTINGS] %s = %d\n", settings[id].name, value);
+}
+
+bool setting_is_known(SettingId id)
+{
+    return settings[id].known;
+}
+
+void setting_adopt(SettingId id, int value)
+{
+    if (!setting_allows(id, value))
+        return;
+    SDL_LockMutex(lock);
+    settings[id].saved = value;
+    if (!settings[id].overridden)
+        SDL_SetAtomicInt(&settings[id].value, value);
+    SDL_AddAtomicInt(&revision, 1);
+    SDL_UnlockMutex(lock);
 }
 
 /* A file from before there were profiles keeps the picture it has. */
@@ -242,6 +271,7 @@ void settings_load(const char *folder)
             continue;
         }
         settings[id].saved = value;
+        settings[id].known = true;
         has_profile |= id == SETTING_PROFILE;
         was_asked |= id == SETTING_STYLE_ASKED;
         if (!settings[id].overridden)

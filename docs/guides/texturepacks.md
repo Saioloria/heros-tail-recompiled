@@ -78,7 +78,7 @@ Any image editor will do.
 Leave the page Textures and open it again, then choose your pack in the list. You can also do it while you play:
 
 - **F9** goes to the next pack, and after the last one to the game's own textures. On a Mac it may be Fn and F9.
-- Without a keyboard: **Options**, **More Options**, **Graphics**, **Texture pack**. A pack that was added while the game
+- Without a keyboard: **Options**, **Graphics**, **Texture pack**. A pack that was added while the game
   runs is only there after F9 or a restart.
 
 After changing a picture, press F9 until your pack is on again. The game then reads it anew, without a restart.

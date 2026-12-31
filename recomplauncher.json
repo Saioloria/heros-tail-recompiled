@@ -106,7 +106,7 @@
     {
       "id": "vsync",
       "label": "VSync",
-      "help": "Off shows each picture at once, which can tear.",
+      "help": "On: a calm picture. Off: the game answers a little faster, but the picture may tear.",
       "group": "Display",
       "choices": [{"label": "Off", "set": {"vsync": "0"}}, {"label": "On", "set": {"vsync": "1"}}],
       "defaults": {"vsync": "1"}
@@ -126,7 +126,7 @@
     {
       "id": "resolution",
       "label": "Resolution",
-      "help": "What the game draws at. 640 x 480 is the Xbox's own.",
+      "help": "How sharp the game looks. The Xbox had 640 x 480. More needs a faster graphics card.",
       "group": "Graphics",
       "choices": [
         {"label": "As the Window", "set": {"render-scale": "0"}},
@@ -142,9 +142,24 @@
       "defaults": {"render-scale": "1"}
     },
     {
+      "id": "frame_rate",
+      "label": "Frame Rate",
+      "help": "More makes motion smoother, not the game faster. Original is 50 or 60, as your disc wants.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "Original", "set": {"frame-rate": "0"}},
+        {"label": "60", "set": {"frame-rate": "60"}},
+        {"label": "120", "set": {"frame-rate": "120"}},
+        {"label": "144", "set": {"frame-rate": "144"}},
+        {"label": "240", "set": {"frame-rate": "240"}},
+        {"label": "Unlimited", "set": {"frame-rate": "1000"}}
+      ],
+      "defaults": {"frame-rate": "0"}
+    },
+    {
       "id": "smooth_edges",
       "label": "Smooth Edges",
-      "help": "Takes the steps out of edges.",
+      "help": "Takes the stair steps out of slanted edges.",
       "group": "Graphics",
       "choices": [
         {"label": "Off", "set": {"anti-aliasing": "1"}},
@@ -170,86 +185,11 @@
     },
     {
       "id": "texture_packs",
-      "label": "Texture Packs",
-      "help": "Draws the pictures of your packs in place of the game's. F9 switches while you play.",
+      "label": "Texture Pack",
+      "help": "Other textures in place of the game's own. F9 switches while you play.",
       "group": "Graphics",
       "choices": [{"label": "Off", "set": {"texture-packs": "0"}}, {"label": "All", "set": {"texture-packs": "1"}}],
       "defaults": {"texture-packs": "0"}
-    },
-    {
-      "id": "style",
-      "label": "Style",
-      "help": "Awakened is a look of our own over the game's. F10 switches while you play.",
-      "group": "Graphics",
-      "choices": [
-        {"label": "Original", "set": {"style": "0"}},
-        {"label": "Awakened", "set": {"style": "1"}},
-        {"label": "Custom", "set": {"style": "2"}}
-      ],
-      "defaults": {"style": "0"}
-    },
-    {
-      "id": "style_sun",
-      "label": "Sun and Shadows",
-      "help": "Part of the style Custom: sunlight on land and houses, and the shadows of everything that stands on it.",
-      "group": "Graphics",
-      "when": {"style": "2"},
-      "choices": [
-        {"label": "Off", "set": {"style-sun": "0"}},
-        {"label": "Low", "set": {"style-sun": "1"}},
-        {"label": "High", "set": {"style-sun": "2"}}
-      ],
-      "defaults": {"style-sun": "2"}
-    },
-    {
-      "id": "style_light",
-      "label": "Light",
-      "help": "Part of the style Custom: fire, magic, lava and sparks light up what is around them, and corners get depth.",
-      "group": "Graphics",
-      "when": {"style": "2"},
-      "choices": [
-        {"label": "Off", "set": {"style-light": "0"}},
-        {"label": "Low", "set": {"style-light": "1"}},
-        {"label": "High", "set": {"style-light": "2"}}
-      ],
-      "defaults": {"style-light": "2"}
-    },
-    {
-      "id": "style_grass",
-      "label": "Grass",
-      "help": "Part of the style Custom: grass on the meadows, which moves in the wind and gives way to whoever walks through it.",
-      "group": "Graphics",
-      "when": {"style": "2"},
-      "choices": [
-        {"label": "Off", "set": {"style-grass": "0"}},
-        {"label": "Low", "set": {"style-grass": "1"}},
-        {"label": "High", "set": {"style-grass": "2"}}
-      ],
-      "defaults": {"style-grass": "2"}
-    },
-    {
-      "id": "style_water",
-      "label": "Water",
-      "help": "Part of the style Custom: clear water with waves, foam at the shore and mirror images, also on ice.",
-      "group": "Graphics",
-      "when": {"style": "2"},
-      "choices": [
-        {"label": "Off", "set": {"style-water": "0"}},
-        {"label": "Low", "set": {"style-water": "1"}},
-        {"label": "High", "set": {"style-water": "2"}}
-      ],
-      "defaults": {"style-water": "2"}
-    },
-    {
-      "id": "graphics_test",
-      "label": "Graphics Test",
-      "help": "Finds the sharpest picture this computer draws smoothly, and asks for the style. It takes about a minute, comes before the first game by itself, and changes the resolution, smooth edges, sharp textures, widescreen and the frame rate.",
-      "group": "Graphics",
-      "choices": [
-        {"label": "Once", "set": {"measure-next": "0"}},
-        {"label": "At the Next Start", "set": {"measure-next": "1"}}
-      ],
-      "defaults": {"measure-next": "0"}
     },
     {
       "id": "renderer",
@@ -265,6 +205,97 @@
       "defaults": {"graphics": "0"}
     },
     {
+      "id": "graphics_test",
+      "label": "Graphics Test",
+      "help": "Finds the sharpest picture that runs smoothly on this computer, and asks for the style. It takes about a minute, comes before the first game by itself, and changes the resolution, smooth edges, sharp textures, widescreen and the frame rate.",
+      "group": "Graphics",
+      "choices": [
+        {"label": "Once", "set": {"measure-next": "0"}},
+        {"label": "At the Next Start", "set": {"measure-next": "1"}}
+      ],
+      "defaults": {"measure-next": "0"}
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "help": "Awakened is a look of our own over the game's. F10 switches while you play.",
+      "group": "Awakened",
+      "choices": [
+        {"label": "Original", "set": {"style": "0"}},
+        {"label": "Awakened", "set": {"style": "1"}},
+        {"label": "Custom", "set": {"style": "2"}}
+      ],
+      "defaults": {"style": "0"}
+    },
+    {
+      "id": "style_sun",
+      "label": "Sun and Shadows",
+      "help": "Sunlight on land and houses, and the shadows of everything that stands on it. For the style Custom.",
+      "group": "Awakened",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-sun": "0"}},
+        {"label": "Low", "set": {"style-sun": "1"}},
+        {"label": "High", "set": {"style-sun": "2"}}
+      ],
+      "defaults": {"style-sun": "2"}
+    },
+    {
+      "id": "style_light",
+      "label": "Light",
+      "help": "Fire, magic, lava and sparks light up what is around them, and corners get depth. For the style Custom.",
+      "group": "Awakened",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-light": "0"}},
+        {"label": "Low", "set": {"style-light": "1"}},
+        {"label": "High", "set": {"style-light": "2"}}
+      ],
+      "defaults": {"style-light": "2"}
+    },
+    {
+      "id": "style_grass",
+      "label": "Grass",
+      "help": "Grass on the meadows, which moves in the wind and gives way to whoever walks through it. For the style Custom.",
+      "group": "Awakened",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-grass": "0"}},
+        {"label": "Low", "set": {"style-grass": "1"}},
+        {"label": "High", "set": {"style-grass": "2"}}
+      ],
+      "defaults": {"style-grass": "2"}
+    },
+    {
+      "id": "style_water",
+      "label": "Water",
+      "help": "Clear water with waves, foam at the shore and mirror images, also on ice. For the style Custom.",
+      "group": "Awakened",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-water": "0"}},
+        {"label": "Low", "set": {"style-water": "1"}},
+        {"label": "High", "set": {"style-water": "2"}}
+      ],
+      "defaults": {"style-water": "2"}
+    },
+    {
+      "id": "music_volume",
+      "label": "Music Volume",
+      "help": "How loud the music of the game is, in percent.",
+      "group": "Sound",
+      "slider": {"key": "music-volume", "min": 0, "max": 100, "step": 5, "format": "%g"},
+      "defaults": {"music-volume": "50"}
+    },
+    {
+      "id": "effects_volume",
+      "label": "SFX Volume",
+      "help": "How loud the sounds of the game are, in percent.",
+      "group": "Sound",
+      "slider": {"key": "effects-volume", "min": 0, "max": 100, "step": 5, "format": "%g"},
+      "defaults": {"effects-volume": "90"}
+    },
+    {
       "id": "speakers",
       "label": "Speakers",
       "help": "Automatic gives surround to devices with six channels and to headphones with spatial sound on in Windows.",
@@ -277,63 +308,6 @@
         {"label": "Mono", "set": {"sound-mode": "4"}}
       ],
       "defaults": {"sound-mode": "0"}
-    },
-    {
-      "id": "stick_x",
-      "label": "Controller X-Axis",
-      "help": "Which way the right stick turns the camera.",
-      "group": "Controls",
-      "choices": [{"label": "Normal", "set": {"stick-invert": "0"}}, {"label": "Reversed", "set": {"stick-invert": "1"}}],
-      "defaults": {"stick-invert": "0"}
-    },
-    {
-      "id": "shoulder_buttons",
-      "label": "L and R On",
-      "help": "The Xbox had them on the triggers. Buttons you changed in the game stay as they are.",
-      "group": "Controls",
-      "choices": [{"label": "LB, RB", "set": {"shoulder-buttons": "1"}}, {"label": "LT, RT", "set": {"shoulder-buttons": "0"}}],
-      "defaults": {"shoulder-buttons": "1"}
-    },
-    {
-      "id": "button_pictures",
-      "label": "Button Pictures",
-      "help": "The buttons in the game's texts. Automatic follows what you play with.",
-      "group": "Controls",
-      "choices": [
-        {"label": "Automatic", "set": {"button-pictures": "0"}},
-        {"label": "Keyboard", "set": {"button-pictures": "4"}},
-        {"label": "Xbox One", "set": {"button-pictures": "5"}},
-        {"label": "Xbox 360", "set": {"button-pictures": "6"}},
-        {"label": "Xbox", "set": {"button-pictures": "1"}},
-        {"label": "PlayStation 5", "set": {"button-pictures": "9"}},
-        {"label": "PlayStation 4", "set": {"button-pictures": "8"}},
-        {"label": "PlayStation 2", "set": {"button-pictures": "2"}},
-        {"label": "Switch", "set": {"button-pictures": "7"}},
-        {"label": "GameCube", "set": {"button-pictures": "3"}}
-      ],
-      "defaults": {"button-pictures": "0"}
-    },
-    {
-      "id": "button_style",
-      "label": "Button Style",
-      "help": "How buttons and keys are drawn: as plain signs, or as on the disc.",
-      "group": "Controls",
-      "choices": [
-        {"label": "Modern", "set": {"button-style": "0"}},
-        {"label": "Original", "set": {"button-style": "1"}}
-      ],
-      "defaults": {"button-style": "0"}
-    },
-    {
-      "id": "own_pointer",
-      "label": "Paw as Pointer",
-      "help": "A dragon's paw as the mouse pointer in menus.",
-      "group": "Controls",
-      "choices": [
-        {"label": "Off", "set": {"own-pointer": "0"}},
-        {"label": "On", "set": {"own-pointer": "1"}}
-      ],
-      "defaults": {"own-pointer": "1"}
     },
     {
       "id": "mouse_camera",
@@ -378,76 +352,134 @@
       "when": {"mouse-camera": "1"}
     },
     {
-      "id": "frame_rate",
-      "label": "Frame Rate",
-      "help": "The game keeps its speed at any of them. Original is 50 or 60, as your disc wants.",
-      "group": "Enhancements",
-      "choices": [
-        {"label": "Original", "set": {"frame-rate": "0"}},
-        {"label": "60", "set": {"frame-rate": "60"}},
-        {"label": "120", "set": {"frame-rate": "120"}},
-        {"label": "144", "set": {"frame-rate": "144"}},
-        {"label": "240", "set": {"frame-rate": "240"}},
-        {"label": "Unlimited", "set": {"frame-rate": "1000"}}
-      ],
-      "defaults": {"frame-rate": "0"}
-    },
-    {
-      "id": "smooth_menus",
-      "label": "Smooth Icons and Text",
-      "help": "Small pictures and letters get smooth edges when the resolution is above 640 x 480.",
-      "group": "Enhancements",
-      "choices": [{"label": "Off", "set": {"smooth-menus": "0"}}, {"label": "On", "set": {"smooth-menus": "1"}}],
-      "defaults": {"smooth-menus": "1"}
-    },
-    {
-      "id": "repair_textures",
-      "label": "Repaired Textures",
-      "help": "Puts six textures right that the original draws scrambled.",
-      "group": "Enhancements",
-      "choices": [{"label": "Off", "set": {"repair-textures": "0"}}, {"label": "On", "set": {"repair-textures": "1"}}],
-      "defaults": {"repair-textures": "1"}
-    },
-    {
-      "id": "volume_percent",
-      "label": "Volume in Percent",
-      "help": "The game's options show both volumes as a number too, beside their bars.",
-      "group": "Enhancements",
-      "choices": [{"label": "Off", "set": {"volume-percent": "0"}}, {"label": "On", "set": {"volume-percent": "1"}}],
-      "defaults": {"volume-percent": "1"}
-    },
-    {
       "id": "charge_camera",
       "label": "Mouse Camera While Charging",
-      "help": "Off keeps the camera behind Spyro during a charge, as in the original.",
-      "group": "Enhancements",
+      "help": "The mouse turns the camera while charging too. Off is as in the original.",
+      "group": "Controls",
       "choices": [{"label": "Off", "set": {"charge-camera": "0"}}, {"label": "On", "set": {"charge-camera": "1"}}],
       "defaults": {"charge-camera": "1"},
       "when": {"mouse-camera": "1"}
     },
     {
+      "id": "own_pointer",
+      "label": "Paw as Pointer",
+      "help": "In menus a dragon's paw in place of the system's mouse pointer.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Off", "set": {"own-pointer": "0"}},
+        {"label": "On", "set": {"own-pointer": "1"}}
+      ],
+      "defaults": {"own-pointer": "1"}
+    },
+    {
+      "id": "camera",
+      "label": "Camera",
+      "help": "Passive: the camera only goes behind you once you stand still. Active: it also follows while you walk.",
+      "group": "Controls",
+      "choices": [{"label": "Passive", "set": {"active-camera": "0"}}, {"label": "Active", "set": {"active-camera": "1"}}],
+      "defaults": {"active-camera": "0"}
+    },
+    {
+      "id": "stick_x",
+      "label": "Controller X-Axis",
+      "help": "Which way the right stick turns the camera.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"stick-invert": "0"}}, {"label": "Reversed", "set": {"stick-invert": "1"}}],
+      "defaults": {"stick-invert": "0"}
+    },
+    {
+      "id": "first_person_y",
+      "label": "First-Person Y-Axis",
+      "help": "Reversed changes over up and down while you look through a figure's eyes.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"first-person-invert": "0"}}, {"label": "Reversed", "set": {"first-person-invert": "1"}}],
+      "defaults": {"first-person-invert": "0"}
+    },
+    {
+      "id": "byrd_y",
+      "label": "Sgt. Byrd Flying Y-Axis",
+      "help": "Reversed changes over up and down while you fly as Sgt. Byrd.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"byrd-invert": "0"}}, {"label": "Reversed", "set": {"byrd-invert": "1"}}],
+      "defaults": {"byrd-invert": "0"}
+    },
+    {
+      "id": "sparx_y",
+      "label": "Sparx Flying Y-Axis",
+      "help": "Reversed changes over up and down while you fly as Sparx.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"sparx-invert": "0"}}, {"label": "Reversed", "set": {"sparx-invert": "1"}}],
+      "defaults": {"sparx-invert": "0"}
+    },
+    {
+      "id": "vibration",
+      "label": "Vibration",
+      "help": "The controller shakes along in the game.",
+      "group": "Controls",
+      "choices": [{"label": "Off", "set": {"vibration": "0"}}, {"label": "On", "set": {"vibration": "1"}}],
+      "defaults": {"vibration": "1"}
+    },
+    {
+      "id": "shoulder_buttons",
+      "label": "L and R On",
+      "help": "The Xbox had them on the triggers. Buttons you changed in the game stay as they are.",
+      "group": "Controls",
+      "choices": [{"label": "LB, RB", "set": {"shoulder-buttons": "1"}}, {"label": "LT, RT", "set": {"shoulder-buttons": "0"}}],
+      "defaults": {"shoulder-buttons": "1"}
+    },
+    {
+      "id": "button_pictures",
+      "label": "Button Pictures",
+      "help": "The buttons in the game's texts. Automatic follows what you play with.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Automatic", "set": {"button-pictures": "0"}},
+        {"label": "Keyboard", "set": {"button-pictures": "4"}},
+        {"label": "Xbox One", "set": {"button-pictures": "5"}},
+        {"label": "Xbox 360", "set": {"button-pictures": "6"}},
+        {"label": "Xbox", "set": {"button-pictures": "1"}},
+        {"label": "PlayStation 5", "set": {"button-pictures": "9"}},
+        {"label": "PlayStation 4", "set": {"button-pictures": "8"}},
+        {"label": "PlayStation 2", "set": {"button-pictures": "2"}},
+        {"label": "Switch", "set": {"button-pictures": "7"}},
+        {"label": "GameCube", "set": {"button-pictures": "3"}}
+      ],
+      "defaults": {"button-pictures": "0"}
+    },
+    {
+      "id": "button_style",
+      "label": "Button Style",
+      "help": "How buttons and keys are drawn: as plain signs, or as on the disc.",
+      "group": "Controls",
+      "choices": [
+        {"label": "Modern", "set": {"button-style": "0"}},
+        {"label": "Classic", "set": {"button-style": "1"}}
+      ],
+      "defaults": {"button-style": "0"}
+    },
+    {
       "id": "skip_scenes",
       "label": "Skip Scenes",
       "help": "Holding B, Space or E skips films and scenes. In dialogue a press of A, Space, E or the left mouse button goes on to the next line.",
-      "group": "Enhancements",
+      "group": "Comfort",
       "choices": [{"label": "Off", "set": {"skip-scenes": "0"}}, {"label": "On", "set": {"skip-scenes": "1"}}],
       "defaults": {"skip-scenes": "1"}
-    },
-    {
-      "id": "wide_menus",
-      "label": "Wide Menus (experimental)",
-      "help": "With widescreen the atlas and the shop get wider, and the display goes closer to the edges.",
-      "group": "Enhancements",
-      "choices": [{"label": "Off", "set": {"wide-menus": "0"}}, {"label": "On", "set": {"wide-menus": "1"}}],
-      "defaults": {"wide-menus": "0"}
     },
     {
       "id": "skip_intro",
       "label": "Skip Intro",
       "help": "Goes straight to the title, without the logos and the legal text.",
-      "group": "System",
+      "group": "Comfort",
       "choices": [{"label": "Off", "set": {"skip-intro": "0"}}, {"label": "On", "set": {"skip-intro": "1"}}],
       "defaults": {"skip-intro": "0"}
+    },
+    {
+      "id": "wide_menus",
+      "label": "Wide Menus (experimental)",
+      "help": "With widescreen the atlas and the shop get wider, and the display goes closer to the edges.",
+      "group": "Comfort",
+      "choices": [{"label": "Off", "set": {"wide-menus": "0"}}, {"label": "On", "set": {"wide-menus": "1"}}],
+      "defaults": {"wide-menus": "0"}
     },
     {
       "id": "language",
@@ -467,7 +499,7 @@
     },
     {
       "id": "log_level",
-      "label": "Log Level",
+      "label": "Log",
       "help": "Trace writes everything, Error only crashes and missing code.",
       "group": "System",
       "advanced": true,

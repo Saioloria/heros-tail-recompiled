@@ -11,7 +11,7 @@
 #include "../controls.h"
 #include "../log.h"
 #include "../menu_texts.h"
-#include "../more_options.h"
+#include "../option_pages.h"
 #include "../profiles.h"
 #include "../settings.h"
 #include "../version.h"
@@ -29,6 +29,8 @@ static Screen screen, screen_next = SCREENS;
 /* The game follows the measuring by itself and gets these options, and this program ends with it (launcher_measure_and_play()). */
 static struct { bool on, measured, played; const char *const *more; int count, code; } once;
 static int main_focus;
+/* The page a line of which led to this one, SCREENS for none, and which entry that was. */
+static struct { Screen from; int focus; bool back; } visit = { .from = SCREENS };
 static bool failed, quit;
 /* What went wrong on a page; LAUNCHER_TEXT_COUNT when it was the work. */
 static LauncherText fault_text = LAUNCHER_TEXT_COUNT;
@@ -37,6 +39,19 @@ static LauncherText fault_text = LAUNCHER_TEXT_COUNT;
 void screen_open(Screen next)
 {
     screen_next = next;
+    visit.from = SCREENS;
+}
+
+void screen_visit(Screen next)
+{
+    screen_next = next;
+    visit.from = screen;
+}
+
+static void go_back(void)
+{
+    screen_next = visit.from == SCREENS ? SCREEN_MAIN : visit.from;
+    visit.back = visit.from != SCREENS;
 }
 
 void show_fault(LauncherText text)
@@ -51,11 +66,16 @@ static void turn_page(void)
 
     if (screen_next == SCREENS)
         return;
-    focus = screen_next == SCREEN_MAIN ? main_focus
+    focus = visit.back ? visit.focus : screen_next == SCREEN_MAIN ? main_focus
           : screen_next == SCREEN_DISCS ? discs_page_show(work_is_preparing() ? work_progress()->disc : work_chosen()) : 0;
     focus = ui_new_page(focus);
     if (screen == SCREEN_MAIN)
         main_focus = focus;
+    if (screen == visit.from)
+        visit.focus = focus;
+    if (visit.back)
+        visit.from = SCREENS;
+    visit.back = false;
     screen = screen_next;
     screen_next = SCREENS;
     boxes_pop();
@@ -762,7 +782,7 @@ static void draw(void)
         draw_portable_box();
     draw_volume();
     if (screen != SCREEN_MAIN && ui_take_back())
-        screen_open(SCREEN_MAIN);
+        go_back();
 }
 
 /* ---- test scripts (docs/launcher/testing.md) ---- */

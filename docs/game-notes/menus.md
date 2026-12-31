@@ -151,6 +151,22 @@ is another one.
 0x00014DD0 hangs the new menu below them. The new one's function at +0x48 wakes the options when it closes. The US disc
 has that menu too, but nothing opens it.
 
+The options (`OptionsMenu`) have these rows. Everything but the language and saving works by itself wherever its class is used:
+
+| Row | Class | Europe | USA |
+|---|---|---|---|
+| Language, hidden in the pause | `GUI_MenuItem` | 1004 | none |
+| Music volume | `MenuItem_MusicVol` | 1001 | 1001 |
+| Volume of the effects | `MenuItem_SFXVol` | 1005 | 1004 |
+| Vibration | `MenuItem_Rumble` | 1002 | 1002 |
+| Y-axis through a figure's eyes | `MenuItem_CameraAxis` | 1007 | 1006 |
+| Y-axis as Sgt. Byrd | `MenuItem_FlyingControl` | 1009 | 1008 |
+| Y-axis as Sparx | `MenuItem_SparxYAxis` | 1011 | 1010 |
+| Camera | `MenuItem_PassiveCamera` | 1010 | 1009 |
+| Save game, hidden in the title | `GUI_MenuItem` | 1008 | 1007 |
+
+A menu has room for 12 rows and a title; with more its box goes beyond the picture.
+
 ## The pause
 
 `GUI_PauseMenu` has a list of rows for levels (0x0034F658) and a longer one for minigames (0x0034F730). Its function at +0xA0, 0x001B3210,

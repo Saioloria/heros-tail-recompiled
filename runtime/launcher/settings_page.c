@@ -5,69 +5,49 @@
 #include "../controls.h"
 #include "../gamepads.h"
 #include "../menu_texts.h"
-#include "../more_options.h"
+#include "../option_pages.h"
 #include "../packs.h"
 #include "../settings.h"
 #include "remaster.h"
 #include "update.h"
 #include "work.h"
 
-/* The pages of the menu in the game (more_options.c) with all their rows, so that both say the same, and what only the
+/* The pages of the options in the game (option_pages.c) with all their rows, so that both say the same, and what only the
  * launcher has. */
-typedef enum { TAB_DISPLAY, TAB_GRAPHICS, TAB_AWAKENED, TAB_SOUND, TAB_CONTROLS, TAB_KEYS, TAB_PADS, TAB_ENHANCEMENTS, TAB_SYSTEM, TABS } Tab;
-static const struct { KitPart icon; MenuPage page; } tabs[TABS] = {
-    { KIT_ICON_DISPLAY, PAGE_DISPLAY }, { KIT_ICON_GRAPHICS, PAGE_GRAPHICS }, { KIT_EGG_OPEN, PAGE_AWAKENED },
-    { KIT_ICON_SOUND, PAGE_SOUND }, { KIT_ICON_CONTROLS, PAGE_CONTROLS },
-    { KIT_ICON_KEYS, PAGE_KEYS }, { KIT_ICON_PAD, PAGE_PADS }, { KIT_ICON_STAR, PAGE_ENHANCEMENTS }, { KIT_ICON_SYSTEM, PAGE_ROOT }
+enum { TAB_SYSTEM = FIRST_PAGES, TABS };
+static const KitPart icons[TABS] = {
+    [PAGE_DISPLAY] = KIT_ICON_DISPLAY, [PAGE_GRAPHICS] = KIT_ICON_GRAPHICS, [PAGE_AWAKENED] = KIT_EGG_OPEN, [PAGE_SOUND] = KIT_ICON_SOUND,
+    [PAGE_CONTROLS] = KIT_ICON_CONTROLS, [PAGE_COMFORT] = KIT_ICON_STAR, [TAB_SYSTEM] = KIT_ICON_SYSTEM
 };
 static int open_tab;
+
+/* The pages somebody went into from the one of the tab, each with the entry that led there. They change between two frames. */
+enum { DEEPEST = 2 };
+static struct { MenuPage page; int from; } inside[DEEPEST];
+static int depth;
+static MenuPage page_next = PAGES;
 
 /* The key or button somebody is asked for. */
 static struct { bool on, pad; int act, which; } wanted;
 
 void settings_page_open(void)
 {
+    depth = 0;
     packs_look(work_user_folder());
 }
 
-static LauncherText about_setting(int setting_id)
+static void turn_page(void)
 {
-    switch (setting_id) {
-    case SETTING_FULLSCREEN:       return L_ABOUT_MODE;
-    case SETTING_WINDOW_SIZE:      return L_ABOUT_WINDOW_SIZE;
-    case SETTING_WIDESCREEN:       return L_ABOUT_WIDESCREEN;
-    case SETTING_VSYNC:            return L_ABOUT_VSYNC;
-    case SETTING_PROFILE:          return L_ABOUT_PROFILE;
-    case SETTING_STEADY:           return L_ABOUT_STEADY;
-    case SETTING_RATE_DISPLAY:     return L_ABOUT_RATE_DISPLAY;
-    case SETTING_RENDER_SCALE:     return L_ABOUT_RESOLUTION;
-    case SETTING_ANTI_ALIASING:    return L_ABOUT_EDGES;
-    case SETTING_ANISOTROPY:       return L_ABOUT_SHARP;
-    case SETTING_TEXTURE_PACKS:    return L_ABOUT_PACK;
-    case SETTING_GRAPHICS:         return L_ABOUT_RENDERER;
-    case SETTING_SOUND_MODE:       return L_ABOUT_SPEAKERS;
-    case SETTING_MOUSE_CAMERA:     return L_ABOUT_MOUSE_CAMERA;
-    case SETTING_MOUSE_SPEED:      return L_ABOUT_MOUSE_SPEED;
-    case SETTING_MOUSE_INVERT:     return L_ABOUT_MOUSE_Y;
-    case SETTING_STICK_INVERT:     return L_ABOUT_STICK_X;
-    case SETTING_CAMERA_RETURN:    return L_ABOUT_RETURN;
-    case SETTING_OWN_POINTER:      return L_ABOUT_POINTER;
-    case SETTING_SHOULDER_BUTTONS: return L_ABOUT_SHOULDERS;
-    case SETTING_BUTTON_PICTURES:  return L_ABOUT_PICTURES;
-    case SETTING_BUTTON_STYLE:     return L_ABOUT_STYLE;
-    case SETTING_CHARGE_CAMERA:    return L_ABOUT_CHARGE;
-    case SETTING_SMOOTH_MENUS:     return L_ABOUT_SMOOTH;
-    case SETTING_REPAIR_TEXTURES:  return L_ABOUT_REPAIR;
-    case SETTING_VOLUME_PERCENT:   return L_ABOUT_PERCENT;
-    case SETTING_SKIP_SCENES:      return L_ABOUT_SCENES;
-#define PART(name, text) case SETTING_STYLE_##name: return L_ABOUT_STYLE_##name;
-    STYLE_PARTS(PART)
-    case SETTING_STYLE:            return L_ABOUT_AWAKENED;
-    case SETTING_WIDE_MENUS:       return L_ABOUT_WIDE_MENUS;
-    case SETTING_SKIP_INTRO:       return L_ABOUT_INTRO;
-    case SETTING_FRAME_RATE:       return L_ABOUT_RATE;
-    default:                       return LAUNCHER_TEXT_COUNT;
+    if (page_next != PAGES && depth < DEEPEST) {
+        inside[depth].page = page_next;
+        /* Without a controller nothing on that page can be chosen but its last line. */
+        inside[depth++].from = ui_new_page(page_next == PAGE_BUTTONS && !ui_pad_there() ? open_tab : TABS);
+        box_list_top();
+    } else if (depth && !wanted.on && ui_take_back()) {
+        ui_new_page(inside[--depth].from);
+        box_list_top();
     }
+    page_next = PAGES;
 }
 
 static const char *text_of(int number)
@@ -95,8 +75,8 @@ static void draw_choice(float y, MenuPage page, int row)
                        : box_value(y, name, text_of(row_value_text(page, row, now)), now, count, off);
     if (change.step)
         row_choose(page, row, moved(now, change.step, count));
-    if (change.hot && about_setting(row_act(page, row)) < LAUNCHER_TEXT_COUNT)
-        box_about(tr(about_setting(row_act(page, row))));
+    if (change.hot && text_about(row_act(page, row)) < LAUNCHER_TEXT_COUNT)
+        box_about(tr(text_about(row_act(page, row))));
 }
 
 static bool draw_defaults(float y, MenuPage page)
@@ -104,7 +84,7 @@ static bool draw_defaults(float y, MenuPage page)
     const UiTouch touch = box_line(y, KIT_ICON_BACK, text_of(T_DEFAULTS), NULL, INK_WHITE, false);
 
     if (touch.hot)
-        box_about(tr(L_ABOUT_DEFAULTS));
+        box_about(tr(page_leads_on(page) && page != PAGE_KEYS && page != PAGE_BUTTONS ? L_ABOUT_DEFAULTS_BELOW : L_ABOUT_DEFAULTS));
     if (touch.chosen)
         page_defaults(page);
     return touch.chosen;
@@ -193,56 +173,57 @@ static void draw_key_line(float y, KeyAct act)
         box_about(tr(L_ABOUT_KEY));
 }
 
-/* Movement, actions, and the camera with the screens, one below the other. */
-static void draw_keys(void)
+/* A line of an act with its button. Without a controller there is nothing to press. */
+static void draw_button_line(float y, MenuPage page, int row)
 {
-    static const MenuPage groups[] = { PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING };
-    int count = 1, line = 0;
-
-    for (size_t g = 0; g < SDL_arraysize(groups); g++)
-        count += 1 + page_rows(groups[g]);
-    box_list_open(count, 0);
-    for (size_t g = 0; g < SDL_arraysize(groups); g++) {
-        box_heading(box_list_line(line++), text_of(page_title(groups[g])));
-        for (int row = 0; row < page_rows(groups[g]); row++)
-            draw_key_line(box_list_line(line++), (KeyAct)row_act(groups[g], row));
-    }
-    draw_defaults(box_list_line(line), PAGE_KEYS);
-    box_list_close();
-}
-
-/* All that the buttons do; the menu in the game has no room for the four breaths. */
-static void draw_pads(void)
-{
-    static const PadAct acts[PADS] = {
-        PAD_JUMP, PAD_CHARGE, PAD_BREATH, PAD_USE, PAD_AIM, PAD_SPECIAL, PAD_CAMERA, PAD_COUNTS, PAD_ATLAS, PAD_PAUSE, PAD_FIRE, PAD_ELECTRIC,
-        PAD_WATER, PAD_ICE
-    };
     const bool there = ui_pad_there();
     const SDL_GamepadType type = there ? ui_pad_type() : SDL_GAMEPAD_TYPE_XBOXONE;
+    const PadAct act = (PadAct)row_act(page, row);
+    const char *caption = text_of(row_text(page, row));
+    const UiTouch touch = there ? ui_touch(LINES_X - 24, y - LINE_H / 2.0f, LINES_W + 48, LINE_H, caption, false) : (UiTouch){ 0 };
 
-    if (!there && wanted.on)
+    box_follow(&touch);
+    box_caption(y, caption, touch.hot, !there);
+    if (wanted.on && wanted.act == (int)act)
+        ui_text_in(FONT_ROW, SLOT_1 + 120, y, 460, ALIGN_MIDDLE, INK_GOLD, text_of(T_PRESS_A_BUTTON));
+    else
+        box_pad_button(SLOT_1 + 120, y, gamepads_code(act, gamepads_kind(type)), type);
+    if (touch.hot)
+        box_about(tr(L_ABOUT_PAD));
+    if (touch.chosen)
+        ask(true, act, 0);
+}
+
+/* The pages behind one of keys or buttons, one below the other. */
+static void draw_groups(MenuPage page)
+{
+    const bool pads = page == PAGE_BUTTONS, alone = pads && !ui_pad_there();
+    int count = 1 + alone, line = 0;
+
+    if (alone && wanted.on)
         ui_catch(wanted.on = false, false);
-    box_list_open(PADS + 1 + !there, 0);
-    if (!there)
-        ui_text_in(FONT_TEXT, LINES_X + 14, box_list_line(0), LINES_W - 20, ALIGN_LEFT, INK_VIOLET, tr(L_NO_PAD));
-    for (int i = 0; i < PADS; i++) {
-        const float y = box_list_line(i + !there);
-        const char *caption = text_of(pad_act_text(acts[i]));
-        const UiTouch touch = there ? ui_touch(LINES_X - 24, y - LINE_H / 2.0f, LINES_W + 48, LINE_H, caption, false) : (UiTouch){ 0 };
+    for (int group = 0; group < page_rows(page); group++)
+        if (row_kind(page, group) == ROW_PAGE)
+            count += 1 + page_rows(row_page(page, group));
+    box_list_open(count, 0);
+    if (alone)
+        ui_text_in(FONT_TEXT, LINES_X + 14, box_list_line(line++), LINES_W - 20, ALIGN_LEFT, INK_VIOLET, tr(L_NO_PAD));
+    for (int group = 0; group < page_rows(page); group++) {
+        const MenuPage acts = row_kind(page, group) == ROW_PAGE ? row_page(page, group) : PAGES;
 
-        box_follow(&touch);
-        box_caption(y, caption, touch.hot, !there);
-        if (wanted.on && wanted.act == (int)acts[i])
-            ui_text_in(FONT_ROW, SLOT_1 + 120, y, 460, ALIGN_MIDDLE, INK_GOLD, text_of(T_PRESS_A_BUTTON));
-        else
-            box_pad_button(SLOT_1 + 120, y, gamepads_code(acts[i], gamepads_kind(type)), type);
-        if (touch.hot)
-            box_about(tr(L_ABOUT_PAD));
-        if (touch.chosen)
-            ask(true, acts[i], 0);
+        if (acts == PAGES)
+            continue;
+        box_heading(box_list_line(line++), text_of(page_title(acts)));
+        for (int row = 0; row < page_rows(acts); row++) {
+            const float y = box_list_line(line++);
+
+            if (pads)
+                draw_button_line(y, acts, row);
+            else
+                draw_key_line(y, (KeyAct)row_act(acts, row));
+        }
     }
-    draw_defaults(box_list_line(PADS + !there), PAGE_PADS);
+    draw_defaults(box_list_line(line), page);
     box_list_close();
 }
 
@@ -293,50 +274,63 @@ static void draw_system(void)
     const char *const languages[LANGUAGES] = { text_of(T_AUTOMATIC), "English", "Deutsch", "Français", "Español", "Italiano", "Nederlands" };
     static const int language_values[LANGUAGES] = { 0, 1, 2, 3, 4, 5, 6 }, log_values[] = { 5, 4, 3, 2, 1 };
     const char *const logs[] = { tr(L_LOG_ERRORS), tr(L_LOG_WARNINGS), text_of(T_NORMAL), tr(L_LOG_DETAILED), tr(L_LOG_ALL) };
+    UiTouch touch;
     int line = 0;
 
     box_list_open(3 + update_packaged() + portable_is_possible(), 0);
     draw_own(box_list_line(line++), L_LANGUAGE, L_ABOUT_LANGUAGE, SETTING_LANGUAGE, language_values, languages, LANGUAGES);
-    /* What stands beside the pages in the game's own menu */
-    for (int row = 0; row < page_rows(PAGE_ROOT); row++)
-        if (row_kind(PAGE_ROOT, row) == ROW_CHOICE)
-            draw_choice(box_list_line(line++), PAGE_ROOT, row);
     if (update_packaged())
         draw_updates(box_list_line(line++));
     if (portable_is_possible())
         draw_portable(box_list_line(line++));
-    draw_own(box_list_line(line), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
+    draw_own(box_list_line(line++), L_LOG, L_ABOUT_LOG_LEVEL, SETTING_LOG_LEVEL, log_values, logs, SDL_arraysize(logs));
+    touch = box_line(box_list_line(line), KIT_ICON_BACK, text_of(T_DEFAULTS), NULL, INK_WHITE, false);
+    if (touch.hot)
+        box_about(tr(L_ABOUT_DEFAULTS_SYSTEM));
+    if (touch.chosen) {
+        static const SettingId ours[] = { SETTING_LANGUAGE, SETTING_UPDATES, SETTING_LOG_LEVEL };
+
+        for (size_t i = 0; i < SDL_arraysize(ours); i++)
+            setting_change(ours[i], setting_default(ours[i]));
+        if (update_packaged())
+            update_look(work_user_folder());
+    }
     box_list_close();
 }
 
-/* The game's sound, and what only the launcher sounds like. */
-static void draw_sound(void)
+static void draw_volume(float y, const char *caption, SettingId id, LauncherText help)
 {
     enum { STEPS = 100 / VOLUME_STEP + 1 };
-    const int count = page_rows(PAGE_SOUND), volume = setting(SETTING_LAUNCHER_VOLUME);
+    const int volume = setting(id);
     char text[16];
     BoxChange change;
 
-    box_list_open(count + 1, 0);
-    for (int row = 0; row < count; row++)
-        if (row_kind(PAGE_SOUND, row) == ROW_CHOICE)
-            draw_choice(box_list_line(row), PAGE_SOUND, row);
     SDL_snprintf(text, sizeof text, "%d%%", volume);
-    change = box_value(box_list_line(count - 1), tr(L_SOUNDS), volume ? text : text_of(T_OFF), volume / VOLUME_STEP, STEPS, false);
+    change = box_value(y, caption, text, volume / VOLUME_STEP, STEPS, false);
+    /* The game's bars know every number between two steps. */
     if (change.step)
-        setting_change(SETTING_LAUNCHER_VOLUME, SDL_clamp((volume / VOLUME_STEP + change.step) * VOLUME_STEP, 0, 100));
+        setting_change(id, SDL_clamp((change.step > 0 ? volume / VOLUME_STEP + 1 : (volume - 1) / VOLUME_STEP) * VOLUME_STEP, 0, 100));
     if (change.hot)
-        box_about(tr(L_ABOUT_SOUNDS));
-    if (draw_defaults(box_list_line(count), PAGE_SOUND))
-        setting_change(SETTING_LAUNCHER_VOLUME, setting_default(SETTING_LAUNCHER_VOLUME));
-    box_list_close();
+        box_about(tr(help));
+}
+
+/* The packs are chosen on a page of their own. */
+static void draw_packs_door(float y)
+{
+    const int now = packs_choice();
+    const UiTouch touch = box_door(y, text_of(T_TEXTURE_PACK), packs_name(now) ? packs_name(now) : text_of(now ? T_ALL : T_OFF));
+
+    if (touch.hot)
+        box_about(tr(L_ABOUT_PACK));
+    if (touch.chosen)
+        screen_visit(SCREEN_TEXTURES);
 }
 
 static void draw_measure(float y)
 {
     /* It needs a game, and the graphics card for itself. */
     const bool off = work_chosen() < 0 || work_is_preparing() || remaster_working();
-    const UiTouch touch = box_line(y, KIT_ICON_GRAPHICS, tr(L_MEASURE), NULL, INK_WHITE, off);
+    const UiTouch touch = box_line(y, KIT_ICON_GRAPHICS, tr(L_GRAPHICS_TEST), NULL, INK_WHITE, off);
 
     if (touch.hot)
         box_about(tr(L_ABOUT_MEASURE));
@@ -344,44 +338,73 @@ static void draw_measure(float y)
         measure_box_open(true);
 }
 
+/* What only the launcher has of a page stands before its last line. */
+static bool has_more(MenuPage page)
+{
+    return page == PAGE_GRAPHICS || page == PAGE_SOUND;
+}
+
+static void draw_more(float y, MenuPage page)
+{
+    if (page == PAGE_GRAPHICS)
+        draw_measure(y);
+    else
+        draw_volume(y, tr(L_SOUNDS), SETTING_LAUNCHER_VOLUME, L_ABOUT_SOUNDS);
+}
+
 static void draw_rows(MenuPage page)
 {
-    box_list_open(page_rows(page) + (page == PAGE_GRAPHICS), 0);
-    for (int row = 0; row < page_rows(page); row++) {
-        const float y = box_list_line(row);
+    int line = 0;
 
-        if (row_kind(page, row) == ROW_CHOICE)
-            draw_choice(y, page, row);
-        else
-            draw_defaults(y, page);
+    box_list_open(page_rows(page) + has_more(page), 0);
+    for (int row = 0; row < page_rows(page); row++) {
+        const RowKind kind = row_kind(page, row);
+
+        if (kind == ROW_DEFAULTS && has_more(page))
+            draw_more(box_list_line(line++), page);
+        if (kind == ROW_DEFAULTS) {
+            if (draw_defaults(box_list_line(line++), page) && page == PAGE_SOUND)
+                setting_change(SETTING_LAUNCHER_VOLUME, setting_default(SETTING_LAUNCHER_VOLUME));
+        } else if (kind == ROW_PAGE) {
+            if (box_door(box_list_line(line++), text_of(row_text(page, row)), NULL).chosen)
+                page_next = row_page(page, row);
+        } else if (kind == ROW_VOLUME) {
+            draw_volume(box_list_line(line++), text_of(row_text(page, row)), (SettingId)row_act(page, row), text_about(row_act(page, row)));
+        } else if (row_act(page, row) == SETTING_TEXTURE_PACKS) {
+            draw_packs_door(box_list_line(line++));
+        } else {
+            draw_choice(box_list_line(line++), page, row);
+        }
     }
-    if (page == PAGE_GRAPHICS)
-        draw_measure(box_list_line(page_rows(page)));
     box_list_close();
 }
 
 void draw_settings(void)
 {
     BoxTab shown[TABS];
-    char names[TABS][64];
+    char names[TABS][64], heading[64];
+    int tab;
 
     take_answer();
+    turn_page();
     for (int i = 0; i < TABS; i++) {
-        SDL_strlcpy(names[i], i == TAB_SYSTEM ? tr(L_SYSTEM) : text_of(page_title(tabs[i].page)), sizeof names[i]);
-        shown[i] = (BoxTab){ tabs[i].icon, names[i], false, NULL };
+        SDL_strlcpy(names[i], i == TAB_SYSTEM ? tr(L_SYSTEM) : text_of(page_title((MenuPage)i)), sizeof names[i]);
+        shown[i] = (BoxTab){ icons[i], names[i], false, NULL };
     }
-    open_tab = boxes_open(KIT_ICON_SETTINGS, tr(L_SETTINGS), shown, TABS, open_tab, names[open_tab]);
+    SDL_strlcpy(heading, depth ? text_of(page_title(inside[depth - 1].page)) : names[open_tab], sizeof heading);
+    tab = boxes_open(KIT_ICON_SETTINGS, tr(L_SETTINGS), shown, TABS, open_tab, heading);
+    if (tab != open_tab || boxes_tab_chosen())
+        depth = 0;
+    open_tab = tab;
     if (wanted.on)
-        box_waits();
-    if (open_tab == TAB_KEYS)
-        draw_keys();
-    else if (open_tab == TAB_PADS)
-        draw_pads();
-    else if (open_tab == TAB_SOUND)
-        draw_sound();
-    else if (open_tab == TAB_SYSTEM)
+        box_waits(wanted.pad);
+    if (open_tab == TAB_SYSTEM)
         draw_system();
+    else if (!depth)
+        draw_rows((MenuPage)open_tab);
+    else if (inside[depth - 1].page == PAGE_KEYS || inside[depth - 1].page == PAGE_BUTTONS)
+        draw_groups(inside[depth - 1].page);
     else
-        draw_rows(tabs[open_tab].page);
+        draw_rows(inside[depth - 1].page);
     boxes_close();
 }

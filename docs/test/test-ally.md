@@ -36,7 +36,7 @@ With far too much of everything Gamescope showed 17 pictures a second where the 
 | 1 | Install, open the launcher, choose the disc image | does it get through, how long does it take |
 | 2 | Wait for "Testing the graphics" after the valley has woken up | does it come by itself, how long does it take; what the question after it says for both styles |
 | 3 | Play for ten minutes, plugged in, in Dragon Village and in one level after it | is it smooth, is it sharp, does anything stop for a moment |
-| 4 | Pull the plug, "Measure again" under Settings, Graphics | does it choose less than before |
+| 4 | Pull the plug, "Graphics test" under Settings, Graphics | does it choose less than before |
 | 5 | Plug it in, measure again, pull the plug and play for five minutes | does the picture go down by itself, and is it smooth afterwards |
 | 6 | The same with "Adjust while playing" off | does it stay as it was measured |
 | 7 | Try Low, High and Epic | which one is the last that is smooth |
@@ -44,7 +44,7 @@ With far too much of everything Gamescope showed 17 pictures a second where the 
 | 9 | Look at the launcher and the menus | can everything be read on the small screen |
 | 10 | Start the game, press the power button, wake the Ally up | does the game go on, with sound |
 
-If Automatic was not measured by itself because an older build has been there, "Measure again" does it.
+If Automatic was not measured by itself because an older build has been there, "Graphics test" does it.
 
 ## What to send
 

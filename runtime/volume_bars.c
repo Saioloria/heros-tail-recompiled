@@ -4,6 +4,7 @@
 #include <xbox/xboxrecomp.h>
 
 #include "engine.h"
+#include "game_options.h"
 #include "imports.h"
 #include "recomp_types.h"
 #include "settings.h"
@@ -11,13 +12,13 @@
 /* docs/game-notes/menus.md */
 enum {
     MENU_LIST = 0x15C, NEXT = 0x0, NODE_ROW = 0xC,
-    ROW_DRAW = 0x5C, ROW_FRAME = 0xA4, ROW_WORDS = 48, BAR_VALUE = 0x2F0, BAR_EDGE = 6, BAR_TOP = 24,
+    ROW_DRAW = 0x5C, ROW_FRAME = 0xA4, BAR_SET = 0xBC, ROW_WORDS = 48, BAR_VALUE = 0x2F0, BAR_EDGE = 6, BAR_TOP = 24,
     FONTS = 0x01000028, FONT = 0x07000001, WHITE = 0x80808080, LEFT = 0,
     PAINTER_BOX = 0x3DC, LETTERS = 5, GAP = 8, LINE_WIDTH = 60, LINE_HEIGHT = 24, LINE_MIDDLE = 11,
     BARS = 2
 };
 
-/* For each kind of bar a copy of its table with our function in it, in memory the game can read. */
+/* For each kind of bar a copy of its table with our functions in it, in memory the game can read. */
 static struct { uint32_t original, copy; } tables[BARS];
 static uint32_t line;
 static const MenuAddresses *places;
@@ -39,6 +40,7 @@ static uint32_t table_with_ours(uint32_t original)
         for (uint32_t word = 0; word < 4 * ROW_WORDS; word += 4)
             MEM32(copy + word) = MEM32(original + word);
         MEM32(copy + ROW_DRAW) = VOLUME_BARS_DRAW;
+        MEM32(copy + BAR_SET) = VOLUME_BARS_SET;
         tables[i].original = original;
         tables[i].copy = copy;
     }
@@ -49,7 +51,7 @@ void volume_bars_menu(const MenuAddresses *menus, const SkipAddresses *painter)
 {
     const uint32_t menu = g_ecx;
 
-    if (!engine_is(menu, "OptionsMenu") || (!line && !(line = xbox_HeapAlloc(2 * LETTERS, 16))))
+    if (!line && !(line = xbox_HeapAlloc(2 * LETTERS, 16)))
         return;
     places = menus;
     paints = painter;
@@ -61,15 +63,27 @@ void volume_bars_menu(const MenuAddresses *menus, const SkipAddresses *painter)
     }
 }
 
+/* What the game does in this place of the row's table. */
+static void original_of(uint32_t table, uint32_t place)
+{
+    for (int i = 0; i < BARS; i++)
+        if (tables[i].copy == table)
+            recomp_lookup(MEM32(tables[i].original + place))();
+}
+
+void volume_bars_set(void)
+{
+    original_of(MEM32(g_ecx), BAR_SET);
+    game_options_bar_moved();
+}
+
 void volume_bars_draw(void)
 {
     const uint32_t row = g_ecx, painter = ARGUMENT(0), table = MEM32(row), one = (union { float f; uint32_t u; }){ 1 }.u;
     char text[LETTERS] = "";
     MenuBox box;
 
-    for (int i = 0; i < BARS; i++)
-        if (tables[i].copy == table)
-            recomp_lookup(MEM32(tables[i].original + ROW_DRAW))();
+    original_of(table, ROW_DRAW);
     if (!setting(SETTING_VOLUME_PERCENT))
         return;
     box = menu_pointer_box(places, row);

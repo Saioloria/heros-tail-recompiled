@@ -1,6 +1,8 @@
 #ifndef HEROS_TAIL_SETTINGS_H
 #define HEROS_TAIL_SETTINGS_H
 
+#include <stdbool.h>
+
 #include "keys.h"
 #include "pads.h"
 #include "style_parts.h"
@@ -39,6 +41,13 @@ typedef enum {
     SETTING_OWN_POINTER,        /* our mouse pointer, not the system's */
     SETTING_STICK_INVERT,       /* the right stick turns the camera the other way */
     SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */
+    SETTING_MUSIC_VOLUME,       /* percent, and from here on what the game's own options change (game_options.h) */
+    SETTING_EFFECTS_VOLUME,
+    SETTING_VIBRATION,
+    SETTING_ACTIVE_CAMERA,      /* the camera goes behind the figure by itself */
+    SETTING_FIRST_PERSON_INVERT,    /* up and down are changed over through a figure's eyes, */
+    SETTING_BYRD_INVERT,        /* as Sgt. Byrd */
+    SETTING_SPARX_INVERT,       /* and as Sparx */
     SETTING_CHARGE_CAMERA,      /* the mouse turns the camera during a charge too, which the game does not allow */
     SETTING_SMOOTH_MENUS,       /* small pictures and letters get smooth edges when they are drawn larger */
     SETTING_REPAIR_TEXTURES,    /* what the original draws scrambled is put right */
@@ -75,6 +84,10 @@ void settings_load(const char *folder);
 void setting_override(SettingId id, int value);
 /* For good. Values that are not allowed are ignored. */
 void setting_change(SettingId id, int value);
+/* Whether the file has it. One from before there was such a setting does not. */
+bool setting_is_known(SettingId id);
+/* The player's choice from somewhere else, for one that is not known yet. It goes into the file with the next change. */
+void setting_adopt(SettingId id, int value);
 
 /* Borderless is a window as large as the screen, full screen has the screen for itself. */
 typedef enum { DISPLAY_WINDOW, DISPLAY_BORDERLESS, DISPLAY_FULLSCREEN } DisplayKind;

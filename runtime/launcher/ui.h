@@ -46,7 +46,7 @@ float ui_towards(float value, float goal, float speed);
 int ui_new_page(int focus);
 /* Escape, the right mouse button, or what goes back on a controller, since the last frame. */
 bool ui_back(void);
-/* The same, and nobody else gets to see it in this frame. */
+/* The same, and nobody else gets to see it in this frame. Not for a page with a box in front of it. */
 bool ui_take_back(void);
 /* The west button of a controller counts as Delete. */
 bool ui_key(SDL_Keycode key);
@@ -57,7 +57,7 @@ SDL_GamepadType ui_pad_type(void);
 bool ui_pad_there(void);
 
 /* While on, what is pressed goes to ui_caught() and nowhere else: SDL's number for the place on the keyboard or one of the
- * mouse's in keys.h, or with `pad` a button of a controller as in pads.h. */
+ * mouse's in keys.h, or with `pad` a button of a controller as in pads.h. Without it any of those buttons goes back. */
 void ui_catch(bool on, bool pad);
 bool ui_caught(int *code);
 

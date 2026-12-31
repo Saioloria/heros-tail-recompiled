@@ -107,7 +107,6 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
 | `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back. With `HT_STICK_RIGHT=1` it is the right one |
 | `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py`, with the figure's [state, its speed and the stick](../game-notes/controls.md#where-the-stick-was) and the turn the mouse asked for in radians, for `mouse_turns.py` |
-| `HT_ACTIVE_CAMERA=1` | sets the game's option "Camera" to active, for `mouse_turns.py` |
 | `HT_FIGURE=1` | writes the figure's place, [state](../game-notes/controls.md#states) and speed in every frame, whatever camera there is |
 | `HT_LIGHTS=1` | writes each [light](../game-notes/graphics.md#lights) of the game into the log when it appears, and every 60 frames those of what [glows](../architecture/renderer.md#what-glows). Also how long the [corners](../architecture/renderer.md#corners-and-the-colour-around-them) of a level took |
 | `HT_LIGHT_ALONE=1` | draws the land without its textures, so that only its light is seen; with `style-light` or `style-sun` on |
