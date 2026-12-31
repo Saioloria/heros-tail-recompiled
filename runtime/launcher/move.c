@@ -25,11 +25,6 @@ static Sint64 bytes_copied;
 static SDL_Thread *thread;
 static char from[1100], to[1100], draft[1100], error[1400];
 
-static bool exists(const char *path)
-{
-    return SDL_GetPathInfo(path, NULL);
-}
-
 /* The copy has this name until it is whole. */
 static void draft_of(const char *path, char *out, size_t room)
 {

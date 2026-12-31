@@ -7,22 +7,13 @@
 #include <SDL3/SDL.h>
 
 #include "rays.h"
+#include "vectors.h"
 
 /* Large pieces of lava are cut until they are as small as this, and sorted into columns this wide. */
 static const float finest = 3, column = 8, reach = 16, gain = 2;
 
 typedef struct { float at[3], normal[3], color[3], area; uint32_t next; } Source;
 typedef struct { Source *list; uint32_t count, room; } Sources;
-
-static float dot(const float a[3], const float b[3])
-{
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-
-static float distance(const float a[3], const float b[3])
-{
-    return sqrtf((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
-}
 
 static void cut(Sources *out, const float a[3], const float b[3], const float c[3], const float color[3], int depth)
 {

@@ -5,6 +5,8 @@
 
 #include <SDL3/SDL_stdinc.h>
 
+#include "vectors.h"
+
 /* A tree of boxes. The second child of a node is at `right`, the first one right behind it; a leaf has `count` triangles. */
 typedef struct { float low[3], high[3]; uint32_t right, count; } Node;
 typedef struct { float a[3], ab[3], ac[3], normal[3]; uint32_t of; } Side;
@@ -134,11 +136,6 @@ static bool enters(const Node *node, const float from[3], const float over[3], f
         last = SDL_min(last, SDL_max(a, b));
     }
     return first <= last;
-}
-
-static float dot(const float a[3], const float b[3])
-{
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
 static void cross(float out[3], const float a[3], const float b[3])

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bytes.h"
 #include "save_card.h"
 #include "save_layout.h"
 
@@ -29,17 +30,6 @@ static const uint8_t known_maps[][2] = {
     { 30, 25 }, { 31, 35 }, { 33, 36 }, { 38, 40 }, { 42, 41 }, { 43, 27 }, { 44, 28 }, { 45, 29 }, { 58, 45 }, { 59, 46 },
     { 62, 33 }
 };
-
-static uint32_t word(const uint8_t *at)
-{
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
-}
-
-static void put_word(uint8_t *at, uint32_t value)
-{
-    for (int i = 0; i < 4; i++)
-        at[i] = (uint8_t)(value >> 8 * i);
-}
 
 static bool takes(int map, uint32_t bits)
 {
@@ -77,15 +67,15 @@ static int map_of(uint32_t map, uint32_t bits)
 static bool from_playstation(const uint8_t *old, uint8_t *state)
 {
     int maps[RECORDS_MOST];
-    const uint32_t marks = word(old + MARKS);
+    const uint32_t marks = word_at(old + MARKS);
     uint32_t kept = 0;
 
-    if (word(old) != PS2_MAPS || marks > MARKS_MOST)
+    if (word_at(old) != PS2_MAPS || marks > MARKS_MOST)
         return false;
     save_empty(state, "europe");
     for (int i = 0; i < RECORDS_MOST; i++) {
         const uint8_t *record = old + RECORDS + REST_LATER + i * RECORD_SIZE;
-        const uint32_t bits = word(record + RECORD_FIRST) == NO_BITS ? NO_BITS : word(record + RECORD_BITS);
+        const uint32_t bits = word_at(record + RECORD_FIRST) == NO_BITS ? NO_BITS : word_at(record + RECORD_BITS);
 
         maps[i] = map_of((uint32_t)i, bits);
         if (bits == NO_BITS)
@@ -99,31 +89,31 @@ static bool from_playstation(const uint8_t *old, uint8_t *state)
     }
     for (uint32_t i = 0; i < marks; i++) {
         const uint8_t *mark = old + MARK + i * MARK_SIZE;
-        const uint32_t map = word(mark) & 0xFFFF;
+        const uint32_t map = word_at(mark) & 0xFFFF;
 
         if (map >= RECORDS_MOST || maps[map] < 0)
             continue;
         memcpy(state + MARK + kept * MARK_SIZE, mark, MARK_SIZE);
-        put_word(state + MARK + kept++ * MARK_SIZE, (word(mark) & 0xFFFF0000) | (uint32_t)maps[map]);
+        put_word(state + MARK + kept++ * MARK_SIZE, (word_at(mark) & 0xFFFF0000) | (uint32_t)maps[map]);
     }
     put_word(state + MARKS, kept);
     memcpy(state + WHEN, old + WHEN, FIGURES - WHEN);
     memcpy(state + FIGURES, old + FIGURES + FIGURES_LATER, FIGURES_LAST - FIGURES);
     memcpy(state + FIGURES_LAST, old + FIGURES_LAST + LAST_LATER, 4);
     memcpy(state + MISSIONS, old + MISSIONS + REST_LATER, BITS_END - MISSIONS);
-    if (word(old + SAVE_MAP) >= RECORDS_MOST || maps[word(old + SAVE_MAP)] < 0) {
-        fprintf(stderr, "[SAVES] this game goes on on map %u of the PlayStation 2, which is not known\n", word(old + SAVE_MAP));
+    if (word_at(old + SAVE_MAP) >= RECORDS_MOST || maps[word_at(old + SAVE_MAP)] < 0) {
+        fprintf(stderr, "[SAVES] this game goes on on map %u of the PlayStation 2, which is not known\n", word_at(old + SAVE_MAP));
         return false;
     }
-    put_word(state + SAVE_MAP, (uint32_t)maps[word(old + SAVE_MAP)]);
-    if (word(state + FIGURES_MAP) < RECORDS_MOST && maps[word(state + FIGURES_MAP)] >= 0)
-        put_word(state + FIGURES_MAP, (uint32_t)maps[word(state + FIGURES_MAP)]);
+    put_word(state + SAVE_MAP, (uint32_t)maps[word_at(old + SAVE_MAP)]);
+    if (word_at(state + FIGURES_MAP) < RECORDS_MOST && maps[word_at(state + FIGURES_MAP)] >= 0)
+        put_word(state + FIGURES_MAP, (uint32_t)maps[word_at(state + FIGURES_MAP)]);
     return true;
 }
 
 static bool is_playstation(const uint8_t *file)
 {
-    return word(file + PLACE_COUNT) == PLACES && word(file + STATE_LENGTH) == PS2_LENGTH && word(file + COMMON) == 0x010000D3;
+    return word_at(file + PLACE_COUNT) == PLACES && word_at(file + STATE_LENGTH) == PS2_LENGTH && word_at(file + COMMON) == 0x010000D3;
 }
 
 /* A folder copied from a memory card (.psu) has the file somewhere inside, in one piece. */
@@ -165,14 +155,14 @@ bool save_import(const uint8_t *data, size_t size, int place, ImportedGame *game
 {
     const uint8_t *file, *from;
 
-    if (size >= XBOX_FIRST + PLACES * XBOX_PLACE && word(data + PLACE_COUNT) == PLACES
-        && word(data + STATE_LENGTH) == SAVE_STATE) {
+    if (size >= XBOX_FIRST + PLACES * XBOX_PLACE && word_at(data + PLACE_COUNT) == PLACES
+        && word_at(data + STATE_LENGTH) == SAVE_STATE) {
         from = data + XBOX_FIRST + place * XBOX_PLACE;
         if (!from[USED])
             return false;
         memcpy(game->common, data + COMMON, SAVE_COMMON);
         memcpy(game->state, from + XBOX_STATE, SAVE_STATE);
-        return word(game->state) == save_maps_of("europe") || word(game->state) == save_maps_of("usa");
+        return word_at(game->state) == save_maps_of("europe") || word_at(game->state) == save_maps_of("usa");
     }
     if (save_card_is(data, size))
         return save_card_find(data, size, PS2_FILE + PS2_END, take_from_card, &(Wanted){ place, game });

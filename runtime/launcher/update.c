@@ -42,11 +42,6 @@ static void fail(const char *why, const char *detail)
     SDL_SetAtomicInt(&state, UPDATE_FAILED);
 }
 
-static bool exists(const char *path)
-{
-    return SDL_GetPathInfo(path, NULL);
-}
-
 /* A stand-in for GitHub, for tests. */
 static const char *stand_in(void)
 {
@@ -66,7 +61,7 @@ static const char *package_version(void)
         return found;
     read = true;
     SDL_snprintf(path, sizeof path, "%sversion.txt", SDL_GetBasePath());
-    text = exists(path) ? SDL_LoadFile(path, NULL) : NULL;
+    text = path_exists(path) ? SDL_LoadFile(path, NULL) : NULL;
     if (text) {
         SDL_strlcpy(found, text, sizeof found);
         found[strcspn(found, "\r\n")] = 0;
@@ -129,11 +124,11 @@ static void remove_whole_folders(const char *now)
     remove_tree(path);
     SDL_snprintf(path, sizeof path, "%s.old", now);
     SDL_snprintf(inside, sizeof inside, "%s/version.txt", path);
-    if (!exists(inside))
+    if (!path_exists(inside))
         return;
     /* Somebody who updates by hand may have called it that, with everything of theirs in it. */
     SDL_snprintf(inside, sizeof inside, "%s/" PORTABLE, path);
-    if (!exists(inside))
+    if (!path_exists(inside))
         remove_tree(path);
 }
 #endif
@@ -175,7 +170,7 @@ bool update_possible(void)
 
     /* The installer leaves its counterpart beside the program, a zip has none. */
     SDL_snprintf(path, sizeof path, "%sunins000.exe", SDL_GetBasePath());
-    return stand_in() || exists(path);
+    return stand_in() || path_exists(path);
 #elif defined(__APPLE__)
     char app[1200];
 
@@ -374,7 +369,7 @@ void update_tidy(const char *user_dir)
         }
     }
 #endif
-    if (update_packaged() && exists(folder))
+    if (update_packaged() && path_exists(folder))
         remove_tree(folder);
 }
 
@@ -423,7 +418,7 @@ static bool install(void)
     copied = app[0] && run((const char *const[]){ "ditto", app, fresh, NULL });
     run((const char *const[]){ "hdiutil", "detach", "-quiet", volume, NULL });
     SDL_snprintf(inside, sizeof inside, "%s/Contents/MacOS/" PROGRAM, fresh);
-    if (!copied || !exists(inside)) {
+    if (!copied || !path_exists(inside)) {
         fail("The download cannot be opened", NULL);
         return false;
     }
@@ -465,7 +460,7 @@ static bool change_place(const char *from, const char *to, const char *name)
 
     SDL_snprintf(source, sizeof source, "%s/%s", from, name);
     SDL_snprintf(target, sizeof target, "%s/%s", to, name);
-    return !exists(source) || !rename(source, target);
+    return !path_exists(source) || !rename(source, target);
 }
 
 /* Piece by piece, so that whatever else is in the folder, such as the player's own files, is never touched. */
@@ -487,7 +482,7 @@ static bool replace_pieces(const char *now, const char *inside, const char *old)
         char path[1500];
 
         SDL_snprintf(path, sizeof path, "%s/%s", old, entries.names[done]);
-        if (!exists(path))
+        if (!path_exists(path))
             continue;
         change_place(now, inside, entries.names[done]);
         change_place(old, now, entries.names[done]);
@@ -519,7 +514,7 @@ static bool install(void)
         SDL_snprintf(inside, sizeof inside, "%s/" PROGRAM, fresh);
         SDL_snprintf(old, sizeof old, "%s/old", fresh);
         SDL_snprintf(program, sizeof program, "%s/" PROGRAM, inside);
-        if (!run((const char *const[]){ "tar", "-xzf", file, "-C", fresh, NULL }) || !exists(program)) {
+        if (!run((const char *const[]){ "tar", "-xzf", file, "-C", fresh, NULL }) || !path_exists(program)) {
             fail("The download cannot be unpacked", NULL);
             return false;
         }

@@ -7,6 +7,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "../vectors.h"
 #include "guest.h"
 #include "nv2a.h"
 #include "shaders.h"
@@ -29,11 +30,6 @@ static Glow glows[MOST_GLOWS];
 static float brightest(const float color[3])
 {
     return SDL_max(color[0], SDL_max(color[1], color[2]));
-}
-
-static float distance(const float a[3], const float b[3])
-{
-    return sqrtf((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
 }
 
 /* The mean colour of the first texture. The same few come again in every frame. */

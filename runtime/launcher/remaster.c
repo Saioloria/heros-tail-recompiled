@@ -100,11 +100,6 @@ static bool stopped(void)
     return SDL_GetAtomicInt(&cancelled) != 0;
 }
 
-static bool exists(const char *path)
-{
-    return SDL_GetPathInfo(path, NULL);
-}
-
 static bool fail(RemasterProblem problem, const char *detail)
 {
     if (stopped()) {
@@ -157,11 +152,11 @@ int remaster_missing(int which, const char *user_dir)
         return 0;
     model = which;
     set_paths(user_dir);
-    if (!exists(program_path))
+    if (!path_exists(program_path))
         bytes += program.bytes;
     for (int part = 0; part < 2; part++) {
         model_path(path, sizeof path, part);
-        if (!exists(path))
+        if (!path_exists(path))
             bytes += model_files[which][part].bytes;
     }
     return (int)((bytes + (1 << 20) - 1) >> 20);
@@ -231,19 +226,19 @@ static bool unpack(const char *zip, const char *into)
         char tar[300];
 
         SDL_snprintf(tar, sizeof tar, "%s\\System32\\tar.exe", SDL_getenv("SystemRoot") ? SDL_getenv("SystemRoot") : "");
-        tool_run((const char *const[]){ exists(tar) ? tar : "tar", "-xf", zip, "-C", into, NULL }, &cancelled);
+        tool_run((const char *const[]){ path_exists(tar) ? tar : "tar", "-xf", zip, "-C", into, NULL }, &cancelled);
     }
 #elif defined(__APPLE__)
     tool_run((const char *const[]){ "tar", "-xf", zip, "-C", into, NULL }, &cancelled);
 #else
     /* The tar of Linux does not know zip, and which of these is there differs. */
     tool_run((const char *const[]){ "unzip", "-q", "-o", zip, "-d", into, NULL }, &cancelled);
-    if (!exists(inside) && !stopped())
+    if (!path_exists(inside) && !stopped())
         tool_run((const char *const[]){ "bsdtar", "-xf", zip, "-C", into, NULL }, &cancelled);
-    if (!exists(inside) && !stopped())
+    if (!path_exists(inside) && !stopped())
         tool_run((const char *const[]){ "python3", "-m", "zipfile", "-e", zip, into, NULL }, &cancelled);
 #endif
-    return exists(inside) && !stopped();
+    return path_exists(inside) && !stopped();
 }
 
 /* The program, its one library and the layers of its own model; the rest of the package is
@@ -271,7 +266,7 @@ static bool get_program(int *loaded)
     for (int i = (int)SDL_arraysize(wanted) - 1; i >= 0; i--) {
         SDL_snprintf(from, sizeof from, "%s/%s", fresh, wanted[i]);
         SDL_snprintf(to, sizeof to, "%s/%s", tools, wanted[i]);
-        if (!exists(from))
+        if (!path_exists(from))
             continue;
 #ifndef _WIN32
         if (!i)
@@ -314,13 +309,13 @@ static bool get_all(void)
 
     if (!program.url)
         return fail(REMASTER_NO_SYSTEM, NULL);
-    if (!exists(program_path) && !get_program(&loaded))
+    if (!path_exists(program_path) && !get_program(&loaded))
         return false;
     SDL_CreateDirectory(model_folder);
     for (int part = 0; part < 2; part++) {
         model_path(path, sizeof path, part);
-        SDL_SetAtomicInt(&state, exists(path) ? SDL_GetAtomicInt(&state) : REMASTER_LOADING);
-        if (!exists(path) && !get_part(part, path, &loaded))
+        SDL_SetAtomicInt(&state, path_exists(path) ? SDL_GetAtomicInt(&state) : REMASTER_LOADING);
+        if (!path_exists(path) && !get_part(part, path, &loaded))
             return false;
     }
     return true;
@@ -627,7 +622,7 @@ static bool is_in(const char *folder, const char *name)
     char path[1400];
 
     SDL_snprintf(path, sizeof path, "%s/%s.png", folder, name);
-    return exists(path);
+    return path_exists(path);
 }
 
 int remaster_model_of(const char *pack)

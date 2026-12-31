@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include <xbox/xboxrecomp.h>
 
+#include "bytes.h"
 #include "disc.h"
 #include "engine.h"
 #include "game_options.h"
@@ -45,17 +46,6 @@ static Place known[PLACES];
 static bool stored[PLACES];
 static SDL_Time known_time;
 
-static uint32_t word(const uint8_t *at)
-{
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
-}
-
-static void put_word(uint8_t *at, uint32_t value)
-{
-    for (int i = 0; i < 4; i++)
-        at[i] = (uint8_t)(value >> 8 * i);
-}
-
 static void sign(const uint8_t *data, uint8_t signature[SIGNATURE])
 {
     /* Our kernel gives the game a key of zeros. */
@@ -85,7 +75,7 @@ static bool read_game_file(const char *path, Place places[PLACES], uint8_t *whol
     SDL_PathInfo info;
     size_t size = 0;
     uint8_t signature[SIGNATURE], *data = SDL_GetPathInfo(path, &info) ? SDL_LoadFile(path, &size) : NULL;
-    bool good = data && size == GAME_FILE && word(data + PLACE_COUNT) == PLACES && word(data + STATE_LENGTH) == SAVE_STATE;
+    bool good = data && size == GAME_FILE && word_at(data + PLACE_COUNT) == PLACES && word_at(data + STATE_LENGTH) == SAVE_STATE;
 
     if (good) {
         sign(data, signature);
@@ -111,12 +101,12 @@ static bool read_own(const char *path, Place *place, char *title)
     size_t size = 0;
     uint8_t *data = SDL_LoadFile(path, &size);
     const bool good = data && size >= HEADER + SAVE_STATE && !memcmp(data, MAGIC, sizeof MAGIC)
-                      && word(data + OF_HEADER) == HEADER && word(data + OF_STATE) == SAVE_STATE
-                      && word(data + OF_CHECK) == SDL_crc32(0, data + OF_MAP, HEADER - OF_MAP + SAVE_STATE);
+                      && word_at(data + OF_HEADER) == HEADER && word_at(data + OF_STATE) == SAVE_STATE
+                      && word_at(data + OF_CHECK) == SDL_crc32(0, data + OF_MAP, HEADER - OF_MAP + SAVE_STATE);
 
     if (good) {
         place->used = true;
-        place->saved = (SDL_Time)(word(data + OF_TIME) | (Uint64)word(data + OF_TIME + 4) << 32);
+        place->saved = (SDL_Time)(word_at(data + OF_TIME) | (Uint64)word_at(data + OF_TIME + 4) << 32);
         memcpy(place->common, data + OF_COMMON, COMMON_LENGTH);
         memcpy(place->state, data + HEADER, SAVE_STATE);
         if (title)
@@ -170,7 +160,7 @@ static bool write_own(const char *path, const Place *place, const char *title)
     memcpy(header, MAGIC, sizeof MAGIC);
     put_word(header + OF_HEADER, HEADER);
     put_word(header + OF_STATE, SAVE_STATE);
-    put_word(header + OF_MAP, word(place->state + SAVE_MAP));
+    put_word(header + OF_MAP, word_at(place->state + SAVE_MAP));
     put_word(header + OF_TIME, (uint32_t)place->saved);
     put_word(header + OF_TIME + 4, (uint32_t)((Uint64)place->saved >> 32));
     SDL_utf8strlcpy((char *)header + OF_TITLE, title, TITLE);
@@ -181,7 +171,7 @@ static bool write_own(const char *path, const Place *place, const char *title)
 
 static int seconds_played(const Place *place)
 {
-    const uint32_t seconds = word(place->state + SAVE_PLAYED);
+    const uint32_t seconds = word_at(place->state + SAVE_PLAYED);
     float played;
 
     memcpy(&played, &seconds, sizeof played);
@@ -487,7 +477,7 @@ void saves_from_console(const SaveAddresses *game)
     }
     for (int i = 0; i < PLACES; i++)
         if (known[i].used && !stored[i]) {
-            if (saves_level_title(game, word(known[i].state + SAVE_MAP), title, sizeof title) || !game)
+            if (saves_level_title(game, word_at(known[i].state + SAVE_MAP), title, sizeof title) || !game)
                 stored[i] = store(i, &known[i], title);
         }
     SDL_UnlockSpinlock(&busy);

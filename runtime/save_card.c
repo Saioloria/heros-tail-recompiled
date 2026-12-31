@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bytes.h"
+
 static const char MAGIC[] = "Sony PS2 Memory Card Format ";
 enum {
     PAGE_LENGTH = 0x28, PAGES_PER_CLUSTER = 0x2A, CLUSTERS = 0x30, FIRST_CLUSTER = 0x34, ROOT = 0x3C, LISTS = 0x50, LIST_COUNT = 32,
@@ -20,11 +22,6 @@ typedef struct {
     uint32_t clusters, first;   /* all of them, and where those of files begin */
 } Card;
 
-static uint32_t word(const uint8_t *at)
-{
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
-}
-
 bool save_card_is(const uint8_t *data, size_t size)
 {
     return size > PAGE && !memcmp(data, MAGIC, sizeof MAGIC - 1);
@@ -32,11 +29,11 @@ bool save_card_is(const uint8_t *data, size_t size)
 
 static bool open_card(Card *card, const uint8_t *data, size_t size)
 {
-    if (!save_card_is(data, size) || (word(data + PAGE_LENGTH) & 0xFFFF) != PAGE || (word(data + PAGES_PER_CLUSTER) & 0xFFFF) != PAGES)
+    if (!save_card_is(data, size) || (word_at(data + PAGE_LENGTH) & 0xFFFF) != PAGE || (word_at(data + PAGES_PER_CLUSTER) & 0xFFFF) != PAGES)
         return false;
     card->data = data;
-    card->clusters = word(data + CLUSTERS);
-    card->first = word(data + FIRST_CLUSTER);
+    card->clusters = word_at(data + CLUSTERS);
+    card->first = word_at(data + FIRST_CLUSTER);
     card->page = size / PAGES / (PAGE + CHECKS) >= card->clusters ? PAGE + CHECKS : PAGE;
     return card->clusters && card->first < card->clusters && size / PAGES / card->page >= card->clusters;
 }
@@ -57,10 +54,10 @@ static uint32_t after(const Card *card, uint32_t cluster)
     const uint32_t list = cluster / IN_A_CLUSTER / IN_A_CLUSTER;
     uint32_t next;
 
-    if (list >= LIST_COUNT || !read_cluster(card, word(card->data + LISTS + 4 * list), table)
-        || !read_cluster(card, word(table + 4 * (cluster / IN_A_CLUSTER % IN_A_CLUSTER)), table))
+    if (list >= LIST_COUNT || !read_cluster(card, word_at(card->data + LISTS + 4 * list), table)
+        || !read_cluster(card, word_at(table + 4 * (cluster / IN_A_CLUSTER % IN_A_CLUSTER)), table))
         return END;
-    next = word(table + 4 * (cluster % IN_A_CLUSTER));
+    next = word_at(table + 4 * (cluster % IN_A_CLUSTER));
     return next != END && next & TAKEN ? next & ~TAKEN : END;
 }
 
@@ -95,24 +92,24 @@ bool save_card_find(const uint8_t *data, size_t size, size_t length, bool (*take
     if (!open_card(&card, data, size))
         return false;
     /* The root has its length only in its own first entry. */
-    root = read_folder(&card, word(data + ROOT), 1);
+    root = read_folder(&card, word_at(data + ROOT), 1);
     if (root) {
-        folders = word(root + LENGTH);
+        folders = word_at(root + LENGTH);
         free(root);
-        root = read_folder(&card, word(data + ROOT), folders);
+        root = read_folder(&card, word_at(data + ROOT), folders);
     }
     for (uint32_t i = 2; root && i < folders && !taken; i++) {
         const uint8_t *folder = root + (size_t)i * ENTRY;
-        const uint32_t files = word(folder + LENGTH), mode = word(folder + MODE);
-        uint8_t *entries = mode & IS_THERE && mode & IS_FOLDER ? read_folder(&card, word(folder + WHERE), files) : NULL;
+        const uint32_t files = word_at(folder + LENGTH), mode = word_at(folder + MODE);
+        uint8_t *entries = mode & IS_THERE && mode & IS_FOLDER ? read_folder(&card, word_at(folder + WHERE), files) : NULL;
 
         for (uint32_t k = 2; entries && k < files && !taken; k++) {
             const uint8_t *entry = entries + (size_t)k * ENTRY;
             uint8_t *file;
 
-            if (!(word(entry + MODE) & IS_THERE) || !(word(entry + MODE) & IS_FILE) || word(entry + LENGTH) != length)
+            if (!(word_at(entry + MODE) & IS_THERE) || !(word_at(entry + MODE) & IS_FILE) || word_at(entry + LENGTH) != length)
                 continue;
-            file = read_chain(&card, word(entry + WHERE), length);
+            file = read_chain(&card, word_at(entry + WHERE), length);
             taken = file && take(file, user);
             free(file);
         }

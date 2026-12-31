@@ -77,6 +77,11 @@ Fetched tool_fetch(const char *from, const char *to, const char *accept, SDL_Ato
     return result;
 }
 
+bool path_exists(const char *path)
+{
+    return SDL_GetPathInfo(path, NULL);
+}
+
 bool file_has_sha256(const char *path, const char *sha256)
 {
     char found[65] = "";

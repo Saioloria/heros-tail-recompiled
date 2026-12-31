@@ -6,6 +6,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
 
+#include "bytes.h"
 #include "engine.h"
 #include "recomp_types.h"
 #include "save_import.h"
@@ -56,11 +57,6 @@ void game_options_frame(const GameOptionAddresses *game)
         engine_call(game->vibrate, 0, 1, &wanted);
 }
 
-static uint32_t word(const uint8_t *at)
-{
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
-}
-
 static void take(SettingId id, int value, bool all)
 {
     if (all)
@@ -72,16 +68,16 @@ static void take(SettingId id, int value, bool all)
 static void adopt(const uint8_t *common, bool all)
 {
     const uint8_t *words = common + IN_COMMON;
-    const uint32_t loud = word(words + EFFECTS);
+    const uint32_t loud = word_at(words + EFFECTS);
     float effects;
 
     memcpy(&effects, &loud, sizeof effects);
-    take(SETTING_MUSIC_VOLUME, (int)word(words + MUSIC), all);
+    take(SETTING_MUSIC_VOLUME, (int)word_at(words + MUSIC), all);
     if (effects >= 0 && effects <= 100)
         take(SETTING_EFFECTS_VOLUME, (int)lroundf(effects), all);
-    take(SETTING_VIBRATION, !word(words + STILL), all);
+    take(SETTING_VIBRATION, !word_at(words + STILL), all);
     for (size_t i = 0; i < SDL_arraysize(switches); i++)
-        take(switches[i].id, word(words + switches[i].place) != 0, all);
+        take(switches[i].id, word_at(words + switches[i].place) != 0, all);
 }
 
 void game_options_adopt(const char *user_dir)

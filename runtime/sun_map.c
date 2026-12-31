@@ -9,13 +9,10 @@
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_thread.h>
 
+#include "vectors.h"
+
 enum { MOST = 8192 };
 static const float finest = 0.08f;
-
-static float dot(const float a[3], const float b[3])
-{
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
 
 static bool solid(const LandMask *mask, float u, float v)
 {

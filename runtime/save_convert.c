@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bytes.h"
 #include "disc.h"
 #include "save_layout.h"
 
@@ -24,17 +25,6 @@ enum { GRID = 4134 };
 static const struct { int columns, rows, square, left, all; } grids[] = {
     [USA] = { 26, 18, 20, -900, 12020 }, [EUROPE] = { 34, 22, 16, -940, 12300 }
 };
-
-static uint32_t word(const uint8_t *at)
-{
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
-}
-
-static void put_word(uint8_t *at, uint32_t value)
-{
-    for (int i = 0; i < 4; i++)
-        at[i] = (uint8_t)(value >> 8 * i);
-}
 
 static bool bit(const uint8_t *bits, uint32_t at)
 {
@@ -125,7 +115,7 @@ static bool convert(uint8_t *state, const uint8_t *old, int side, int other)
 {
     const uint8_t *from = old + BITS;
     uint8_t *to = state + BITS;
-    const uint32_t used = word(old + BITS_USED), marks = word(old + MARKS);
+    const uint32_t used = word_at(old + BITS_USED), marks = word_at(old + MARKS);
     uint32_t at = (uint32_t)grids[side].all + PLACES_ON_MAP, to_at = (uint32_t)grids[other].all + PLACES_ON_MAP;
     const uint32_t behind = GRID + (uint32_t)(grids[side].columns * grids[side].rows);
     const uint32_t behind_there = GRID + (uint32_t)(grids[other].columns * grids[other].rows);
@@ -144,13 +134,13 @@ static bool convert(uint8_t *state, const uint8_t *old, int side, int other)
         uint8_t *record;
         uint32_t count, made;
 
-        while (map < RECORDS_MOST && (word(old + RECORDS + map * RECORD_SIZE + RECORD_FIRST) != at
-                                      || !word(old + RECORDS + map * RECORD_SIZE + RECORD_BITS)))
+        while (map < RECORDS_MOST && (word_at(old + RECORDS + map * RECORD_SIZE + RECORD_FIRST) != at
+                                      || !word_at(old + RECORDS + map * RECORD_SIZE + RECORD_BITS)))
             map++;
         if (map == RECORDS_MOST)
             return false;
         record = state + RECORDS + map * RECORD_SIZE;
-        count = word(record + RECORD_BITS);
+        count = word_at(record + RECORD_BITS);
         if (count > used - at || (level_of(map, side, NO_BITS) >= 0 && level_of(map, side, count) < 0))
             return false;
         made = convert_level(to, to_at, from, at, count, level_of(map, side, count), side, other);
@@ -163,15 +153,15 @@ static bool convert(uint8_t *state, const uint8_t *old, int side, int other)
      * of the level by its number. */
     for (int map = 0; map < RECORDS_MOST; map++) {
         const uint8_t *before = old + RECORDS + map * RECORD_SIZE;
-        const uint32_t bits = word(before + RECORD_FIRST) == NO_BITS ? NO_BITS : word(before + RECORD_BITS);
+        const uint32_t bits = word_at(before + RECORD_FIRST) == NO_BITS ? NO_BITS : word_at(before + RECORD_BITS);
 
-        if (word(before) < HASHES) {
-            const int object = object_there(level_of(map, side, bits), (int)word(before), side, other);
+        if (word_at(before) < HASHES) {
+            const int object = object_there(level_of(map, side, bits), (int)word_at(before), side, other);
 
             put_word(state + RECORDS + map * RECORD_SIZE, object < 0 ? 0xFFFFFFFF : (uint32_t)object);
         }
 
-        if (word(before + RECORD_FIRST) != NO_BITS && !word(before + RECORD_BITS))
+        if (word_at(before + RECORD_FIRST) != NO_BITS && !word_at(before + RECORD_BITS))
             put_word(state + RECORDS + map * RECORD_SIZE + RECORD_FIRST, (uint32_t)grids[other].all + PLACES_ON_MAP);
     }
     put_word(state + BITS_USED, to_at);
@@ -179,10 +169,10 @@ static bool convert(uint8_t *state, const uint8_t *old, int side, int other)
     memset(state + MARK, 0, MARKS_MOST * MARK_SIZE);
     for (uint32_t i = 0; i < marks; i++) {
         const uint8_t *mark = old + MARK + i * MARK_SIZE;
-        const int map = (int)(word(mark) & 0xFFFF);
-        const uint32_t bits = map < RECORDS_MOST ? word(old + RECORDS + map * RECORD_SIZE + RECORD_BITS) : NO_BITS;
+        const int map = (int)(word_at(mark) & 0xFFFF);
+        const uint32_t bits = map < RECORDS_MOST ? word_at(old + RECORDS + map * RECORD_SIZE + RECORD_BITS) : NO_BITS;
         const int level = level_of(map, side, bits == 0xFFFFFFFF ? NO_BITS : bits);
-        const int object = object_there(level, (int)(word(mark) >> 16), side, other);
+        const int object = object_there(level, (int)(word_at(mark) >> 16), side, other);
 
         if (object < 0)
             continue;
@@ -195,7 +185,7 @@ static bool convert(uint8_t *state, const uint8_t *old, int side, int other)
 
 bool save_convert(uint8_t state[SAVE_STATE], const char *disc)
 {
-    const uint32_t maps = word(state), wanted = save_maps_of(disc);
+    const uint32_t maps = word_at(state), wanted = save_maps_of(disc);
     const int side = maps == save_maps_of("europe") ? EUROPE : USA;
     uint8_t *old;
     bool done;

@@ -20,6 +20,8 @@ typedef enum { FETCHED, FETCH_NOT_STARTED, FETCH_FAILED } Fetched;
 Fetched tool_fetch(const char *from, const char *to, const char *accept, SDL_AtomicInt *cancelled, char *why,
                    size_t room);
 
+/* A file or a folder. */
+bool path_exists(const char *path);
 bool file_has_sha256(const char *path, const char *sha256);
 /* Files and folders. A link goes as the link it is, so nothing behind it is touched. */
 void remove_tree(const char *path);

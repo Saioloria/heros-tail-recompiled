@@ -58,11 +58,6 @@ static const char *path_in(const char *folder, const char *name)
     return path;
 }
 
-static bool exists(const char *path)
-{
-    return SDL_GetPathInfo(path, NULL);
-}
-
 const char *work_user_folder(void)
 {
     return user_dir;
@@ -91,7 +86,7 @@ static const char *library_of(int disc_number)
 
 static bool is_unpacked(int disc_number)
 {
-    return exists(path_in(work_disc_folder(disc_number), "default.xbe"));
+    return path_exists(path_in(work_disc_folder(disc_number), "default.xbe"));
 }
 
 /* An update can make a library too old. Looking takes a moment, so it is done once for each that is made. */
@@ -119,7 +114,7 @@ void work_look(void)
 
         ready[i] = there && library_is_good(i);
         unready[i] = there && !ready[i];
-        too_old[i] = unready[i] && exists(library_of(i));
+        too_old[i] = unready[i] && path_exists(library_of(i));
         if (ready[i] && !for_game && (chosen < 0 || i == setting(SETTING_DISC) - 1))
             chosen = i;
     }
@@ -187,7 +182,7 @@ static void find_translator(void)
         char path[1100];
 
         SDL_snprintf(path, sizeof path, "%s%s%s", base, places[i], name);
-        if (!exists(path)) {
+        if (!path_exists(path)) {
             log_line(LOG_DEBUG, "launcher", "no translator at %s", path);
             continue;
         }
@@ -221,7 +216,7 @@ void work_open(const char *home, const char *user)
     work_look();
     for (int i = 0; i < DISCS; i++)
         log_line(LOG_INFO, "launcher", "%s: %s, %s", discs[i]->name, is_unpacked(i) ? "unpacked" : "not unpacked",
-                 exists(library_of(i)) ? "translated" : "not translated");
+                 path_exists(library_of(i)) ? "translated" : "not translated");
 }
 
 static bool start(Child *child, const char *const *arguments, const char *name, bool hidden)
@@ -510,7 +505,7 @@ static const char *own_program(void)
     static char path[1200];
 
     SDL_snprintf(path, sizeof path, "%s%s", SDL_GetBasePath(), name);
-    if (!exists(path))
+    if (!path_exists(path))
         SDL_snprintf(path, sizeof path, "%s../MacOS/%s", SDL_GetBasePath(), name);
     return path;
 }
