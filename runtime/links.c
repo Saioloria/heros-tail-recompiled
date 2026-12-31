@@ -10,7 +10,7 @@
 
 #include "button_pictures.h"
 #include "gpu/gpu.h"
-#include "rate_display.h"
+#include "screen_text.h"
 #include "widescreen.h"
 
 enum { HEIGHT = 40, FREE = 14, EDGE = 2, LOGO = 32, LOGO_FREE = (HEIGHT - LOGO) / 2, TEXT_LEFT = LOGO_FREE + LOGO + 6 };
@@ -50,18 +50,17 @@ void link_open(Link link)
 
 static void paint(const SkipAddresses *game, uint32_t painter, Link link)
 {
-    /* Red is in the lowest byte, and 0x80 is full. */
-    enum { WHITE = 0x808080, GOLD = 0x2A6C80, PLATE = 0x5C140A10, PLATE_CHOSEN = 0x70381430 };
-    const uint32_t frame = 0x80000000u | WHITE;
+    enum { GOLD = 0x2A6C80, PLATE = 0x5C140A10, PLATE_CHOSEN = 0x70381430 };
+    const uint32_t frame = 0x80000000u | SCREEN_WHITE;
     const LinkPlace at = link_place(link);
 
-    rate_display_fill(game, painter, at.x, at.y, at.w, at.h, link == chosen ? PLATE_CHOSEN : PLATE);
-    rate_display_fill(game, painter, at.x, at.y, at.w, EDGE, frame);
-    rate_display_fill(game, painter, at.x, at.y + at.h - EDGE, at.w, EDGE, frame);
-    rate_display_fill(game, painter, at.x, at.y, EDGE, at.h, frame);
-    rate_display_fill(game, painter, at.x + at.w - EDGE, at.y, EDGE, at.h, frame);
-    rate_display_write(game, painter, links[link].logo, at.x + LOGO_FREE + 1, at.y + LOGO_FREE, 1, WHITE);
-    rate_display_write(game, painter, links[link].name, at.x + TEXT_LEFT, at.y + 10, gpu_picture_scale() > 1 ? 0.95f : 1.0f, link == chosen ? GOLD : WHITE);
+    screen_fill(game, painter, at.x, at.y, at.w, at.h, link == chosen ? PLATE_CHOSEN : PLATE);
+    screen_fill(game, painter, at.x, at.y, at.w, EDGE, frame);
+    screen_fill(game, painter, at.x, at.y + at.h - EDGE, at.w, EDGE, frame);
+    screen_fill(game, painter, at.x, at.y, EDGE, at.h, frame);
+    screen_fill(game, painter, at.x + at.w - EDGE, at.y, EDGE, at.h, frame);
+    screen_text(game, painter, links[link].logo, at.x + LOGO_FREE + 1, at.y + LOGO_FREE, 1, SCREEN_WHITE, true);
+    screen_text(game, painter, links[link].name, at.x + TEXT_LEFT, at.y + 10, gpu_picture_scale() > 1 ? 0.95f : 1.0f, link == chosen ? GOLD : SCREEN_WHITE, true);
 }
 
 void links_paint(const SkipAddresses *game, uint32_t painter)

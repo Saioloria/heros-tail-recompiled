@@ -89,6 +89,7 @@ set(RUNTIME_SOURCES
     runtime/option_pages.c
     runtime/game_options.c
     runtime/links.c
+    runtime/screen_text.c
     runtime/discord.c
     runtime/activity.c
     runtime/gems.c

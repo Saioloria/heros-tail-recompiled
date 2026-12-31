@@ -9,8 +9,8 @@
 #include "console.h"
 #include "menu_texts.h"
 #include "profiles.h"
-#include "rate_display.h"
 #include "recomp_types.h"
+#include "screen_text.h"
 
 #define ONE(name, text) + 1
 enum { PARTS = 0 STYLE_PARTS(ONE), FIRST_PART = SETTING_STYLE + 1, SHOWN = 1600, FADE = 400, NAME_Y = 60 };
@@ -65,6 +65,6 @@ void style_paint(const SkipAddresses *game, uint32_t painter)
     const int left = SDL_GetAtomicInt(&shown_until) - (int)SDL_GetTicks();
 
     if (left > 0 && SDL_GetAtomicInt(&shown_until))
-        rate_display_say(game, painter, menu_text((MenuText)style_text((Style)setting(SETTING_STYLE)), console_language_of(MEM8(game->language))), NAME_Y, 1.5f,
+        screen_text_middle(game, painter, menu_text((MenuText)style_text((Style)setting(SETTING_STYLE)), console_language_of(MEM8(game->language))), NAME_Y, 1.5f,
                          0x80 * SDL_min(left, FADE) / FADE);
 }

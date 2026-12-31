@@ -32,6 +32,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `game_options.c` | keeps the original's options in `settings.ini` |
 | `gems.c` | the cheat that lets every [gem](../game-notes/program.md#gems) come to the figure |
 | `activity.c`, `discord.c` | the level and what is done on the player's [Discord profile](../development/discord.md), once there is an application for it |
+| `screen_text.c` | lines, sentences and rectangles in the finished picture, in the game's font: for the frame rate, notices, the sentence below a page and the links |
 | `links.c` | the buttons for the source code and the Discord server in the [title's menu](#options) |
 | `game_menu.c` | puts those pages into the game |
 | `volume_bars.c` | a number beside the two volumes in the game's options, unless `volume-percent` is 0. Their rows get a copy of their table with our functions for drawing and for a new value, which run the game's first |

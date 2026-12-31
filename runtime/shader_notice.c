@@ -6,8 +6,8 @@
 #include "console.h"
 #include "gpu/gpu.h"
 #include "menu_texts.h"
-#include "rate_display.h"
 #include "recomp_types.h"
+#include "screen_text.h"
 
 void shader_notice_paint(const SkipAddresses *game, uint32_t painter)
 {
@@ -30,5 +30,5 @@ void shader_notice_paint(const SkipAddresses *game, uint32_t painter)
     SDL_snprintf(text, sizeof text, "%s  %u%%", menu_text(T_COMPILING, console_language_of(MEM8(game->language))),
                  all > left ? 100 * (all - left) / all : left ? 0 : 100);
     /* Small letters cannot be read where a texel is a pixel. */
-    rate_display_say(game, painter, text, TOP, gpu_picture_scale() > 1 ? 0.8f : 1.0f, (int)(0x80 * SDL_min(shown_until - now, (Uint64)FADE) / FADE));
+    screen_text_middle(game, painter, text, TOP, gpu_picture_scale() > 1 ? 0.8f : 1.0f, (int)(0x80 * SDL_min(shown_until - now, (Uint64)FADE) / FADE));
 }

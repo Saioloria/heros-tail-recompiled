@@ -13,7 +13,6 @@
 #include "console.h"
 #include "controls.h"
 #include "engine.h"
-#include "gpu/gpu.h"
 #include "imports.h"
 #include "launcher/texts.h"
 #include "links.h"
@@ -22,7 +21,7 @@
 #include "gamepads.h"
 #include "menu_texts.h"
 #include "option_pages.h"
-#include "rate_display.h"
+#include "screen_text.h"
 #include "start_word.h"
 #include "xbox_words.h"
 #include "window.h"
@@ -607,35 +606,11 @@ static LauncherText about_row(MenuPage page, int row)
 
 void game_menu_paint(const SkipAddresses *drawing, uint32_t painter)
 {
-    enum { BOTTOM = 461, MOST = 62, LINES = 3, GONE = 100 };
-    const bool sharp = gpu_picture_scale() > 1;
-    const int step = sharp ? 15 : 19;
-    char lines[LINES][4 * MOST] = { "" };
-    LauncherText about;
-    const char *text;
-    int count = 0, letters = 0;
+    enum { BOTTOM = 461, STRENGTH = 0x68, GONE = 100 };
+    const LauncherText about = about_row(on.page, on.row);
 
-    if (!on.seen || SDL_GetTicks() - on.seen > GONE || (about = about_row(on.page, on.row)) == LAUNCHER_TEXT_COUNT)
-        return;
-    text = tr_in(about, console_language_of(MEM8(game->language)));
-    while (*text && count < LINES) {
-        const size_t word = strcspn(text, " ");
-        const int more = (int)SDL_utf8strnlen(text, word);
-
-        if (letters && letters + 1 + more > MOST) {
-            count++;
-            letters = 0;
-            continue;
-        }
-        if (letters)
-            SDL_strlcat(lines[count], " ", sizeof *lines);
-        SDL_strlcat(lines[count], text, SDL_min(sizeof *lines, strlen(lines[count]) + word + 1));
-        letters += more + (letters > 0);
-        text += word + (text[word] == ' ');
-    }
-    count += letters > 0;
-    for (int i = 0; i < count; i++)
-        rate_display_say(drawing, painter, lines[i], BOTTOM - (count - i) * step, sharp ? 0.75f : 1.0f, 0x68);
+    if (on.seen && SDL_GetTicks() - on.seen <= GONE && about != LAUNCHER_TEXT_COUNT)
+        screen_text_sentence(drawing, painter, tr_in(about, console_language_of(MEM8(game->language))), BOTTOM, STRENGTH);
 }
 
 /* Any menu's frame, and what came in for a row that waits for a key or a button. Escape, and for a button any key, leaves it
