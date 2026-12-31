@@ -94,8 +94,7 @@ Those packs are made for an emulator, which names the files by its own numbers. 
 ignores the files.
 
 A single picture can be used by hand if it is laid out like the one of the Xbox version: find the same texture in
-`Textures of the game`, save the other picture as PNG and give it the name of the Xbox file. Whether the pictures of
-the versions are laid out alike has not been checked. Ask the author before you pass on anything made from their pack.
+`Textures of the game`, save the other picture as PNG and give it the name of the Xbox file.
 
 ## It does not work
 
