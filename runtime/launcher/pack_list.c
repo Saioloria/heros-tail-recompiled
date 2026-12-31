@@ -104,11 +104,6 @@ void pack_list_open(const char *user_dir, const char *game_dir)
         thread = SDL_CreateThread(count_all, "packs", NULL);
 }
 
-int pack_list_count(void)
-{
-    return count;
-}
-
 bool pack_list_get(int number, PackEntry *entry)
 {
     if (number < 0 || number >= count)

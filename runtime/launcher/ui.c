@@ -827,11 +827,6 @@ bool ui_key(SDL_Keycode key)
     return false;
 }
 
-bool ui_back(void)
-{
-    return input.back;
-}
-
 bool ui_take_back(void)
 {
     const bool now = input.back && !entries.disabled;

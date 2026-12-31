@@ -17,8 +17,6 @@ typedef struct {
     bool hard;                  /* cut out, no half transparency */
 } Upscale;
 
-/* Whether a texture has pixels that are not seen. */
-bool upscale_has_holes(const uint32_t *pixels, int width, int height);
 /* The picture for the upscaler, 24 bits. The pixels are 0xAARRGGBB with the rows from the top. */
 SDL_Surface *upscale_before(const uint32_t *pixels, int width, int height, Upscale *plan);
 /* The texture from what the upscaler made of it. */

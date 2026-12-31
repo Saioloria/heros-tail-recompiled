@@ -281,11 +281,6 @@ static void forget(WaterLevel *level, bool was_drawn)
     SDL_free(level);
 }
 
-void water_free(WaterLevel *level)
-{
-    forget(level, false);
-}
-
 void water_show(int slot, WaterLevel *level)
 {
     if (!device)

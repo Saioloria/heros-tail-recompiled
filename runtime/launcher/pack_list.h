@@ -18,7 +18,6 @@ typedef struct {
 
 /* Looks for the packs and begins to count. Without a disc `game_dir` is NULL. */
 void pack_list_open(const char *user_dir, const char *game_dir);
-int pack_list_count(void);
 /* False when there is no such pack. */
 bool pack_list_get(int number, PackEntry *entry);
 

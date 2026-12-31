@@ -44,9 +44,8 @@ float ui_towards(float value, float goal, float speed);
 
 /* Another page follows, and this entry of it is the chosen one. Returns that of the page before. */
 int ui_new_page(int focus);
-/* Escape, the right mouse button, or what goes back on a controller, since the last frame. */
-bool ui_back(void);
-/* The same, and nobody else gets to see it in this frame. Not for a page with a box in front of it. */
+/* Escape, the right mouse button, or what goes back on a controller, since the last frame. Nobody else gets to see it in this frame, and a page with
+ * a box in front of it does not. */
 bool ui_take_back(void);
 /* The west button of a controller counts as Delete. */
 bool ui_key(SDL_Keycode key);

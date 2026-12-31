@@ -44,14 +44,6 @@ static bool tiles(const uint32_t *pixels, int width, int height)
            && down / (3.0 * width) < 1.6 * below / (3.0 * width * (height - 1)) + 2;
 }
 
-bool upscale_has_holes(const uint32_t *pixels, int width, int height)
-{
-    for (size_t i = 0; i < (size_t)width * height; i++)
-        if (pixels[i] >> 24 < VISIBLE)
-            return true;
-    return false;
-}
-
 /* Black or white where most of what is not seen is just that. Any other colour there belongs to
  * the texture: the game draws it where one ground goes over into another. */
 static void find_empty(const uint32_t *pixels, uint8_t *known, size_t count)

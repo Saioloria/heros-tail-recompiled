@@ -14,7 +14,6 @@ typedef struct WaterLevel WaterLevel;
 
 /* Any thread but the renderer's. NULL for none, or when there is no room on the card. */
 WaterLevel *water_make(const Shore *shore, const LandWater *pictures, uint32_t count);
-void water_free(WaterLevel *level);
 /* Any thread, takes it: the water in the level of a slot of sunlight.h, NULL for none. */
 void water_show(int slot, WaterLevel *level);
 /* Any thread: where the file of that level lies in the game's memory. */

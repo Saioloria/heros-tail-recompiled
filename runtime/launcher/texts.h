@@ -370,8 +370,6 @@
       "Aun así, Awakened", \
       "Awakened comunque", \
       "Toch Awakened") \
-    X(PICTURES, "%d pictures a second", "%d Bilder pro Sekunde", "%d images par seconde", "%d imágenes por segundo", \
-      "%d immagini al secondo", "%d beelden per seconde") \
     X(ABOUT_PROFILE, "How sharp the picture is, in one step. Automatic is the sharpest that runs smoothly on this computer.", \
       "Wie scharf das Bild ist, in einem Schritt. Automatisch ist das schärfste, das auf diesem Computer flüssig läuft.", \
       "La netteté de l'image, en une fois. Automatique est la plus nette qui reste fluide sur cet ordinateur.", \
