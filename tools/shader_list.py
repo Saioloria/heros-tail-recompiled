@@ -44,6 +44,17 @@ HEAD = """#ifndef HT_GPU_LISTED_DRAWS_H
 """
 
 
+def without_unread(look):
+    """The look as renderer.c has it: whether a texture has alpha only counts where something reads it (pixel_state_reads_alpha)."""
+    words, textures = look[0], bytearray(look[1])
+    at = {name: sum(size for _, size in LOOK[:i]) for i, (name, size) in enumerate(LOOK)}
+    inputs = [*words[at["color_icw"]:at["color_ocw"]], words[at["final0"]], words[at["final1"]] & ~0xFF]
+    for stage in range(1, 4):
+        if not textures[4 * stage + 2] and not any(word >> shift & 0x1F == 0x18 + stage for word in inputs for shift in (0, 8, 16, 24)):
+            textures[4 * stage + 1] = 0
+    return words, bytes(textures)
+
+
 def records(path):
     """The vertex programs, pixel states and pipelines of a shaders.bin, None for one from another layout."""
     data, at, found = path.read_bytes(), len(HEADER), ([], [], [])
@@ -68,7 +79,7 @@ def draws(path):
         kind, = struct.unpack_from("<I", body)
         names[hash_bytes(body[4:], kind) | 1] = hash_bytes(body[4:]), kind
     for body in found[PIXEL]:
-        looks[hash_bytes(body) | 1] = struct.unpack("<41I", body[:164]), body[164:]
+        looks[hash_bytes(body) | 1] = without_unread((struct.unpack("<41I", body[:164]), body[164:]))
     for body in found[PIPELINE]:
         vertex, pixel = struct.unpack_from("<QQ", body)
         if vertex not in names or pixel not in looks:
@@ -162,7 +173,7 @@ def read_look(text):
         words += part + [0] * (size - len(part))
     found = re.search(r"\.texture = (.*)", text)
     textures = numbers(found[1]) if found else []
-    return tuple(words), bytes(textures + [0] * (16 - len(textures)))
+    return without_unread((tuple(words), bytes(textures + [0] * (16 - len(textures)))))
 
 
 def read_state(text):
@@ -176,6 +187,7 @@ def read_inputs(text):
 
 
 def read_list():
+    """Every draw of the list once."""
     if not LIST.exists():
         return []
     tables = {name: [line.strip().rstrip(",") for line in body.strip().splitlines()]
@@ -183,7 +195,11 @@ def read_list():
     names = [int(line.removesuffix("ull"), 16) for line in tables["programs"]]
     looks, given, states = (list(map(read, tables[name])) for read, name in
                              ((read_look, "looks"), (read_inputs, "inputs"), (read_state, "states")))
-    return [(names[p], looks[l], given[i], states[s], land) for p, l, i, s, land in map(numbers, tables["draws"])]
+    listed = {}
+    for p, l, i, s, land in map(numbers, tables["draws"]):
+        draw = names[p], looks[l], given[i], states[s]
+        listed[draw] = max(land, listed.get(draw, 0))
+    return [(*draw, land) for draw, land in listed.items()]
 
 
 def write_list(listed):

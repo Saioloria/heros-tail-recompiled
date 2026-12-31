@@ -324,8 +324,9 @@ static uint32_t read_textures(const Nv2aRawBatch *batch, const uint32_t *reg, co
         }
         state->texture[i].kind = !picture ? TEXTURE_PLAIN
                                : texture.cube ? TEXTURE_CUBE : texture.depth > 1 ? TEXTURE_VOLUME : TEXTURE_PLAIN;
-        state->texture[i].opaque = (uint8_t)texture_is_opaque(texture.format);
         state->texture[i].alpha_kill = REG(SET_TEXTURE_CONTROL0 + at) >> 2 & 1;
+        /* The shadows of figures come with alpha and without it, and nothing reads it: one shader does for both. */
+        state->texture[i].opaque = texture_is_opaque(texture.format) && (state->texture[i].alpha_kill || pixel_state_reads_alpha(state, i));
         if (REG(SET_TEXTURE_FORMAT + at) & 8) {
             uint32_t address = REG(SET_TEXTURE_ADDRESS + at);
 

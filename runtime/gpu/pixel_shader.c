@@ -60,6 +60,28 @@ void pixel_state_read(PixelState *state, const uint32_t *reg)
     state->flat = REG(SET_SHADE_MODE) == 0x1D00;
 }
 
+/* Whether one of the four bytes is the alpha of this register. */
+static bool takes_alpha(uint32_t inputs, uint32_t name)
+{
+    for (; inputs; inputs >>= 8)
+        if ((inputs & 0x1F) == (0x10 | name))
+            return true;
+    return false;
+}
+
+bool pixel_state_reads_alpha(const PixelState *state, int stage)
+{
+    const uint32_t name = 8 + (uint32_t)stage;
+
+    /* The first one's is what r0 begins with. */
+    if (!stage || takes_alpha(state->final0, name) || takes_alpha(state->final1 & 0xFFFFFF00, name))
+        return true;
+    for (int i = 0; i < 8; i++)
+        if (takes_alpha(state->color_icw[i], name) || takes_alpha(state->alpha_icw[i], name))
+            return true;
+    return false;
+}
+
 /* One input byte as GLSL: a vec3 for the colours, a float for alpha. */
 static void input_text(char out[80], uint32_t byte, int alpha)
 {

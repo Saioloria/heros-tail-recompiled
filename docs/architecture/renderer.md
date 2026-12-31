@@ -356,8 +356,8 @@ made before it runs, and the driver keeps it in a cache of its own:
 | the number of samples changes | every pipeline is needed anew. The picture stays as it is until those are there that the game has used so far |
 | [the computer is measured](runtime.md#graphics-profiles) | nothing ahead, it would count as slow frames |
 
-On an M4 these are about 25600 pipelines of 410 shaders for each number of samples: 9 s on a computer that has never seen them, 0.5 s from then on. A tenth of
-them was seen at work and took 4 s of those.
+On an M4 these are about 20300 pipelines of 380 shaders for each number of samples: 7 s on a computer that has never seen them, 0.5 s from then on. A tenth of
+them was seen at work and took 4.5 s of those.
 What is still made while one plays and takes longer than 0.4 s is shown at the top of the game, in its own letters and with a percentage.
 
 `shaders.bin` holds the states of the graphics chip, not finished shaders, so it stays good when
@@ -381,7 +381,10 @@ It says what was seen, and `shader_list.c` works out what else follows from that
 | what a style changes, and smooth letters, with the rules of `draw()` in `renderer.c` | a new part of a style needs its rule there and no new recording |
 | everything in the world once more for the [mirror](#water), but without telling apart what is not seen there: both sides of everything, no shadows of figures | it would be twice as many otherwise |
 
-There is one rule less than there could be: what a level draws without fog gets the shader for fog and is told that there is none (`pixel_state_with_fog()`).
+Two things need no rule, as `renderer.c` makes one shader do for both:
+
+- What a level draws without fog gets the shader for fog and is told that there is none (`pixel_state_with_fog()`).
+- Whether a texture has alpha only counts where the combiners read it (`pixel_state_reads_alpha()`). The shadows of figures come both ways, and nothing does.
 
 `tools/shader_list.py` writes the list from the `shaders.bin` of runs. As the game writes down only what does not follow from the list, the file of
 a run with an empty user folder is the test: with nothing in it but its first 16 bytes, nothing was missing. `tools/shader_runs.py` makes such runs, with

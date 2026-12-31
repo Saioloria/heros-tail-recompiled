@@ -96,7 +96,7 @@ typedef struct {
     uint32_t every_sample;      /* runs for each sample: holes in textures get smooth edges */
     struct {
         uint8_t kind;           /* TEXTURE_PLAIN, TEXTURE_CUBE or TEXTURE_VOLUME */
-        uint8_t opaque;         /* alpha reads 1 */
+        uint8_t opaque;         /* alpha reads 1, only where it is read */
         uint8_t alpha_kill;
         uint8_t border;         /* BORDER_U, BORDER_V and BORDER_W, and SMOOTHED */
     } texture[4];
@@ -110,6 +110,8 @@ bool pixel_state_with_fog(PixelState *state);
 /* Whether texture stage `stage` samples a texture. The samplers are bound in
  * the order of the stages, without gaps. */
 int pixel_stage_samples(uint32_t stage_program, int stage);
+/* Whether the combiners look at the alpha of that texture. */
+bool pixel_state_reads_alpha(const PixelState *state, int stage);
 void pixel_shader_write(Text *out, const PixelState *state);
 /* The block "Sun" as the pixel shader's second one, and figure_covers(), how much the shadow of a figure covers sun_at. */
 void pixel_shader_write_figures(Text *out);
