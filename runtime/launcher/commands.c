@@ -109,6 +109,13 @@ int launcher_prepare(const char *home, const char *user, const char *image)
     return 0;
 }
 
+/* Up to v0.1.4 nobody was measured there, and everybody got the Xbox's picture without choosing it. Whoever still has it counts as new. */
+static void leave_old_picture(void)
+{
+    if (!setting(SETTING_STYLE_ASKED) && profile_now() == PROFILE_ORIGINAL && !setting(SETTING_AUTO_SCALE) && !setting(SETTING_AWAKENED_SCALE))
+        setting_change(SETTING_PROFILE, PROFILE_AUTOMATIC);
+}
+
 /* Who plays from RecompLauncher never sees our launcher, where a new player's computer is measured. */
 static bool measures_first(const char *const *more, int count)
 {
@@ -117,8 +124,10 @@ static bool measures_first(const char *const *more, int count)
     for (int i = 0; i < count; i++)
         if (!strcmp(more[i], "--headless"))
             return false;
-    return managed && !strcmp(managed, "1")
-           && (setting(SETTING_MEASURE_NEXT) || (!setting(SETTING_STYLE_ASKED) && profile_now() == PROFILE_AUTOMATIC && !profile_is_measured()));
+    if (!managed || strcmp(managed, "1"))
+        return false;
+    leave_old_picture();
+    return setting(SETTING_MEASURE_NEXT) || (!setting(SETTING_STYLE_ASKED) && profile_now() == PROFILE_AUTOMATIC && !profile_is_measured());
 }
 
 int launcher_play(const char *home, const char *user, const char *const *more, int count)

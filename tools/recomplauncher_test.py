@@ -210,6 +210,15 @@ def case_measure(player, version):
     cancel(process)
     need("measuring for a screen" in player.log(), "Graphics Test did not begin")
     need(re.search(r"(?m)^measure-next = 0$", settings.read_text(encoding="utf-8")), "it would be measured at every start")
+    # A file from v0.1.4, which knew neither of the two: with the Xbox's picture, and with one that somebody chose.
+    for scale, wanted in ((1, True), (3, False)):
+        write(**fresh | {"render_scale": scale})
+        text = re.sub(r"(?m)^(profile|style-asked) = .*\n", "", settings.read_text(encoding="utf-8"))
+        settings.write_text(text, encoding="utf-8")
+        process = player.start("start", more=["--mute"])
+        time.sleep(8)
+        cancel(process)
+        need(("measuring for a screen" in player.log()) == wanted, f"an old file with resolution {scale} was {'not ' * wanted}measured")
 
 
 def main():

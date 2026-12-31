@@ -26,6 +26,7 @@ and its translation, saved games, settings, texture packs and the log. What the 
 - Our window opens once, before the first game: there the computer is [measured](window.md#measuring) and the player is asked for the style. Then the game begins by
   itself. Whoever does not touch anything for 30 seconds gets what we recommend, so Play needs no second press, as their guide wants it for `"opens": "game"`. Who
   cancels plays as on the Xbox and is not asked again. "Graphics Test" among the settings there does it once more (`measure-next`).
+- Up to v0.1.4 nobody was measured there. Whoever still has the Xbox's 640x480 from then counts as a new player once.
 - Somebody who has changed the picture there before the first game is not measured. In Big Picture mode our window fills the screen.
 
 | Variable it sets | What we do with it |
