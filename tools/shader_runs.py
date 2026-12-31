@@ -5,6 +5,7 @@
     python tools/shader_runs.py europe --style 1         in Awakened, to see whether it lacks something there
     python tools/shader_runs.py usa --places 18 --other  at twice as many places, and at those the run without --other leaves out
     python tools/shader_runs.py europe --scenes          let the scenes play that a level begins with, instead of going anywhere
+    python tools/shader_runs.py europe usa --menus       the shop, the pause menu and the atlas, once for each disc
     python tools/shader_list.py build/runs/shaders       then this adds what was found
 
 `levels.py` only looks at where a level begins. Here the figure is put to several places of each level, beside enemies, chests, pads and
@@ -32,6 +33,8 @@ WORDS = ["Gnorc", "Sentry", "Enem", "StartPoint", "ShopPad", "Chest", "Vase", "X
          "Water", "Cannon", "Boss", "Golem", "Imp", "Rhyno", "Ice", "Club"]
 EMPTY = 16
 SCENES = 75
+# The menus are looked at in the Dragon Swamp, whose first shop pad is one that opens the shop
+MENUS, SHOP = 21, (197.8, -22.1, 471.1)
 
 
 def spots(version, code, count, other):
@@ -50,6 +53,17 @@ def presses(end):
     return ",".join(f"{t}:{button}:{long}" for t, button, long in sorted(script))
 
 
+def menu_presses():
+    """The shop, the pause menu with its options and the question before it ends, never answered with yes, and the atlas."""
+    script = [(t, "start", 80) for t in range(1500, 9000, 500)] + [(3000 + 200 * i, "a", 80) for i in range(110)]
+    script += [(38000, "y", 150), (58000, "start", 80), (82000, "start", 80), (84000, "back", 80)]
+    for start_at, end, step, row in ((44000, 52000, 1100, "right left right a a"), (60000, 78000, 800, "down a down right down up b down a b"),
+                                     (86500, 104000, 800, "x right down a left up y")):
+        script += [(t, row.split()[i % len(row.split())], 80) for i, t in enumerate(range(start_at, end, step))]
+    script += [(t + 500 * i, "b", 80) for t in (52500, 78500) for i in range(6)]
+    return 106, ",".join(f"{t}:{button}:{long}" for t, button, long in sorted(script))
+
+
 def play(version, level, args):
     number, code, name = level
     folder = FOLDER / version / f"{number:02}"
@@ -57,13 +71,16 @@ def play(version, level, args):
         shutil.rmtree(folder)
     (folder / "user").mkdir(parents=True)
     # A minigame has a figure of its own, which stays where it is
-    places = [] if args.scenes or re.search("MiniGame|MR1_|Credits", name) else spots(version, code, args.places, args.other)
+    places = [] if args.scenes or args.menus or re.search("MiniGame|MR1_|Credits", name) else spots(version, code, args.places, args.other)
     end = FIRST + STAYS * max(len(places), 6)
     env = {"HT_START_MAP": code, "HT_SKIP": "1", "HT_LEARNED": "0x1C0F1", "RECOMP_PAD_SCRIPT": presses(end)}
     if args.scenes:
         end = FIRST + SCENES
         env = {"HT_START_MAP": code, "RECOMP_PAD_SCRIPT": presses(FIRST) + "".join(f",{t}000:a:80" for t in range(FIRST + 6, end, 6))}
-    if places:
+    if args.menus:
+        end, env["RECOMP_PAD_SCRIPT"] = menu_presses()
+        env |= {"HT_MENUS": "1", "HT_PLACE": ",".join(f"{t}:{SHOP[0]}:{SHOP[1]}:{SHOP[2]}" for t in (33000, 33400))}
+    elif places:
         env["HT_PLACE"] = ",".join(f"{(FIRST + STAYS * i) * 1000 + late}:{x:.1f}:{y:.1f}:{z:.1f}" for i, (x, y, z) in enumerate(places) for late in (0, 250))
     process = start(version, folder, ["--mute", "--skip-intro", "1", "--frame-rate", "60", "--widescreen", "1", "--style", str(args.style)], env, args.preset, shots=False)
     timer = threading.Timer(end, process.kill)
@@ -77,6 +94,8 @@ def play(version, level, args):
     size = known.stat().st_size - EMPTY
     known.rename(folder / "shaders.bin")
     shutil.rmtree(folder / "user")
+    if args.menus:
+        said += f"menus seen: {', '.join(sorted(set(re.findall(r'GUI_ShopList|GUI_PauseMenu|OptionsMenu|GUI_StatusItem', log))))}, "
     print(f"{version:6} {number:3} {name:38} {said}{f'{size} bytes new' if size else 'nothing new'}", flush=True)
     return size
 
@@ -89,10 +108,13 @@ def main():
     parser.add_argument("--places", type=int, default=9)
     parser.add_argument("--other", action="store_true")
     parser.add_argument("--scenes", action="store_true")
+    parser.add_argument("--menus", action="store_true")
     parser.add_argument("--jobs", type=int, default=3, help="games at once, two cores each")
     parser.add_argument("--preset", default="release", help="which build of the program")
     args = parser.parse_args()
     chosen = [level for level in levels() if not args.only or any(w.lower() in level[2].lower() for w in args.only)]
+    if args.menus:
+        chosen = [level for level in chosen if level[0] == MENUS]
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         sizes = list(pool.map(lambda job: play(*job, args), [(v, level) for v in args.versions for level in chosen]))
     return 1 if any(sizes) else 0
