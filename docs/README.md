@@ -7,6 +7,7 @@
 
 | Folder | What |
 |---|---|
+| [guides/](guides/texturepacks.md) | step by step for players: texture packs |
 | [user/](user/README.md) | for players: everything in one folder, texture packs |
 | [development/](development/README.md) | setting up, building, running, testing, finding out why it stopped |
 | [launcher/](launcher/README.md) | setting a disc up and playing it, the window and its valley, the log |
