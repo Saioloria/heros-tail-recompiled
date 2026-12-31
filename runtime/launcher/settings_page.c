@@ -14,10 +14,11 @@
 
 /* The pages of the options in the game (option_pages.c) with all their rows, so that both say the same, and what only the
  * launcher has. */
-enum { TAB_SYSTEM = FIRST_PAGES, TABS };
+enum { TAB_CHEATS = FIRST_PAGES, TAB_SYSTEM, TABS };
 static const KitPart icons[TABS] = {
     [PAGE_DISPLAY] = KIT_ICON_DISPLAY, [PAGE_GRAPHICS] = KIT_ICON_GRAPHICS, [PAGE_AWAKENED] = KIT_EGG_OPEN, [PAGE_SOUND] = KIT_ICON_SOUND,
-    [PAGE_CONTROLS] = KIT_ICON_CONTROLS, [PAGE_COMFORT] = KIT_ICON_STAR, [TAB_SYSTEM] = KIT_ICON_SYSTEM
+    [PAGE_CONTROLS] = KIT_ICON_CONTROLS, [PAGE_COMFORT] = KIT_ICON_STAR,
+    [TAB_CHEATS] = KIT_GEM_0, [TAB_SYSTEM] = KIT_ICON_SYSTEM
 };
 static int open_tab;
 
@@ -268,6 +269,21 @@ static void draw_portable(float y)
         box_about(tr(L_ABOUT_PORTABLE));
 }
 
+/* Not in the game, whose own options stay without them. */
+static void draw_cheats(void)
+{
+    const bool on = setting(SETTING_COLLECT_GEMS);
+    BoxChange change;
+
+    box_list_open(1, 0);
+    change = box_switch(box_list_line(0), tr(L_COLLECT_GEMS), text_of(on ? T_ON : T_OFF), on, false);
+    if (change.step)
+        setting_change(SETTING_COLLECT_GEMS, !on);
+    if (change.hot)
+        box_about(tr(L_ABOUT_COLLECT_GEMS));
+    box_list_close();
+}
+
 static void draw_system(void)
 {
     /* Each in its own words, for somebody who ended up in the wrong one. */
@@ -388,7 +404,7 @@ void draw_settings(void)
     take_answer();
     turn_page();
     for (int i = 0; i < TABS; i++) {
-        SDL_strlcpy(names[i], i == TAB_SYSTEM ? tr(L_SYSTEM) : text_of(page_title((MenuPage)i)), sizeof names[i]);
+        SDL_strlcpy(names[i], i == TAB_SYSTEM ? tr(L_SYSTEM) : i == TAB_CHEATS ? tr(L_CHEATS) : text_of(page_title((MenuPage)i)), sizeof names[i]);
         shown[i] = (BoxTab){ icons[i], names[i], false, NULL };
     }
     SDL_strlcpy(heading, depth ? text_of(page_title(inside[depth - 1].page)) : names[open_tab], sizeof heading);
@@ -400,6 +416,8 @@ void draw_settings(void)
         box_waits(wanted.pad);
     if (open_tab == TAB_SYSTEM)
         draw_system();
+    else if (open_tab == TAB_CHEATS)
+        draw_cheats();
     else if (!depth)
         draw_rows((MenuPage)open_tab);
     else if (inside[depth - 1].page == PAGE_KEYS || inside[depth - 1].page == PAGE_BUTTONS)

@@ -30,6 +30,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `menu_pointer.c`, `atlas.c`, `shop.c` | the mouse in [menus](#keyboard-and-mouse), in the atlas and the extras, and in the shop |
 | `option_pages.c`, `menu_texts.c` | the pages of the [options](#options), their texts in six languages |
 | `game_options.c` | keeps the original's options in `settings.ini` |
+| `gems.c` | the cheat that lets every [gem](../game-notes/program.md#gems) come to the figure |
 | `links.c` | the buttons for the source code and the Discord server in the [title's menu](#options) |
 | `game_menu.c` | puts those pages into the game |
 | `volume_bars.c` | a number beside the two volumes in the game's options, unless `volume-percent` is 0. Their rows get a copy of their table with our functions for drawing and for a new value, which run the game's first |
@@ -143,7 +144,7 @@ The options in the game and the settings of the launcher are the same tree with 
 | Controls | pages for the mouse, for camera and flying, for keys, and for the controller with its buttons; button pictures and style |
 | Comfort | skipping scenes and the intro, wide menus |
 | only in the game | "Language" in the title on the European disc, "Save Game" in the pause, which are the game's own |
-| only in the launcher | System: language, updates, portable, log |
+| only in the launcher | Cheats: gems come to you. System: language, updates, portable, log |
 
 The axes are named by what happens, such as "Sgt. Byrd, stick up: dives", because "Normal" [is not the same for everybody](../game-notes/controls.md#up-and-down).
 

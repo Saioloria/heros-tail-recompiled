@@ -482,6 +482,14 @@
       "defaults": {"wide-menus": "0"}
     },
     {
+      "id": "collect_gems",
+      "label": "Gems Come to You",
+      "help": "All gems around you fly to you by themselves, about as far as you can see them.",
+      "group": "Cheats",
+      "choices": [{"label": "Off", "set": {"collect-gems": "0"}}, {"label": "On", "set": {"collect-gems": "1"}}],
+      "defaults": {"collect-gems": "0"}
+    },
+    {
       "id": "language",
       "label": "Language",
       "help": "For the European disc. Automatic is the language of your computer.",

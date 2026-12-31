@@ -128,10 +128,25 @@ Among them:
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the
 functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
 out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second. The same goes for 0x000EF2C0, whether Spyro
-is slow enough to stand, 0x000DF510, how sharply he turns while he glides, 0x001782F0, from how far away he takes a gem, and
+is slow enough to stand, 0x000DF510, how sharply he turns while he glides, 0x001782F0, how fast a [gem](#gems) flies to him, and
 0x0009FAC0, how fast Sparx flies after a butterfly: at 240 frames a second he stood still before it.
 
 The engine's particles go in steps of a fixed time, as many as fit into the frame.
+
+## Gems
+
+A gem flies to the figure once it is near enough (0x00178F70). How near that is stands in the object all gems share, at 0x0044DCC8, which 0x0017A220 fills anew in
+every frame:
+
+| At | What |
+|---|---|
+| +0x258C, +0x2590 | the distance from which gems fly to him, 4 and 8. The second counts for those with bit 0x20 at +0x8E |
+| +0x2594, +0x2598 | how near one has to come to be taken, and from where on it gets smaller, by who is played |
+| +0x259C | where the figure is, four floats |
+| +0x25AC, +0x25B0 | the distance from Sparx for the same, 4 and 8 |
+| +0x25B4, +0x25B8 | how far one flies in a frame, 0.85 at least and twice as far as the figure went |
+
+Only those of the parts of the level that are there have an object. With 60 in place of 4, all that can be seen in Dragon Village came at once.
 
 ## A frame
 

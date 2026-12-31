@@ -162,6 +162,24 @@
       "Novità, aiuto e codice sorgente su GitHub.", "Nieuws, hulp en de broncode op GitHub.") \
     X(REMOVE, "Remove", "Entfernen", "Retirer", "Quitar", "Rimuovi", "Verwijderen") \
     X(DELETE_KEY, "Del", "Entf", "Suppr", "Supr", "Canc", "Del") \
+    X(CHEATS, "Cheats", \
+      "Cheats", \
+      "Triches", \
+      "Trucos", \
+      "Trucchi", \
+      "Cheats") \
+    X(COLLECT_GEMS, "Gems come to you", \
+      "Edelsteine kommen zu dir", \
+      "Les gemmes viennent à vous", \
+      "Las gemas vienen a ti", \
+      "Le gemme vengono da te", \
+      "Edelstenen komen naar je toe") \
+    X(ABOUT_COLLECT_GEMS, "All gems around you fly to you by themselves, about as far as you can see them.", \
+      "Alle Edelsteine um dich herum fliegen von selbst zu dir, etwa so weit, wie du sie siehst.", \
+      "Toutes les gemmes autour de vous volent vers vous, à peu près aussi loin que vous les voyez.", \
+      "Todas las gemas a tu alrededor vuelan hacia ti, más o menos hasta donde las ves.", \
+      "Tutte le gemme intorno a te volano da te, più o meno fin dove le vedi.", \
+      "Alle edelstenen om je heen vliegen vanzelf naar je toe, ongeveer zo ver als je ze ziet.") \
     X(SYSTEM, "System", "System", "Système", "Sistema", "Sistema", "Systeem") \
     X(LANGUAGE, "Language", "Sprache", "Langue", "Idioma", "Lingua", "Taal") \
     X(UPDATES, "Updates", "Updates", "Mises à jour", "Actualizaciones", "Aggiornamenti", "Updates") \

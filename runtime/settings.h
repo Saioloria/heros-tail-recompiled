@@ -54,6 +54,7 @@ typedef enum {
     SETTING_VOLUME_PERCENT,     /* a number beside the bars of the volumes in the game's options */
     SETTING_SKIP_SCENES,        /* holding B skips films and scenes */
     SETTING_WIDE_MENUS,         /* the game's pages use a wide picture, and its display goes to the edges */
+    SETTING_COLLECT_GEMS,       /* a cheat: every gem there is flies to the figure */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */
     SETTING_RATE_DISPLAY,       /* RateDisplay in rate_display.h */

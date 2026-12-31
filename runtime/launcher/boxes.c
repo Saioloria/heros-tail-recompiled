@@ -94,8 +94,8 @@ int boxes_open(KitPart icon, const char *title, const BoxTab *tabs, int count, i
             ui_glow(TABS_X + TABS_W / 2, y, TABS_W - 30, 54, 1);
         else if (open == i)
             ui_glow(TABS_X + TABS_W / 2, y, TABS_W - 90, 40, 0.45f);
-        /* Stones and eggs are larger than icons. */
-        size = (open == i ? 0.72f : 0.62f) * (tabs[i].shine ? 0.62f : tabs[i].icon < KIT_ICON_PLAY ? 0.82f : 1);
+        /* Stones and eggs are larger than icons, gems smaller. */
+        size = (open == i ? 0.72f : 0.62f) * (tabs[i].shine ? 0.62f : tabs[i].icon >= KIT_ICON_PLAY ? 1 : tabs[i].icon >= KIT_GEM_0 ? 1.35f : 0.82f);
         ui_part_as(tabs[i].icon, TABS_X + 66, y, size, 0, tabs[i].off ? dim : plain);
         if (tabs[i].shine)
             ui_part_as(KIT_SMALL_STONE_LIGHT, TABS_X + 66, y, size, 0, *tabs[i].shine);

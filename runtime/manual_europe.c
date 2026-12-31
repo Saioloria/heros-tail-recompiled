@@ -8,6 +8,7 @@
 #include "frame_rate.h"
 #include "game_menu.h"
 #include "game_options.h"
+#include "gems.h"
 #include "imports.h"
 #include "menu_pointer.h"
 #include "rate_display.h"
@@ -379,6 +380,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x0007E1D0, controls_ease),
     HOOK_REPLACE(0x00033550, title),
     HOOK_ENTER(0x000F9570, controls_figure),
+    HOOK_ENTER(0x001782F0, gems_reach),
     HOOK_REPLACE(0x000A9AE0, turret_angle),
     HOOK_ENTER(0x000F7490, controls_cannon),
     HOOK_REPLACE(0x0007E500, cannon_angle),
