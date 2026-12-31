@@ -3,9 +3,11 @@
     python tools/shader_runs.py europe                   every level, three at a time, about 15 minutes
     python tools/shader_runs.py usa --only Swamp Ice     the ones with one of these words in their name
     python tools/shader_runs.py europe --style 1         in Awakened, to see whether it lacks something there
+    python tools/shader_runs.py usa --places 18 --other  at twice as many places, and at those the run without --other leaves out
+    python tools/shader_runs.py europe --scenes          let the scenes play that a level begins with, instead of going anywhere
     python tools/shader_list.py build/runs/shaders       then this adds what was found
 
-`levels.py` only looks at where a level begins. Here the figure is put to nine places of each level, beside enemies, chests, pads and
+`levels.py` only looks at where a level begins. Here the figure is put to several places of each level, beside enemies, chests, pads and
 dark crystals, and breathes fire, lightning, ice and water there, charges, jumps, glides and turns round. build/runs/shaders/<version>/<number>/
 has a shaders.bin with what the game needed and the list did not have, and the log.
 """
@@ -29,13 +31,14 @@ FIRST, STAYS = 14, 5
 WORDS = ["Gnorc", "Sentry", "Enem", "StartPoint", "ShopPad", "Chest", "Vase", "Xtal", "Morph", "Fodder", "NPC", "Thief", "Egg", "Lava", "Fire", "Pole",
          "Water", "Cannon", "Boss", "Golem", "Imp", "Rhyno", "Ice", "Club"]
 EMPTY = 16
+SCENES = 75
 
 
-def spots(version, code, count=9):
+def spots(version, code, count, other):
     """Places beside such things, spread over the level."""
-    text = subprocess.run([sys.executable, ROOT / "tools" / "places.py", version, code.split(":")[0], *WORDS], capture_output=True, text=True).stdout
+    text = subprocess.run([sys.executable, ROOT / "tools" / "places.py", version, code.split(":")[0], *WORDS], stdout=subprocess.PIPE, text=True, check=True).stdout
     found = re.findall(r"^\s+\S+\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)$", text, re.M)
-    return [(float(x) + 1.5, float(y) + 1, float(z) + 1.5) for x, y, z in found[::max(1, len(found) // count)][:count]]
+    return [(float(x) + 1.5, float(y) + 1, float(z) + 1.5) for x, y, z in found[len(found) // count // 2 if other else 0::max(1, len(found) // count)][:count]]
 
 
 def presses(end):
@@ -54,9 +57,12 @@ def play(version, level, args):
         shutil.rmtree(folder)
     (folder / "user").mkdir(parents=True)
     # A minigame has a figure of its own, which stays where it is
-    places = [] if re.search("MiniGame|MR1_|Credits", name) else spots(version, code)
+    places = [] if args.scenes or re.search("MiniGame|MR1_|Credits", name) else spots(version, code, args.places, args.other)
     end = FIRST + STAYS * max(len(places), 6)
     env = {"HT_START_MAP": code, "HT_SKIP": "1", "HT_LEARNED": "0x1C0F1", "RECOMP_PAD_SCRIPT": presses(end)}
+    if args.scenes:
+        end = FIRST + SCENES
+        env = {"HT_START_MAP": code, "RECOMP_PAD_SCRIPT": presses(FIRST) + "".join(f",{t}000:a:80" for t in range(FIRST + 6, end, 6))}
     if places:
         env["HT_PLACE"] = ",".join(f"{(FIRST + STAYS * i) * 1000 + late}:{x:.1f}:{y:.1f}:{z:.1f}" for i, (x, y, z) in enumerate(places) for late in (0, 250))
     process = start(version, folder, ["--mute", "--skip-intro", "1", "--frame-rate", "60", "--widescreen", "1", "--style", str(args.style)], env, args.preset, shots=False)
@@ -80,6 +86,9 @@ def main():
     parser.add_argument("versions", nargs="+", choices=VERSIONS)
     parser.add_argument("--only", nargs="+", default=[], metavar="WORD")
     parser.add_argument("--style", type=int, default=0)
+    parser.add_argument("--places", type=int, default=9)
+    parser.add_argument("--other", action="store_true")
+    parser.add_argument("--scenes", action="store_true")
     parser.add_argument("--jobs", type=int, default=3, help="games at once, two cores each")
     parser.add_argument("--preset", default="release", help="which build of the program")
     args = parser.parse_args()

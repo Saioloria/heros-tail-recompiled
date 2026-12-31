@@ -388,4 +388,4 @@ Two things need no rule, as `renderer.c` makes one shader do for both:
 
 `tools/shader_list.py` writes the list from the `shaders.bin` of runs. As the game writes down only what does not follow from the list, the file of
 a run with an empty user folder is the test: with nothing in it but its first 16 bytes, nothing was missing. `tools/shader_runs.py` makes such runs, with
-the figure at nine places of each level doing all it can do.
+the figure at several places of each level doing all it can do, and with `--scenes` of what a level begins with.
