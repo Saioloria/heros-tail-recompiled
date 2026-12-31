@@ -81,7 +81,9 @@ shown, a dark gem that broke. 0x000CCBB0 sets one, 0x000CCD90 asks for it. The b
 
 The bits begin with the explored parts of 15 maps, one bit for a square, row by row along x. The table at 0x0034EF68 has 30 rows of
 52 bytes with the edges of a map and the size of a square; the size of a map is the length divided by the square, rounded down,
-and 1. Then come 2 bits for each of 40 places on the maps.
+and 1. Then come 2 bits for each of 40 maps, of which the table at 0x0034F5A8 (USA 0x0034E620) names 20: the first that somebody was
+there, so that the atlas and a teleport pass show it, the second that the teleporters go there. A visit sets both (0x00024110), a
+beaten boss the second for the next realm. The second entry is the first map again and stays 0.
 
 Behind them each level gets its bits at the first visit (0x00029F10), so they lie in the order the levels were visited in, without
 gaps. Every object of a level has some, in the order of the level's list: as many as its kind says, and one more. A kind that

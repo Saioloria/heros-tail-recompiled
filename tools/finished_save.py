@@ -24,7 +24,7 @@ from textures import archive
 HEADER, STATE = 0x180, 0xB248
 MAPS = {0x427FB6DA: "europe", 0x427FB5C2: "usa"}
 EXPLORED = {"europe": 12300, "usa": 12020}      # bits, before those of the places and the levels
-PLACES = 80
+ATLAS = 20                                      # maps, two bits each: was there, the teleporter goes there
 MARKS, MARK_SIZE, MARKS_MOST = 0x10, 32, 256
 FIGURES, TASKS, BITS, USED, RECORDS, RECORD_SIZE = 0x2028, 0x2144, 0x21A0, 0x61A0, 0x6428, 100
 VISITED, FIRST, COUNT, NONE = 0x58, 0x5C, 0x60, 0x7FFFFFFF
@@ -33,7 +33,7 @@ HOME = 22
 LAST_TASK, CREDITS = 0x19B, (0x156, 0x157)      # the credits set and clear these two themselves
 SHOP_PADS = (0x4A000012, 0x4A00000B)
 EGGS, EGG_KINDS, EGGS_OF_A_KIND = 0x4200004D, 8, 10
-LEARNED = 0x3C0F1
+LEARNED = 0x3C0F5
 ITEMS = (0x10, 0x14, 0x18, 0x1C, 0x20)          # each how many, how many fit, how many can ever fit
 GEMS = 50000
 
@@ -260,6 +260,8 @@ def finish_save(save, maps, kinds, names):
         if task not in CREDITS:
             save.state[TASKS + (task - 1) // 8] |= 1 << (task - 1) % 8
     save.write(0, EXPLORED[save.version], (1 << EXPLORED[save.version]) - 1)
+    # The second entry is the first level once more, and the game never uses it
+    save.write(EXPLORED[save.version], 2 * ATLAS, (1 << 2 * ATLAS) - 1 & ~0b1100)
     finish_figures(save, sums)
     save.put(8, HOME)
     return sums
