@@ -15,7 +15,7 @@ assets/launcher/:
     fields.png                          how far each place is from the gate, how much the wind moves it, how near it is
     things.png                          which thing is where, 10 a number
     kit.jpg, kit.png                    gems, arrows, icons, keys and what else the menus are made of, and what is solid of it
-    logo.jpg, logo.png                  the logo, and what is solid of it
+    logo.jpg, logo.png                  the logo, and what is solid of it; both in one in assets/logo.png, for README.md
     panel.jpg                           the leather behind the pages
     pointer.png                         the mouse pointer: a column for each picture, a row for each size
 
@@ -43,6 +43,8 @@ CAMERA, LOOK = np.array([0, -12.4, 3.55]), np.array([.4, 6, 3.35])
 SCALES = {"sun": 1.6, "gate": 1.0, "glow": 1.0, "moon": .16, "crystal": 3.0}
 # How many units of the scene the farthest place is from the gate, as in the shader.
 REACH = 32
+# Twice what README.md shows, for sharp screens.
+README_WIDE = 840
 
 
 def blender():
@@ -134,6 +136,14 @@ def save_cut_out(name):
 
 def convert_logo():
     save_cut_out("logo")
+    write_readme_logo()
+
+
+def write_readme_logo():
+    """Both in one file, for the top of README.md."""
+    whole = Image.open(ASSETS / "logo.jpg")
+    whole.putalpha(Image.open(ASSETS / "logo.png"))
+    whole.resize((README_WIDE, round(README_WIDE * whole.height / whole.width)), Image.LANCZOS).save(ROOT / "assets" / "logo.png", optimize=True)
 
 
 def convert_kit():

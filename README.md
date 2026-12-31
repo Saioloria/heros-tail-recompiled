@@ -1,28 +1,45 @@
-<h1 align="center">Hero's Tail Recompiled</h1>
+<h1 align="center">
+  <img src="assets/logo.png" alt="Hero's Tail Recompiled" width="420">
+</h1>
 
 <p align="center">
-  <b>A static recompilation of <em>Spyro: A Hero's Tail</em> (Xbox, 2004) for Windows, Linux and macOS.
+  <b><em>Spyro: A Hero's Tail</em> (Xbox, 2004) for Windows, Linux and macOS.
   The game's own code is translated to C and runs without an emulator.</b>
 </p>
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=qRacZWR1QWA"><img alt="Watch the trailer on YouTube" src="https://img.shields.io/badge/Watch%20the%20trailer-6b3fa0?style=for-the-badge&logo=youtube&logoColor=white" height="36"></a>
-</p>
-
-<p align="center">
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fthomys/heros-tail-recompiled?label=latest&labelColor=241535&color=6b3fa0"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases/latest"><img alt="Downloads of the latest release" src="https://img.shields.io/github/downloads/fthomys/heros-tail-recompiled/latest/total?label=latest%20downloads&labelColor=241535&color=6b3fa0"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases"><img alt="All downloads" src="https://img.shields.io/github/downloads/fthomys/heros-tail-recompiled/total?label=all%20downloads&labelColor=241535&color=6b3fa0"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly"><img alt="Date of the nightly build" src="https://img.shields.io/github/release-date-pre/fthomys/heros-tail-recompiled?label=nightly&labelColor=241535&color=6b3fa0"></a>
+  <br>
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-6b3fa0?labelColor=241535">
   <img alt="Platform: Linux on x86-64" src="https://img.shields.io/badge/platform-Linux%20x86--64-6b3fa0?labelColor=241535&logo=linux&logoColor=white">
   <img alt="Platform: macOS on Apple silicon" src="https://img.shields.io/badge/platform-macOS%20arm64-6b3fa0?labelColor=241535&logo=apple&logoColor=white">
   <br>
-  <a href="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml"><img alt="State of the last build" src="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml/badge.svg"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/fthomys/heros-tail-recompiled?label=last%20commit&labelColor=241535&color=6b3fa0"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml"><img alt="State of the last build" src="https://img.shields.io/github/actions/workflow/status/fthomys/heros-tail-recompiled/build.yml?branch=main&label=build&labelColor=241535"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/fthomys/heros-tail-recompiled?label=open%20issues&labelColor=241535&color=6b3fa0"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-6b3fa0?labelColor=241535"></a>
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/myfKsuTnYE"><img alt="Join our Discord server" src="https://img.shields.io/badge/Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="36"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases/latest"><img alt="Download the latest release for Windows" src="https://img.shields.io/badge/%E2%AC%87%20download-latest%20for%20Windows-6b3fa0?style=for-the-badge&labelColor=241535"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases/latest"><img alt="Download the latest release for Linux" src="https://img.shields.io/badge/%E2%AC%87%20download-latest%20for%20Linux%20%28AppImage%29-6b3fa0?style=for-the-badge&labelColor=241535"></a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/releases/latest"><img alt="Download the latest release for macOS" src="https://img.shields.io/badge/%E2%AC%87%20download-latest%20for%20macOS%20%28DMG%29-6b3fa0?style=for-the-badge&labelColor=241535"></a>
 </p>
 
 <p align="center">
+  <a href="https://recomplauncher.com/game/heros-tail-recompiled"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=qRacZWR1QWA"><img alt="Watch the trailer on YouTube" src="https://img.shields.io/badge/Watch%20the%20trailer-6b3fa0?style=for-the-badge&logo=youtube&logoColor=white" height="48"></a>
+  <a href="https://discord.gg/myfKsuTnYE"><img alt="Join our Discord server" src="https://img.shields.io/badge/Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="48"></a>
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/fthomys/heros-tail-recompiled/releases">Releases</a></b> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/roadmap.md">Roadmap</a> ·
   <a href="KNOWN_ISSUES.md">Known issues</a> ·
@@ -31,14 +48,8 @@
   <a href="CREDITS.md">Credits</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="LEGAL.md">Legal</a> ·
-  <a href="#something-went-wrong">Issues</a>
+  <a href="https://github.com/fthomys/heros-tail-recompiled/issues">Issues</a>
 </p>
-
-<!-- Until the project is listed there.
-<p align="center">
-  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
-</p>
--->
 
 > [!IMPORTANT]
 > **No game files are included.** You need an image of your own Xbox disc,
@@ -78,14 +89,19 @@ What comes next, and what is planned after that, is on the [roadmap](docs/roadma
 
 ## Quick start
 
-Take the package for your system from the
-[latest release](https://github.com/fthomys/heros-tail-recompiled/releases/latest): Windows 10 and 11,
-Linux on x86-64 or a Mac with Apple silicon. That page says how to install it. The launcher asks for the
-image of your disc and does the rest.
+1. Download the package for your system from the [latest release](https://github.com/fthomys/heros-tail-recompiled/releases/latest). The
+   [nightly](https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly) has every change right away and may break
+   things that worked.
+2. Start it and choose your disc image, an `.iso` file. Preparing it takes some minutes, once for each disc.
+3. Press **Play**.
 
-Every change also makes a
-[nightly](https://github.com/fthomys/heros-tail-recompiled/releases/tag/nightly) with the newest fixes. It may
-break things that worked.
+| System | Package | The first time |
+|---|---|---|
+| Windows 10 and 11 | `-windows-x86_64-setup.exe` | If SmartScreen stops it: **More info**, **Run anyway** |
+| Linux on x86-64 | `-linux-x86_64.AppImage` | Make it executable with `chmod +x` |
+| Mac with Apple silicon | `-macos-arm64.dmg` | Drag the app into Applications. If macOS refuses to open it: System Settings, Privacy & Security, **Open Anyway** |
+
+The `.zip` for Windows and the `.tar.gz` for Linux run from any folder.
 
 ## Something went wrong?
 
