@@ -146,7 +146,7 @@ The options in the game and the settings of the launcher are the same tree with 
 | only in the game | "Language" in the title on the European disc, "Save Game" in the pause, which are the game's own |
 | only in the launcher | Cheats: gems come to you. System: language, updates, portable, log |
 
-The axes are named by what happens, such as "Sgt. Byrd, stick up: dives", because "Normal" [is not the same for everybody](../game-notes/controls.md#up-and-down).
+"Normal" [is not the same for everybody](../game-notes/controls.md#up-and-down), so the sentence about each axis says what it does there.
 
 What only repairs something has no line: `smooth-menus`, `repair-textures` and `volume-percent` are on and can be turned off in `settings.ini`.
 

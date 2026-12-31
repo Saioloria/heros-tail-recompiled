@@ -473,42 +473,42 @@
       "Wie weit sich die Kamera dreht, wenn sich die Maus bewegt.", "De combien la caméra tourne quand la souris bouge.", \
       "Cuánto gira la cámara al mover el ratón.", "Quanto gira la telecamera quando il mouse si muove.", \
       "Hoe ver de camera draait als de muis beweegt.") \
-    X(ABOUT_MOUSE_Y, "Where you look when you push the mouse away from you.", \
-      "Wohin du schaust, wenn du die Maus von dir wegschiebst.", \
-      "Où vous regardez quand vous éloignez la souris de vous.", \
-      "Hacia dónde miras al alejar el ratón de ti.", \
-      "Dove guardi quando allontani il mouse da te.", \
-      "Waarheen je kijkt als je de muis van je af schuift.") \
+    X(ABOUT_MOUSE_Y, "Normal: the mouse forwards looks up. Inverted: it looks down.", \
+      "Normal: Maus nach vorn schaut nach oben. Invertiert: nach unten.", \
+      "Normal : la souris vers l'avant regarde en haut. Inversé : en bas.", \
+      "Normal: el ratón hacia delante mira arriba. Invertido: abajo.", \
+      "Normale: il mouse in avanti guarda in alto. Invertito: in basso.", \
+      "Normaal: de muis naar voren kijkt omhoog. Omgekeerd: omlaag.") \
     X(ABOUT_CAMERA, "Passive: the camera only goes behind you once you stand still. Active: it also follows while you walk.", \
       "Passiv: Die Kamera geht erst hinter dich, wenn du stehst. Aktiv: Sie folgt dir auch beim Laufen.", \
       "Passive : la caméra ne passe derrière vous qu'à l'arrêt. Active : elle vous suit aussi en marchant.", \
       "Pasiva: la cámara solo se pone detrás cuando te paras. Activa: también te sigue al andar.", \
       "Passiva: la telecamera va dietro di te solo da fermo. Attiva: ti segue anche mentre cammini.", \
       "Passief: de camera gaat pas achter je staan als je stilstaat. Actief: hij volgt je ook tijdens het lopen.") \
-    X(ABOUT_STICK_X, "Where you look when the right stick goes to the right. In the original it is to the left.", \
-      "Wohin du schaust, wenn der rechte Stick nach rechts geht. Im Original ist es nach links.", \
-      "Où vous regardez quand le stick droit va à droite. Dans l'original, c'est à gauche.", \
-      "Hacia dónde miras cuando el stick derecho va a la derecha. En el original es a la izquierda.", \
-      "Dove guardi quando la levetta destra va a destra. Nell'originale è a sinistra.", \
-      "Waarheen je kijkt als de rechterstick naar rechts gaat. In het origineel is dat naar links.") \
-    X(ABOUT_FIRST_PERSON_Y, "While you look through a figure's eyes, such as to aim. In the original you look up.", \
-      "Während du durch die Augen einer Figur schaust, etwa zum Zielen. Im Original schaust du nach oben.", \
-      "Quand vous regardez par les yeux d'un personnage, par exemple pour viser. Dans l'original, vous regardez en haut.", \
-      "Mientras miras por los ojos de un personaje, por ejemplo al apuntar. En el original miras arriba.", \
-      "Mentre guardi con gli occhi di un personaggio, per esempio per mirare. Nell'originale guardi su.", \
-      "Terwijl je door de ogen van een figuur kijkt, zoals om te richten. In het origineel kijk je omhoog.") \
-    X(ABOUT_BYRD_Y, "While you fly as Sgt. Byrd. In the original he dives, like a plane.", \
-      "Während du als Sgt. Byrd fliegst. Im Original sinkt er, wie ein Flugzeug.", \
-      "Quand vous volez avec le Sgt. Byrd. Dans l'original, il descend, comme un avion.", \
-      "Mientras vuelas con el Sgto. Byrd. En el original baja, como un avión.", \
-      "Mentre voli con il Serg. Byrd. Nell'originale scende, come un aereo.", \
-      "Terwijl je als Sgt. Vooghel vliegt. In het origineel daalt hij, als een vliegtuig.") \
-    X(ABOUT_SPARX_Y, "While you fly as Sparx. In the original he climbs.", \
-      "Während du als Sparx fliegst. Im Original steigt er.", \
-      "Quand vous volez avec Sparx. Dans l'original, il monte.", \
-      "Mientras vuelas con Sparx. En el original sube.", \
-      "Mentre voli con Sparx. Nell'originale sale.", \
-      "Terwijl je als Sparx vliegt. In het origineel stijgt hij.") \
+    X(ABOUT_STICK_X, "Normal, as in the original: the stick to the right looks to the left. Inverted: to the right.", \
+      "Normal, wie im Original: Stick nach rechts schaut nach links. Invertiert: nach rechts.", \
+      "Normal, comme dans l'original : le stick à droite regarde à gauche. Inversé : à droite.", \
+      "Normal, como en el original: el stick a la derecha mira a la izquierda. Invertido: a la derecha.", \
+      "Normale, come nell'originale: la levetta a destra guarda a sinistra. Invertito: a destra.", \
+      "Normaal, zoals in het origineel: de stick naar rechts kijkt naar links. Omgekeerd: naar rechts.") \
+    X(ABOUT_FIRST_PERSON_Y, "Through a figure's eyes, such as to aim. Normal: the stick up looks up. Inverted: it looks down.", \
+      "Durch die Augen einer Figur, etwa zum Zielen. Normal: Stick hoch schaut nach oben. Invertiert: nach unten.", \
+      "Par les yeux d'un personnage, par exemple pour viser. Normal : le stick en haut regarde en haut. Inversé : en bas.", \
+      "Por los ojos de un personaje, por ejemplo al apuntar. Normal: el stick arriba mira arriba. Invertido: abajo.", \
+      "Con gli occhi di un personaggio, per esempio per mirare. Normale: la levetta su guarda in alto. Invertito: in basso.", \
+      "Door de ogen van een figuur, zoals om te richten. Normaal: de stick omhoog kijkt omhoog. Omgekeerd: omlaag.") \
+    X(ABOUT_BYRD_Y, "When you fly as Sgt. Byrd. Normal: the stick up makes him dive, like a plane. Inverted: climb.", \
+      "Wenn du als Sgt. Byrd fliegst. Normal: Stick hoch lässt ihn sinken, wie ein Flugzeug. Invertiert: steigen.", \
+      "Quand vous volez avec le Sgt. Byrd. Normal : le stick en haut le fait descendre, comme un avion. Inversé : monter.", \
+      "Al volar con el Sgto. Byrd. Normal: el stick arriba lo hace bajar, como un avión. Invertido: subir.", \
+      "Quando voli con il Serg. Byrd. Normale: la levetta su lo fa scendere, come un aereo. Invertito: salire.", \
+      "Als je als Sgt. Vooghel vliegt. Normaal: de stick omhoog laat hem dalen, als een vliegtuig. Omgekeerd: stijgen.") \
+    X(ABOUT_SPARX_Y, "When you fly as Sparx. Normal: the stick up makes him climb. Inverted: dive.", \
+      "Wenn du als Sparx fliegst. Normal: Stick hoch lässt ihn steigen. Invertiert: sinken.", \
+      "Quand vous volez avec Sparx. Normal : le stick en haut le fait monter. Inversé : descendre.", \
+      "Al volar con Sparx. Normal: el stick arriba lo hace subir. Invertido: bajar.", \
+      "Quando voli con Sparx. Normale: la levetta su lo fa salire. Invertito: scendere.", \
+      "Als je als Sparx vliegt. Normaal: de stick omhoog laat hem stijgen. Omgekeerd: dalen.") \
     X(ABOUT_VIBRATION, "The controller shakes along in the game.", \
       "Der Controller rüttelt im Spiel mit.", \
       "La manette vibre pendant le jeu.", \

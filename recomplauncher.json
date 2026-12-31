@@ -328,10 +328,10 @@
     },
     {
       "id": "mouse_y",
-      "label": "Mouse Forwards",
-      "help": "Where you look when you push the mouse away from you.",
+      "label": "Mouse, Up and Down",
+      "help": "Normal: the mouse forwards looks up. Inverted: it looks down.",
       "group": "Controls",
-      "choices": [{"label": "Looks Up", "set": {"mouse-invert": "0"}}, {"label": "Looks Down", "set": {"mouse-invert": "1"}}],
+      "choices": [{"label": "Normal", "set": {"mouse-invert": "0"}}, {"label": "Inverted", "set": {"mouse-invert": "1"}}],
       "defaults": {"mouse-invert": "0"},
       "when": {"mouse-camera": "1"}
     },
@@ -381,34 +381,34 @@
     },
     {
       "id": "stick_x",
-      "label": "Right Stick to the Right",
-      "help": "Where you look when the right stick goes to the right. In the original it is to the left.",
+      "label": "Right Stick, Sideways",
+      "help": "Normal, as in the original: the stick to the right looks to the left. Inverted: to the right.",
       "group": "Controls",
-      "choices": [{"label": "Looks Left", "set": {"stick-invert": "0"}}, {"label": "Looks Right", "set": {"stick-invert": "1"}}],
+      "choices": [{"label": "Normal", "set": {"stick-invert": "0"}}, {"label": "Inverted", "set": {"stick-invert": "1"}}],
       "defaults": {"stick-invert": "0"}
     },
     {
       "id": "first_person_y",
-      "label": "Looking Around, Stick Up",
-      "help": "While you look through a figure's eyes, such as to aim. In the original you look up.",
+      "label": "Looking Around, Up and Down",
+      "help": "Through a figure's eyes, such as to aim. Normal: the stick up looks up. Inverted: it looks down.",
       "group": "Controls",
-      "choices": [{"label": "Looks Up", "set": {"first-person-invert": "0"}}, {"label": "Looks Down", "set": {"first-person-invert": "1"}}],
+      "choices": [{"label": "Normal", "set": {"first-person-invert": "0"}}, {"label": "Inverted", "set": {"first-person-invert": "1"}}],
       "defaults": {"first-person-invert": "0"}
     },
     {
       "id": "byrd_y",
-      "label": "Sgt. Byrd, Stick Up",
-      "help": "While you fly as Sgt. Byrd. In the original he dives, like a plane.",
+      "label": "Sgt. Byrd, Up and Down",
+      "help": "When you fly as Sgt. Byrd. Normal: the stick up makes him dive, like a plane. Inverted: climb.",
       "group": "Controls",
-      "choices": [{"label": "Dives", "set": {"byrd-invert": "0"}}, {"label": "Climbs", "set": {"byrd-invert": "1"}}],
+      "choices": [{"label": "Normal", "set": {"byrd-invert": "0"}}, {"label": "Inverted", "set": {"byrd-invert": "1"}}],
       "defaults": {"byrd-invert": "0"}
     },
     {
       "id": "sparx_y",
-      "label": "Sparx, Stick Up",
-      "help": "While you fly as Sparx. In the original he climbs.",
+      "label": "Sparx, Up and Down",
+      "help": "When you fly as Sparx. Normal: the stick up makes him climb. Inverted: dive.",
       "group": "Controls",
-      "choices": [{"label": "Climbs", "set": {"sparx-invert": "0"}}, {"label": "Dives", "set": {"sparx-invert": "1"}}],
+      "choices": [{"label": "Normal", "set": {"sparx-invert": "0"}}, {"label": "Inverted", "set": {"sparx-invert": "1"}}],
       "defaults": {"sparx-invert": "0"}
     },
     {

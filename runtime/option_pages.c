@@ -53,9 +53,7 @@ static const Value speeds[] = { { 25, T_PERCENT_25 }, { 50, T_PERCENT_50 }, { 75
                                 { 125, T_PERCENT_125 }, { 150, T_PERCENT_150 }, { 200, T_PERCENT_200 },
                                 { 300, T_PERCENT_300 }, { 400, T_PERCENT_400 } };
 static const Value cameras[] = { { 0, T_PASSIVE }, { 1, T_ACTIVE } };
-/* What the original does comes first, and that is not the same for everybody. */
-static const Value heights[] = { { 0, T_LOOKS_UP }, { 1, T_LOOKS_DOWN } }, sides[] = { { 0, T_LOOKS_LEFT }, { 1, T_LOOKS_RIGHT } };
-static const Value byrd_flies[] = { { 0, T_DIVES }, { 1, T_CLIMBS } }, sparx_flies[] = { { 0, T_CLIMBS }, { 1, T_DIVES } };
+static const Value directions[] = { { 0, T_NORMAL }, { 1, T_INVERTED } };
 static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECONDS_2 }, { 3, T_SECONDS_3 },
                                  { 5, T_SECONDS_5 }, { 10, T_SECONDS_10 } };
 static const Value rates[] = { { 0, T_ORIGINAL }, { 60, T_RATE_60 }, { 120, T_RATE_120 }, { 144, T_RATE_144 },
@@ -142,17 +140,17 @@ static const Row display[] = {
 }, mouse[] = {
     CHOICE(T_MOUSE_CAMERA, SETTING_MOUSE_CAMERA, on_off, NULL),
     CHOICE(T_MOUSE_SPEED, SETTING_MOUSE_SPEED, speeds, mouse_is_free),
-    CHOICE(T_MOUSE_Y, SETTING_MOUSE_INVERT, heights, mouse_is_free),
+    CHOICE(T_MOUSE_Y, SETTING_MOUSE_INVERT, directions, mouse_is_free),
     CHOICE(T_CAMERA_RETURN, SETTING_CAMERA_RETURN, returns, mouse_is_free),
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
     CHOICE(T_OWN_POINTER, SETTING_OWN_POINTER, on_off, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, camera[] = {
     CHOICE(T_CAMERA, SETTING_ACTIVE_CAMERA, cameras, NULL),
-    CHOICE(T_STICK_X, SETTING_STICK_INVERT, sides, NULL),
-    CHOICE(T_FIRST_PERSON_Y, SETTING_FIRST_PERSON_INVERT, heights, NULL),
-    CHOICE(T_BYRD_Y, SETTING_BYRD_INVERT, byrd_flies, NULL),
-    CHOICE(T_SPARX_Y, SETTING_SPARX_INVERT, sparx_flies, NULL),
+    CHOICE(T_STICK_X, SETTING_STICK_INVERT, directions, NULL),
+    CHOICE(T_FIRST_PERSON_Y, SETTING_FIRST_PERSON_INVERT, directions, NULL),
+    CHOICE(T_BYRD_Y, SETTING_BYRD_INVERT, directions, NULL),
+    CHOICE(T_SPARX_Y, SETTING_SPARX_INVERT, directions, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },
