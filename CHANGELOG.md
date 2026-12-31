@@ -2,6 +2,11 @@
 
 What changed for players in each release.
 
+## v1.0.1 (2026-12-31)
+
+- On Linux with an AMD graphics card, such as on a ROG Ally, the graphics test crashed as soon as it drew the sea in Awakened, and
+  the game could do the same. The original look was not affected.
+
 ## v1.0.0 (2026-12-31)
 
 Awakened is here: a new look for the old game, with sun and shadows, light, grass and water. It is off until you choose it, and F10 switches between it and the original while you play.
