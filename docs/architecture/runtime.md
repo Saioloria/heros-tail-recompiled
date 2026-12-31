@@ -30,6 +30,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `menu_pointer.c`, `atlas.c`, `shop.c` | the mouse in [menus](#keyboard-and-mouse), in the atlas and the extras, and in the shop |
 | `option_pages.c`, `menu_texts.c` | the pages of the [options](#options), their texts in six languages |
 | `game_options.c` | keeps the original's options in `settings.ini` |
+| `links.c` | the buttons for the source code and the Discord server in the [title's menu](#options) |
 | `game_menu.c` | puts those pages into the game |
 | `volume_bars.c` | a number beside the two volumes in the game's options, unless `volume-percent` is 0. Their rows get a copy of their table with our functions for drawing and for a new value, which run the game's first |
 | `engine.c` | names of the game's classes, and calls of its functions |
@@ -167,6 +168,9 @@ closes them, and `menu_pointer.c` finds their rows like any others.
 
 The game reaches our functions by addresses from 0xFE200000 on, as it does the kernel's. What it reads of ours lies in
 memory of its own, because the game empties its heap with every level.
+
+"Source Code" and "Project Discord" at the lower corners of the title's menu are its last rows, without a text of their own: `game_menu_title_frame()` lets the
+game lay the menu out as if they were not there and gives them their places, and `links.c` draws them. So up and down, the mouse and A reach them like any row.
 
 "Exit Game" is one more line in the title's menu, added the same way. It leads to a page with a question, whose "Yes" ends
 the program. The pause has "Exit to Desktop" below the game's own "Quit", which only leads to the title. Its question says that

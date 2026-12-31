@@ -9,6 +9,7 @@
 #include "gpu/textures.h"
 #include "imports.h"
 #include "key_art.h"
+#include "launcher/art.h"
 #include "library_host.h"
 #include "prompt_art.h"
 #include "recomp_types.h"
@@ -64,7 +65,9 @@ static struct { uint8_t picture; int code; Look look; uint32_t used; } places[] 
 static uint32_t file, font, now;
 /* That of the X in the atlas. The game looks only at the lower half of a letter, so a mark in the upper one says where it is meant. */
 static Look atlas_look;
-enum { TASKS_HINT = 0x28000750, IN_ATLAS = 0x100 | 'X' };
+enum { TASKS_HINT = 0x28000750, IN_ATLAS = 0x100 | 'X', OF_DISCORD = 0x200 | 'X', OF_GITHUB = 0x300 | 'X' };
+/* Beyond the codes of keys and buttons. */
+enum { DISCORD_ART = 4096, GITHUB_ART };
 static int times;
 
 /* The archive as it is on the disc, 0 while it is not loaded. */
@@ -150,6 +153,35 @@ static bool classic(void)
     return setting(SETTING_BUTTON_STYLE);
 }
 
+/* A logo as large as a picture of ours can be. It stays as it is. */
+static bool logo_make(ArtFile file_of_it, uint32_t *pixels, int side, int *width, int *height)
+{
+    int w, h;
+    unsigned char *logo = art_read(file_of_it, 4, &w, &h);
+
+    if (!logo)
+        return false;
+    /* The mean of all that lies in a pixel, by how solid it is. */
+    for (int i = 0; i < side * side; i++) {
+        const int x0 = i % side * w / side, x1 = SDL_max(x0 + 1, (i % side + 1) * w / side);
+        const int y0 = i / side * h / side, y1 = SDL_max(y0 + 1, (i / side + 1) * h / side);
+        uint32_t sum[4] = { 0 };
+
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++) {
+                const unsigned char *from = logo + 4 * (y * w + x);
+
+                for (int c = 0; c < 3; c++)
+                    sum[c] += from[c] * from[3];
+                sum[3] += from[3];
+            }
+        pixels[i] = !sum[3] ? 0 : (sum[3] / (uint32_t)((x1 - x0) * (y1 - y0))) << 24 | sum[0] / sum[3] << 16 | sum[1] / sum[3] << 8 | sum[2] / sum[3];
+    }
+    art_free(logo);
+    *width = *height = KEY_ART_UNITS;
+    return true;
+}
+
 /* The picture of a key or button, made when it is needed for the first time. `code` is one of key_art.h, or of pads.h for a
  * controller in the new style. */
 static Look drawn_look(int code, ButtonKind kind)
@@ -180,11 +212,13 @@ static Look drawn_look(int code, ButtonKind kind)
     }
     source.german = wanted.german;
     pixels = SDL_malloc(4ull * KEY_ART_UNITS * KEY_ART_UNITS * (size_t)times * (size_t)times);
-    if (!source.plate || !source.font || !pixels || (!classic() && !prompt_art_make(pixels, times, &wanted, &width, &height))) {
+    if (!source.plate || !source.font || !pixels
+        || (code >= DISCORD_ART ? !logo_make(code == DISCORD_ART ? ART_DISCORD_PNG : ART_GITHUB_PNG, pixels, KEY_ART_UNITS * times, &width, &height)
+                                : !classic() && !prompt_art_make(pixels, times, &wanted, &width, &height))) {
         SDL_free(pixels);
         return rows[0].look[BUTTONS_XBOX];
     }
-    if (classic())
+    if (classic() && code < DISCORD_ART)
         key_art_make(pixels, times, code, &source, &width, &height);
     textures_show(pixels_of(header_of(PICTURE | places[oldest].picture)), (uint32_t)(KEY_ART_UNITS * times), pixels);
     SDL_free(pixels);
@@ -262,18 +296,20 @@ void button_pictures_text(uint32_t number, uint32_t text)
 void button_pictures_letter(const ButtonPictureAddresses *game, uint32_t original)
 {
     const uint32_t text = ARGUMENT(0);
-    const bool in_atlas = MEM16(text) == '~' && MEM16(text + 2) == IN_ATLAS && atlas_look.width;
+    const uint32_t mark = MEM16(text) == '~' ? MEM16(text + 2) : 0;
+    const bool logo = file && (mark == OF_DISCORD || mark == OF_GITHUB);
+    const Look look = mark == IN_ATLAS ? atlas_look : logo ? drawn_look(mark == OF_DISCORD ? DISCORD_ART : GITHUB_ART, kind_now()) : (Look){ 0 };
     uint32_t row = game->table;
     Look usual;
 
-    if (!in_atlas) {
+    if (!look.width) {
         library_original(original);
         return;
     }
     for (int i = 0; i < ROWS && MEM32(row + ROW_LETTER) != 'X'; i++)
         row += ROW;
     usual = (Look){ (uint8_t)MEM32(row + ROW_PICTURE), (uint8_t)MEM32(row + ROW_WIDTH), (uint8_t)MEM32(row + ROW_HEIGHT) };
-    put_look(row, atlas_look);
+    put_look(row, look);
     library_original(original);
     put_look(row, usual);
 }

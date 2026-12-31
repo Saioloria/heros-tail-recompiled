@@ -26,8 +26,8 @@ GitHub.
 Spyro and Xbox are trademarks of their owners, named here only to say which
 game the project runs. Dolby, Dolby Atmos and Pro Logic are trademarks of
 Dolby Laboratories, named only to say which sound systems the project works
-with. Discord and its logo are trademarks of Discord Inc.; the launcher shows them
-only where they lead to this project's server there.
+with. Discord and its logo are trademarks of Discord Inc., GitHub and its logo of
+GitHub Inc.; the program shows them only where they lead to this project's pages there.
 
 ## Rights holders
 

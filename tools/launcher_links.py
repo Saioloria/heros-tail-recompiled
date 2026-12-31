@@ -1,9 +1,9 @@
-"""Make the picture that leads to Discord in the launcher: python tools/launcher_discord.py
+"""Make the pictures that lead to Discord and GitHub, in the launcher and in the title's menu: python tools/launcher_links.py
 
-Draws third_party/simple-icons/discord.svg, which is Discord's own symbol unchanged, in white on a disc of Discord's blue into
-assets/launcher/discord.png. Discord allows neither other shapes nor other colours of it (https://discord.com/branding), so what
-makes it fit the launcher is only the ring that ui_discord() lays around it. Needs nothing but Python. Only for changing the
-picture; the build reads the file.
+Draws the symbols in third_party/simple-icons/, which are their owners' own unchanged, in white on a disc of Discord's blue and of
+GitHub's black into assets/launcher/. Neither allows other shapes or colours (https://discord.com/branding,
+https://brand.github.com), so what makes Discord's fit the launcher is only the ring that ui_discord() lays around it. Needs
+nothing but Python. Only for changing the pictures; the build reads the files.
 """
 
 import math
@@ -13,9 +13,10 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SYMBOL, OUT = ROOT / "third_party" / "simple-icons" / "discord.svg", ROOT / "assets" / "launcher" / "discord.png"
-SIDE, WIDE, FINE = 192, .62, 6       # pixels, the symbol as a share of them, samples a pixel each way
-BLUE, WHITE = (0x58, 0x65, 0xF2), (255, 255, 255)
+SIDE, FINE = 192, 6                  # pixels, samples a pixel each way
+WHITE = (255, 255, 255)
+# How wide the symbol is on its disc, and the colour of that
+PICTURES = {"discord": (.62, (0x58, 0x65, 0xF2)), "github": (.86, (0x24, 0x29, 0x2F))}
 TOKEN = re.compile(r"[A-Za-z]|[-+]?(?:\d+\.\d*|\.\d+|\d+)")
 COUNT = {"m": 2, "l": 2, "h": 1, "v": 1, "c": 6, "s": 4, "a": 7, "z": 0}
 
@@ -69,6 +70,8 @@ def outlines(path):
             line = [(x, y)]
         elif kind == "m":
             x, y = ox + n[0], oy + n[1]
+            if len(line) > 1:
+                found.append(line)
             line, letter = [(x, y)], "l" if near else "L"
         elif kind in "lhv":
             x, y = (ox + n[0], oy + n[1]) if kind == "l" else (ox + n[0], y) if kind == "h" else (x, oy + n[0])
@@ -82,7 +85,8 @@ def outlines(path):
             rest = [(ox + n[i], oy + n[i + 1]) for i in range(len(n) - 4, len(n), 2)]
             line += curve((x, y), first, *rest)
             handle, (x, y) = rest
-    return found
+    # The last line can stand without a z.
+    return [*found, line] if len(line) > 1 else found
 
 
 def covered(lines, side):
@@ -112,15 +116,21 @@ def write_png(path, rows):
                      + chunk(b"IDAT", zlib.compress(data, 9)) + chunk(b"IEND", b""))
 
 
-def main():
-    lines = outlines(re.search(r'<path d="([^"]+)"', SYMBOL.read_text(encoding="utf-8"))[1])
+def draw(name, wide, colour):
+    symbol = (ROOT / "third_party" / "simple-icons" / f"{name}.svg").read_text(encoding="utf-8")
+    lines = outlines(re.search(r'<path d="([^"]+)"', symbol)[1])
     xs, ys = [x for line in lines for x, _ in line], [y for line in lines for _, y in line]
-    scale = SIDE * WIDE / (max(xs) - min(xs))
+    scale = SIDE * wide / (max(xs) - min(xs))
     middle = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     placed = [[(SIDE / 2 + (x - middle[0]) * scale, SIDE / 2 + (y - middle[1]) * scale) for x, y in line] for line in lines]
     symbol, ground = covered(placed, SIDE), covered(disc(), SIDE)
-    write_png(OUT, [[(*(round(b + (w - b) * inside) for b, w in zip(BLUE, WHITE)), round(255 * solid)) for inside, solid in zip(*both)]
+    write_png(ROOT / "assets" / "launcher" / f"{name}.png", [[(*(round(b + (w - b) * inside) for b, w in zip(colour, WHITE)), round(255 * solid)) for inside, solid in zip(*both)]
                     for both in zip(symbol, ground)])
+
+
+def main():
+    for name, (wide, colour) in PICTURES.items():
+        draw(name, wide, colour)
 
 
 if __name__ == "__main__":

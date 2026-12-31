@@ -20,6 +20,7 @@
 #include "start_map.h"
 #include "startup.h"
 #include "light.h"
+#include "links.h"
 #include "probe.h"
 #include "style.h"
 #include "sun.h"
@@ -181,6 +182,7 @@ static void paint(void)
     style_paint(&skipping, painter);
     shader_notice_paint(&skipping, painter);
     game_menu_paint(&skipping, painter);
+    links_paint(&skipping, painter);
 }
 
 static void draw_frame(void)
@@ -247,6 +249,7 @@ static const MenuAddresses menus = {
 static void menu_frame(void)
 {
     volume_bars_menu(&menus, &skipping);
+    game_menu_title_frame();
     menu_pointer_menu(&menus);
 }
 

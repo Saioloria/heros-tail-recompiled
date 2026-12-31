@@ -16,6 +16,7 @@
 #include "gpu/gpu.h"
 #include "imports.h"
 #include "launcher/texts.h"
+#include "links.h"
 #include "library_host.h"
 #include "game_options.h"
 #include "gamepads.h"
@@ -38,6 +39,7 @@ enum {
     ROW_OFF = 1,
     TEXT_ARCHIVE = 0x0100002D, TEXT_SELECT_EXIT = 0x280005BE,
 
+    ITEM_BOX = 0xC0, ITEM_LOOK = 0xB4, NOT_LAID = 0x800,
     ITEM_NUMBER = 0x48, ITEM_VALUE = 0x2F0, ITEM_WIDEST = 0x2F4, ITEM_COUNT = 0x2FC, ITEM_VALUES = 0x300,
     ITEM_MENU = 0x2E8, ITEM_FLAGS = 0x2EC, ITEM_LANGUAGE = 0x314,
 
@@ -47,7 +49,7 @@ enum {
     CLASS_MAKES = 0xC,
 
     /* Numbers the game does not use: of our texts, those with a colon behind them, and of our rows. */
-    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, FIRST_ROWS = 0x5F00, ROW_LEAVE = 0x5FFE,
+    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, FIRST_ROWS = 0x5F00, ROW_LEAVE = 0x5FFE, ROW_LINKS = 0x5FF0,
 
     LIST_MOST = 16, TEXT_LENGTH = 96
 };
@@ -176,25 +178,26 @@ static bool prepare(const GameMenuAddresses *addresses)
     return true;
 }
 
-/* The game's list in a copy with one more row at its end. */
-static void add_row(uint32_t menu, uint32_t copy, uint32_t number, MenuText text)
-{
-    const uint32_t rows = MEM32(menu + MENU_ROWS), count = MEM32(menu + MENU_COUNT);
-
-    if (rows == copy || count + 1 > LIST_MOST)
-        return;
-    copy_words(copy, rows, (int)(count * ROW_SIZE / 4));
-    describe(copy + count * ROW_SIZE, number, game->row_class, TEXTS + (uint32_t)text, false);
-    MEM32(menu + MENU_ROWS) = copy;
-    MEM32(menu + MENU_COUNT) = count + 1;
-}
-
 static uint32_t row_numbered(uint32_t rows, uint32_t count, uint32_t number)
 {
     for (uint32_t i = 0; i < count; i++)
         if (MEM32(rows + i * ROW_SIZE + ROW_NUMBER) == number)
             return rows + i * ROW_SIZE;
     return 0;
+}
+
+/* The game's list in a copy with one more row at its end. */
+static void add_row(uint32_t menu, uint32_t copy, uint32_t number, MenuText text)
+{
+    const uint32_t rows = MEM32(menu + MENU_ROWS), count = MEM32(menu + MENU_COUNT);
+
+    if (count + 1 > LIST_MOST || row_numbered(rows, count, number))
+        return;
+    if (rows != copy)
+        copy_words(copy, rows, (int)(count * ROW_SIZE / 4));
+    describe(copy + count * ROW_SIZE, number, game->row_class, TEXTS + (uint32_t)text, false);
+    MEM32(menu + MENU_ROWS) = copy;
+    MEM32(menu + MENU_COUNT) = count + 1;
 }
 
 /* Our pages take the place of the game's options, which are on them too. Only what opens something of the game's own stays:
@@ -244,6 +247,8 @@ void game_menu_rows(const GameMenuAddresses *addresses)
         lead_to_pages(menu);
     } else if (title) {
         add_row(menu, ours.title_rows, ROW_LEAVE, T_EXIT_GAME);
+        for (uint32_t link = 0; link < LINKS; link++)
+            add_row(menu, ours.title_rows, ROW_LINKS + link, T_NOTHING);
     } else {
         add_row(menu, ours.pause_rows, ROW_LEAVE, T_TO_DESKTOP);
         answer_pause(menu);
@@ -274,11 +279,18 @@ void game_menu_answer(void)
 
 void game_menu_title_confirm(void)
 {
-    if (!ours.menus || MEM32(ARGUMENT(0) + ITEM_NUMBER) != ROW_LEAVE) {
+    const uint32_t number = MEM32(ARGUMENT(0) + ITEM_NUMBER);
+
+    const uint32_t link = number - ROW_LINKS;
+
+    if (!ours.menus || (number != ROW_LEAVE && link >= LINKS)) {
         library_original(game->title_confirm);
         return;
     }
-    open_over(g_ecx, PAGE_EXIT);
+    if (number == ROW_LEAVE)
+        open_over(g_ecx, PAGE_EXIT);
+    else
+        link_open((Link)link);
     g_eax = 1;
     g_esp += 4 + 4;
 }
@@ -382,6 +394,53 @@ static void lay_out(uint32_t menu)
     engine_call(game->lay_out, menu, 4,
                 (const uint32_t[4]){ MEM32(menu + MENU_EDGE), MEM32(menu + MENU_EDGE + 4), MEM32(menu + MENU_MIDDLE),
                                      MEM32(menu + MENU_MIDDLE + 4) });
+}
+
+/* The box of a row in the game's 1280 by 960, counted from the picture and not from its menu. True when it was there already. */
+static bool put_row(uint32_t item, LinkPlace place)
+{
+    const float box[4] = { 2.0f * (float)place.x, 2.0f * (float)place.y, 2.0f * (float)place.w, 2.0f * (float)place.h };
+    static const uint32_t at[4] = { 0xC, 0x10, 0x18, 0x1C };
+    bool there = !MEM32(item + ITEM_BOX);
+
+    for (int i = 0; i < 4; i++)
+        there &= MEMF(item + ITEM_BOX + at[i]) == box[i];
+    for (uint32_t i = 0; !there && i < 0x24; i += 4)
+        MEM32(item + ITEM_BOX + i) = 0;
+    for (int i = 0; i < 4; i++)
+        MEMF(item + ITEM_BOX + at[i]) = box[i];
+    return there;
+}
+
+/* The last rows of the title's menu stand beside its box, which is laid out as if they were not there. */
+void game_menu_title_frame(void)
+{
+    const uint32_t menu = g_ecx, chosen = MEM32(menu + MENU_CHOSEN) - ROW_LINKS;
+    uint32_t items[LINKS] = { 0 };
+    bool there = true;
+
+    if (!ours.menus || !engine_is(menu, "TitleMenu"))
+        return;
+    for (uint32_t node = MEM32(menu + MENU_LIST); node; node = MEM32(node + NEXT)) {
+        const uint32_t item = MEM32(node + NODE_ROW), link = MEM32(item + ITEM_NUMBER) - ROW_LINKS;
+
+        if (link < LINKS)
+            items[link] = item;
+    }
+    for (int link = 0; link < LINKS; link++) {
+        if (!items[link])
+            return;
+        there &= put_row(items[link], link_place((Link)link));
+        MEM32(items[link] + ITEM_LOOK) |= NOT_LAID;
+    }
+    if (!there)
+        lay_out(menu);
+    for (int link = 0; link < LINKS; link++) {
+        put_row(items[link], link_place((Link)link));
+        MEM32(items[link] + ITEM_LOOK) &= ~(uint32_t)NOT_LAID;
+    }
+    if (MEM32(menu + MENU_STATE) == MENU_RUNS && MEM32(menu + MENU_FLAGS) & MENU_OPEN)
+        links_shown(chosen < LINKS ? (Link)chosen : LINKS);
 }
 
 static void name_values(MenuPage page, int row)

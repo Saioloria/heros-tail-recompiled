@@ -12,6 +12,9 @@ typedef struct {
 /* The buttons in the game's texts look like those of the controller in use, whose pictures are on the disc
  * (docs/game-notes/archives.md), or are the keys that do the same. Once a frame, on the game's thread. */
 void button_pictures_choose(const ButtonPictureAddresses *game);
+/* Logos in a text of ours. */
+#define BUTTON_PICTURES_DISCORD "~\u0258"
+#define BUTTON_PICTURES_GITHUB "~\u0358"
 /* A text the game found: in the hint about the task list X is pressed in the atlas, and not while one plays. */
 void button_pictures_text(uint32_t number, uint32_t text);
 /* In place of the game's functions that measure and draw a character, which run inside. */

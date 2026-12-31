@@ -9,6 +9,7 @@
 #endif
 
 #include "../controls.h"
+#include "../links.h"
 #include "../log.h"
 #include "../menu_texts.h"
 #include "../option_pages.h"
@@ -21,9 +22,6 @@
 #include "screens.h"
 #include "update.h"
 #include "work.h"
-
-#define GITHUB "https://github.com/fthomys/heros-tail-recompiled"
-#define DISCORD "discord.gg/myfKsuTnYE"
 
 static Screen screen, screen_next = SCREENS;
 /* The game follows the measuring by itself and gets these options, and this program ends with it (launcher_measure_and_play()). */
@@ -541,7 +539,7 @@ static void draw_discord(void)
     ui_discord(X, Y, SIDE * (touch.hot ? 1.06f : 1));
     ui_text(FONT_SMALL, X, TEXT_Y, ALIGN_MIDDLE, touch.hot ? INK_GOLD : INK_WHITE, name);
     if (touch.chosen)
-        show_page("https://" DISCORD);
+        show_page(LINK_DISCORD_ADDRESS);
 }
 
 static void draw_main(void)
@@ -615,7 +613,7 @@ static void draw_tools(void)
         const UiTouch touch = box_line(LINES_Y + 30 + i * 84, rows[i].icon, discord ? "Discord" : tr(rows[i].text), NULL, INK_WHITE, false);
 
         if (touch.hot)
-            box_about(discord ? DISCORD : tr(rows[i].about));
+            box_about(discord ? LINK_DISCORD_NAME : tr(rows[i].about));
         if (!touch.chosen)
             continue;
         if (i == 0)
@@ -623,7 +621,7 @@ static void draw_tools(void)
         else if (i == 1)
             show_path(work_user_folder());
         else
-            show_page(discord ? "https://" DISCORD : GITHUB);
+            show_page(discord ? LINK_DISCORD_ADDRESS : LINK_GITHUB_ADDRESS);
     }
     boxes_close();
 }
@@ -631,7 +629,7 @@ static void draw_tools(void)
 /* An address of the project's page with a report that is written already. Nothing is sent before somebody does it there. */
 static void report_version(const char *build)
 {
-    char address[900] = GITHUB "/issues/new?title=Another+version+of+the+disc&body=";
+    char address[900] = LINK_GITHUB_ADDRESS "/issues/new?title=Another+version+of+the+disc&body=";
     size_t length = strlen(address);
 
     for (const char *c = build; *c && length + 4 < sizeof address; c++)

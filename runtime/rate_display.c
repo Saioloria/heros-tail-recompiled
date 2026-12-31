@@ -70,6 +70,15 @@ static bool can_write(const SkipAddresses *game, uint32_t painter)
     return line != 0;
 }
 
+static void put_line(const char *what)
+{
+    uint32_t length = 0;
+
+    for (uint32_t character; length < LONGEST - 1 && (character = SDL_StepUTF8(&what, NULL)); length++)
+        MEM16(line + 2 * length) = (uint16_t)character;
+    MEM16(line + 2 * length) = 0;
+}
+
 /* Without the box behind it, it gets a dark edge. */
 static void write_as(const SkipAddresses *game, uint32_t painter, const char *what, int x, int y, float size, uint32_t color, bool bare,
                      uint32_t place, uint32_t strength)
@@ -77,11 +86,8 @@ static void write_as(const SkipAddresses *game, uint32_t painter, const char *wh
     /* The last one is the line, the others are its dark edge. */
     static const int edge[][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { 1, 1 }, { 0, 0 } };
     const size_t first = bare ? 0 : SDL_arraysize(edge) - 1;
-    uint32_t length = 0;
 
-    for (uint32_t character; length < LONGEST - 1 && (character = SDL_StepUTF8(&what, NULL)); length++)
-        MEM16(line + 2 * length) = (uint16_t)character;
-    MEM16(line + 2 * length) = 0;
+    put_line(what);
     for (size_t i = first; i < SDL_arraysize(edge); i++) {
         const uint32_t ink = strength << 24 | (i + 1 < SDL_arraysize(edge) ? 0 : color);
 
@@ -112,6 +118,12 @@ static int width_of(uint32_t painter, float size)
     return (int)MEM32(box);
 }
 
+void rate_display_write(const SkipAddresses *game, uint32_t painter, const char *what, int x, int y, float size, uint32_t color)
+{
+    if (can_write(game, painter))
+        write_at(game, painter, what, x, y, size, color, true);
+}
+
 static void fill(const SkipAddresses *game, uint32_t painter, int x, int y, int w, int h, uint32_t color)
 {
     const int area[4] = { x, y, w, h };
@@ -119,6 +131,12 @@ static void fill(const SkipAddresses *game, uint32_t painter, int x, int y, int 
     for (uint32_t i = 0; i < 4; i++)
         MEM32(box + 4 * i) = (uint32_t)area[i];
     engine_call(game->fill, painter, 2, (const uint32_t[2]){ box, color });
+}
+
+void rate_display_fill(const SkipAddresses *game, uint32_t painter, int x, int y, int w, int h, uint32_t color)
+{
+    if (can_write(game, painter))
+        fill(game, painter, x, y, w, h, color);
 }
 
 static const char *times(int value, const char *off)

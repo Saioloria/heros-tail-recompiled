@@ -27,6 +27,8 @@ typedef struct {
 
 /* On entry of `menu_rows`: our pages in the options, "Exit Game" in the title's menu, "Exit to Desktop" in the pause. */
 void game_menu_rows(const GameMenuAddresses *game);
+/* On entry of the frame of a menu. */
+void game_menu_title_frame(void);
 /* In place of `answer`, `title_confirm` and `text`. */
 void game_menu_answer(void);
 void game_menu_title_confirm(void);

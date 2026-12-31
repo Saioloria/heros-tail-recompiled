@@ -125,4 +125,4 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `sounds.c` | plays the sound of a click |
 | `art.c` | the pictures and sounds of `assets/launcher/` and the font, built into the program |
 | `texts.h` | the texts |
-| `scene_places.h`, `kit_places.h`, `pointer_places.h` | where everything is in the pictures, written by `tools/launcher_art.py`. Discord's logo is made by `tools/launcher_discord.py` |
+| `scene_places.h`, `kit_places.h`, `pointer_places.h` | where everything is in the pictures, written by `tools/launcher_art.py`. The logos of Discord and GitHub are made by `tools/launcher_links.py` |
