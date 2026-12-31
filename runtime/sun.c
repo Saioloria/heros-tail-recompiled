@@ -9,9 +9,11 @@
 #include "gpu/disc_textures.h"
 #include "gpu/grass.h"
 #include "gpu/sunlight.h"
+#include "gpu/water.h"
 #include "land.h"
 #include "meadow.h"
 #include "recomp_types.h"
+#include "shore.h"
 #include "style.h"
 #include "sun_map.h"
 
@@ -63,6 +65,8 @@ typedef struct {
     bool lit;                   /* its corners are to be painted anew */
     SunPaint *paint;
     bool grows;                 /* it is to have grass */
+    bool flows;                 /* its water is to be ours */
+    WaterLevel *water;
     Meadow *meadow;
     GrassLevel *grass, *grass_lit;      /* the second knows how open the ground is */
     uint64_t pieces;            /* tells whether other ones are loaded than when they were placed last */
@@ -123,6 +127,15 @@ static int SDLCALL make(void *data)
         if (work->meadow)
             fprintf(stderr, "[GRASS] 0x%08X: %u tufts after %.0f ms\n", work->level, work->meadow->point_count, (double)(SDL_GetTicksNS() - begun) / 1e6);
     }
+    if (work->made && work->flows && work->land.water_count) {
+        const Uint64 begun = SDL_GetTicksNS();
+        Shore *shore = shore_make(&work->land);
+
+        work->water = water_make(shore, work->land.waters, work->land.water_count);
+        fprintf(stderr, "[WATER] 0x%08X: %u pictures, a shore of %u x %u after %.0f ms\n", work->level, work->land.water_count, shore ? shore->width : 0,
+                shore ? shore->height : 0, (double)(SDL_GetTicksNS() - begun) / 1e6);
+        shore_free(shore);
+    }
     sun_map_free(&map);
     SDL_free(file);
     SDL_SetAtomicInt(&ready, 1);
@@ -175,6 +188,7 @@ static void place_pieces(Work *work, uint32_t file)
     uint64_t state = file;
     SunPlace *places;
 
+    water_place(work->slot, file);
     for (uint32_t i = 0; i < work->land.mesh_count; i++)
         state = state * 31 + loaded(file, work->land.meshes[i].table, work->land.meshes[i].row);
     if (state == work->pieces)
@@ -227,20 +241,20 @@ static int find_wanted(const LevelAddresses *game, Wanted *wanted)
     return count;
 }
 
-static bool is_made_as(const Work *work, const Wanted *wanted, bool lights, bool grows)
+static bool is_made_as(const Work *work, const Wanted *wanted, bool lights, bool grows, bool flows)
 {
     return work->level == wanted->level && (!wanted->part || work->part == wanted->part) && (work->sun || !wanted->sun) && (work->lit || !lights)
-           && (work->grows || !grows);
+           && (work->grows || !grows) && (work->flows || !flows);
 }
 
-static void begin(const Wanted *wanted, int slot, bool lit, bool grows)
+static void begin(const Wanted *wanted, int slot, bool lit, bool grows, bool flows)
 {
     SDL_Thread *thread;
 
     working = SDL_calloc(1, sizeof *working);
     if (!working)
         return;
-    *working = (Work){ .level = wanted->level, .part = wanted->part, .sun = wanted->sun, .lit = lit, .grows = grows, .slot = slot };
+    *working = (Work){ .level = wanted->level, .part = wanted->part, .sun = wanted->sun, .lit = lit, .grows = grows, .flows = flows, .slot = slot };
     SDL_SetAtomicInt(&stopped, 0);
     thread = SDL_CreateThread(make, "sun", working);
     if (!thread)
@@ -268,6 +282,7 @@ static void take_what_is_made(void)
         shown[working->slot] = working;
         sunlight_show(working->slot, working->made);
         grass_show(working->slot, working->grass);
+        water_show(working->slot, working->water);
     }
     if (SDL_GetAtomicInt(&finished)) {
         SDL_SetAtomicInt(&finished, 0);
@@ -291,22 +306,24 @@ static void take_what_is_made(void)
 void sun_frame(const LevelAddresses *game)
 {
     const bool lights = style_part(SETTING_STYLE_LIGHT) != PART_OFF, grows = style_part(SETTING_STYLE_GRASS) != PART_OFF;
+    const bool flows = style_part(SETTING_STYLE_WATER) != PART_OFF;
     Wanted wanted[SUN_LEVELS];
     int count = find_wanted(game, wanted), free_slot = -1;
     bool known[SUN_LEVELS] = { false };
 
-    if (!lights && !grows && !style_part(SETTING_STYLE_SUN))
+    if (!lights && !grows && !flows && !style_part(SETTING_STYLE_SUN))
         count = 0;
     take_what_is_made();
     for (int slot = 0; slot < SUN_LEVELS; slot++) {
         Work *work = shown[slot];
         int is = 0;
 
-        while (work && is < count && !is_made_as(work, &wanted[is], lights, grows))
+        while (work && is < count && !is_made_as(work, &wanted[is], lights, grows, flows))
             is++;
         if (work && is == count) {
             sunlight_show(slot, NULL);
             grass_show(slot, NULL);
+            water_show(slot, NULL);
             if (work == working)
                 SDL_SetAtomicInt(&stopped, 1);
             else
@@ -324,8 +341,8 @@ void sun_frame(const LevelAddresses *game)
         }
     }
     for (int i = 0; i < count && !working && free_slot >= 0; i++)
-        if (!known[i] && (wanted[i].sun || lights || grows))
-            begin(&wanted[i], free_slot, lights, grows);
+        if (!known[i] && (wanted[i].sun || lights || grows || flows))
+            begin(&wanted[i], free_slot, lights, grows, flows);
     SDL_SetAtomicInt(&all_lit, count && !working);
 }
 

@@ -9,6 +9,7 @@
 #include "hash.h"
 #include "shader_compiler.h"
 #include "timing.h"
+#include "water.h"
 
 enum { VERTEX_PLACES = 1024, PIXEL_PLACES = 2048, PIPELINE_PLACES = 131072 };
 enum { MOST_THREADS = 4, STACK = 4 << 20, MOST_BYTES = 2 << 20 };
@@ -219,7 +220,7 @@ static SDL_GPUShader *make_vertex(uint64_t name)
         Text source = { 0 };
 
         vertex_shader_write(&source, (const uint32_t (*)[4])vertex->program, 0, (int)vertex->kind);
-        vertex->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, vertex->kind & VERTEX_SUNLIT ? 3 : 2);
+        vertex->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_VERTEX, source.start, 0, vertex->kind & VERTEX_MIRRORED ? 4 : vertex->kind & VERTEX_SUNLIT ? 3 : 2);
         text_free(&source);
         made(&vertex->place);
     }
@@ -237,13 +238,15 @@ static SDL_GPUShader *make_pixel(uint64_t name)
         return NULL;
     if (claim(&pixel->place)) {
         const int sunlit = (pixel->state.sun & SUN_SHINES) != 0;
-        uint32_t samplers = (sunlit ? 2 : 0) + (pixel->state.sun & LAMPS_SHINE ? 2 : 0);
+        const bool water = pixel->state.sun == IS_WATER;
+        const bool mirrors = (pixel->state.sun & MIRRORS) != 0;
+        uint32_t samplers = water ? WATER_PICTURES : (sunlit ? 2 : 0) + (pixel->state.sun & LAMPS_SHINE ? 2 : 0) + (mirrors ? SHINE_PICTURES : 0);
         Text source = { 0 };
 
         for (int i = 0; i < 4; i++)
             samplers += (uint32_t)pixel_stage_samples(pixel->state.stage_program, i);
         pixel_shader_write(&source, &pixel->state);
-        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, pixel->state.sun == SUN_SEES ? 0 : 1u + (uint32_t)sunlit + (pixel->state.sun & LAMPS_SHINE ? 1 : 0));
+        pixel->shader = shader_compile(device, SDL_GPU_SHADERSTAGE_FRAGMENT, source.start, samplers, pixel->state.sun == SUN_SEES ? 0 : mirrors ? SHINE_DATA + 1u : 1u + (uint32_t)(sunlit || water) + (pixel->state.sun & LAMPS_SHINE ? 1 : 0));
         text_free(&source);
         made(&pixel->place);
     }
@@ -554,7 +557,7 @@ static bool still_fit(uint64_t vertex, uint64_t pixel, const PipelineState *stat
     const Vertex *first = (const Vertex *)find(&vertices, vertex);
     const Pixel *second = (const Pixel *)find(&pixels, pixel);
     PixelState look = second->state;
-    const uint32_t sun = look.sun, needs = (sun & SUN_SHINES || sun & LAMPS_SHINE ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
+    const uint32_t sun = look.sun, needs = (sun & (SUN_SHINES | LAMPS_SHINE | IS_WATER | MIRRORS) ? VERTEX_SUNLIT : 0) | (sun & LAMPS_SHINE ? VERTEX_PAINTED : 0);
 
     return first->place.hash == vertex && second->place.hash == pixel && (first->kind & needs) == needs
            && !(state->has_depth && !first->about.on_screen && pixel_state_with_fog(&look));

@@ -26,6 +26,7 @@
 #include "textures.h"
 #include "timing.h"
 #include "vertices.h"
+#include "water.h"
 #include "wide.h"
 
 static SDL_GPUDevice *device;
@@ -33,7 +34,7 @@ static SDL_GPUDevice *device;
 /* What the open pass already has. */
 static struct {
     uint32_t pass;              /* its number */
-    SDL_GPUGraphicsPipeline *pipeline;
+    SDL_GPUGraphicsPipeline *pipeline, *mirrored;
     SDL_Rect scissor;
     SDL_FColor blend_color;
     uint8_t stencil_ref;
@@ -63,22 +64,22 @@ static void missing(const char *what)
 
 static const VertexShader *vertex_shader(const Nv2aRawBatch *batch, int kind)
 {
-    static uint32_t revision;
-    static int revision_kind;
-    static const VertexShader *current;
+    /* One for the picture and one for the mirror. */
+    static struct { uint32_t revision; int kind; const VertexShader *shader; } last[2];
+    const int which = kind & VERTEX_MIRRORED ? 1 : 0;
     uint32_t length;
 
-    if (current && revision == batch->program_revision && revision_kind == kind)
-        return current;
+    if (last[which].shader && last[which].revision == batch->program_revision && last[which].kind == kind)
+        return last[which].shader;
     length = vertex_program_length(batch->program, batch->program_start);
     if (!length) {
         missing("a vertex program without an end");
         return NULL;
     }
-    current = known_vertex(batch->program, batch->program_start, length, kind);
-    revision = batch->program_revision;
-    revision_kind = kind;
-    return current;
+    last[which].shader = known_vertex(batch->program, batch->program_start, length, kind);
+    last[which].revision = batch->program_revision;
+    last[which].kind = kind;
+    return last[which].shader;
 }
 
 static uint64_t pixel_shader(const PixelState *state)
@@ -417,7 +418,7 @@ static void send_uniforms(const Nv2aRawBatch *batch, const VertexUniforms *verte
     }
 }
 
-static void send_sun(uint32_t sun)
+static void send_sun_vertex(void)
 {
     const SunVertex *vertex = sunlight_vertex();
 
@@ -426,6 +427,11 @@ static void send_sun(uint32_t sun)
         pass_vertex_data(2, vertex, sizeof *vertex);
         bound.sun_vertex_sent = 1;
     }
+}
+
+static void send_sun(uint32_t sun)
+{
+    send_sun_vertex();
     /* The same for all of a level in a frame. */
     if (bound.sun_slot != sunlight_slot())
         bound.sun_pixel_sent = bound.lamps_sent = 0;
@@ -636,6 +642,103 @@ static void draw_figures(const Nv2aRawBatch *land)
     }
 }
 
+static WaterKind water_of(const uint32_t *reg, const Surface *target)
+{
+    Texture texture;
+
+    if (!water_on() || target->width != 640 || target->height != 480 || !pixel_stage_samples(REG(SET_SHADER_STAGE_PROGRAM), 0))
+        return NO_WATER;
+    texture_read(&texture, reg, 0);
+    return water_kind(texture.address);
+}
+
+/* How far what lies level in a batch is from the camera, squared, and how high it is there: far out the sea can rise to the horizon. Less than
+ * 0 when nothing in it does. */
+static float nearest_water(const Nv2aRawBatch *batch, const uint8_t (*piece)[4], float *height)
+{
+    enum { CORNERS = 8192, UP = 248 /* of 255 */ };
+    static float corners[CORNERS][4];
+    const uint32_t count = vertices_numbers(batch, 0, corners, CORNERS);
+    float low[3], high[3], nearest = 0, away = 0, eye[3];
+    bool any = false;
+
+    for (int k = 0; k < 3; k++)
+        eye[k] = sunlight_vertex()->place[k][3];
+    *height = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        float at[3], off = 0;
+
+        if (piece[i][1] < UP)
+            continue;
+        sunlight_world(corners[i], at);
+        for (int k = 0; k < 3; k++) {
+            low[k] = any ? SDL_min(low[k], at[k]) : at[k];
+            high[k] = any ? SDL_max(high[k], at[k]) : at[k];
+            off += (at[k] - eye[k]) * (at[k] - eye[k]);
+        }
+        if (!any || off < nearest) {
+            nearest = off;
+            *height = at[1];
+        }
+        any = true;
+    }
+    /* The corner can be far away though the camera is right above. */
+    for (int k = 0; k < 3 && any; k++) {
+        const float off = k == 1 ? eye[1] - *height : SDL_max(SDL_max(low[k] - eye[k], eye[k] - high[k]), 0.0f);
+
+        away += off * off;
+    }
+    return any ? away : -1;
+}
+
+/* The game paints white rings around whoever swims, flat ones that lie on the water. Ours are waves, and those stay as a faint light on them. */
+static const Nv2aRawBatch *with_faint_rings(const Nv2aRawBatch *batch, const uint32_t *reg)
+{
+    enum { ONE = 1, CORNERS = 8, SHOWN = 96 + 11 };
+    static float constants[VERTEX_CONSTANTS][4];
+    static Nv2aRawBatch changed;
+    float corners[CORNERS][4], at[3];
+
+    if (batch->count > CORNERS || !REG(SET_BLEND_ENABLE) || REG(SET_BLEND_FUNC_DFACTOR) != ONE || vertices_numbers(batch, 0, corners, CORNERS) != 4
+        || corners[0][1] != corners[1][1] || corners[0][1] != corners[2][1] || corners[0][1] != corners[3][1] || !sunlight_world_of(batch, corners[0], at)
+        || !water_is_at(at[1]))
+        return batch;
+    memcpy(constants, batch->constants, sizeof constants);
+    constants[SHOWN][3] *= 0.35f;
+    changed = *batch;
+    changed.constants = (const float (*)[4])constants;
+    return &changed;
+}
+
+static void send_water(void)
+{
+    uint32_t size;
+    const void *data = water_pixel(&size);
+
+    send_sun_vertex();
+    pass_pixel_data(1, data, size);
+    bound.sun_pixel_sent = bound.lamps_sent = 0;
+}
+
+/* The same draw as the water shows it, NULL while its shaders are being made. */
+static SDL_GPUGraphicsPipeline *mirrored(const Nv2aRawBatch *batch, const uint32_t *reg, bool sky, uint32_t alpha_func, int kind, const PixelState *look, const PipelineState *given)
+{
+    const VertexShader *vertex = vertex_shader(batch, kind | VERTEX_MIRRORED);
+    PixelState pixel = *look;
+    PipelineState state = *given;
+
+    /* As few kinds of shaders as will do (shader_list.c). */
+    pixel.every_sample = 0;
+    pixel.sun &= ~(uint32_t)(MIRRORS | SUN_FIGURES);
+    pixel.alpha_func = alpha_func;
+    state.cull = state.front = 0;
+    state.depth_write &= !state.blend;
+    state.depth_func = state.depth_test ? REG(SET_DEPTH_FUNC) : 0;
+    /* Its alpha says where there is land and not only sky. */
+    state.color_mask = state.blend || sky ? state.color_mask & ~(uint32_t)SDL_GPU_COLORCOMPONENT_A : state.color_mask | SDL_GPU_COLORCOMPONENT_A;
+    return vertex ? known_draw(vertex, known_pixel(&pixel), &state, 0) : NULL;
+}
+
 static void draw(const Nv2aRawBatch *sent)
 {
     const uint32_t *reg = nv2a_registers();
@@ -643,20 +746,22 @@ static void draw(const Nv2aRawBatch *sent)
     PixelState pixel_state;
     PixelUniforms pixel_uniforms;
     VertexUniforms vertex_uniforms;
-    SDL_GPUTextureSamplerBinding textures[4 + SUN_PICTURES + GROUND_PICTURES];
-    SDL_GPUGraphicsPipeline *pipeline;
+    SDL_GPUTextureSamplerBinding textures[4 + SUN_PICTURES + GROUND_PICTURES + SHINE_PICTURES];
+    SDL_GPUGraphicsPipeline *pipeline, *in_mirror = NULL;
+    WaterKind water;
+    int kind;
     const VertexShader *vertex;
     VertexRange range;
     Surface *color, *depth;
     SDL_Rect clip;
     Targets targets = { 0 };
-    uint32_t texture_count;
+    uint32_t texture_count, alpha_func;
     Sampled sampled = { 0 };
     WideChange change;
     const uint8_t (*piece)[4];
     const BounceCorner *paint;
     const Nv2aRawBatch *batch = sent;
-    bool is_land, no_fog;
+    bool is_land, no_fog, is_water, is_sky, mirrors;
 
     if ((REG(SET_TRANSFORM_EXECUTION_MODE) & 3) != 2) {
         missing("the fixed vertex pipeline");
@@ -674,6 +779,17 @@ static void draw(const Nv2aRawBatch *sent)
     if (!clip.w || !clip.h)
         return;
     piece = piece_of(batch, reg, color);
+    is_sky = water_on() && !piece && !REG(SET_BLEND_ENABLE) && is_vast(batch);
+    water = water_of(reg, color);
+    /* The foam that the game lays over the sea. Where the same picture falls down a wall it stays. */
+    if (water == WATER_FOAM && piece) {
+        float height;
+
+        if (nearest_water(batch, piece, &height) >= 0 && water_is_at(height))
+            return;
+    }
+    is_water = piece && water == WATER_SEA;
+    mirrors = piece && (water == WATER_SWAMP || water == WATER_POOL || water == WATER_BROOK || water == WATER_ICE);
     is_land = piece && grass_on() && depth && clip.w == 640 && sunlight_is_land();
     if ((REG(SET_BLEND_ENABLE) && !piece) || !depth || color->width != 640)
         draw_meadow();
@@ -682,19 +798,37 @@ static void draw(const Nv2aRawBatch *sent)
     memset(&pixel_uniforms, 0, sizeof pixel_uniforms);
     pixel_state_read(&pixel_state, reg);
     /* A passage below ground has no sun, though the level beside it has one. */
-    if (!sunlight_shines() && !lamps_on())
+    if (!sunlight_shines() && !lamps_on() && !is_water && !mirrors)
         piece = NULL;
-    paint = piece && lamps_on() ? sunlight_paint() : NULL;
+    paint = piece && lamps_on() && !is_water ? sunlight_paint() : NULL;
     pixel_state.sun = piece ? (sunlight_shines() ? SUN_SHINES : 0) | (lamps_on() ? LAMPS_SHINE : 0) : 0;
     if (pixel_state.sun && light_alone())
         pixel_state.sun |= LIGHT_ALONE;
+    if (mirrors) {
+        float height;
+        const float away = nearest_water(batch, piece, &height);
+
+        if (away >= 0)
+            water_level_at(height, away);
+        pixel_state.sun |= MIRRORS;
+        if (pixel_state.sun & SUN_SHINES && pixel_stage_samples(pixel_state.stage_program, 1))
+            pixel_state.sun |= SUN_FIGURES;
+    }
+    if (is_water) {
+        memset(&pixel_state, 0, sizeof pixel_state);
+        pixel_state.stage_program = 1;
+        pixel_state.sun = IS_WATER;
+    }
     world_is_over |= color->width < 640 && !color->swizzled;
     if (lamps_on())
         batch = with_lamps(sent, reg, color, clip, piece != NULL);
-    vertex = vertex_shader(batch, (pixel_state.flat ? VERTEX_FLAT : 0) | (pixel_state.sun ? VERTEX_SUNLIT : 0) | (paint ? VERTEX_PAINTED : 0));
+    kind = (pixel_state.flat ? VERTEX_FLAT : 0) | (pixel_state.sun ? VERTEX_SUNLIT : 0) | (paint ? VERTEX_PAINTED : 0);
+    vertex = vertex_shader(batch, kind);
     if (!vertex)
         return;
-    no_fog = !vertex->on_screen && depth && pixel_state_with_fog(&pixel_state);
+    if (water_on() && !piece && !vertex->on_screen)
+        batch = with_faint_rings(batch, reg);
+    no_fog = !is_water && !vertex->on_screen && depth && pixel_state_with_fog(&pixel_state);
     /* Only the shadows of figures are drawn into a swizzled one. */
     if (color->swizzled && !vertex->on_screen)
         sunlight_figure(batch);
@@ -703,7 +837,7 @@ static void draw(const Nv2aRawBatch *sent)
     if (pixel_state.sun & SUN_SHINES) {
         if (pixel_state.sun & SUN_FIGURES)
             draw_figures(batch);
-        if (sunlight_figures_wait())
+        if (sunlight_figures_wait() && !mirrors)
             pixel_state.sun &= ~(uint32_t)SUN_FIGURES;
         sunlight_pictures(textures + texture_count);
         /* What comes before the figures in a frame does not look for them. Said all the same, it would cut the pass of the world in two. */
@@ -715,8 +849,17 @@ static void draw(const Nv2aRawBatch *sent)
         sunlight_ground(textures + texture_count);
         texture_count += GROUND_PICTURES;
     }
+    if (is_water) {
+        water_pictures(textures + texture_count);
+        texture_count += WATER_PICTURES - 1;
+    }
+    if (mirrors) {
+        water_shine_pictures(textures + texture_count);
+        texture_count += SHINE_PICTURES;
+    }
     /* A card may leave out what lies behind only where no pixel can be dropped, and the sun is dear for what nobody sees. */
-    if (pixel_state.sun && !sampled.holes && !REG(SET_BLEND_ENABLE) && sunlight_is_full(batch))
+    alpha_func = pixel_state.alpha_func;
+    if (pixel_state.sun && !mirrors && !sampled.holes && !REG(SET_BLEND_ENABLE) && sunlight_is_full(batch))
         pixel_state.alpha_func = 0;
     pixel_state.every_sample = has_holes(reg, &pixel_state, &sampled);
     read_vertex_uniforms(&vertex_uniforms, reg, color);
@@ -736,16 +879,29 @@ static void draw(const Nv2aRawBatch *sent)
         lacks++;
         return;
     }
+    if (water_mirrors(is_sky) && !is_water && depth && !world_is_over && clip.w == 640 && can_be_late(color, vertex))
+        in_mirror = pipeline == bound.pipeline && bound.mirrored ? bound.mirrored : mirrored(batch, reg, is_sky, alpha_func, kind, &pixel_state, &state);
     targets.color = surface_target(color, 1);
     targets.depth = depth ? surface_target(depth, 1) : NULL;
+    if (is_water) {
+        float height;
+        const float away = nearest_water(batch, piece, &height);
 
+        water_batch(height, SDL_max(away, 0.0f), REG(SET_BLEND_ENABLE) != 0, sent->constants, &vertex_uniforms, pixel_uniforms.fog_color, color->width * surface_scale(color), color->height * surface_scale(color));
+    }
+
+    if (mirrors)
+        water_shine(water, REG(SET_BLEND_ENABLE) != 0, color->width * surface_scale(color), color->height * surface_scale(color), pixel_uniforms.fog_color);
     begin_pass(&targets, color);
+    if (is_water || mirrors)
+        passes_show_mirror();
     for (uint32_t i = 0; i < sampled.drawn_count; i++)
         passes_reads(sampled.drawn[i]);
     set_scissor(color, clip);
-    if (pipeline != bound.pipeline)
-        pass_pipeline(pipeline, state.depth_test || state.stencil_test);
+    if (pipeline != bound.pipeline || in_mirror != bound.mirrored)
+        pass_pipeline_mirrored(pipeline, state.depth_test || state.stencil_test, in_mirror, is_sky);
     bound.pipeline = pipeline;
+    bound.mirrored = in_mirror;
     if (state.blend)
         set_blend_color(reg);
     if (state.stencil_test && bound.stencil_ref != (uint8_t)REG(SET_STENCIL_FUNC_REF)) {
@@ -753,8 +909,16 @@ static void draw(const Nv2aRawBatch *sent)
         pass_stencil(bound.stencil_ref);
     }
     send_uniforms(batch, &vertex_uniforms, &pixel_uniforms);
-    if (pixel_state.sun)
+    if (is_water)
+        send_water();
+    else if (pixel_state.sun)
         send_sun(pixel_state.sun);
+    if (mirrors) {
+        uint32_t size;
+        const void *data = water_shine_pixel(&size);
+
+        pass_pixel_data(SHINE_DATA, data, size);
+    }
     if (texture_count)
         pass_textures(textures, texture_count);
     pass_draw_indexed(range.vertex_offset, range.index_offset, range.wide, range.index_count);
@@ -1265,7 +1429,7 @@ int gpu_picture_scale(void)
 
 static void change_picture(void)
 {
-    static int sun = -1, light = -1;
+    static int sun = -1, light = -1, water = -1;
     GpuPicture wanted;
     SDL_GPUSampleCount samples;
 
@@ -1286,10 +1450,12 @@ static void change_picture(void)
     sunlight_set(wanted.sun, wanted.light);
     lamps_strength(wanted.light);
     grass_set(wanted.grass, samples);
-    if (sun != wanted.sun || light != wanted.light) {
+    water_set(wanted.water);
+    if (sun != wanted.sun || light != wanted.light || water != wanted.water) {
         sun = wanted.sun;
         light = wanted.light;
-        shader_list_learn(sun, light);
+        water = wanted.water;
+        shader_list_learn(sun, light, water);
         known_more(false);
     }
     texture_packs_set(wanted.texture_packs, wanted.write_textures);
@@ -1353,6 +1519,7 @@ static void present(uint32_t address, uint32_t pitch)
     surfaces_next_frame();
     sunlight_next_frame();
     grass_next_frame();
+    water_next_frame();
     meadow.waits = meadow.done = false;
     lamps_next_frame();
     world_is_over = false;
@@ -1397,6 +1564,7 @@ int gpu_start(const char *driver)
     surfaces_start(device);
     sunlight_start(device);
     grass_start(device);
+    water_start(device);
     nv2a_raw_backend_register(&backend);
     fprintf(stderr, "[GPU] drawing with %s, %s\n", SDL_GetGPUDeviceDriver(device),
             SDL_GetStringProperty(SDL_GetGPUDeviceProperties(device),
@@ -1414,12 +1582,12 @@ void gpu_prepare(const char *game_folder, const char *user_folder, const void *x
     SDL_UnlockMutex(picture.lock);
     if (xbe) {
         shader_list_open(xbe, xbe_size);
-        shader_list_learn(wanted.sun, wanted.light);
+        shader_list_learn(wanted.sun, wanted.light, wanted.water);
     }
     known_prepare(user_folder, surfaces_supported((uint32_t)wanted.samples));
     if (xbe) {
         /* F10 changes to the style with all its parts at any time. */
-        shader_list_learn(1, 1);
+        shader_list_learn(1, 1, 1);
         known_more(true);
         shader_list_learn_rest();
         known_more(false);
@@ -1436,7 +1604,7 @@ void gpu_make_shaders(const char *user_folder, const void *xbe, size_t xbe_size,
     enum { PAUSE = 100 /* ms */ };
 
     shader_list_open(xbe, xbe_size);
-    shader_list_learn(1, 1);
+    shader_list_learn(1, 1, 1);
     shader_list_learn_rest();
     for (int i = 0; i < count; i++) {
         const SDL_GPUSampleCount wanted = surfaces_supported((uint32_t)samples[i]);

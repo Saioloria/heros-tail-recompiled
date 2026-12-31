@@ -164,6 +164,7 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_STYLE_SUN] = { "Sun and shadows", "Sonne und Schatten", "Soleil et ombres", "Sol y sombras", "Sole e ombre", "Zon en schaduw" },
     [T_STYLE_LIGHT] = { "Light", "Licht", "Lumière", "Luz", "Luce", "Licht" },
     [T_STYLE_GRASS] = { "Grass", "Gras", "Herbe", "Hierba", "Erba", "Gras" },
+    [T_STYLE_WATER] = { "Water", "Wasser", "Eau", "Agua", "Acqua", "Water" },
     [T_ORIGINAL] = { "Original", "Original", "D'origine", "Original", "Originale", "Origineel" },
     [T_AS_ON_XBOX] = { "As on the Xbox", "Wie auf der Xbox", "Comme sur Xbox", "Como en Xbox", "Come su Xbox", "Als op de Xbox" },
     [T_UNLIMITED] = { "Unlimited", "Unbegrenzt", "Illimité", "Sin límite", "Senza limite", "Onbeperkt" },

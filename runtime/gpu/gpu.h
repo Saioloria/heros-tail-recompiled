@@ -37,6 +37,7 @@ typedef struct {
     int sun;                    /* light and shadows of the sun: 0 off, 1 little, 2 much */
     int light;                  /* fire and magic light up what is around them: 0 off, 1 little, 2 much */
     int grass;                  /* on the meadows: 0 off, 1 little, 2 much */
+    int water;                  /* waves and mirror images on it: 0 off, 1 little, 2 much */
     int repair_textures;        /* the pictures that the game draws scrambled or too pale are put right */
 } GpuPicture;
 

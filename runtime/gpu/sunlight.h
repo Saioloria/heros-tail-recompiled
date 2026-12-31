@@ -55,6 +55,13 @@ bool sunlight_is_full(const Nv2aRawBatch *batch);
 const SunVertex *sunlight_vertex(void);
 /* A piece in this frame has told where the camera is, so what the above says about places is true. */
 bool sunlight_sees(void);
+/* For a level mirror at that height: from what a shader makes of a corner, x, y, w and 1, to the same upside down, and as the fourth row how high it
+ * is. False while the camera is not known in this frame, or below it. */
+bool sunlight_mirror(float height, float out[4][4]);
+/* Where in the world a place of the last batch is that was a piece of a level, from its own coordinates. */
+void sunlight_world(const float at[3], float out[3]);
+/* The same for any batch, by the matrix it is drawn with. False while the camera is not known in this frame. */
+bool sunlight_world_of(const Nv2aRawBatch *batch, const float at[3], float out[3]);
 const SunPixel *sunlight_pixel(void);
 /* The same for the level of a slot, whether it has a sun, and how much of what is painted anew is seen by now. */
 const SunPixel *sunlight_pixel_of(int slot);

@@ -6,6 +6,7 @@
 #define STYLE_PARTS(X) \
     X(SUN, "sun") \
     X(LIGHT, "light") \
-    X(GRASS, "grass")
+    X(GRASS, "grass") \
+    X(WATER, "water")
 
 #endif

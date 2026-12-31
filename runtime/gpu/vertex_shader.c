@@ -262,6 +262,8 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
         text_add(out, "layout(std140, set = 1, binding = 2) uniform Sun { vec4 sun_place[3], sun_paint; };\n"
                       "layout(location = 7) out vec3 sun_at;\nlayout(location = 8) out vec4 sun_corner;\n");
     }
+    if (kind & VERTEX_MIRRORED)
+        text_add(out, "layout(std140, set = 1, binding = 3) uniform Mirror { vec4 mirror[4]; };\n");
     if (kind & VERTEX_PAINTED) {
         inputs |= 1u << PAINT;
         text_add(out, "layout(location = 9) out vec4 painted_anew;\nlayout(location = 10) out vec3 lava;\n");
@@ -313,5 +315,13 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                       "    sun_at = vec3(dot(sun_place[0], seen), dot(sun_place[1], seen), dot(sun_place[2], seen));\n"
                       "    sun_corner = vec4(v1.xyz * 2.0 - 1.0, v1.w);\n",
                  VIEWPORT_OFFSET, VIEWPORT_OFFSET - 1);
+    /* From the pixel through the world to where the mirror shows it. */
+    if (kind & VERTEX_MIRRORED)
+        text_add(out, "    vec4 back = vec4((r[12].xy - c[%d].xy) / c[%d].xy * p.w, p.w, 1.0);\n"
+                      "    vec3 turned = vec3(dot(mirror[0], back), dot(mirror[1], back), dot(mirror[2], back));\n"
+                      "    vec2 pixel = turned.xy * c[%d].xy + (c[%d].xy + screen.w) * turned.z;\n"
+                      "    gl_Position = vec4((pixel.x * screen.x - turned.z) * wide.x + wide.y * turned.z, turned.z - pixel.y * screen.y,\n"
+                      "                       dot(mirror[3], back), turned.z);\n",
+                 VIEWPORT_OFFSET, VIEWPORT_OFFSET - 1, VIEWPORT_OFFSET - 1, VIEWPORT_OFFSET);
     text_add(out, "}\n");
 }

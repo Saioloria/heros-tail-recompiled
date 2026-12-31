@@ -23,6 +23,7 @@ executor's thread:
 | `sunlight.c` | what the [sun](#sun-and-shadows) shines on, and the figures as it sees them |
 | `lamps.c`, `glows.c` | the [light of fire and magic](#light), and of what [glows](#what-glows) without one |
 | `grass.c` | the [grass](#grass) on the meadows |
+| `water.c` | the [water](#water), and what it and ice mirror |
 | `surfaces.c` | what the game draws into; lives on the card and can be larger than the game's picture |
 | `pipelines.c` | blending, depth, stencil and culling as pipelines |
 | `known_shaders.c` | keeps every shader and pipeline, and makes them [ahead of the game](#shaders-ahead-of-the-game) |
@@ -255,6 +256,40 @@ once for the whole level, when it is loaded, and all of them lie on the card fro
 Low draws two thirds of the tufts, spread wider, up to 50 units. High costs 0.4 ms a frame on the mean while one runs and 0.8 ms at most, on an M4 at 1920x1440 with 4 samples.
 Its shaders are not on [the list](#the-list): a thread of its own makes them when the part is on, and nothing grows until they are there.
 
+## Water
+
+With the part [`style-water`](runtime.md#the-style) [water and ice](../game-notes/graphics.md#water-and-ice) look wet. Low mirrors only the sky, high everything.
+
+| What | How it is drawn |
+|---|---|
+| the sea and lakes | a shader of their own: waves, clear where it is shallow, light on the ground, foam, rings around whoever swims, sparks of the sun, and from below a bright window overhead |
+| swamps, pools, brooks and ice | as before, with their colour, sun, shadows and lamps, and the mirror image on top. That of ice is blurred, and stands still |
+| waterfalls | as before. The sea boils at their feet |
+
+| Step | Where |
+|---|---|
+| how deep the water is at each half unit, how far the nearest land that breaks through the surface and how far a waterfall, worked out from the level's shape when it is loaded, in 2 to 170 ms | `shore.c` |
+| the water is told by the address of its picture in the level's file | `land.c`, `water.c` |
+| the mirror: the draws of a frame are [written down](#passes) anyway. Before the pass with the water those of the world are sent once more, upside down and at most 640 by 480 pixels large, with the samples of the picture. Their vertex shaders go from the pixel through the world to where the mirror shows it, so that no corner is worked out twice | `passes.c`, `vertex_shader.c` |
+| in the mirror the height above the water takes the place of the depth, which leaves out whatever lies below | `sunlight.c` |
+
+| Rule | Why |
+|---|---|
+| the mirror is level with the nearest water below the camera, in the next frame. Other heights show the sky, and a change comes in within a quarter of a second | one mirror is enough for nearly every view |
+| its height is that of the corner nearest to the camera | far out the sea rises |
+| it belongs to the pass that has the water in it | beside a shop pad another one comes before |
+| the sky in it takes on the colour of the water, land hardly | a purple sky would make a purple sea |
+| how much is mirrored follows from the angle, and far out it is less | waves too small to be seen still turn towards whoever looks |
+| the waves are three layers of one picture, each turned and of another size, with smaller levels for the distance | no pattern is seen to come again, and nothing flickers |
+| the light on the ground is moved by the angle of the view and the depth | it lies below and not on the surface |
+| the edge of the water runs up a flat shore and back, and leaves it wet | the shore of the game is a line of straight pieces |
+| fog is worked out for each pixel | the sea has triangles that are hundreds of units long |
+| turquoise only below the sky, sparks too | caves keep their colour |
+| the foam and the white rings of the game are left out or faint | ours take their place |
+
+High costs 0.2 to 0.7 ms a frame on an M4 at 1920x1440 with 4 samples, most on the ice of the citadel, and low 0.1 to 0.3 ms. The sun and two layers of
+foam are no longer drawn on the sea, which pays for a part of it.
+
 ## Depth
 
 The depth buffer holds floats and is upside down: 1 is nearest, 0 farthest, and `less` becomes `greater`. For a W
@@ -321,7 +356,7 @@ made before it runs, and the driver keeps it in a cache of its own:
 | the number of samples changes | every pipeline is needed anew. The picture stays as it is until those are there that the game has used so far |
 | [the computer is measured](runtime.md#graphics-profiles) | nothing ahead, it would count as slow frames |
 
-On an M4 these are about 17200 pipelines of 220 shaders for each number of samples: 6 s on a computer that has never seen them, 0.5 s from then on. A tenth of
+On an M4 these are about 25600 pipelines of 410 shaders for each number of samples: 9 s on a computer that has never seen them, 0.5 s from then on. A tenth of
 them was seen at work and took 4 s of those.
 What is still made while one plays and takes longer than 0.4 s is shown at the top of the game, in its own letters and with a percentage.
 
@@ -344,6 +379,7 @@ It says what was seen, and `shader_list.c` works out what else follows from that
 | every way to colour that was seen, with each of the game's 16 settings of a material | which ones meet is up to the makers of a level |
 | alpha written and not written | that is the same for a whole level |
 | what a style changes, and smooth letters, with the rules of `draw()` in `renderer.c` | a new part of a style needs its rule there and no new recording |
+| everything in the world once more for the [mirror](#water), but without telling apart what is not seen there: both sides of everything, no shadows of figures | it would be twice as many otherwise |
 
 There is one rule less than there could be: what a level draws without fog gets the shader for fog and is told that there is none (`pixel_state_with_fog()`).
 

@@ -157,6 +157,31 @@ The ground often lies in several sheets over the same corners. The meadow can be
 the ground. Which side is the front is certain only by the order of the corners, where every second triangle of a strip runs the other way. What lies on the ground has sheets of its own a little higher: a carpet 0.03 to 0.06 units, a
 path, which is a model of its own and blended at its sides (`0A909E12` in Dragon Village), 0.05.
 
+## Water and ice
+
+All of it is land or a placed model with a moving picture. By their numbers in [texture packs](../architecture/texture-packs.md), the same on both discs:
+
+| Picture | What | Where |
+|---|---|---|
+| `5B7C10C8`, 24 frames | the sea and lakes | Dragon Shores, The Beach, Stormy Beach, small ones in Sunken City and Watery Tomb, seven minigames |
+| `E7E59613` | swamp | Dragon Swamp, Swamp Attack, the first minigame of Blinky |
+| `DE497B20` | pools | The Beach |
+| `8B830E3F`, 16 frames | waves | alone in Sunken City and Mine & Foundry, as a second layer over swamps and pools |
+| `2171D5F0` | brooks | Dragon Village |
+| `F07FB083` | waterfalls, and what flows away from them | Dragon Village, Dragon Shores, the second minigame of Sparx |
+| `917A92FF`, `020DAEF0` | ice | the levels of the snow |
+| `FA6826F2`, `998EAA53` | foam over the corners of the sea, or falling down a wall | The Beach, the first minigame of the turtles, Sunken City |
+| `BD430A95`, `DF3935CD`, 24 frames | light on the ground below water, added | The Beach, Sunken City |
+
+Water lies level everywhere, but far out the sea can rise to the horizon: 10 units in one mesh in Dragon Shores. A level has up to a dozen
+heights of it. Near the shore the sea is blended, writes no depth and comes after the land. Farther out it is drawn like land, sometimes
+before the ground below it, and where the two meet the paint of the blended one is solid.
+
+Whoever swims has up to four white rings around: flat quads from -1 to 1 at the height of the water, added, with their brightness in
+the fourth number of the constant 11.
+
+The sky is a ball of 500 units around the figure, drawn without fog.
+
 ## Shadows
 
 Figures are drawn into the shadow texture as seen from straight above, from 52 units over the figure that is played and a few units beside

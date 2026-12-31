@@ -10,6 +10,7 @@
 #include "engine.h"
 #include "frame_rate.h"
 #include "gpu/grass.h"
+#include "gpu/water.h"
 #include "imports.h"
 #include "keys.h"
 #include "library_host.h"
@@ -836,6 +837,7 @@ void controls_read(const ControlAddresses *game)
     seek_frame(played, game->frame_time, game->breaths);
     probe_frame(lately(figure_frame) ? played : 0);
     grass_frame(lately(alive_frame) ? stands : NULL, controls_in_menu() ? 0 : MEMF(game->frame_time) / 60);
+    water_frame(lately(alive_frame) ? stands : NULL, controls_in_menu() ? 0 : MEMF(game->frame_time) / 60);
     for (int code = 1; code < KEY_CODES; code++) {
         const bool wheel = code >= MOUSE_WHEEL_UP, rests = wheel && keys[code];
         const int count = rests ? 0 : SDL_SetAtomicInt(&presses[code], 0);

@@ -228,6 +228,19 @@
       "defaults": {"style-grass": "2"}
     },
     {
+      "id": "style_water",
+      "label": "Water",
+      "help": "Part of the style Custom: clear water with waves, foam at the shore and mirror images, also on ice.",
+      "group": "Graphics",
+      "when": {"style": "2"},
+      "choices": [
+        {"label": "Off", "set": {"style-water": "0"}},
+        {"label": "Low", "set": {"style-water": "1"}},
+        {"label": "High", "set": {"style-water": "2"}}
+      ],
+      "defaults": {"style-water": "2"}
+    },
+    {
       "id": "graphics_test",
       "label": "Graphics Test",
       "help": "Finds the sharpest picture this computer draws smoothly, and asks for the style. It takes about a minute, comes before the first game by itself, and changes the resolution, smooth edges, sharp textures, widescreen and the frame rate.",

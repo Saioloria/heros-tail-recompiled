@@ -81,7 +81,29 @@ typedef struct {
     PipelineState state;
     const ListedInputs *inputs;
     bool with_normal, in_world, land;
+    bool boned;                 /* no water is, though a brook can sway */
 } Draw;
+
+/* As mirrored() in renderer.c changes what the water shows. Its alpha tells land from sky. */
+static void learn_mirrored(const Draw *draw, const PixelState *given, int kind, const PipelineState *seen)
+{
+    PixelState look = *given;
+    PipelineState state = *seen;
+
+    look.every_sample = 0;
+    state.cull = state.front = 0;
+    state.depth_write &= !state.blend;
+    state.depth_func = (state.depth_func & ~5u) | (state.depth_func & 1) << 2 | (state.depth_func >> 2 & 1);
+    state.color_mask = state.blend ? state.color_mask & ~(uint32_t)SDL_GPU_COLORCOMPONENT_A : state.color_mask | SDL_GPU_COLORCOMPONENT_A;
+    known_learn((const uint32_t (*)[4])draw->program->words, draw->program->length, kind | VERTEX_MIRRORED, &look, &state);
+    if (state.blend || look.sun)
+        return;
+    state.color_mask &= ~(uint32_t)SDL_GPU_COLORCOMPONENT_A;
+    known_learn((const uint32_t (*)[4])draw->program->words, draw->program->length, kind | VERTEX_MIRRORED, &look, &state);
+}
+
+/* What stands around water is drawn in its mirror too. */
+static bool in_mirror;
 
 /* Whether there is fog and whether alpha is written is the same for a whole level, and any other one can have it the other way round. */
 static void learn(const Draw *draw, const PixelState *given, int kind)
@@ -108,6 +130,9 @@ static void learn(const Draw *draw, const PixelState *given, int kind)
     known_learn(words, draw->program->length, kind, &look, &state);
     if (!draw->in_world)
         return;
+    /* It does without the shadows of figures, and always has the alpha test. */
+    if (in_mirror && !(look.sun & (SUN_FIGURES | MIRRORS)) && look.sun != IS_WATER && (look.alpha_func || !draw->look.alpha_func))
+        learn_mirrored(draw, &look, kind, &state);
     state.color_mask ^= SDL_GPU_COLORCOMPONENT_A;
     known_learn(words, draw->program->length, kind, &look, &state);
 }
@@ -134,18 +159,37 @@ static void learn_lit(const Draw *draw, int sun)
 
     look.sun = (uint32_t)sun;
     learn(draw, &look, kind);
-    if (look.alpha_func && !draw->state.blend) {
+    if (look.alpha_func && !draw->state.blend && !(sun & MIRRORS)) {
         look.alpha_func = look.every_sample = 0;
         learn(draw, &look, kind);
     }
 }
 
-static void learn_with_style(const Draw *draw, int sun, int light)
+/* The sea has one shader for everything. */
+static void learn_sea(const Draw *draw)
+{
+    PixelState look;
+
+    memset(&look, 0, sizeof look);
+    look.stage_program = 1;
+    look.sun = IS_WATER;
+    look.texture[0].opaque = draw->look.texture[0].opaque;
+    look.texture[0].alpha_kill = draw->look.texture[0].alpha_kill;
+    learn(draw, &look, VERTEX_SUNLIT);
+}
+
+static void learn_with_style(const Draw *draw, int sun, int light, int water)
 {
     const int lamps = light ? LAMPS_SHINE : 0;
 
     if (!draw->land)
         return;
+    if (water && !draw->boned && pixel_stage_samples(draw->look.stage_program, 0)) {
+        learn_sea(draw);
+        learn_lit(draw, MIRRORS | lamps);
+        if (sun)
+            learn_lit(draw, MIRRORS | SUN_SHINES | (pixel_stage_samples(draw->look.stage_program, 1) ? SUN_FIGURES : 0) | lamps);
+    }
     /* Below ground there are lamps, but no sun. */
     if (lamps)
         learn_lit(draw, lamps);
@@ -161,11 +205,13 @@ static Draw draw_of(const ListedDraw *listed)
     const bool in_world = !vertex_program_is_flat((const uint32_t (*)[4])program->words, 0) && listed_states[listed->state].has_depth;
 
     return (Draw){ .program = program, .look = listed_looks[listed->look], .state = listed_states[listed->state], .inputs = &listed_inputs[listed->inputs],
-                   .with_normal = in_world && vertex_program_inputs((const uint32_t (*)[4])program->words, 0) >> NORMAL & 1, .in_world = in_world, .land = listed->land };
+                   .with_normal = in_world && vertex_program_inputs((const uint32_t (*)[4])program->words, 0) >> NORMAL & 1, .in_world = in_world, .land = listed->land,
+                   .boned = places[listed->program] != NOWHERE && places[listed->program] & BONES };
 }
 
-void shader_list_learn(int sun, int light)
+void shader_list_learn(int sun, int light, int water)
 {
+    in_mirror = water != 0;
     /* The title comes first and draws its land before it knows of any light. */
     for (int style = 0; style < 2; style++)
         for (size_t i = 0; i < SDL_arraysize(listed_draws); i++) {
@@ -176,7 +222,7 @@ void shader_list_learn(int sun, int light)
                 continue;
             draw = draw_of(listed);
             if (style)
-                learn_with_style(&draw, sun, light);
+                learn_with_style(&draw, sun, light, water);
             else
                 learn_plain(&draw);
         }
@@ -191,7 +237,7 @@ static void learn_in_lights(Draw *draw, int place)
             continue;
         draw->with_normal = vertex_program_inputs((const uint32_t (*)[4])draw->program->words, 0) >> NORMAL & 1;
         learn_plain(draw);
-        learn_with_style(draw, 1, 1);
+        learn_with_style(draw, 1, 1, 1);
     }
 }
 
@@ -223,6 +269,7 @@ void shader_list_learn_rest(void)
     /* Where in the table a style was seen to change something, in any light. It can wherever there are no bones. */
     static bool is_land[TABLE];
 
+    in_mirror = true;
     for (size_t i = 0; i < SDL_arraysize(listed_draws); i++)
         if (listed_draws[i].land && places[listed_draws[i].program] != NOWHERE)
             is_land[places[listed_draws[i].program] & ~LIGHTS] = true;

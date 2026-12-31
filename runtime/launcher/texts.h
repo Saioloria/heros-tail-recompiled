@@ -364,6 +364,12 @@
       "Hierba en los prados, que se mueve con el viento y se aparta al pasar.", \
       "Erba sui prati, che si muove al vento e si piega al passaggio.", \
       "Gras op de weiden, dat beweegt in de wind en meegeeft als er iemand doorheen loopt.") \
+    X(ABOUT_STYLE_WATER, "Clear water with waves, foam at the shore and mirror images.", \
+      "Klares Wasser mit Wellen, Schaum am Ufer und Spiegelbildern.", \
+      "Une eau claire avec des vagues, de l'écume au bord et des reflets.", \
+      "Agua clara con olas, espuma en la orilla y reflejos.", \
+      "Acqua limpida con onde, schiuma a riva e riflessi.", \
+      "Helder water met golven, schuim langs de kant en spiegelbeelden.") \
     X(ABOUT_STEADY, "For the profile Automatic: goes one step down when the game stutters for several seconds.", \
       "Für das Profil Automatisch: geht eine Stufe herunter, wenn das Spiel mehrere Sekunden lang ruckelt.", \
       "Pour le profil Automatique : descend d'un cran si le jeu saccade pendant plusieurs secondes.", \

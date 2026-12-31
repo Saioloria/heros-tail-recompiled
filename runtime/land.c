@@ -21,7 +21,7 @@ enum {
     STRIPS = 0x58, CORNERS = 0x5C, COLORS = 0x60, AFTER_COLORS = 0x64, INDICES = 0x6C, CORNER_COUNT = 0x78, INDEX_COUNT = 0x80, CORNER = 24, CORNER_NORMAL = 12, CORNER_ON = 16,
     STRIP = 20, STRIP_PICTURE = 0x04, STRIP_LOOK = 0x0C, LIGHT_ADDED = 0x04, SEEN_THROUGH = 0x08,
 
-    PICTURE_FORMAT = 0x13, PICTURE_PIXELS = 0x28,
+    PICTURE_FRAMES = 0x0C, PICTURE_FORMAT = 0x13, PICTURE_PIXELS = 0x28,
     /* The alpha test of the game, 0x96, for corners with their usual alpha */
     SOLID = 0x96, FULL = 0x80, DEEPEST = 6, MOST_GROUP = 1024
 };
@@ -123,6 +123,30 @@ static void make_small(LandMask *mask, uint32_t *pixels)
     mask->small_height = height;
 }
 
+static WaterKind water_of(uint32_t id)
+{
+    static const struct { uint32_t id; WaterKind kind; } pictures[] = {
+        { 0x5B7C10C8, WATER_SEA }, { 0xE7E59613, WATER_SWAMP }, { 0xDE497B20, WATER_POOL }, { 0x8B830E3F, WATER_POOL }, { 0x2171D5F0, WATER_BROOK },
+        { 0xF07FB083, WATER_FALL }, { 0x917A92FF, WATER_ICE }, { 0x020DAEF0, WATER_ICE }, { 0xFA6826F2, WATER_FOAM }, { 0x998EAA53, WATER_FOAM },
+        { 0xBD430A95, WATER_LIGHT }, { 0xDF3935CD, WATER_LIGHT }
+    };
+
+    for (size_t i = 0; i < SDL_arraysize(pictures); i++)
+        if (pictures[i].id == id)
+            return pictures[i].kind;
+    return NO_WATER;
+}
+
+static void add_waters(const File *file, uint32_t head, WaterKind kind, Land *land)
+{
+    const uint32_t frames = half(file, head + PICTURE_FRAMES);
+
+    for (uint32_t i = 0; i < frames && i < 32; i++) {
+        land->waters = one_more(land->waters, land->water_count, &land->water_room, sizeof *land->waters);
+        land->waters[land->water_count++] = (LandWater){ follow(file, head + PICTURE_PIXELS + 4 * i), kind };
+    }
+}
+
 /* The place of a picture in `masks`. One that lies in another archive counts as solid and black. */
 static uint32_t picture_of(const File *file, uint32_t row, Land *land)
 {
@@ -153,6 +177,8 @@ static uint32_t picture_of(const File *file, uint32_t row, Land *land)
                 mask.color[k] += (float)(pixels[i] >> (16 - 8 * k) & 0xFF) / (255.0f * (float)count);
         }
         mask.id = texture_id(&texture, file->data + pixels_at, (size_t)count * bits[format] / 8);
+        if ((mask.water = water_of(mask.id)) != NO_WATER)
+            add_waters(file, head, mask.water, land);
         make_small(&mask, pixels);
         SDL_free(pixels);
         if (!holes) {
@@ -315,12 +341,19 @@ static void add_mesh(const File *file, uint32_t mesh, const float matrix[4][3], 
             if (of[0] == of[1] || of[1] == of[2] || of[0] == of[2] || of[0] >= count || of[1] >= count || of[2] >= count)
                 continue;
             add_sheets(file, of, turned, first_corner, corners, picture, look, land);
+            if (land->masks[picture].water == WATER_FALL) {
+                land->falls = one_more(land->falls, land->fall_count, &land->fall_room, sizeof *land->falls);
+                for (uint32_t k = 0; k < 3; k++)
+                    memcpy(land->falls[land->fall_count].at[k], land->corners[first_corner + of[k]].at, sizeof land->falls->at[k]);
+                land->fall_count++;
+            }
             if (!shades)
                 continue;
             land->triangles = one_more(land->triangles, land->triangle_count, &land->triangle_room, sizeof *land->triangles);
             to = &land->triangles[land->triangle_count++];
             to->mask = mask;
             to->turned = turned;
+            to->water = land->masks[picture].water != NO_WATER;
             for (uint32_t k = 0; k < 3; k++) {
                 memcpy(to->at[k], land->corners[first_corner + of[k]].at, sizeof to->at[k]);
                 to->on[k][0] = number(file, corners + CORNER * of[k] + CORNER_ON);
@@ -479,5 +512,7 @@ void land_free(Land *land)
     SDL_free(land->corners);
     SDL_free(land->glows);
     SDL_free(land->sheets);
+    SDL_free(land->waters);
+    SDL_free(land->falls);
     memset(land, 0, sizeof *land);
 }

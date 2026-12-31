@@ -43,6 +43,7 @@ static bool camera_known, camera_fresh, land_seen;         /* the last two in th
 static SunVertex vertex;
 static double world[4][3];                  /* from the screen */
 static bool full, on_land;                  /* the last batch asked for */
+static const SunPlace *last_place;
 static const BounceCorner *painted;
 static float paint_strength;
 /* Cloud City has no land that is the world's own, so what is placed there tells where the camera is. Some of it swings, though, and
@@ -550,6 +551,7 @@ const uint8_t (*sunlight_piece(const Nv2aRawBatch *batch))[4]
         for (int i = 0; i < 4; i++)
             vertex.place[j][i] = (float)world[i][j];
     full = place->full;
+    last_place = place;
     if (place->mesh < here->level->mesh_count)
         here->level->healed[place->mesh] = (Healed){ healed_of(batch, place, address), frame };
     vertex.paint[0] = here->paint;
@@ -619,6 +621,48 @@ bool sunlight_sees(void)
 const SunVertex *sunlight_vertex(void)
 {
     return &vertex;
+}
+
+void sunlight_world(const float at[3], float out[3])
+{
+    const float (*m)[3] = (const float (*)[3])last_place->matrix;
+
+    for (int k = 0; k < 3; k++)
+        out[k] = at[0] * m[0][k] + at[1] * m[1][k] + at[2] * m[2][k] + m[3][k];
+}
+
+bool sunlight_world_of(const Nv2aRawBatch *batch, const float at[3], float out[3])
+{
+    double drawn[4][3], back[4][3], placed[4][3];
+
+    if (!camera_fresh || !undo(camera, back))
+        return false;
+    read_matrix(batch->constants, drawn);
+    combine(placed, drawn, back);
+    for (int k = 0; k < 3; k++)
+        out[k] = (float)(at[0] * placed[0][k] + at[1] * placed[1][k] + at[2] * placed[2][k] + placed[3][k]);
+    return true;
+}
+
+bool sunlight_mirror(float height, float out[4][4])
+{
+    /* So steep a look up reaches the end of the depth. What lies in the mirror itself is not seen in it. */
+    const double steepest = 8, above = 0.04, unit = sqrt(camera[0][2] * camera[0][2] + camera[1][2] * camera[1][2] + camera[2][2] * camera[2][2]);
+    double back[4][3];
+
+    if (!camera_fresh || !undo(camera, back) || back[3][1] <= height)
+        return false;
+    for (int j = 0; j < 3; j++)
+        for (int i = 0; i < 4; i++) {
+            double sum = i == 3 ? camera[3][j] + 2 * height * camera[1][j] : 0;
+
+            for (int k = 0; k < 3; k++)
+                sum += back[i][k] * (k == 1 ? -1 : 1) * camera[k][j];
+            out[j][i] = (float)sum;
+        }
+    for (int i = 0; i < 4; i++)
+        out[3][i] = (float)((back[i][1] - (i == 3 ? height + above : 0)) * unit / steepest);
+    return true;
 }
 
 const SunPixel *sunlight_pixel(void)

@@ -110,6 +110,7 @@ set(RUNTIME_SOURCES
     runtime/bounce.c
     runtime/light.c
     runtime/rays.c
+    runtime/shore.c
     runtime/sun.c
     runtime/sun_map.c
     runtime/stick_history.c
@@ -149,6 +150,7 @@ set(RUNTIME_SOURCES
     runtime/launcher/work.c
     runtime/gpu/commands.c
     runtime/gpu/grass.c
+    runtime/gpu/water.c
     runtime/gpu/disc_textures.c
     runtime/gpu/known_shaders.c
     runtime/gpu/passes.c

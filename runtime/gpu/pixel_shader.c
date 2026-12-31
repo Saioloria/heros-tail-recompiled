@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "nv2a.h"
+#include "water.h"
 
 /* Register combiners: up to eight stages that mix registers, then a final one.
  * An input byte is register | alpha << 4 | mapping << 5. */
@@ -465,6 +466,10 @@ void pixel_shader_write(Text *out, const PixelState *state)
         text_add(out, "#version 450\nlayout(location = 0) out vec4 result;\nvoid main() { result = vec4(1.0 - gl_FragCoord.z); }\n");
         return;
     }
+    if (state->sun == IS_WATER) {
+        water_shader_write(out);
+        return;
+    }
     text_add(out, "#version 450\n"
                   "layout(std140, set = 3, binding = 0) uniform Draw {\n"
                   "    vec4 factor0[8], factor1[8];\n"
@@ -497,6 +502,8 @@ void pixel_shader_write(Text *out, const PixelState *state)
         pixel_shader_write_figures(out);
         write_sun(out);
     }
+    if (state->sun & MIRRORS)
+        water_shine_write(out, samplers + (state->sun & SUN_SHINES ? 2 : 0) + (state->sun & LAMPS_SHINE ? 2 : 0));
     for (int i = 0; i < 4; i++)
         smoothed |= state->texture[i].border & SMOOTHED;
     if (smoothed)
@@ -518,6 +525,8 @@ void pixel_shader_write(Text *out, const PixelState *state)
     text_add(out, "    vec4 r0 = vec4(0.0, 0.0, 0.0, t0.a);\n");
     for (uint32_t i = 0; i < stages && i < 8; i++)
         write_stage(out, state, i);
+    if (state->sun & MIRRORS)
+        text_add(out, "    r0 = shines(r0, normalize(sun_corner.xyz));\n");
     write_final(out, state);
     text_add(out, "    result = clamp(result, 0.0, 1.0);\n");
     if (state->alpha_func)

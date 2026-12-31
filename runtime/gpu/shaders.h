@@ -56,8 +56,9 @@ typedef struct {
 } LampPixel;
 
 /* What a vertex shader is made for beside its program. SUNLIT adds the normal and how much sky there is as input 1, PAINTED how
- * the paint is changed (bounce.h) as input PAINT, the only one that no program of the game reads. */
-enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2, VERTEX_PAINTED = 4, PAINT = 15 };
+ * the paint is changed (bounce.h) as input PAINT, the only one that no program of the game reads. MIRRORED puts everything where the water
+ * mirrors it, with its height above that as depth, so that nothing below it is seen (passes.h). */
+enum { VERTEX_FLAT = 1, VERTEX_SUNLIT = 2, VERTEX_PAINTED = 4, VERTEX_MIRRORED = 8, PAINT = 15 };
 
 /* The number of instructions from `start` to the last one, 0 when the program
  * has no end, and the attributes it reads as a mask. */
@@ -73,12 +74,17 @@ enum { BORDER_U = 1, BORDER_V = 2, BORDER_W = 4 };
 /* The texture is made larger with smooth edges. */
 enum { SMOOTHED = 8 };
 
-/* The sun shines on it, and its second texture has the shadows of figures. */
-enum { SUN_SHINES = 1, SUN_FIGURES = 2 };
-/* Fire and magic shine on it. For tests its texture can be left out, so that only the light is seen. */
-enum { LAMPS_SHINE = 8, LIGHT_ALONE = 16 };
-/* Instead of all that: a figure as the sun sees it, which is only how far away it is. */
-enum { SUN_SEES = 4 };
+/* What a style makes of a draw. */
+enum {
+    SUN_SHINES = 1,
+    SUN_FIGURES = 2,            /* its second texture has the shadows of figures */
+    LAMPS_SHINE = 8,            /* fire and magic shine on it */
+    LIGHT_ALONE = 16,           /* for tests: its texture is left out, so that only the light is seen */
+    MIRRORS = 64,               /* ice, a swamp, a pool or a brook, which mirror what stands around them (water.h) */
+    /* Instead of all that: */
+    SUN_SEES = 4,               /* a figure as the sun sees it, which is only how far away it is */
+    IS_WATER = 32               /* the sea */
+};
 
 /* What a pixel shader depends on. Compared with memcmp: unused parts stay 0. */
 typedef struct {
@@ -86,7 +92,7 @@ typedef struct {
     uint32_t final0, final1, control, stage_program, clip_planes;
     uint32_t alpha_func;        /* 0: no test */
     uint32_t flat;
-    uint32_t sun;               /* SUN_SHINES, SUN_FIGURES and LAMPS_SHINE, or SUN_SEES */
+    uint32_t sun;               /* SUN_SHINES, SUN_FIGURES, LAMPS_SHINE and MIRRORS, or SUN_SEES or IS_WATER */
     uint32_t every_sample;      /* runs for each sample: holes in textures get smooth edges */
     struct {
         uint8_t kind;           /* TEXTURE_PLAIN, TEXTURE_CUBE or TEXTURE_VOLUME */

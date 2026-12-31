@@ -48,6 +48,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--style-sun N` | 2 | [sun and shadows](../architecture/renderer.md#sun-and-shadows) in the style Custom: 0 off, 1 low, 2 high. Given as an option it chooses that style |
 | `--style-light N` | 2 | the same for the [light](../architecture/renderer.md#light) of fire, magic, lava and whatever else glows, and corners |
 | `--style-grass N` | 2 | the same for the [grass](../architecture/renderer.md#grass) on the meadows |
+| `--style-water N` | 2 | the same for [water and ice](../architecture/renderer.md#water) |
 | `--rate-display N` | 0 | 1 shows the frame rate at the upper left of the game, 2 also [how long the frames took](../architecture/runtime.md#the-frame-rate-on-the-screen); F3 switches |
 | `--steady N` | 1 | 0 keeps automatic graphics as they were measured, also when the game stutters |
 | `--measure-next N` | 0 | 1 measures the computer once more before the next game that [RecompLauncher](../launcher/recomplauncher.md) starts |

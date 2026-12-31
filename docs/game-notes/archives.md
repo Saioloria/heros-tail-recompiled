@@ -28,6 +28,7 @@ that begins with 0x86 counts within its file, and the same picture can have anot
 | Header of a picture | |
 |---|---|
 | 0x00, 0x02 | width and height, 16 bits each |
+| 0x06 | what it shows, in 16 bits: 1 and 0x21 ice, 2 water, 0x40 lava, 0 for nearly everything. The same picture can have 0 in one level and its kind in another, and brooks, waterfalls and foam always have 0 |
 | 0x0C | number of frames: 1, or 2 to 24 in the 37 pictures that move |
 | 0x12 | number of levels |
 | 0x13 | format |

@@ -12,6 +12,7 @@ typedef enum {
 } OpKind;
 
 typedef struct { uint32_t kind, size; } Op;     /* and `size` bytes behind it */
+typedef struct { SDL_GPUGraphicsPipeline *pipeline, *mirrored; bool sky; } PipelineOp;
 typedef struct { uint32_t vertex_offset, index_offset, wide, count; } IndexedDraw;
 typedef struct { SDL_GPUBuffer *first, *second, *indices; uint32_t offset, wide, first_index, count, times; } OwnDraw;
 
@@ -20,6 +21,7 @@ typedef struct {
     SDL_GPUTexture *resolved;           /* the picture that is made of the samples at the end */
     int only_resolves;                  /* nothing is drawn */
     int draws, tests;                   /* anything at all, and with the depth or the stencil */
+    int mirrors;                        /* it shows the mirror */
     SDL_GPUTexture *reads[READS];
     uint32_t read_count;
     uint32_t start, end;                /* of its commands */
@@ -29,6 +31,8 @@ typedef struct {
 static Pass passes[PASSES];
 static uint32_t count, number;
 static int open = -1;
+
+static Mirror mirror;
 
 static uint8_t *ops;
 static uint32_t used, room;
@@ -133,7 +137,12 @@ void pass_stencil(uint8_t reference)
 
 void pass_pipeline(SDL_GPUGraphicsPipeline *pipeline, int tests)
 {
-    *(SDL_GPUGraphicsPipeline **)add(OP_PIPELINE, sizeof pipeline) = pipeline;
+    pass_pipeline_mirrored(pipeline, tests, NULL, false);
+}
+
+void pass_pipeline_mirrored(SDL_GPUGraphicsPipeline *pipeline, int tests, SDL_GPUGraphicsPipeline *mirrored, bool sky)
+{
+    *(PipelineOp *)add(OP_PIPELINE, sizeof(PipelineOp)) = (PipelineOp){ pipeline, mirrored, sky };
     passes[open].tests |= tests != 0;
 }
 
@@ -243,6 +252,7 @@ static void join(Pass *before, const Pass *after)
     }
     before->draws |= after->draws;
     before->tests |= after->tests;
+    before->mirrors |= after->mirrors;
     for (uint32_t i = 0; i < after->read_count; i++)
         if (!needs(before, after->reads[i]))
             before->reads[before->read_count++] = after->reads[i];
@@ -259,7 +269,6 @@ static int join_earlier(int at)
 {
     const Pass *after = &passes[order[at]];
     int before = at - 1, moved;
-
     while (before >= 0 && (passes[order[before]].only_resolves || passes[order[before]].targets.color != after->targets.color
                            || passes[order[before]].targets.depth != after->targets.depth)) {
         if (belong_together(&passes[order[before]], after) && writes(&passes[order[before]], after->targets.color))
@@ -454,7 +463,7 @@ static void send_op(SDL_GPUCommandBuffer *buffer, SDL_GPURenderPass *pass, const
         SDL_SetGPUStencilReference(pass, *(const uint8_t *)data);
         break;
     case OP_PIPELINE:
-        SDL_BindGPUGraphicsPipeline(pass, *(SDL_GPUGraphicsPipeline *const *)data);
+        SDL_BindGPUGraphicsPipeline(pass, ((const PipelineOp *)data)->pipeline);
         break;
     case OP_VERTEX_DATA:
         SDL_PushGPUVertexUniformData(buffer, words[0], words + 2, words[1]);
@@ -505,6 +514,84 @@ static void list(int at, const SDL_GPUColorTargetInfo *color, const SDL_GPUDepth
     fprintf(stderr, "\n");
 }
 
+void passes_mirror(const Mirror *wanted)
+{
+    mirror = *wanted;
+}
+
+void passes_show_mirror(void)
+{
+    passes[open].mirrors = 1;
+}
+
+/* What a draw needs is only sent with it, as most of what is written down belongs to others. */
+static void draw_mirror(SDL_GPUCommandBuffer *buffer, int first, SDL_GPUBuffer *vertices, SDL_GPUBuffer *indices)
+{
+    enum { SLOTS = 4, OWN = 3 };
+    const bool resolves = mirror.color != mirror.picture;
+    const SDL_GPUColorTargetInfo color = {
+        .texture = mirror.color, .resolve_texture = resolves ? mirror.picture : NULL, .load_op = SDL_GPU_LOADOP_CLEAR,
+        .store_op = resolves ? SDL_GPU_STOREOP_RESOLVE : SDL_GPU_STOREOP_STORE, .clear_color = { mirror.empty[0], mirror.empty[1], mirror.empty[2], 0 }
+    };
+    const SDL_GPUDepthStencilTargetInfo depth = {
+        .texture = mirror.depth, .clear_depth = 1, .load_op = SDL_GPU_LOADOP_CLEAR, .store_op = SDL_GPU_STOREOP_DONT_CARE,
+        .stencil_load_op = SDL_GPU_LOADOP_CLEAR, .stencil_store_op = SDL_GPU_STOREOP_DONT_CARE
+    };
+    const Op *data[2][SLOTS] = { { NULL } }, *textures = NULL, *blend = NULL;
+    const PipelineOp *pipeline = NULL;
+    const SDL_GPUGraphicsPipeline *bound = NULL;
+    SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(buffer, &color, 1, &depth);
+
+    if (!pass)
+        return;
+    SDL_SetGPUViewport(pass, &(SDL_GPUViewport){ 0, 0, (float)mirror.width, (float)mirror.height, 0, 1 });
+    SDL_SetGPUScissor(pass, &(SDL_Rect){ 0, 0, (int)mirror.width, (int)mirror.height });
+    SDL_PushGPUVertexUniformData(buffer, OWN, mirror.matrix, sizeof mirror.matrix);
+    for (int part = first; part >= 0; part = passes[part].next)
+        for (uint32_t at = passes[part].start; at < passes[part].end; at += ((const Op *)(ops + at))->size) {
+            const Op *op = (const Op *)(ops + at);
+
+            switch ((OpKind)op->kind) {
+            case OP_PIPELINE:
+                pipeline = (const PipelineOp *)(op + 1);
+                break;
+            case OP_VERTEX_DATA:
+                data[0][*(const uint32_t *)(op + 1)] = op;
+                break;
+            case OP_PIXEL_DATA:
+                data[1][*(const uint32_t *)(op + 1)] = op;
+                break;
+            case OP_TEXTURES:
+                textures = op;
+                break;
+            case OP_BLEND_COLOR:
+                blend = op;
+                break;
+            case OP_DRAW_INDEXED:
+                if (!pipeline || !pipeline->mirrored || (mirror.sky && !pipeline->sky))
+                    break;
+                if (bound != pipeline->mirrored)
+                    SDL_BindGPUGraphicsPipeline(pass, pipeline->mirrored);
+                bound = pipeline->mirrored;
+                for (int i = 0; i < 2 * SLOTS; i++) {
+                    if (data[i / SLOTS][i % SLOTS])
+                        send_op(buffer, pass, data[i / SLOTS][i % SLOTS], vertices, indices);
+                    data[i / SLOTS][i % SLOTS] = NULL;
+                }
+                if (textures)
+                    send_op(buffer, pass, textures, vertices, indices);
+                if (blend)
+                    send_op(buffer, pass, blend, vertices, indices);
+                textures = blend = NULL;
+                send_op(buffer, pass, op, vertices, indices);
+                break;
+            default:
+                break;
+            }
+        }
+    SDL_EndGPURenderPass(pass);
+}
+
 void passes_send(SDL_GPUCommandBuffer *buffer, SDL_GPUBuffer *vertices, SDL_GPUBuffer *indices, int frame_ends)
 {
     arrange();
@@ -515,6 +602,10 @@ void passes_send(SDL_GPUCommandBuffer *buffer, SDL_GPUBuffer *vertices, SDL_GPUB
         SDL_GPUDepthStencilTargetInfo depth = { 0 };
         SDL_GPURenderPass *drawing;
 
+        if (mirror.color && pass->mirrors) {
+            draw_mirror(buffer, order[i], vertices, indices);
+            mirror.color = NULL;
+        }
         if (pass->targets.color)
             set_color(pass, i, frame_ends, &color);
         if (pass->targets.depth)

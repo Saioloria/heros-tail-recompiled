@@ -111,6 +111,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_LIGHTS=1` | writes each [light](../game-notes/graphics.md#lights) of the game into the log when it appears, and every 60 frames those of what [glows](../architecture/renderer.md#what-glows). Also how long the [corners](../architecture/renderer.md#corners-and-the-colour-around-them) of a level took |
 | `HT_LIGHT_ALONE=1` | draws the land without its textures, so that only its light is seen; with `style-light` or `style-sun` on |
 | `HT_GRASS=20000:0,21000:2` | changes how much [grass](../architecture/renderer.md#grass) there is after so many milliseconds, to compare and measure in one run; with `style-grass` on |
+| `HT_WATER=20000:0,21000:2` | the same for the [water](../architecture/renderer.md#water): 0 is that of the game; with `style-water` on |
 | `HT_SLOWER=4` | with `--measure`, also from the launcher: takes this computer for one that is four times slower, or faster below 1. `HT_SLOWER=2:7` is one whose processor needs 7 ms for each frame besides |
 | `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |
 | `HT_PLACE=33000:239.3:-18.1:482.1,...` | puts the figure there after so many milliseconds, with a fourth number facing that way. Far away the land comes only then, so do it twice, a second apart |

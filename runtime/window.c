@@ -174,7 +174,7 @@ static void use_settings(void)
         .texture_packs = setting(SETTING_TEXTURE_PACKS), .write_textures = setting(SETTING_WRITE_TEXTURES),
         .smooth_menus = setting(SETTING_SMOOTH_MENUS), .repair_textures = setting(SETTING_REPAIR_TEXTURES),
         .sun = style_part(SETTING_STYLE_SUN), .light = style_part(SETTING_STYLE_LIGHT),
-        .grass = style_part(SETTING_STYLE_GRASS)
+        .grass = style_part(SETTING_STYLE_GRASS), .water = style_part(SETTING_STYLE_WATER)
     };
 
     start_size(&width, &height);
