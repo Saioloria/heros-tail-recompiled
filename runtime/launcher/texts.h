@@ -424,12 +424,12 @@
       "Sí: una imagen estable. No: el juego responde algo más rápido, pero la imagen puede cortarse.", \
       "On: un'immagine stabile. Off: il gioco risponde un po' prima, ma l'immagine può spezzarsi.", \
       "Aan: een rustig beeld. Uit: het spel reageert iets sneller, maar het beeld kan scheuren.") \
-    X(ABOUT_RESOLUTION, "How sharp the game looks. The Xbox had 640x480. More needs a faster graphics card.", \
-      "Wie scharf das Spiel aussieht. Die Xbox hatte 640x480. Mehr braucht eine schnellere Grafikkarte.", \
-      "La netteté du jeu. La Xbox avait 640x480. Plus demande une carte graphique plus rapide.", \
-      "Lo nítido que se ve el juego. La Xbox tenía 640x480. Más necesita una tarjeta gráfica más rápida.", \
-      "Quanto è nitido il gioco. La Xbox aveva 640x480. Di più richiede una scheda grafica più veloce.", \
-      "Hoe scherp het spel eruitziet. De Xbox had 640x480. Meer vraagt een snellere grafische kaart.") \
+    X(ABOUT_RESOLUTION, "How large the game draws its picture, not the resolution of your monitor. More is sharper, but needs a faster graphics card.", \
+      "Wie groß das Spiel sein Bild zeichnet, nicht die Auflösung deines Monitors. Mehr ist schärfer, braucht aber eine schnellere Grafikkarte.", \
+      "La taille à laquelle le jeu dessine son image, pas la résolution de l'écran. Plus, c'est plus net, mais il faut une carte graphique plus rapide.", \
+      "El tamaño con el que el juego dibuja su imagen, no la resolución del monitor. Más es más nítido, pero necesita una tarjeta gráfica más rápida.", \
+      "Quanto è grande l'immagine che il gioco disegna, non la risoluzione del monitor. Di più è più nitido, ma richiede una scheda grafica più veloce.", \
+      "Hoe groot het spel zijn beeld tekent, niet de resolutie van de monitor. Meer is scherper, maar vraagt een snellere grafische kaart.") \
     X(ABOUT_EDGES, "Takes the stair steps out of slanted edges.", "Nimmt schrägen Kanten die Treppenstufen.", \
       "Supprime l'effet d'escalier des bords obliques.", "Quita los escalones de los bordes inclinados.", \
       "Toglie le scalette dai bordi obliqui.", "Haalt de traptreden uit schuine randen.") \

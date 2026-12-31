@@ -41,7 +41,7 @@ is unpacked is never asked for again.
 ## Measuring
 
 Once there is a disc and the valley is awake, but only the first time and not after updates, a box shows how the computer is tried out for the profile
-[Automatic](../architecture/runtime.md#graphics-profiles): a film of Spyro on his run, and beside it each step with its resolution and smooth edges, and for how
+[Automatic](../architecture/runtime.md#graphics-profiles): a film of Spyro on his run, and beside it each step with its render resolution and smooth edges, and for how
 many frames a second it is fast enough, first for the look of the disc and then for [Awakened](../architecture/runtime.md#the-style). It takes less than a minute and
 can be cancelled; a new player then gets it again with the next start. "Graphics test" in the settings under Graphics does the same at any time and chooses that
 profile.

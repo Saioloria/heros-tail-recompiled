@@ -163,6 +163,7 @@ static void draw_trials(float x, float y, float w)
     y += box_gap() / 2;
     ui_line(x, y, x + w, y, 2, INK_FADED);
     y += box_gap() / 2;
+    ui_text_in(FONT_SMALL, x + 44, box_next_line(&y, FONT_SMALL, false), w - 44, ALIGN_LEFT, INK_WHITE, word(T_RESOLUTION));
     for (int i = 0; i < now->count; i++) {
         const WorkTrial *trial = &now->trials[i];
         const bool runs = trial->scale == now->tries.scale && trial->samples == now->tries.samples;
@@ -350,6 +351,9 @@ static void draw_question(void)
 
     box_alone_open(W, H, EDGE_GREEN, KIT_EGG_CRACKED, tr(L_STYLE_TITLE));
     draw_side(RIGHT, below, 480, ALIGN_RIGHT, ours(), best);
+    /* Or the numbers below would be taken for those of the monitor. */
+    y = below;
+    ui_text_in(FONT_SMALL, W / 2, box_next_line(&y, FONT_TITLE, true) + 6, 380, ALIGN_MIDDLE, INK_WHITE, word(T_RESOLUTION));
     y = draw_side(LEFT, below, 480, ALIGN_LEFT, LOOK_PLAIN, !best);
     ui_text_in(FONT_TEXT, LEFT, box_next_line(&y, FONT_TEXT, false), RIGHT - LEFT, ALIGN_LEFT, fits ? INK_GREEN : INK_WHITE,
                tr(!fits ? L_FITS_NOT : ours() == LOOK_LITTLE ? L_FITS_LITTLE : L_FITS_BOTH));

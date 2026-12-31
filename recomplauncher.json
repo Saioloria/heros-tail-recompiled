@@ -125,8 +125,8 @@
     },
     {
       "id": "resolution",
-      "label": "Resolution",
-      "help": "How sharp the game looks. The Xbox had 640 x 480. More needs a faster graphics card.",
+      "label": "Render resolution",
+      "help": "How large the game draws its picture, not the resolution of your monitor. More is sharper, but needs a faster graphics card. The Xbox had 640 x 480.",
       "group": "Graphics",
       "choices": [
         {"label": "As the Window", "set": {"render-scale": "0"}},
@@ -207,7 +207,7 @@
     {
       "id": "graphics_test",
       "label": "Graphics Test",
-      "help": "Finds the sharpest picture that runs smoothly on this computer, and asks for the style. It takes about a minute, comes before the first game by itself, and changes the resolution, smooth edges, sharp textures, widescreen and the frame rate.",
+      "help": "Finds the sharpest picture that runs smoothly on this computer, and asks for the style. It takes about a minute, comes before the first game by itself, and changes the render resolution, smooth edges, sharp textures, widescreen and the frame rate.",
       "group": "Graphics",
       "choices": [
         {"label": "Once", "set": {"measure-next": "0"}},

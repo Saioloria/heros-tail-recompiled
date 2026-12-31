@@ -140,7 +140,7 @@ The options in the game and the settings of the launcher are the same tree with 
 | Page | What |
 |---|---|
 | Display | display mode, window size, widescreen, VSync, showing the frame rate |
-| Graphics | profile, adjusting while playing, resolution, frame rate, smooth edges, sharp textures, texture pack, renderer on Windows. The launcher adds the graphics test |
+| Graphics | profile, adjusting while playing, render resolution, frame rate, smooth edges, sharp textures, texture pack, renderer on Windows. The launcher adds the graphics test |
 | Awakened | the style and its parts |
 | Sound | both volumes of the game, speakers. The launcher adds its own sounds |
 | Controls | pages for the mouse, for camera and flying, for keys, and for the controller with its buttons; button pictures and style |
@@ -273,10 +273,10 @@ The box costs 0.2 to 0.3 ms a frame on an M4.
 
 ## Graphics profiles
 
-A profile sets the resolution, smooth edges and sharp textures at once. Somebody who changes one of the three by hand has the
+A profile sets the render resolution, smooth edges and sharp textures at once. Somebody who changes one of the three by hand has the
 profile "Custom" until the three fit a profile again.
 
-| Profile | Resolution | Smooth edges | Sharp textures | Also |
+| Profile | Render resolution | Smooth edges | Sharp textures | Also |
 |---|---|---|---|---|
 | As on the Xbox | 640x480 | off | off | widescreen off, the disc's frame rate, the [style](#the-style) Original |
 | Automatic | as measured | as measured | 16x | widescreen on, the frame rate as measured |
