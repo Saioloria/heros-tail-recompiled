@@ -94,7 +94,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_HIDE_WINDOW=1` | goes through everything a window does without showing it |
 | `HT_GPU_NO_BLOCKS=1` | decodes DXT textures before the upload, as on a card that cannot read them |
 | `HT_GPU_PASSES=list` | writes the [passes](../architecture/renderer.md#passes) of every 60th frame into the log, with what is loaded and stored. `plain` sends everything as it came and keeps all of it, to compare pictures |
-| `HT_GPU_DEBUG=1` | SDL's checks and, where they are installed, Vulkan's validation layers; prints how long each shader took |
+| `HT_GPU_DEBUG=1` | SDL's checks and, where they are installed, Vulkan's validation layers; prints how long each shader took. With `SDL_ASSERT=ignore` it goes on after each fault and says it: "Missing fragment sampler binding" is a picture that a shader has and nobody gave it, which a Mac draws all the same and AMD's driver on Linux crashes on |
 | `HT_GPU_FRESH=WORD` | changes every shader with Vulkan and on a Mac, so that a run meets them as on the very first start; take another word each time |
 | `HT_GPU_SURFACES=DIR` | saves everything the game draws into, with each picture of `--shots` |
 | `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws and clears, with its textures and their first bytes, vertices, combiners, constants, blending, alpha test and stencil |

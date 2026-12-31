@@ -240,9 +240,10 @@ static SDL_GPUShader *make_pixel(uint64_t name)
         const int sunlit = (pixel->state.sun & SUN_SHINES) != 0;
         const bool water = pixel->state.sun == IS_WATER;
         const bool mirrors = (pixel->state.sun & MIRRORS) != 0;
-        uint32_t samplers = water ? WATER_PICTURES : (sunlit ? 2 : 0) + (pixel->state.sun & LAMPS_SHINE ? 2 : 0) + (mirrors ? SHINE_PICTURES : 0);
+        uint32_t samplers = water ? WATER_PICTURES - 1 : (sunlit ? 2 : 0) + (pixel->state.sun & LAMPS_SHINE ? 2 : 0) + (mirrors ? SHINE_PICTURES : 0);
         Text source = { 0 };
 
+        /* The game's own. One too many here, and some drivers crash on the picture that is not there. */
         for (int i = 0; i < 4; i++)
             samplers += (uint32_t)pixel_stage_samples(pixel->state.stage_program, i);
         pixel_shader_write(&source, &pixel->state);
