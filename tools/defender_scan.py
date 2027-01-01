@@ -44,7 +44,8 @@ def main():
         if not scan(folder / "test.com"):
             raise SystemExit("Defender does not find even its test file")
         files = []
-        for path in args.paths:
+        # Defender finds nothing at a relative path.
+        for path in (path.resolve() for path in args.paths):
             files += sorted(file for file in path.rglob("*") if file.is_file()) if path.is_dir() else [path]
         for package in [file for file in files if file.suffix == ".zip"]:
             inside = folder / package.stem
