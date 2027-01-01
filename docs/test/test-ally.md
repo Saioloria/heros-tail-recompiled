@@ -1,7 +1,7 @@
 # ROG Ally
 
 The first small computer for the [automatic graphics](../architecture/runtime.md#graphics-profiles), which have otherwise only been tried on a Mac with an M4.
-The steps are for Windows, where it was not tested yet.
+The steps are for Windows, where it was not tested yet. On Linux the owner played on it with its own sticks and buttons.
 
 Seen on 2026-12-30 on an Ally with a Z1 Extreme, on Linux with Gamescope, screen at 120 Hz, style Awakened, without a limit, in the Dragon Swamp:
 

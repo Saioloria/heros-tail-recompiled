@@ -60,7 +60,8 @@
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
 On Windows and on a Mac with an Apple chip every level, boss and minigame of both discs loads and runs, but
-each was only tried for a moment. It runs on Linux too, so far played there with a keyboard and a mouse.
+each was only tried for a moment. It runs on Linux too, played there with a keyboard and a mouse, and on a ROG Ally
+with its own sticks and buttons.
 
 ## Features
 
@@ -74,8 +75,8 @@ each was only tried for a moment. It runs on Linux too, so far played there with
 - The films play with the game's own decoder.
 - A keyboard and a mouse play every figure: the mouse turns the camera and aims
   ([keys](docs/development/running.md#keys)).
-- Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. One has been
-  played with so far.
+- Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. One of them
+  and the controls of a ROG Ally have been played with so far.
 - Settings for the picture, the sound and the controls are in the game's own options, in its six languages, and the same ones
   in the launcher. The main menu has "Exit Game", and the pause "Exit to Desktop".
 - The player's Discord profile shows the level and how much is done ([what is sent](PRIVACY.md#discord)). It can be turned off.

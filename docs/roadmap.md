@@ -72,7 +72,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The same on Windows
 - [x] The same on macOS, with an Apple chip
 - [x] The CI runs the tests that need no disc: `sound-check`, `pads-check`, `check.py` and `lift_test.py`
-- [x] The game runs on Linux, played by the owner with keyboard and mouse
+- [x] The game runs on Linux, played by the owner with keyboard and mouse, and on a ROG Ally with its own controls
 - [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse, and by script on every level
 - [ ] On a Mac: the sound by ear, a controller, and F11, which macOS keeps for the desktop. Alt+Enter does the same
 - [ ] `--software` there: the toolkit's window for it is SDL2 and left out

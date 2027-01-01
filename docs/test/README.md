@@ -5,4 +5,4 @@ What has to be tried by hand on a certain computer, and what came of it. Tests t
 
 | Page | Computer | State |
 |---|---|---|
-| [test-ally.md](test-ally.md) | ROG Ally | not tested yet |
+| [test-ally.md](test-ally.md) | ROG Ally | played on Linux, the steps on Windows not tested yet |
