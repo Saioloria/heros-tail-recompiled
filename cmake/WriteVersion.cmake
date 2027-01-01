@@ -33,9 +33,14 @@ set(shown "${revision}")
 if(tag)
     set(shown "${tag} (${revision})")
 endif()
+# Windows wants four numbers; only a release has them.
+set(numbers "0,0,0,0")
+if(tag MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)")
+    set(numbers "${CMAKE_MATCH_1},${CMAKE_MATCH_2},${CMAKE_MATCH_3},0")
+endif()
 string(TIMESTAMP built "%Y-%m-%d %H:%M" UTC)
 
-set(text "#define HT_REVISION \"${revision}\"\n#define HT_SHOWN \"${shown}\"\n#define HT_BUILT \"${built}\"\n#define HT_COMMITTED ${committed}LL\n")
+set(text "#define HT_REVISION \"${revision}\"\n#define HT_SHOWN \"${shown}\"\n#define HT_BUILT \"${built}\"\n#define HT_COMMITTED ${committed}LL\n#define HT_NUMBERS ${numbers}\n")
 # Within the same minute nothing is compiled or linked again.
 if(EXISTS "${OUT}")
     file(READ "${OUT}" before)

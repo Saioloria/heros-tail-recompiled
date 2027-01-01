@@ -37,6 +37,8 @@ pre-release is not posted.
 - The folder `translator` with everything that prepares a disc, so that nothing has to be installed. `tools/translator.py`
   puts it together: `recomp`, the toolkit's headers, `config/`, `runtime/library/`, the hooks in `runtime/manual_*.c`, and
   clang with lld from llvm-mingw, by address and checksum in that file. Nothing is written into it later.
+- On Windows the name and the version in each program of ours and in the installer (`packaging/windows/version.rc`), which
+  `package_test.py` reads back.
 - `version.txt`, by which the launcher knows that it can look for [updates](../launcher/updates.md).
 - `recomplauncher.json`, for [RecompLauncher](../launcher/recomplauncher.md), but not in the DMG.
 - `README.txt`, and `licenses/` with the text of everything built in. `package.py` stops when `packaging/licenses.txt` and

@@ -87,6 +87,17 @@ def check_manifest(package, folder):
             raise SystemExit(f"{package.name}: {part} in {MANIFEST} names no program in it")
 
 
+def check_details(*programs):
+    """Windows knows each program by name. One without looks like malware to a scanner."""
+    for program in programs:
+        # Not in the script, as the folder has an apostrophe in its name.
+        script = "(Get-Item -LiteralPath $env:HT_PROGRAM).VersionInfo | ForEach-Object { $_.ProductName + '|' + $_.ProductVersion }"
+        name, _, version = run("powershell", "-NoProfile", "-Command", script, env=os.environ | {"HT_PROGRAM": str(program)},
+                               capture_output=True, text=True).stdout.strip().partition("|")
+        if name.strip() != TITLE or not version.strip():
+            raise SystemExit(f"{program.name}: its details say {name!r}, {version!r}")
+
+
 def test(package, disc):
     began = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="Hero's package ") as folder:
@@ -95,6 +106,9 @@ def test(package, disc):
             check_manifest(package, folder)
             if sys.platform == "darwin":
                 run("codesign", "--verify", "--deep", "--strict", place.parent.parent)
+            if sys.platform == "win32":
+                setup = [package] if package.suffix == ".exe" else []
+                check_details(place / PROGRAM, parts / "bin" / "recomp.exe", *setup)
             shown = run(place / PROGRAM, "--help", capture_output=True, text=True).stdout
             if "--prepare" not in shown:
                 raise SystemExit(f"{package.name}: --help says nothing")

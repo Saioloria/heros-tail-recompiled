@@ -186,6 +186,16 @@ add_custom_target(version_info
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/WriteVersion.cmake
     BYPRODUCTS "${version_header}")
 
+# Who made a program and which version it is, as Windows shows it. Virus scanners look at it too.
+function(name_program target description)
+    set(resource "${CMAKE_BINARY_DIR}/generated/${target}.rc")
+    file(CONFIGURE OUTPUT "${resource}" CONTENT "#define NAME \"${target}\"\n#define DESCRIPTION \"${description}\"\n#include \"${version_header}\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/version.rc\"\n" @ONLY)
+    set_source_files_properties("${resource}" PROPERTIES
+        OBJECT_DEPENDS "${version_header};${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/version.rc")
+    target_sources(${target} PRIVATE "${resource}")
+    add_dependencies(${target} version_info)
+endfunction()
+
 # What config/<version>.json says about each disc, for runtime/manual_<version>.c.
 set(constants "")
 foreach(version europe usa)
@@ -261,6 +271,7 @@ if(WIN32)
     file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/art.rc" CONTENT "${art_resources}" @ONLY)
     set_source_files_properties("${CMAKE_BINARY_DIR}/generated/art.rc" PROPERTIES OBJECT_DEPENDS "${art_files}")
     target_sources(${target} PRIVATE "${CMAKE_BINARY_DIR}/generated/art.rc" packaging/windows/heros-tail-recompiled.manifest)
+    name_program(${target} "Hero's Tail Recompiled")
     target_link_libraries(${target} PRIVATE d3d11 d3dcompiler dxgi dxguid winmm dbghelp shell32 ole32
         winusb cfgmgr32)
 endif()
@@ -306,6 +317,7 @@ target_include_directories(recomp PRIVATE "${CMAKE_BINARY_DIR}/recomp_key")
 target_link_libraries(recomp PRIVATE capstone SDL3::SDL3)
 if(WIN32)
     target_sources(recomp PRIVATE packaging/windows/heros-tail-recompiled.manifest)
+    name_program(recomp "Hero's Tail Recompiled: prepares a disc")
 endif()
 if(MSVC)
     target_compile_options(recomp PRIVATE /W4)

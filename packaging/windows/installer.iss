@@ -17,6 +17,12 @@
 #ifndef Output
   #define Output "..\..\dist"
 #endif
+; Windows wants numbers; only a release has them.
+#if Copy(Version, 1, 1) == "v"
+  #define Numbers Copy(Version, 2, (Pos("-", Version) ? Pos("-", Version) : Len(Version) + 1) - 2)
+#else
+  #define Numbers "0.0.0"
+#endif
 #define Title "Hero's Tail Recompiled"
 ; The user folder is called like this too (runtime/options.c).
 #define Folder "Heros Tail Recompiled"
@@ -32,6 +38,9 @@ AppVersion={#Version}
 AppVerName={#Title} {#Version}
 AppPublisher={#Title}
 AppPublisherURL={#Page}
+VersionInfoVersion={#Numbers}
+VersionInfoTextVersion={#Version}
+VersionInfoProductTextVersion={#Version}
 AppSupportURL={#Page}/issues
 DefaultDirName={autopf}\{#Folder}
 DisableProgramGroupPage=yes
