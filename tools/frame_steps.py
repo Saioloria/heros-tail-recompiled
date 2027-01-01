@@ -218,10 +218,11 @@ READ = {
     0x00146F80: "step",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
-# their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA
+# their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
+# The last one is the push that a water wheel gets from each jump to its other pole
 NOT = {0x0002DC98, 0x0001B8CD, 0x0001B8D8, 0x0001B8ED, 0x0001B8FA, 0x0001B95D, 0x0001B968, 0x0001B97D, 0x0001B98A,
-       0x000CB948, 0x000CB970, 0x000CB988, 0x0017D4EB}
-# Nobody adds so little only once
+       0x000CB948, 0x000CB970, 0x000CB988, 0x0017D4EB, 0x0003EB69}
+# Whoever adds so little does it in every frame. All of these were read, and the one that does not is in NOT
 SMALL = 0.02
 # A step of nothing goes on wherever it stops
 NOTHING = 1e-6

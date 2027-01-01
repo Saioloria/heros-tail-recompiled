@@ -438,7 +438,7 @@ running game, with the figures and beside an object of each class in every level
 objects do was read by hand where no run came by, and so was what hangs on the number of a counter. The same instructions of the US disc are found
 by those around them. A place no run has reached, whose code alone does not prove it and nobody has read is not in the list and goes
 faster above 60. `tools/pace.py` shows how Spyro jumps, runs and comes to a stop at each rate, and how far he and the camera are from
-where they are at 60 at the same time, `tools/compare_moves.py` what he does at a pole, in water and against a wall,
+where they are at 60 at the same time, `tools/compare_moves.py` what he does at a pole, in water, against a wall and at a water wheel,
 `tools/compare_objects.py` how far and how fast the objects of all levels go, and how many effects are started from where.
 
 ## Threads

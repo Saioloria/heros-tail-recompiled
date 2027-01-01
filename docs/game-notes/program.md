@@ -107,7 +107,7 @@ Among them:
 | 0x000EC310 | Spyro falls, and goes on by a tenth of +0x6B0 in every frame |
 | 0x000FEB20, 0x000FF5E0, 0x000FAE10 | water: he keeps 0.8 to 0.95 of his speed, and is lifted by 0.03 of how much deeper he is than 0.8. How fast he falls, +0x7C of the body, goes back to 0 in every frame |
 | 0x000EC7C0, 0x0010A530, 0x00123B50, 0x001315B0 | count at +0x770 100 frames, the last one 200, until a figure that died comes back |
-| 0x0003F190, 0x0004B3E0 | waits of enemies. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
+| 0x0003F190, 0x0004B3E0 | the waits of a [water wheel](#water-wheels) before it turns back, and of `PhilsElecNodePuzzleCtrlr`. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
 | 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom. 0x00143F10 brings the camera behind the figure closer to its place by 1 / +0x2F4, 4 by itself, its height by 1 / (+0x2F4 + +0x2FC), and what it looks at by 1 / +0x2F8. A camera that went less than 0.005 in a frame has arrived for them. When something is in the way, the first one comes closer by 0.04 times +0x240 |
 | 0x000F0D10, 0x0010CC40 | Spyro and Hunter gather speed for a jump, as long as the button is down on the ground |
 | 0x00022CD0 | counts the frames of a loop at +0x70, by which texts blink. The game's own is at 0x0043BA28: small animals and gems do some things in every second frame of it |
@@ -132,6 +132,21 @@ is slow enough to stand, 0x000DF510, how sharply he turns while he glides, 0x001
 0x0009FAC0, how fast Sparx flies after a butterfly: at 240 frames a second he stood still before it.
 
 The engine's particles go in steps of a fixed time, as many as fit into the frame.
+
+## Water wheels
+
+Two wheels of Coastal Remains (`The Beach`) have to be brought up to speed before they set something going. The speed is at +0x418, in radians in a
+sixtieth of a second, and the bar on the screen shows how much of the goal it is:
+
+| | `WaterWheelPoleGrabDriven` | `WaterWheelPlatformDriven` |
+|---|---|---|
+| A frame | 0x0003EAD0 | 0x0003F190 |
+| Gets faster | by 0.004 once for each jump to its other pole | by 0.00002 or 0.00003 in every frame with Spyro on one of its platforms, by where that is |
+| Gets slower | by 0.00002 in every frame | by 0.000005 or 0.000045 with him on the other side, by 0.00001 without him |
+| Goal | 0.02 | 0.012 |
+| Reached | bit 1 at +0x428 | bit 1 at +0x41C |
+
+With the first one each jump turns the wheel by half a circle, and +0x424 is the pole that counts next.
 
 ## Gems
 

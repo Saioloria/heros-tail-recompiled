@@ -41,7 +41,7 @@ nothing then.
 | play for an hour, in one level or through all of them in one run | `soak.py usa --tour 30 --minutes 55`: memory, late frames, silence, holes in the sound |
 | compare keys and controller, figure by figure | `compare_controls.py usa` |
 | measure the game's speed at several frame rates | `pace.py europe` |
-| the same at a pole, in water and against a wall | `compare_moves.py europe` |
+| the same at a pole, in water, against a wall and at a water wheel | `compare_moves.py europe` |
 | find objects that go too far or too fast above 60 | `compare_objects.py europe Swamp` |
 | turn quickly with the keyboard, and count full circles | `key_turns.py europe` |
 | turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe`, with `--active --slow` for the option "Camera" at active |
