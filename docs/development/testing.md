@@ -84,8 +84,9 @@ Seconds until the game is that far on an M4. A computer with 16 threads took as 
 |---|---|---|
 | `build.yml` | code changes, pull requests | builds the program and `recomp` on Windows, Linux and macOS, starts the program with `--help` and runs `sound-check`, `pads-check` and `portable_test.py`, and on Windows and Linux `lift_test.py`. A warning in our own code is an error there (`HT_WARNINGS_AS_ERRORS`); the toolkit's headers do not count |
 | `check.yml` | every push, pull requests | `check.py` |
+| `defender.yml` | by hand | what Microsoft Defender says about the Windows files of a release ([more](packages.md#virus-scanners)) |
 
-Neither sees the game, and nothing they make is kept or published.
+None of them sees the game.
 
 ## Environment
 

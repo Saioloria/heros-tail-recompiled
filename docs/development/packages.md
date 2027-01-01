@@ -44,6 +44,16 @@ pre-release is not posted.
 - For Linux the desktop entry and the description in `packaging/linux/`. Their name, the id in them and the one
   `runtime/main.c` gives the window have to be the same.
 
+## Virus scanners
+
+The programs are not signed, and few people have them, so a scanner may take them for malware by resemblance. Names with
+`!ml` at the end, such as `Trojan:Win32/Wacatac.B!ml`, are such guesses of Microsoft Defender.
+
+- `gh workflow run defender.yml -f tag=v1.0.1` has Defender scan the Windows files of that release, each program in the zip
+  by itself. On a Windows computer `python tools/defender_scan.py FOLDER` does the same.
+- A wrong one is reported at [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission), as a software developer, with
+  the file and the name that Defender gave it. Each release is a new file to them. Only the owner sends it.
+
 ## Pictures
 
 The icon is the logo on a shield, laid out like the title picture that the Xbox showed for the game, with shapes and letters of

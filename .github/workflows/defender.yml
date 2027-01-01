@@ -1,0 +1,36 @@
+# What Microsoft Defender says about the Windows files of a release, started by hand (docs/development/packages.md).
+name: Defender
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release, such as v1.0.1 or nightly
+        default: nightly
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # the runner has Defender without its cloud, where most of the guesses by machine learning come from
+      - name: Newest definitions
+        shell: pwsh
+        run: |
+          Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent NeverSend
+          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate
+          Get-MpComputerStatus | Format-List AntivirusEnabled, AMProductVersion, AntivirusSignatureVersion
+      - name: Scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern '*windows*' --dir files
+          python tools/defender_scan.py files | tee -a "$GITHUB_STEP_SUMMARY"
