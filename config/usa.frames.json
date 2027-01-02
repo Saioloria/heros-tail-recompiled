@@ -98,6 +98,8 @@
   { "at": "0x000497BF", "as": "onto" },
   { "at": "0x000497CD", "as": "onto" },
   { "at": "0x000497D7", "as": "onto" },
+  { "at": "0x00049837", "as": "decay" },
+  { "at": "0x0004983F", "as": "decay" },
   { "at": "0x00049A0B", "as": "step" },
   { "at": "0x00049A75", "as": "way" },
   { "at": "0x00049A87", "as": "way" },

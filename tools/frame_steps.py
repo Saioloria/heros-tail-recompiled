@@ -251,6 +251,8 @@ READ = {
     0x0005DCC2: "onto",
     # How the picture and the pages of the menus fade
     0x00018524: "step",
+    # A platform of ice that comes to rest
+    0x00049ED7: "decay", 0x00049EDF: "decay",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
