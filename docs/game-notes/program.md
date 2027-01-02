@@ -123,6 +123,7 @@ Among them:
 | 0x0004A810, 0x0015C800 | a platform of ice (`FallingIciclePlatform`) and the bomb of a bird fall by a speed that is the way of one frame, at +0x4B8 and +0x400. It grows by 0.0015 and 0.03 |
 | 0x00066D00 | a barrel that rolls (`Obstacle_MG1_Spx`) loses +0x40C / +0x414 of its speed in a second. It takes a 60th of that in every frame, whatever the rate: 0x0034FBC0 is always 60 |
 | 0x000B7260, 0x000B7610 | `Ineptune` counts the frames at +0x594: waits until there are 180, and throws in the one in which it is 180 |
+| 0x000481F0 | the six pairs of beams of `Ineptune`: each turns by a speed that grows by 0.00015, and gets longer, 40 at most |
 | 0x00144780, 0x0013DA20 | the camera shakes: +0x3A4 counts the frames, +0x3A0 is how long one swing takes, +0x3A8 how far it goes, +0x3AC how long it lasts |
 | 0x000DFC80 | tilts a figure with the ground: +0x8D4 goes towards +0x8C4 by 0x00060980, by 0.032 at most |
 | 0x0009FAC0 | Sparx after a butterfly, which he looks for within 15 units while at least one of his five units of life is missing (the word at 0x0043DCE4, 0x20 each, 0xA0 are all). He eats it once he is closer than 0.1. When it is on the side of the camera, or after 100 frames, he goes 1.1 or 1.05 times as fast as he went in the frame before, and after 500 more he gives up |
