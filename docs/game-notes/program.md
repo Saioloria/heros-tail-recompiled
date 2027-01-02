@@ -125,6 +125,7 @@ Among them:
 | 0x0009FAC0 | Sparx after a butterfly, which he looks for within 15 units while at least one of his five units of life is missing (the word at 0x0043DCE4, 0x20 each, 0xA0 are all). He eats it once he is closer than 0.1. When it is on the side of the camera, or after 100 frames, he goes 1.1 or 1.05 times as fast as he went in the frame before, and after 500 more he gives up |
 | 0x000A2190 | Sparx flies round Spyro, a tenth of the way to where he should be, but not further than a limit. 0x000A4010 is what he does as long as nothing else is to be done |
 | 0x0010FE40, 0x00113FC0, 0x00115160 | the game that Sparx has for himself: his way back to the middle, the camera and what it looks at go by parts |
+| 0x0011DD90 | the ball on a track adds +0x150, which is always 1, to its clock at +0x14C and takes a whole step for each 1 in it. The free ball is a sphere of the engine (0x0021E5D0), which multiplies that by the length of the frame |
 | 0x000A85B0 | rising air carries a figure, in Spyro's state 0x3A (0x000ED520). It takes 0.95 of the way of the last frame, 0.15 at least, and adds 0.05 of where the air wants him. Only how far he rises, +0x6D0, is multiplied by the length of the frame |
 | 0x0001305D | takes one from the time of the legal text |
 

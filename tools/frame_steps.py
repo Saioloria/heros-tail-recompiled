@@ -223,12 +223,15 @@ READ = {
     **dict.fromkeys((0x000426C8, 0x000426E6, 0x00042702), "onto"),
     # Platforms that are wound up, by a dynamo or a puzzle
     0x00036F5F: "way",
+    # The ball goes in whole steps, one for each frame: now one for each sixtieth. What is inside of them stays as it is
+    0x0011DDA7: "onto",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
-# The last one is the push that a water wheel gets from each jump to its other pole
+# 0x0003EB69 is the push that a water wheel gets from each jump to its other pole, the last ones are inside of the ball's steps
 NOT = {0x0002DC98, 0x0001B8CD, 0x0001B8D8, 0x0001B8ED, 0x0001B8FA, 0x0001B95D, 0x0001B968, 0x0001B97D, 0x0001B98A,
-       0x000CB948, 0x000CB970, 0x000CB988, 0x0017D4EB, 0x0003EB69}
+       0x000CB948, 0x000CB970, 0x000CB988, 0x0017D4EB, 0x0003EB69,
+       0x0011E0A0, 0x0011E0A5, 0x0011EC57, 0x0011EC62, 0x0011A091, 0x0011A096}
 # Whoever adds so little does it in every frame. All of these were read, and the one that does not is in NOT
 SMALL = 0.02
 # A step of nothing goes on wherever it stops
