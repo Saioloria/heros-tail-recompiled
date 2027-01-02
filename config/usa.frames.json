@@ -14,6 +14,7 @@
   { "at": "0x00020F65", "as": "count" },
   { "at": "0x00020F66", "as": "count" },
   { "at": "0x00022985", "as": "count" },
+  { "at": "0x00025690", "as": "count" },
   { "at": "0x0002E0FD", "as": "step" },
   { "at": "0x000301FF", "as": "step" },
   { "at": "0x00030222", "as": "onto" },
