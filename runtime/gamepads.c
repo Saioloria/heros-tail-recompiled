@@ -295,7 +295,7 @@ bool gamepads_have_touchpads(void)
     return found;
 }
 
-static bool is_down(SDL_Gamepad *gamepad, int button)
+bool gamepads_is_down(SDL_Gamepad *gamepad, int button)
 {
     for (int touchpad = 0; touchpad < TOUCHPADS; touchpad++) {
         if (use_of(gamepad, touchpad) != TOUCHPAD_DPAD)
@@ -317,7 +317,7 @@ static BYTE pressed(SDL_Gamepad *gamepad, int code)
                                                                            : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) >> 7);
     if (code <= PAD_USUAL || code > SDL_GAMEPAD_BUTTON_COUNT)
         return 0;
-    return is_down(gamepad, code - 1) ? 255 : 0;
+    return gamepads_is_down(gamepad, code - 1) ? 255 : 0;
 }
 
 /* SDL's Y axes point down, the Xbox's up; -1 - v keeps -32768 in range. */

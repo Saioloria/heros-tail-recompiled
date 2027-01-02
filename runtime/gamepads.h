@@ -21,6 +21,8 @@ ButtonKind gamepads_kind(SDL_GamepadType type);
 /* The button that goes down with this event, or SDL_GAMEPAD_BUTTON_INVALID. Where a touchpad is a directional pad that is one of its
  * buttons, by the place of the thumb. On one thread. */
 int gamepads_pressed(const SDL_Event *event);
+/* Whether such a button is down. */
+bool gamepads_is_down(SDL_Gamepad *gamepad, int button);
 /* Whether nobody is moved now. Pressing a touchpad that turns the camera is A then. On any thread. */
 void gamepads_in_menu(bool is_in_menu);
 /* Whether the controller on port 1 is one that Steam makes a mouse of while it runs. On any thread. */
