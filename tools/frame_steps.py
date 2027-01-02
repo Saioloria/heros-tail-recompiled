@@ -263,6 +263,8 @@ READ = {
                      0x0015B642, 0x001667FF, 0x0018406D), "speed"),
     # A boss that turns faster and slower
     0x000BC3B1: "onto",
+    # A mine that circles
+    0x000DB1E3: "onto",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
