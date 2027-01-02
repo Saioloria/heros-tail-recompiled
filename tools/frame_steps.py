@@ -221,6 +221,8 @@ READ = {
     # Dynamos: how they gather speed, and how far they turn
     0x00042567: "share",
     **dict.fromkeys((0x000426C8, 0x000426E6, 0x00042702), "onto"),
+    # Platforms that are wound up, by a dynamo or a puzzle
+    0x00036F5F: "way",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.

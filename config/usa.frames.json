@@ -31,6 +31,7 @@
   { "at": "0x000364F1", "as": "onto" },
   { "at": "0x000364FF", "as": "step" },
   { "at": "0x00036511", "as": "onto" },
+  { "at": "0x00036C6F", "as": "way" },
   { "at": "0x000373AC", "as": "onto" },
   { "at": "0x000373EA", "as": "step" },
   { "at": "0x00038F6A", "as": "step" },
