@@ -14,7 +14,7 @@
 enum {
     MENU_STATE = 0x16C, MENU_RUNS = 1, MENU_ROWS = 0x15C, MENU_FLAGS = 0x1A0, MENU_OPEN = 1, MENU_CHOSEN = 0x1A8,
     NEXT = 0x0, NODE_ROW = 0xC,
-    ROW_NUMBER = 0x48, ROW_LOOK = 0xB4, ROW_LIT = 2, ROW_FLAGS = 0x2EC, ROW_OFF = 1,
+    ROW_NUMBER = 0x48, ROW_LOOK = 0xB4, ROW_LIT = 2, ROW_FLAGS = 0x2EC, ROW_OFF = 1, ROW_HIDDEN = 2,
     ROW_FRAME = 0xA4,
     CHOICE_NEXT = 0xC0,
     BAR_VALUE = 0x2F0, BAR_MOVES = 0x2F4, BAR_CHANGED = 0xAC, BAR_SET = 0xBC, BAR_EDGE = 6,
@@ -268,7 +268,7 @@ static void look_beside(uint32_t menu)
 
         if (MEM32(row + ROW_NUMBER) == chosen)
             passed = true;
-        else if (!MEM32(row + ROW_FLAGS))
+        else if (!(MEM32(row + ROW_FLAGS) & (ROW_OFF | ROW_HIDDEN)))
             *(passed ? &beside.below : &beside.above) = true;
     }
 }
