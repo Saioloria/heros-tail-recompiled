@@ -127,22 +127,74 @@ static void check_reversed(void)
     setting_override(SETTING_STICK_INVERT, 0);
 }
 
-int main(void)
+/* What the game sees while the left touchpad is touched there, and pressed or not. */
+static Uint32 seen_on_touchpad(float x, float y, bool pressed)
 {
+    Uint32 found;
+
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, x, y, 1);
+    found = pressed ? seen(SDL_GAMEPAD_BUTTON_TOUCHPAD + 1) : seen(SDL_GAMEPAD_BUTTON_MISC1 + 1);
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, x, y, 0);
+    return found;
+}
+
+static void check_left_touchpad(void)
+{
+    const struct { float x, y; Uint32 is; int code; } places[] = {
+        { 0.5f, 0.1f, XBOX_GAMEPAD_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_UP + 1 }, { 0.4f, 0.9f, XBOX_GAMEPAD_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN + 1 },
+        { 0.1f, 0.6f, XBOX_GAMEPAD_DPAD_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT + 1 }, { 0.8f, 0.5f, XBOX_GAMEPAD_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1 },
+        { 0.52f, 0.47f, 0, 0 }
+    };
+    XBOX_INPUT_STATE state;
+    char what[80];
+
+    for (size_t i = 0; i < SDL_arraysize(places); i++) {
+        const Uint32 found = seen_on_touchpad(places[i].x, places[i].y, true);
+
+        SDL_snprintf(what, sizeof what, "the left touchpad pressed at %.2f %.2f is %08X, not %08X", places[i].x, places[i].y, found, places[i].is);
+        need(found == places[i].is, what);
+        need(!seen_on_touchpad(places[i].x, places[i].y, false), "a finger that does not press the left touchpad does something");
+    }
+    /* It is a second directional pad, also for who gave that one something else to do. */
+    gamepads_give(PAD_ATLAS, SDL_GAMEPAD_BUTTON_DPAD_UP + 1, BUTTONS_XBOX_360);
+    need(seen_on_touchpad(0.5f, 0.1f, true) == XBOX_GAMEPAD_BACK, "the left touchpad does not do what the directional pad was given");
+    gamepads_usual();
+    gamepads_catch(true);
+    xbox_InputGetState(0, &state);
+    seen_on_touchpad(0.5f, 0.1f, true);
+    need(gamepads_caught() == SDL_GAMEPAD_BUTTON_DPAD_UP + 1, "the left touchpad was not caught as the directional pad");
+    gamepads_catch(false);
+    xbox_InputGetState(0, &state);
+
+    setting_override(SETTING_TOUCHPADS, 0);
+    need(!seen_on_touchpad(0.5f, 0.1f, true), "the left touchpad does something although it is off");
+    gamepads_give(PAD_JUMP, SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, BUTTONS_XBOX_360);
+    need(seen_on_touchpad(0.5f, 0.1f, true) == ANALOG(XBOX_BUTTON_A), "the touchpad cannot be given to an act while it is off");
+    gamepads_usual();
+    setting_override(SETTING_TOUCHPADS, 1);
+}
+
+/* One touchpad in the middle, as on a PlayStation's, is a button like any other. */
+static void check_one_touchpad(void)
+{
+    gamepads_give(PAD_JUMP, SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, BUTTONS_XBOX_360);
+    need(seen_on_touchpad(0.5f, 0.1f, true) == ANALOG(XBOX_BUTTON_A), "the only touchpad of a controller is no button any more");
+    gamepads_usual();
+}
+
+static bool plug_in(int touchpads)
+{
+    static const SDL_VirtualJoystickTouchpadDesc fingers[2] = { { .nfingers = 1 }, { .nfingers = 1 } };
     SDL_VirtualJoystickDesc about;
     SDL_JoystickID id;
     XBOX_INPUT_STATE state;
 
-    /* A real controller that somebody holds would take port 1. */
-    SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x045E/0x028E");
-    if (!SDL_Init(SDL_INIT_GAMEPAD)) {
-        printf("no controllers: %s\n", SDL_GetError());
-        return 1;
-    }
     SDL_INIT_INTERFACE(&about);
     about.type = SDL_JOYSTICK_TYPE_GAMEPAD;
     about.naxes = SDL_GAMEPAD_AXIS_COUNT;
     about.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    about.ntouchpads = (Uint16)touchpads;
+    about.touchpads = touchpads ? fingers : NULL;
     about.vendor_id = 0x045E;
     about.product_id = 0x028E;
     about.name = "Controller of pads-check";
@@ -150,7 +202,7 @@ int main(void)
     joystick = id ? SDL_OpenJoystick(id) : NULL;
     if (!joystick) {
         printf("no controller of our own: %s\n", SDL_GetError());
-        return 1;
+        return false;
     }
     press(PAD_LEFT_TRIGGER, false);
     press(PAD_RIGHT_TRIGGER, false);
@@ -162,12 +214,42 @@ int main(void)
     }
     press(SDL_GAMEPAD_BUTTON_SOUTH + 1, false);
     xbox_InputGetState(0, &state);
+    return true;
+}
+
+static void pull_out(void)
+{
+    const SDL_JoystickID id = SDL_GetJoystickID(joystick);
+
+    SDL_CloseJoystick(joystick);
+    SDL_DetachVirtualJoystick(id);
+}
+
+int main(void)
+{
+    /* A real controller that somebody holds would take port 1. */
+    SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x045E/0x028E");
+    if (!SDL_Init(SDL_INIT_GAMEPAD)) {
+        printf("no controllers: %s\n", SDL_GetError());
+        return 1;
+    }
+    if (!plug_in(0))
+        return 1;
     check_usual(1);
     check_usual(0);
     check_given();
     check_reversed();
+    pull_out();
+    if (!plug_in(1))
+        return 1;
+    check_one_touchpad();
+    pull_out();
+    if (!plug_in(2))
+        return 1;
+    check_usual(1);
+    check_left_touchpad();
+    pull_out();
     printf(faults ? "%d faults\n" : "every button does what it should\n", faults);
-    SDL_CloseJoystick(joystick);
     SDL_Quit();
     return faults != 0;
 }

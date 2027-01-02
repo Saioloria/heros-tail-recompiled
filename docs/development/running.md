@@ -68,6 +68,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
 | `--stick-invert N` | 0 | with the right stick to the right one looks to the left, as in the original; with 1 to the right |
+| `--touchpads N` | 1 | what the [touchpads](#controller) of a Steam Controller or a Steam Deck do; 0 leaves them alone |
 | `--vibration N` | 1 | 0 keeps the controller still |
 | `--active-camera N` | 0 | the game's option "Camera": 1 is [active](../game-notes/controls.md#cameras) and goes behind the figure while it walks too |
 | `--first-person-invert N`, `--byrd-invert N`, `--sparx-invert N` | 0 | 1 changes over [up and down](../game-notes/controls.md#up-and-down) through a figure's eyes, as Sgt. Byrd and as Sparx |
@@ -141,6 +142,13 @@ else SDL's number for it and 1, 101 for the left trigger and 102 for the right o
 These are the names on an Xbox controller of today. `shoulder-buttons` puts aiming, the strong attack and the counts back
 to their usual places when it is changed. The buttons in the game's texts follow. All of this counts in menus too: what
 jumps confirms, what charges goes back.
+
+The Steam Controller and the Steam Deck have a touchpad for each thumb, and with `touchpads` at 1 they do this. A single
+touchpad, as on a PlayStation's controller, is a button like any other.
+
+| Touchpad | What it does |
+|---|---|
+| left | a second D-pad where it is pressed: up, down, left or right of the middle. Touching it does nothing. It works in the launcher too |
 
 ## Environment
 

@@ -63,6 +63,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_MOUSE_SPEED] = { "mouse-speed", 10, 400, 100, { 100 } },
     [SETTING_MOUSE_INVERT] = { "mouse-invert", 0, 1, 0, { 0 } },
     [SETTING_STICK_INVERT] = { "stick-invert", 0, 1, 0, { 0 } },
+    [SETTING_TOUCHPADS] = { "touchpads", 0, 1, 1, { 1 } },
     [SETTING_OWN_POINTER] = { "own-pointer", 0, 1, 1, { 1 } },
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
     [SETTING_MUSIC_VOLUME] = { "music-volume", 0, 100, 50, { 50 } },

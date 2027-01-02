@@ -16,6 +16,8 @@ bool gamepads_shoulders(ButtonKind kind);
 /* How the buttons of the controller on port 1 look. On any thread. */
 ButtonKind gamepads_buttons(void);
 ButtonKind gamepads_kind(SDL_GamepadType type);
+/* What a pressed button counts as: one of the directional pad for the left of two touchpads, by where the thumb is. */
+int gamepads_meant(SDL_Gamepad *gamepad, int button);
 
 /* The button that does something: the player's choice, or the usual one on such a controller. */
 int gamepads_code(PadAct act, ButtonKind kind);

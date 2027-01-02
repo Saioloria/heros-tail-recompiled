@@ -11,6 +11,7 @@
 #include <windows.h>
 #endif
 
+#include "../gamepads.h"
 #include "../gpu/shader_compiler.h"
 #include "../icon.h"
 #include "../keys.h"
@@ -659,6 +660,7 @@ static void use_stick(void)
 static bool pad_event(const SDL_Event *event)
 {
     enum { PUSHED = 18000, REST = 9000 };
+    int button;
 
     switch (event->type) {
     case SDL_EVENT_GAMEPAD_ADDED:
@@ -670,14 +672,15 @@ static bool pad_event(const SDL_Event *event)
         return true;
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
         input.with_pad = true;
+        button = gamepads_meant(SDL_GetGamepadFromID(event->gbutton.which), event->gbutton.button);
         if (input.catching) {
             if (!input.catching_pad)
                 input.back = true;
-            else if (input.caught < 0)
-                input.caught = event->gbutton.button + 1;
+            else if (input.caught < 0 && button >= 0)
+                input.caught = button + 1;
             return true;
         }
-        switch (event->gbutton.button) {
+        switch (button) {
         case SDL_GAMEPAD_BUTTON_SOUTH:
         case SDL_GAMEPAD_BUTTON_START:
             entries.activated = entries.focus;

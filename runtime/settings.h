@@ -41,6 +41,7 @@ typedef enum {
     SETTING_MOUSE_INVERT,       /* mouse forwards looks down */
     SETTING_OWN_POINTER,        /* our mouse pointer, not the system's */
     SETTING_STICK_INVERT,       /* the right stick turns the camera the other way */
+    SETTING_TOUCHPADS,          /* of a controller with one for each thumb: the right is a mouse, the left a directional pad */
     SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */
     SETTING_MUSIC_VOLUME,       /* percent, and from here on what the game's own options change (game_options.h) */
     SETTING_EFFECTS_VOLUME,

@@ -66,6 +66,40 @@ static SHORT axis_of(SDL_Gamepad *gamepad, SDL_GamepadAxis axis)
     return switch2_axis(gamepad, axis, SDL_GetGamepadAxis(gamepad, axis));
 }
 
+/* The Steam Controller and the Steam Deck have a touchpad for each thumb. A single one, as on a PlayStation's, stays a button. */
+enum { TOUCHPAD_LEFT, TOUCHPAD_RIGHT, TOUCHPADS };
+
+static bool has_touchpads(SDL_Gamepad *gamepad)
+{
+    return setting(SETTING_TOUCHPADS) && SDL_GetNumGamepadTouchpads(gamepad) == TOUCHPADS;
+}
+
+int gamepads_meant(SDL_Gamepad *gamepad, int button)
+{
+    /* Whoever presses the middle has not chosen a direction. */
+    static const float middle = 0.12f;
+    float x, y;
+
+    if (button != SDL_GAMEPAD_BUTTON_TOUCHPAD || !has_touchpads(gamepad))
+        return button;
+    if (!SDL_GetGamepadTouchpadFinger(gamepad, TOUCHPAD_LEFT, 0, NULL, &x, &y, NULL))
+        return SDL_GAMEPAD_BUTTON_INVALID;
+    x -= 0.5f;
+    y -= 0.5f;
+    if (SDL_max(SDL_fabsf(x), SDL_fabsf(y)) < middle)
+        return SDL_GAMEPAD_BUTTON_INVALID;
+    if (SDL_fabsf(x) > SDL_fabsf(y))
+        return x < 0 ? SDL_GAMEPAD_BUTTON_DPAD_LEFT : SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
+    return y < 0 ? SDL_GAMEPAD_BUTTON_DPAD_UP : SDL_GAMEPAD_BUTTON_DPAD_DOWN;
+}
+
+static bool is_down(SDL_Gamepad *gamepad, int button)
+{
+    if (SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_TOUCHPAD) && gamepads_meant(gamepad, SDL_GAMEPAD_BUTTON_TOUCHPAD) == button)
+        return true;
+    return SDL_GetGamepadButton(gamepad, (SDL_GamepadButton)button) && gamepads_meant(gamepad, button) == button;
+}
+
 /* How far a button is pressed, by its number in pads.h. */
 static BYTE pressed(SDL_Gamepad *gamepad, int code)
 {
@@ -74,7 +108,7 @@ static BYTE pressed(SDL_Gamepad *gamepad, int code)
                                                                            : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) >> 7);
     if (code <= PAD_USUAL || code > SDL_GAMEPAD_BUTTON_COUNT)
         return 0;
-    return SDL_GetGamepadButton(gamepad, (SDL_GamepadButton)(code - 1)) ? 255 : 0;
+    return is_down(gamepad, code - 1) ? 255 : 0;
 }
 
 /* SDL's Y axes point down, the Xbox's up; -1 - v keeps -32768 in range. */
