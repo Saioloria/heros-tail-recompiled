@@ -294,6 +294,8 @@ READ = {
     0x001A1B10: "count", 0x001A29A3: "step",
     # What lights up when something comes near, and how the abilities in the atlas stop turning
     0x0007B227: "step", 0x001B54FC: "step",
+    # The icon while the game saves, which changes its colour at every sixteenth number
+    0x00025A98: "count", 0x0002629E: "count",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.

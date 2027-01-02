@@ -262,6 +262,7 @@ Functions and variables of the program, for both versions.
 | 0x0042B984 | 0x0042AA00 | points to what holds that place, at +0x7C |
 | 0x00033550 | 0x00033190 | a frame of the title, which can be [left for any map](levels.md#a-new-game) |
 | 0x00016980 | 0x00016790 | the steps of saving and loading ([saved-games.md](saved-games.md)) |
+| 0x00025A90, 0x00027FB0 | 0x000256C0, 0x00027B30 | draws the icon of saving, begins a save during play |
 | 0x00021FE0 | 0x00021C60 | the checksum of all maps |
 | 0x000165D0 | 0x000163E0 | copies a game's state |
 | 0x00026BD0 | 0x000267A0 | draws what is known of a place |
