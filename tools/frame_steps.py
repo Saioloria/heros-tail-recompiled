@@ -218,6 +218,9 @@ READ = {
     0x00146F80: "step",
     # Chests, vases and boulders that lose what they stand on, and the cannon of Dragon Shores with its pillars: the way of one frame
     **dict.fromkeys((0x00034C05, 0x00035D2C, 0x0016753D), "step"),
+    # Dynamos: how they gather speed, and how far they turn
+    0x00042567: "share",
+    **dict.fromkeys((0x000426C8, 0x000426E6, 0x00042702), "onto"),
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
