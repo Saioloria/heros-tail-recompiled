@@ -232,6 +232,7 @@
   { "at": "0x0007A3EE", "as": "part" },
   { "at": "0x0007A718", "as": "part" },
   { "at": "0x0007AA58", "as": "part" },
+  { "at": "0x0007B227", "as": "step" },
   { "at": "0x0007B265", "as": "step" },
   { "at": "0x0007B32F", "as": "step" },
   { "at": "0x0007B36D", "as": "step" },
@@ -1318,6 +1319,7 @@
   { "at": "0x001B0CFF", "as": "step" },
   { "at": "0x001B0D32", "as": "step" },
   { "at": "0x001B54DF", "as": "step" },
+  { "at": "0x001B54FC", "as": "step" },
   { "at": "0x001B7159", "as": "part" },
   { "at": "0x001B87A8", "as": "step" },
   { "at": "0x001B8814", "as": "step" }
