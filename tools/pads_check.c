@@ -133,6 +133,8 @@ int main(void)
     SDL_JoystickID id;
     XBOX_INPUT_STATE state;
 
+    /* A real controller that somebody holds would take port 1. */
+    SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT, "0x045E/0x028E");
     if (!SDL_Init(SDL_INIT_GAMEPAD)) {
         printf("no controllers: %s\n", SDL_GetError());
         return 1;
