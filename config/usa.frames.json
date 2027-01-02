@@ -378,6 +378,7 @@
   { "at": "0x000B7B72", "as": "step" },
   { "at": "0x000B7C0F", "as": "count" },
   { "at": "0x000B8409", "as": "part" },
+  { "at": "0x000BBBA1", "as": "onto" },
   { "at": "0x000BBE95", "as": "part" },
   { "at": "0x000C0B50", "as": "step" },
   { "at": "0x000C38B4", "as": "step" },

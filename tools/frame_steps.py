@@ -261,6 +261,8 @@ READ = {
     **dict.fromkeys((0x00072E74, 0x0015DD80, 0x0015DD95, 0x0015DD9D), "step"),
     **dict.fromkeys((0x00071724, 0x0004710D, 0x0005EE5A, 0x0015ED90, 0x00170C53, 0x001711DF, 0x00171428, 0x00176056,
                      0x0015B642, 0x001667FF, 0x0018406D), "speed"),
+    # A boss that turns faster and slower
+    0x000BC3B1: "onto",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
