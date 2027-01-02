@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <SDL3/SDL.h>
 
@@ -129,10 +130,82 @@ void seek_effect(void)
         fprintf(stderr, "[EFFECT] %.1f %08X %08X\n", (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEM32(g_esp), MEM32(g_esp + 8));
 }
 
+/* HT_POKE=33000:Dynamo:0x43C:0.05:5000,40000:Vase:item+0xCC:+4 writes into every object of a class. */
+static void poke(uint32_t object, uint32_t item, const char *name, double now, uint32_t *done)
+{
+    enum { MOST = 32 };
+    static struct { double from, until; char name[48]; uint32_t at, bits; float value; bool in_item, once, add, raw; } pokes[MOST];
+    static int count = -1;
+
+    if (count < 0) {
+        const char *next = getenv("HT_POKE");
+        int length = 0;
+        char *end;
+
+        for (count = 0; next && *next && count < MOST; count++) {
+            pokes[count].from = strtod(next, &end);
+            if (sscanf(end, ":%47[^:]:%n", pokes[count].name, &length) != 1)
+                break;
+            next = end + length;
+            pokes[count].in_item = !strncmp(next, "item+", 5);
+            pokes[count].at = (uint32_t)strtoul(next + (pokes[count].in_item ? 5 : 0), &end, 0);
+            if (*end != ':')
+                break;
+            next = end + 1;
+            pokes[count].add = *next == '+';
+            pokes[count].raw = !strncmp(next, "0x", 2);
+            if (pokes[count].raw)
+                pokes[count].bits = (uint32_t)strtoul(next, &end, 0);
+            else
+                pokes[count].value = strtof(next, &end);
+            pokes[count].once = *end != ':';
+            pokes[count].until = pokes[count].once ? 1e12 : pokes[count].from + strtod(end + 1, &end);
+            next = *end == ',' ? end + 1 : NULL;
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        const uint32_t to = (pokes[i].in_item ? item : object) + pokes[i].at;
+
+        if (now < pokes[i].from || now >= pokes[i].until || (*done >> i & 1) || strcmp(name, pokes[i].name))
+            continue;
+        if (pokes[i].raw)
+            MEM32(to) = pokes[i].bits;
+        else
+            MEMF(to) = pokes[i].value + (pokes[i].add ? MEMF(to) : 0);
+        if (pokes[i].once)
+            *done |= 1u << i;
+    }
+}
+
+/* HT_PEEK=Dynamo:0x418:0x498>0x28 writes what is there in every object of a class, in every frame; > goes on at the pointer there. */
+static void peek(uint32_t object, const char *name, double now)
+{
+    static const char *wanted;
+    static bool looked;
+    const size_t length = strlen(name);
+    char *end;
+
+    if (!looked) {
+        wanted = getenv("HT_PEEK");
+        looked = true;
+    }
+    if (!wanted || strncmp(wanted, name, length) || wanted[length] != ':')
+        return;
+    fprintf(stderr, "[PEEK] %.1f %08X", now, object);
+    for (const char *next = wanted + length; *next == ':'; next = end) {
+        uint32_t at = object + (uint32_t)strtoul(next + 1, &end, 0);
+
+        while (*end == '>' && MEM32(at))
+            at = MEM32(at) + (uint32_t)strtoul(end + 1, &end, 0);
+        fprintf(stderr, " %g/%X", MEMF(at), MEM32(at));
+    }
+    fputc('\n', stderr);
+}
+
 void seek_object(void)
 {
     enum { ITEM = 0x4, VALUES = 7, ROOM = 1024, PAUSE = 8 /* ms */ };
-    static struct { uint32_t object; double at; float values[VALUES]; } known[ROOM];
+    static struct { uint32_t object, poked; double at; float values[VALUES]; } known[ROOM];
     const uint32_t object = g_ecx;
     const double now = (double)SDL_GetTicksNS() / SDL_NS_PER_MS;
     uint32_t item, slot = object / 16 % ROOM;
@@ -144,6 +217,9 @@ void seek_object(void)
     for (int i = 0; known[slot].object && known[slot].object != object; i++, slot = (slot + 1) % ROOM)
         if (i == ROOM)
             return;
+    engine_name(object, name, sizeof name);
+    poke(object, item, name, now, &known[slot].poked);
+    peek(object, name, now);
     /* The place with its fourth number, and the three angles after it. */
     for (uint32_t i = 0; i < VALUES; i++)
         most = SDL_max(most, SDL_fabsf(MEMF(item + PLACE + 4 * i) - known[slot].values[i]));
@@ -153,7 +229,6 @@ void seek_object(void)
     known[slot].at = now;
     for (uint32_t i = 0; i < VALUES; i++)
         known[slot].values[i] = MEMF(item + PLACE + 4 * i);
-    engine_name(object, name, sizeof name);
     fprintf(stderr, "[OBJECT] %.1f %08X %s at %.4f %.4f %.4f turned %.4f %.4f %.4f\n", now, object, name, MEMF(item + PLACE),
             MEMF(item + PLACE + 4), MEMF(item + PLACE + 8), MEMF(item + PLACE + 16), MEMF(item + PLACE + 20), MEMF(item + PLACE + 24));
 }

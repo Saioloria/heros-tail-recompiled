@@ -116,6 +116,8 @@ None of them sees the game.
 | `HT_WATER=20000:0,21000:2` | the same for the [water](../architecture/renderer.md#water): 0 is that of the game; with `style-water` on |
 | `HT_SLOWER=4` | with `--measure`, also from the launcher: takes this computer for one that is four times slower, or faster below 1. `HT_SLOWER=2:7` is one whose processor needs 7 ms for each frame besides |
 | `HT_OBJECTS=1` | writes the class, place and angles of each object near the figure into the log whenever they change, and each effect that starts with the place in the code, for `compare_objects.py` |
+| `HT_PEEK=Dynamo:0x418:0x498>0x28` | with `HT_OBJECTS=1`, writes what is at those places of each object of a class into the log in every frame, as a float and as it is. `>` goes on at the pointer there |
+| `HT_POKE=33000:Dynamo:0x43C:0.05:5000,40000:Vase:item+0xCC:+4` | with `HT_OBJECTS=1`, writes into every object of a class near the figure: for so many milliseconds in every frame, or once for each without them. `item+` is the thing it moves, `+4` adds, `0x` is no float |
 | `HT_PLACE=33000:239.3:-18.1:482.1,...` | puts the figure there after so many milliseconds, with a fourth number facing that way. Far away the land comes only then, so do it twice, a second apart |
 | `HT_SKIP=1` | every film and scene is [skipped](../architecture/runtime.md#skipping) by itself |
 | `HT_LEARNED=0x1C0F1` | what the figure has [learned](../game-notes/controls.md#what-the-buttons-do), here everything |
