@@ -349,7 +349,7 @@ static void point(float x, float y)
 
 static void handle(const SDL_Event *event)
 {
-    if (gamepads_made(event))
+    if (gamepads_made(event, false))
         return;
     if (event->type == SDL_EVENT_MOUSE_MOTION)
         point(event->motion.x, event->motion.y);

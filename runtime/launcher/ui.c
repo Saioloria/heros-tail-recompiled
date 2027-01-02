@@ -779,8 +779,8 @@ static bool catch_event(const SDL_Event *event)
 
 void ui_event(const SDL_Event *event)
 {
-    /* Its mouse may point here, as the touchpads turn nothing. */
-    if (event->type == SDL_EVENT_KEY_DOWN && gamepads_made(event))
+    /* Steam's mouse may point here, as there is no camera to turn. */
+    if (gamepads_made(event, true))
         return;
     if (pad_event(event) || catch_event(event))
         return;

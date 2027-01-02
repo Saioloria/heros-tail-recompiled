@@ -64,10 +64,8 @@ static struct {
 /* The game's thread. */
 static bool keys[KEY_CODES], again[KEY_CODES], in_menu, touched;
 static uint32_t controller, new_buttons;
-/* Of the mouse and of thumbs on touchpads, in counts of the mouse, until a camera takes it. Thumbs turn some cameras the other way. */
-static float turn_x, swipe_x, turn_y;
-/* The same of thumbs that only aim, and when something aimed by it last. */
-static float aim_x, aim_y;
+/* Of the mouse, in counts, until a camera takes it. Then of thumbs that turn the camera behind a figure, and of the one that aims. */
+static float turn_x, turn_y, swipe_x, swipe_y, aim_x, aim_y;
 static uint32_t aim_frame;
 static uint32_t frame_number, figure_frame, title_frame, turn_frame;
 
@@ -829,10 +827,11 @@ static bool catches(void)
 /* A thumb turns as the mouse does, whatever that one's own speed and direction are. */
 static void take_swipe(void)
 {
-    /* The whole touchpad, in counts of a mouse at 100 percent: 143 degrees. */
-    static const float across = 1000;
-    const float speed = across * (float)setting(SETTING_TOUCHPAD_SPEED) / (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
-    const float up_or_down = setting(SETTING_TOUCHPAD_INVERT_Y) == setting(SETTING_MOUSE_INVERT) ? speed : -speed;
+    /* The whole touchpad, in counts of a mouse at 100 percent: 143 degrees, and for aiming 72. */
+    static const float across = 1000, across_aiming = 500;
+    const float mouse = (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
+    const float speed = across * (float)setting(SETTING_TOUCHPAD_SPEED) / mouse, aims = across_aiming * (float)setting(SETTING_TOUCHPAD_AIM_SPEED) / mouse;
+    const float up_or_down = setting(SETTING_TOUCHPAD_INVERT_Y) == setting(SETTING_MOUSE_INVERT) ? 1.0f : -1.0f;
     float right, down, aim_right, aim_down;
 
     gamepads_swiped(&right, &down);
@@ -843,9 +842,9 @@ static void take_swipe(void)
         return;
     SDL_SetAtomicInt(&by_keys, 0);
     swipe_x += speed * right;
-    turn_y += up_or_down * down;
-    aim_x += speed * aim_right;
-    aim_y += up_or_down * aim_down;
+    swipe_y += speed * up_or_down * down;
+    aim_x += aims * aim_right;
+    aim_y += aims * up_or_down * aim_down;
 }
 
 void controls_read(const ControlAddresses *game)
@@ -891,7 +890,7 @@ void controls_read(const ControlAddresses *game)
     touched = new_buttons || memchr(again, true, sizeof again);
     /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
     if (frame_number - turn_frame > 4)
-        turn_x = swipe_x = turn_y = 0;
+        turn_x = turn_y = swipe_x = swipe_y = 0;
     counts_x = SDL_SetAtomicInt(&mouse_x, 0);
     counts_y = SDL_SetAtomicInt(&mouse_y, 0);
     if (setting(SETTING_MOUSE_CAMERA)) {
@@ -943,29 +942,35 @@ static float radians(void)
 }
 
 /* Moving the mouse away looks up. */
-static float look_up(void)
+static float look_up(float counts)
 {
-    return (setting(SETTING_MOUSE_INVERT) ? turn_y : -turn_y) * radians();
+    return (setting(SETTING_MOUSE_INVERT) ? counts : -counts) * radians();
+}
+
+/* A thumb does not go as evenly as a hand with a mouse, and a stick is smoothed by the game. */
+static float some_of(float *aim)
+{
+    const float now = *aim * frame_share.part(0.2f);
+
+    *aim -= now;
+    aim_frame = frame_number;
+    return now;
 }
 
 /* How far to look to the right and up, for whoever aims by it now. */
 static float aim_right(void)
 {
-    const float right = (turn_x + swipe_x + aim_x) * radians();
+    const float right = (turn_x + some_of(&aim_x)) * radians();
 
-    turn_x = swipe_x = aim_x = 0;
-    aim_frame = frame_number;
+    turn_x = swipe_x = 0;
     return right;
 }
 
 static float aim_up(void)
 {
-    float up;
+    const float up = look_up(turn_y + some_of(&aim_y));
 
-    turn_y += aim_y;
-    up = look_up();
-    turn_y = aim_y = 0;
-    aim_frame = frame_number;
+    turn_y = swipe_y = 0;
     return up;
 }
 
@@ -1030,13 +1035,13 @@ void controls_follow(uint32_t original)
         offset = 0;
     last = camera;
     turn_frame = frame_number;
-    if (turn_x != 0 || swipe_x != 0 || turn_y != 0) {
+    if (turn_x != 0 || turn_y != 0 || swipe_x != 0 || swipe_y != 0) {
         moved = SDL_GetTicks();
         /* A thumb turns as the right stick does, which to the right looks to the left unless somebody changed that. */
         turned = -(turn_x + (setting(SETTING_TOUCHPAD_INVERT_X) != setting(SETTING_STICK_INVERT) ? swipe_x : -swipe_x)) * radians();
         MEMF(turn) += turned;
-        offset = SDL_clamp(own + offset + look_up(), highest, lowest) - own;
-        turn_x = swipe_x = turn_y = 0;
+        offset = SDL_clamp(own + offset + look_up(turn_y + swipe_y), highest, lowest) - own;
+        turn_x = turn_y = swipe_x = swipe_y = 0;
         /* An active camera leaves out every turn of up to 0.025 radian, and a slow hand asks for less. */
         if (camera == follow_camera && MEM32(known->active) == 1) {
             active_again = known->active;

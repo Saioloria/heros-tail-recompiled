@@ -84,7 +84,7 @@ static void usage(const char *program)
            "  --stick-invert N 1 turns the camera the other way with the right stick\n"
            "  --touchpad-left N, --touchpad-right N  1 turns the camera with a touchpad of a Steam\n"
            "                   Controller, 2 makes a D-pad of it, 0 is off\n"
-           "  --touchpad-speed N  percent, 10 to 400\n"
+           "  --touchpad-speed N, --touchpad-aim-speed N  percent, 10 to 400\n"
            "  --touchpad-invert-x N, --touchpad-invert-y N  1 turns the camera the other way with it\n"
            "  --vibration N    0 keeps the controller still\n"
            "  --active-camera N  1 lets the camera go behind the figure while it walks too\n"

@@ -290,7 +290,16 @@ static bool is_steams(SDL_EventType type)
     const SDL_Event event = { .type = type };
 
     SDL_UpdateGamepads();
-    return gamepads_made(&event);
+    return gamepads_made(&event, false);
+}
+
+/* The same in the launcher, where the right thumb may point with Steam's mouse. */
+static bool is_steams_in_launcher(SDL_EventType type)
+{
+    const SDL_Event event = { .type = type };
+
+    SDL_UpdateGamepads();
+    return gamepads_made(&event, true);
 }
 
 /* Steam makes keys and a mouse of everything its controller does. */
@@ -339,6 +348,21 @@ static void check_steam(void)
     need(is_steams(SDL_EVENT_MOUSE_MOTION), "the mouse that rolls on counts");
     SDL_Delay(AFTER_MOUSE);
     need(!is_steams(SDL_EVENT_MOUSE_MOTION), "the mouse stays away after the thumb has left the touchpad");
+
+    /* Steam turns the wheel by the left one, and the launcher would choose what is below the pointer with every notch. */
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, true, 0.5f, 0.5f, 0);
+    need(!is_steams_in_launcher(SDL_EVENT_MOUSE_MOTION) && !is_steams_in_launcher(SDL_EVENT_MOUSE_BUTTON_DOWN), "the right thumb cannot point in the launcher");
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.5f, 0);
+    need(is_steams_in_launcher(SDL_EVENT_MOUSE_WHEEL) && is_steams_in_launcher(SDL_EVENT_MOUSE_MOTION) && is_steams_in_launcher(SDL_EVENT_MOUSE_BUTTON_DOWN),
+         "the mouse takes the choice away from the left thumb");
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, 0.5f, 0.5f, 0);
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, false, 0.5f, 0.5f, 0);
+    SDL_Delay(AFTER_MOUSE);
+    need(!is_steams_in_launcher(SDL_EVENT_MOUSE_WHEEL), "the wheel stays dead in the launcher");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, true);
+    need(is_steams_in_launcher(SDL_EVENT_KEY_DOWN), "A is Enter as well in the launcher");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, false);
+    SDL_Delay(AFTER_KEYS);
 }
 
 static void check_no_steam(void)
@@ -378,6 +402,12 @@ static void check_turning_touchpad(void)
     gamepads_aimed(&x, &y);
     need(SDL_fabsf(x - 0.2f) <= 0.001f && SDL_fabsf(y + 0.1f) <= 0.001f, "the left touchpad does not aim as the left stick does");
     touch(0, false, 0.4f, 0.1f);
+    touch(1, true, 0.2f, 0.2f);
+    touch(1, true, 0.4f, 0.1f);
+    gamepads_aimed(&x, &y);
+    need(x == 0 && y == 0, "the right touchpad aims, which the right stick does not");
+    gamepads_swiped(&x, &y);
+    touch(1, false, 0.4f, 0.1f);
     setting_override(SETTING_TOUCHPAD_LEFT, TOUCHPAD_CAMERA);
     touch(0, true, 0.4f, 0.2f);
     touch(0, true, 0.6f, 0.3f);
@@ -458,7 +488,7 @@ int main(void)
     pull_out();
     if (!plug_in(1))
         return 1;
-    need(!gamepads_moves_mouse(), "a controller with one touchpad is one of Steam's");
+    need(!gamepads_moves_mouse() && !gamepads_have_touchpads(), "a controller with one touchpad is one of Steam's");
     check_one_touchpad();
     check_no_steam();
     pull_out();
@@ -466,7 +496,7 @@ int main(void)
         return 1;
     check_usual(1);
     check_steam();
-    need(gamepads_moves_mouse(), "a controller with two touchpads is none of Steam's");
+    need(gamepads_moves_mouse() && gamepads_have_touchpads(), "a controller with two touchpads is none of Steam's");
     check_turning_touchpad();
     check_directional_touchpad();
     check_click_in_menu();

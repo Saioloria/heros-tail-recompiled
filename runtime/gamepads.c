@@ -203,11 +203,10 @@ static void follow_thumbs(SDL_Gamepad *gamepad)
             continue;
         }
         if (last[touchpad].on == SDL_GetGamepadID(gamepad)) {
-            if (use_of(gamepad, touchpad) == TOUCHPAD_CAMERA) {
+            if (use_of(gamepad, touchpad) == TOUCHPAD_CAMERA)
                 gamepads_swipe(x - last[touchpad].x, y - last[touchpad].y);
-            } else {
+            if (touchpad == TOUCHPAD_LEFT)
                 gamepads_aim(x - last[touchpad].x, y - last[touchpad].y);
-            }
         }
         last[touchpad].on = SDL_GetGamepadID(gamepad);
         last[touchpad].x = x;
@@ -229,11 +228,33 @@ static bool is_pressed(SDL_Gamepad *gamepad)
     return false;
 }
 
-bool gamepads_made(const SDL_Event *event)
+/* What was done with one of these controllers last, by SDL's clock, 0 for never. */
+static struct { Uint64 pressed, touched, on_cross; } used;
+
+static void note_use(SDL_Gamepad *gamepad, Uint64 now)
+{
+    if (is_pressed(gamepad))
+        used.pressed = now;
+    if (SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_MISC4))
+        used.touched = now;
+    for (int touchpad = 0; touchpad < TOUCHPADS; touchpad++) {
+        if (!is_touched(gamepad, touchpad, NULL, NULL))
+            continue;
+        used.touched = now;
+        if (use_of(gamepad, touchpad) == TOUCHPAD_DPAD)
+            used.on_cross = now;
+    }
+}
+
+static bool lately(Uint64 when, Uint64 now, Uint64 long_ago)
+{
+    return when && now - when < long_ago;
+}
+
+bool gamepads_made(const SDL_Event *event, bool may_point)
 {
     /* Milliseconds. Steam is a little later than the button, and its mouse rolls on when the thumb lets go. */
     enum { LATER = 300, ROLLS_ON = 1000 };
-    static Uint64 pressed_at, touched_at;
     const bool moves = event->type == SDL_EVENT_MOUSE_MOTION || event->type == SDL_EVENT_MOUSE_WHEEL;
     const Uint64 now = SDL_GetTicks();
     SDL_JoystickID *ids;
@@ -247,19 +268,31 @@ bool gamepads_made(const SDL_Event *event)
     for (int i = 0; ids && i < count; i++) {
         SDL_Gamepad *gamepad = SDL_GetGamepadFromID(ids[i]);
 
-        if (!gamepad || !is_steams(gamepad))
-            continue;
-        if (is_pressed(gamepad))
-            pressed_at = now;
-        if (SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_MISC4) || is_touched(gamepad, TOUCHPAD_LEFT, NULL, NULL)
-            || is_touched(gamepad, TOUCHPAD_RIGHT, NULL, NULL))
-            touched_at = now;
+        if (gamepad && is_steams(gamepad))
+            note_use(gamepad, now);
     }
     SDL_UnlockJoysticks();
     SDL_free(ids);
-    if (touched_at && now - touched_at < ROLLS_ON && event->type != SDL_EVENT_KEY_DOWN)
-        return true;
-    return !moves && pressed_at && now - pressed_at < LATER;
+    if (event->type == SDL_EVENT_KEY_DOWN)
+        return lately(used.pressed, now, LATER);
+    if (may_point)
+        return lately(used.on_cross, now, LATER);
+    return lately(used.touched, now, ROLLS_ON) || (!moves && lately(used.pressed, now, LATER));
+}
+
+bool gamepads_have_touchpads(void)
+{
+    bool found = false;
+    int count;
+    SDL_JoystickID *ids;
+
+    SDL_LockJoysticks();
+    ids = SDL_GetGamepads(&count);
+    for (int i = 0; ids && i < count && !found; i++)
+        found = SDL_GetGamepadFromID(ids[i]) && is_steams(SDL_GetGamepadFromID(ids[i]));
+    SDL_UnlockJoysticks();
+    SDL_free(ids);
+    return found;
 }
 
 static bool is_down(SDL_Gamepad *gamepad, int button)

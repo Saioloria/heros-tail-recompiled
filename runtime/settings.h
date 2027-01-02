@@ -43,7 +43,8 @@ typedef enum {
     SETTING_STICK_INVERT,       /* the right stick turns the camera the other way */
     SETTING_TOUCHPAD_LEFT,      /* TouchpadUse, of a controller with a touchpad for each thumb */
     SETTING_TOUCHPAD_RIGHT,
-    SETTING_TOUCHPAD_SPEED,     /* percent */
+    SETTING_TOUCHPAD_SPEED,     /* percent, for the camera and for aiming */
+    SETTING_TOUCHPAD_AIM_SPEED,
     SETTING_TOUCHPAD_INVERT_X,  /* a thumb turns the camera the other way than the right stick of the original */
     SETTING_TOUCHPAD_INVERT_Y,  /* a thumb that goes up looks down */
     SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */

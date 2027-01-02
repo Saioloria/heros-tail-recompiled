@@ -446,24 +446,32 @@
     },
     {
       "id": "touchpad_speed",
-      "label": "Touchpad Speed",
-      "help": "In percent.",
+      "label": "Camera Speed",
+      "help": "Of a touchpad, in percent.",
       "group": "Controls",
       "slider": {"key": "touchpad-speed", "min": 10, "max": 400, "step": 5, "format": "%g"},
       "defaults": {"touchpad-speed": "100"}
     },
     {
+      "id": "touchpad_aim_speed",
+      "label": "Aiming Speed",
+      "help": "Of the left touchpad, in percent.",
+      "group": "Controls",
+      "slider": {"key": "touchpad-aim-speed", "min": 10, "max": 400, "step": 5, "format": "%g"},
+      "defaults": {"touchpad-aim-speed": "100"}
+    },
+    {
       "id": "touchpad_x",
-      "label": "Touchpad, Sideways",
-      "help": "Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.",
+      "label": "Camera, Sideways",
+      "help": "With a touchpad. Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.",
       "group": "Controls",
       "choices": [{"label": "Normal", "set": {"touchpad-invert-x": "0"}}, {"label": "Inverted", "set": {"touchpad-invert-x": "1"}}],
       "defaults": {"touchpad-invert-x": "0"}
     },
     {
       "id": "touchpad_y",
-      "label": "Touchpad, Up and Down",
-      "help": "Normal: the thumb upwards looks up. Inverted: it looks down.",
+      "label": "Up and Down",
+      "help": "With a touchpad. Normal: the thumb upwards looks up. Inverted: it looks down.",
       "group": "Controls",
       "choices": [{"label": "Normal", "set": {"touchpad-invert-y": "0"}}, {"label": "Inverted", "set": {"touchpad-invert-y": "1"}}],
       "defaults": {"touchpad-invert-y": "0"}

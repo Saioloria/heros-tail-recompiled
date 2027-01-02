@@ -543,18 +543,24 @@
       "Dónde están apuntar y el ataque fuerte. En la Xbox estaban en los gatillos.", \
       "Dove sono la mira e l'attacco forte. Sulla Xbox erano sui grilletti.", \
       "Waar richten en de sterke aanval zitten. Op de Xbox zaten ze op de triggers.") \
-    X(ABOUT_TOUCHPAD, "On a Steam Controller or Steam Deck. It turns the camera like a mouse, or is a D-pad where you press it.", \
-      "Am Steam Controller oder Steam Deck. Es dreht die Kamera wie eine Maus oder ist ein Steuerkreuz, wo du es drückst.", \
-      "Sur une manette Steam ou un Steam Deck. Il tourne la caméra comme une souris, ou sert de croix là où vous appuyez.", \
-      "En un Steam Controller o una Steam Deck. Gira la cámara como un ratón, o es una cruceta donde lo pulsas.", \
-      "Su Steam Controller o Steam Deck. Gira la telecamera come un mouse, o fa da croce direzionale dove lo premi.", \
-      "Op een Steam Controller of Steam Deck. Hij draait de camera als een muis, of is een D-pad waar je hem indrukt.") \
+    X(ABOUT_TOUCHPAD, "It turns the camera like a mouse, or is a D-pad where you press it. The left one also aims, as the left stick does.", \
+      "Es dreht die Kamera wie eine Maus oder ist ein Steuerkreuz, wo du es drückst. Mit dem linken zielst du auch, wie mit dem linken Stick.", \
+      "Il tourne la caméra comme une souris, ou sert de croix là où vous appuyez. Le gauche vise aussi, comme le stick gauche.", \
+      "Gira la cámara como un ratón, o es una cruceta donde lo pulsas. El izquierdo también apunta, como el stick izquierdo.", \
+      "Gira la telecamera come un mouse, o fa da croce direzionale dove lo premi. Il sinistro mira anche, come la levetta sinistra.", \
+      "Hij draait de camera als een muis, of is een D-pad waar je hem indrukt. De linker richt ook, zoals de linkerstick.") \
     X(ABOUT_TOUCHPAD_SPEED, "How far the camera turns when your thumb moves on the touchpad.", \
       "Wie weit sich die Kamera dreht, wenn dein Daumen über das Touchpad streicht.", \
       "De combien la caméra tourne quand votre pouce glisse sur le pavé tactile.", \
       "Cuánto gira la cámara al mover el pulgar por el panel táctil.", \
       "Quanto gira la telecamera quando il pollice scorre sul touchpad.", \
       "Hoe ver de camera draait als je duim over de touchpad beweegt.") \
+    X(ABOUT_TOUCHPAD_AIM, "How far you aim when your thumb moves on the left touchpad.", \
+      "Wie weit sich das Ziel bewegt, wenn dein Daumen über das linke Touchpad streicht.", \
+      "De combien la visée bouge quand votre pouce glisse sur le pavé tactile gauche.", \
+      "Cuánto se mueve la mira al pasar el pulgar por el panel táctil izquierdo.", \
+      "Di quanto si sposta la mira quando il pollice scorre sul touchpad sinistro.", \
+      "Hoe ver je richt als je duim over de linker touchpad beweegt.") \
     X(ABOUT_TOUCHPAD_X, "Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.", \
       "Normal: Die Kamera dreht wie mit dem rechten Stick, auch wenn der invertiert ist. Invertiert: andersherum. Zielen folgt dem Daumen.", \
       "Normal : la caméra tourne comme avec le stick droit, même inversé. Inversé : dans l'autre sens. La visée suit le pouce.", \

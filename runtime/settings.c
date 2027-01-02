@@ -66,6 +66,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_TOUCHPAD_LEFT] = { "touchpad-left", 0, 2, 2, { 2 } },
     [SETTING_TOUCHPAD_RIGHT] = { "touchpad-right", 0, 2, 1, { 1 } },
     [SETTING_TOUCHPAD_SPEED] = { "touchpad-speed", 10, 400, 100, { 100 } },
+    [SETTING_TOUCHPAD_AIM_SPEED] = { "touchpad-aim-speed", 10, 400, 100, { 100 } },
     [SETTING_TOUCHPAD_INVERT_X] = { "touchpad-invert-x", 0, 1, 0, { 0 } },
     [SETTING_TOUCHPAD_INVERT_Y] = { "touchpad-invert-y", 0, 1, 0, { 0 } },
     [SETTING_OWN_POINTER] = { "own-pointer", 0, 1, 1, { 1 } },
