@@ -290,6 +290,8 @@ READ = {
     **dict.fromkeys((0x00109849, 0x0010984F, 0x00109864, 0x0010986A), "step"),
     # Gems that bounce off a wall
     0x00178E56: "onto", 0x00178E60: "onto", 0x00178D3D: "step", 0x00178D45: "step",
+    # The display: how long it waits until a number goes on, and how long a part of it stays
+    0x001A1B10: "count", 0x001A29A3: "step",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.

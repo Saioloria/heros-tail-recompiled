@@ -133,6 +133,7 @@ Among them:
 | 0x0011DD90 | the ball on a track adds +0x150, which is always 1, to its clock at +0x14C and takes a whole step for each 1 in it. The free ball is a sphere of the engine (0x0021E5D0), which multiplies that by the length of the frame |
 | 0x000A85B0 | rising air carries a figure, in Spyro's state 0x3A (0x000ED520). It takes 0.95 of the way of the last frame, 0.15 at least, and adds 0.05 of where the air wants him. Only how far he rises, +0x6D0, is multiplied by the length of the frame |
 | 0x0001305D | takes one from the time of the legal text |
+| 0x001A0C00 | the display: a number goes on by a sixteenth of what is left, then waits for +0x348 frames, 20 divided by what was left and 2 at least. 0x001A2990 shows a part for three times the frames a second, which goes down by the length of the frame |
 
 A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is from that of the last frame, at +0x874, and the
 functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
