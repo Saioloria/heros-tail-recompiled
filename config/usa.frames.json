@@ -219,6 +219,7 @@
   { "at": "0x00070B30", "as": "part" },
   { "at": "0x00071194", "as": "speed" },
   { "at": "0x000712ED", "as": "step" },
+  { "at": "0x00071F6E", "as": "onto" },
   { "at": "0x000728E4", "as": "step" },
   { "at": "0x0007329B", "as": "part" },
   { "at": "0x00074CDA", "as": "step" },

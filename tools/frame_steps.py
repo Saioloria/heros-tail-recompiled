@@ -269,6 +269,8 @@ READ = {
     0x00078683: "decay",
     # How long an enemy waits until it attacks in another way, and how a robot turns to its target
     0x000869DC: "step", 0x00088D0B: "step", 0x0019374A: "part",
+    # How the pause between two enemies gets shorter in a minigame
+    0x000724FE: "onto",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
