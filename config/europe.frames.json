@@ -800,6 +800,7 @@
   { "at": "0x00118465", "as": "divisor" },
   { "at": "0x001184FB", "as": "step" },
   { "at": "0x001185F8", "as": "step" },
+  { "at": "0x0011973C", "as": "count" },
   { "at": "0x00119EAA", "as": "step" },
   { "at": "0x0011AF06", "as": "step" },
   { "at": "0x0011AF0B", "as": "divisor" },

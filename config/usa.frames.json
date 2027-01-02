@@ -801,6 +801,7 @@
   { "at": "0x00117DB5", "as": "divisor" },
   { "at": "0x00117E4B", "as": "step" },
   { "at": "0x00117F48", "as": "step" },
+  { "at": "0x0011908C", "as": "count" },
   { "at": "0x001197FA", "as": "step" },
   { "at": "0x0011A856", "as": "step" },
   { "at": "0x0011A85B", "as": "divisor" },
