@@ -70,7 +70,8 @@ static uint32_t frame_number, figure_frame, title_frame, turn_frame;
 
 static void press(int code, bool is_down)
 {
-    if (code <= 0 || code >= KEY_CODES)
+    /* A key that goes up without having been down is one that gamepads_made() kept away. */
+    if (code <= 0 || code >= KEY_CODES || (!is_down && !SDL_GetAtomicInt(&down[code])))
         return;
     if (is_down && !SDL_GetAtomicInt(&down[code]))
         SDL_AddAtomicInt(&presses[code], 1);
@@ -112,10 +113,6 @@ void controls_event(const SDL_Event *event)
 {
     static const int buttons[] = { 0, MOUSE_LEFT, MOUSE_MIDDLE, MOUSE_RIGHT, MOUSE_BACK, MOUSE_FORWARD };
 
-    /* Steam's mouse, moved by the same thumb. A button that is let go still counts. */
-    if (gamepads_touched() && (event->type == SDL_EVENT_MOUSE_MOTION || event->type == SDL_EVENT_MOUSE_WHEEL
-                               || event->type == SDL_EVENT_MOUSE_BUTTON_DOWN))
-        return;
     switch (event->type) {
     case SDL_EVENT_KEY_DOWN:
     case SDL_EVENT_KEY_UP:

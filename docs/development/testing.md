@@ -24,7 +24,7 @@ nothing then.
 | `recomp/` | `compare_stages.py`: our translator and the toolkit's stages have to write the same files for both discs, and unpack each image alike. It belongs to every change in `recomp/` and every update of the toolkit |
 | what the translated instructions do | `lift_test.py`: scalar SSE, comparisons and every condition after them, run by the real processor and by translated code. The code is assembled by the tool, so it needs no disc. It belongs to every change in `recomp/lift.c` |
 | the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |
-| what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows, and moves thumbs on its touchpads |
+| what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows, moves thumbs on its touchpads, and asks which keys count meanwhile |
 | what [Discord](discord.md) is told | `discord_test.py`: stands in for the Discord app, so nobody's profile changes |
 | the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script; `remaster_test.py` its remaster; `portable_test.py` the folder [beside the program](../user/portable.md) |
 | `recomplauncher.json` | `recomplauncher_test.py usa`: sets a disc up and plays it as [RecompLauncher](../launcher/recomplauncher.md#testing) does |

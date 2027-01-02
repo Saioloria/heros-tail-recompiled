@@ -100,8 +100,6 @@ int gamepads_meant(SDL_Gamepad *gamepad, int button)
 
 /* In 1/65536 of a touchpad. */
 static SDL_AtomicInt swiped_right, swiped_down;
-/* When a thumb was there last, by SDL's clock, 0 for never. */
-static SDL_AtomicInt touched_at;
 
 void gamepads_swipe(float right, float down)
 {
@@ -113,15 +111,6 @@ void gamepads_swiped(float *right, float *down)
 {
     *right = (float)SDL_SetAtomicInt(&swiped_right, 0) / 65536;
     *down = (float)SDL_SetAtomicInt(&swiped_down, 0) / 65536;
-}
-
-bool gamepads_touched(void)
-{
-    /* Steam's mouse rolls on when the thumb lets go. */
-    enum { ROLLS_ON = 1000 };
-    const int at = SDL_GetAtomicInt(&touched_at);
-
-    return at && (int)SDL_GetTicks() - at < ROLLS_ON;
 }
 
 static bool is_touched(SDL_Gamepad *gamepad, int touchpad, float *x, float *y)
@@ -136,9 +125,6 @@ static void follow_thumbs(SDL_Gamepad *gamepad)
 {
     static SDL_JoystickID last;
     static float last_x, last_y;
-    const bool left = is_touched(gamepad, TOUCHPAD_LEFT, NULL, NULL);
-    /* These controllers feel a thumb on the right stick, and SDL calls that a button. */
-    const bool stick = is_steams(gamepad) && SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_MISC4);
     float x, y;
 
     if (!is_touched(gamepad, TOUCHPAD_RIGHT, &x, &y)) {
@@ -150,8 +136,53 @@ static void follow_thumbs(SDL_Gamepad *gamepad)
         last_x = x;
         last_y = y;
     }
-    if (left || stick || last)
-        SDL_SetAtomicInt(&touched_at, SDL_max((int)SDL_GetTicks(), 1));
+}
+
+/* These controllers feel thumbs on the sticks and hands on the grips, and SDL calls that buttons, from MISC3 to MISC6. */
+static bool is_pressed(SDL_Gamepad *gamepad)
+{
+    enum { PUSHED = 8000 };
+
+    for (int button = 0; button < SDL_GAMEPAD_BUTTON_COUNT; button++)
+        if ((button < SDL_GAMEPAD_BUTTON_MISC3 || button > SDL_GAMEPAD_BUTTON_MISC6) && SDL_GetGamepadButton(gamepad, (SDL_GamepadButton)button))
+            return true;
+    for (int axis = 0; axis < SDL_GAMEPAD_AXIS_COUNT; axis++)
+        if (abs(SDL_GetGamepadAxis(gamepad, (SDL_GamepadAxis)axis)) > PUSHED)
+            return true;
+    return false;
+}
+
+bool gamepads_made(const SDL_Event *event)
+{
+    /* Milliseconds. Steam is a little later than the button, and its mouse rolls on when the thumb lets go. */
+    enum { LATER = 300, ROLLS_ON = 1000 };
+    static Uint64 pressed_at, touched_at;
+    const bool moves = event->type == SDL_EVENT_MOUSE_MOTION || event->type == SDL_EVENT_MOUSE_WHEEL;
+    const Uint64 now = SDL_GetTicks();
+    SDL_JoystickID *ids;
+    int count;
+
+    if (!moves && event->type != SDL_EVENT_KEY_DOWN && event->type != SDL_EVENT_MOUSE_BUTTON_DOWN)
+        return false;
+    /* SDL has read the controllers after the keys, so a button is known before the key that Steam made of it is looked at. */
+    SDL_LockJoysticks();
+    ids = SDL_GetGamepads(&count);
+    for (int i = 0; ids && i < count; i++) {
+        SDL_Gamepad *gamepad = SDL_GetGamepadFromID(ids[i]);
+
+        if (!gamepad || !is_steams(gamepad))
+            continue;
+        if (is_pressed(gamepad))
+            pressed_at = now;
+        if (SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_MISC4) || is_touched(gamepad, TOUCHPAD_LEFT, NULL, NULL)
+            || is_touched(gamepad, TOUCHPAD_RIGHT, NULL, NULL))
+            touched_at = now;
+    }
+    SDL_UnlockJoysticks();
+    SDL_free(ids);
+    if (touched_at && now - touched_at < ROLLS_ON && event->type != SDL_EVENT_KEY_DOWN)
+        return true;
+    return !moves && pressed_at && now - pressed_at < LATER;
 }
 
 static bool is_down(SDL_Gamepad *gamepad, int button)

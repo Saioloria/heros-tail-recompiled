@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include <SDL3/SDL_events.h>
+
 #include "pads.h"
 
 /* The first three are on the disc. What the others have beyond that is drawn. */
@@ -22,9 +24,9 @@ int gamepads_meant(SDL_Gamepad *gamepad, int button);
 void gamepads_swiped(float *right, float *down);
 /* As if one had, for tests. */
 void gamepads_swipe(float right, float down);
-/* Whether a thumb is on one of them or on the right stick beside them, or was a moment ago. While Steam runs it moves the mouse and
- * turns its wheel by that as well. */
-bool gamepads_touched(void);
+/* Whether Steam made this key or this move of the mouse. While it runs, it makes them of everything that is done with its controller,
+ * which would count twice. On the thread that gets the events. */
+bool gamepads_made(const SDL_Event *event);
 
 /* The button that does something: the player's choice, or the usual one on such a controller. */
 int gamepads_code(PadAct act, ButtonKind kind);

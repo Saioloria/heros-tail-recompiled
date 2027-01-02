@@ -774,6 +774,9 @@ static bool catch_event(const SDL_Event *event)
 
 void ui_event(const SDL_Event *event)
 {
+    /* Its mouse may point here, as the right touchpad does nothing else. */
+    if (event->type == SDL_EVENT_KEY_DOWN && gamepads_made(event))
+        return;
     if (pad_event(event) || catch_event(event))
         return;
     switch (event->type) {

@@ -192,32 +192,74 @@ static void need_swipe(float right, float down, const char *what)
     need(SDL_fabsf(x - right) <= 0.001f && SDL_fabsf(y - down) <= 0.001f, what);
 }
 
-/* Steam makes a mouse of the right stick too. Its own sensor tells a thumb from a stick that does not rest in the middle. */
-static void check_right_stick_touched(void)
+/* Whether such an event is taken for Steam's now. */
+static bool is_steams(SDL_EventType type)
 {
-    XBOX_INPUT_STATE state;
+    const SDL_Event event = { .type = type };
 
+    SDL_UpdateGamepads();
+    return gamepads_made(&event);
+}
+
+/* Steam makes keys and a mouse of everything its controller does. */
+static void check_steam(void)
+{
+    enum { AFTER_KEYS = 400, AFTER_MOUSE = 1100 };
+
+    need(!is_steams(SDL_EVENT_KEY_DOWN) && !is_steams(SDL_EVENT_MOUSE_MOTION), "keys and mouse do nothing before anybody uses the controller");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, true);
+    need(is_steams(SDL_EVENT_KEY_DOWN), "A is Enter as well");
+    need(is_steams(SDL_EVENT_MOUSE_BUTTON_DOWN), "a button is a click as well");
+    need(!is_steams(SDL_EVENT_MOUSE_MOTION), "the mouse cannot be moved while a button is down");
+    need(!is_steams(SDL_EVENT_KEY_UP) && !is_steams(SDL_EVENT_MOUSE_BUTTON_UP), "a key or a button of the mouse stays down");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, false);
+    need(is_steams(SDL_EVENT_KEY_DOWN), "a key that comes a little after the button counts");
+    SDL_Delay(AFTER_KEYS);
+    need(!is_steams(SDL_EVENT_KEY_DOWN), "the keyboard stays dead after a button");
+    press(PAD_RIGHT_TRIGGER, true);
+    need(is_steams(SDL_EVENT_MOUSE_BUTTON_DOWN), "the right trigger is a click as well");
+    press(PAD_RIGHT_TRIGGER, false);
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFTY, -30000);
+    need(is_steams(SDL_EVENT_KEY_DOWN), "the left stick is a key as well");
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFTY, 4000);
+    SDL_Delay(AFTER_KEYS);
+    need(!is_steams(SDL_EVENT_KEY_DOWN), "a stick that does not rest in the middle keeps the keyboard dead");
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_LEFTY, 0);
+    /* Whoever only holds the controller may use the keyboard. */
+    press(SDL_GAMEPAD_BUTTON_MISC5 + 1, true);
+    need(!is_steams(SDL_EVENT_KEY_DOWN), "a hand on the grip keeps the keyboard dead");
+    press(SDL_GAMEPAD_BUTTON_MISC5 + 1, false);
+
+    /* Its own sensor tells a thumb on the right stick from one that does not rest in the middle. */
     setting_override(SETTING_TOUCHPADS, 0);
-    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 9000);
-    xbox_InputGetState(0, &state);
-    need(!gamepads_touched(), "a stick nobody touches keeps the mouse away");
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 4000);
+    need(!is_steams(SDL_EVENT_MOUSE_MOTION), "a stick nobody touches keeps the mouse away");
     SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 0);
     press(SDL_GAMEPAD_BUTTON_MISC4 + 1, true);
-    xbox_InputGetState(0, &state);
-    need(gamepads_touched(), "nobody noticed the thumb on the right stick");
+    need(is_steams(SDL_EVENT_MOUSE_MOTION) && is_steams(SDL_EVENT_MOUSE_WHEEL), "nobody noticed the thumb on the right stick");
     press(SDL_GAMEPAD_BUTTON_MISC4 + 1, false);
-    xbox_InputGetState(0, &state);
-    SDL_Delay(1100);
-    need(!gamepads_touched(), "the mouse stays away after the thumb has left the stick");
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, true, 0.5f, 0.5f, 1);
+    SDL_Delay(AFTER_MOUSE);
+    need(!is_steams(SDL_EVENT_MOUSE_MOTION), "Steam's mouse is away although the touchpads are off");
     setting_override(SETTING_TOUCHPADS, 1);
+    need(is_steams(SDL_EVENT_MOUSE_MOTION), "nobody noticed the thumb on the right touchpad");
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, false, 0.5f, 0.5f, 0);
+    need(is_steams(SDL_EVENT_MOUSE_MOTION), "the mouse that rolls on counts");
+    SDL_Delay(AFTER_MOUSE);
+    need(!is_steams(SDL_EVENT_MOUSE_MOTION), "the mouse stays away after the thumb has left the touchpad");
+}
+
+static void check_no_steam(void)
+{
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, true);
+    need(!is_steams(SDL_EVENT_KEY_DOWN), "a button of another controller keeps the keyboard dead");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, false);
 }
 
 /* Only the way of a finger counts, and never the one through the air. */
 static void check_right_touchpad(void)
 {
-    need(!gamepads_touched(), "a touchpad is touched before anybody did");
     touch_right(true, 0.2f, 0.8f);
-    need(gamepads_touched(), "nobody noticed the finger");
     need_swipe(0, 0, "the camera jumps to where the finger is put");
     touch_right(true, 0.3f, 0.7f);
     touch_right(true, 0.5f, 0.75f);
@@ -306,11 +348,12 @@ int main(void)
     if (!plug_in(1))
         return 1;
     check_one_touchpad();
+    check_no_steam();
     pull_out();
     if (!plug_in(2))
         return 1;
     check_usual(1);
-    check_right_stick_touched();
+    check_steam();
     check_right_touchpad();
     check_left_touchpad();
     pull_out();

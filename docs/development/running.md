@@ -153,9 +153,13 @@ touchpad, as on a PlayStation's controller, is a button like any other.
 | left | a second D-pad where it is pressed: up, down, left or right of the middle. Touching it does nothing. It works in the launcher too |
 | right | what the mouse does for the camera, guns and Sparx, with its own speed and direction, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees |
 
-Steam, when it runs beside the game, makes a mouse of the same touchpads and of the right stick. So the mouse does nothing
-while a thumb is on one of them, and for a second after that; for the stick also with `touchpads` at 0. A game that is
-started through Steam gets what the layout chosen there makes of them.
+Steam, when it runs beside the game, makes keys and a mouse of all this controller does, such as Enter of A, and everything
+would count twice. A game that is started through Steam gets what the layout chosen there makes of it. Beside it this is left out:
+
+| What | As long as |
+|---|---|
+| keys and mouse buttons that go down | a button, a trigger or a stick of the controller is used, and for 0.3 seconds after that. Hands that only hold it do not count |
+| the mouse and its wheel, not in the launcher | a thumb is on a touchpad or on the right stick, and for a second after that. With `touchpads` at 0 only the stick counts |
 
 ## Environment
 
