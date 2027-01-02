@@ -139,6 +139,7 @@
   { "at": "0x0005D425", "as": "way" },
   { "at": "0x0005D431", "as": "way" },
   { "at": "0x0005DCB0", "as": "part" },
+  { "at": "0x0005F4A2", "as": "step" },
   { "at": "0x0005F74F", "as": "step" },
   { "at": "0x0005F7A0", "as": "onto" },
   { "at": "0x00060710", "as": "count" },
