@@ -273,6 +273,8 @@ READ = {
     0x000724FE: "onto",
     # Blinky's shots and the parts of a hornet, which grow
     **dict.fromkeys((0x000D9113, 0x000D9562, 0x001184FB, 0x001185F8), "step"),
+    # How a chest blows up
+    0x00165D7D: "onto",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
