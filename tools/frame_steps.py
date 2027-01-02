@@ -216,6 +216,8 @@ READ = {
     **dict.fromkeys((0x001466F1, 0x00146719, 0x0014673E, 0x00146D0D, 0x0013A67B, 0x0013A6A3, 0x0013A6C8, 0x0013A9FE), "step"),
     # How fast the first one comes closer when something is in its way
     0x00146F80: "step",
+    # Chests, vases and boulders that lose what they stand on, and the cannon of Dragon Shores with its pillars: the way of one frame
+    **dict.fromkeys((0x00034C05, 0x00035D2C, 0x0016753D), "step"),
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.

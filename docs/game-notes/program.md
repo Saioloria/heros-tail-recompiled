@@ -95,6 +95,7 @@ Among them:
 | 0x0002DB90 | lets an object live for a frame, by the function at +0x40 of its table. The item it moves is at +0x4: its place at +0xC8 of that, its angles at +0xD8 |
 | 0x0001B8C0, 0x0001B950 | add a way to an item's place and angles to its angles. Many who call them in every frame give the way of a sixtieth of a second |
 | 0x0001B9E0 | is to every other object what 0x000CD160 is to figures. How fast it falls in the end is at +0x88, 0 for no limit |
+| 0x001674D0, 0x00034BC0, 0x00035CF0 | chests, vases and boulders, and the cannon of Dragon Shores with its pillars, once 0x00164DE0 or 0x00034E50 took away what they stand on: they fall to +0x2E8 by +0x2F0, which is the way of one frame and grows by 0.01 |
 | 0x0005D1D0 | the pillars that come out of a wall in Dragon Swamp (`LavaFlamers`): +0x434 is their speed, +0x430 how far out they are, +0x42C where they stop, +0x41C the direction |
 | 0x00155360, 0x00155A10 | bring a value and an angle closer to another one by one part in so many, which nearly every caller gives for one frame |
 | 0x00150F80 | moves on along a path by a way. Platforms, birds, boulders and what swings on a rope give a fixed one, those who walk the way of their animation (0x00077C40) |

@@ -55,6 +55,7 @@ Functions and variables of the program, for both versions.
 | 0x00144780, 0x0013DA20 | 0x00143E80, 0x0013B800 | shake the camera |
 | 0x0005D1D0 | 0x0005CBB0 | the pillars in Dragon Swamp |
 | 0x0003EAD0, 0x0003F190 | 0x0003E460, 0x0003EB20 | the [water wheels](program.md#water-wheels) with poles and with platforms |
+| 0x001674D0, 0x00034BC0, 0x00035CF0 | 0x001669D0, 0x000347E0, 0x00035910 | chests and the like, the cannon of Dragon Shores and its pillars fall |
 | 0x001746F0, 0x00174D80 | 0x00173D00, 0x00174390 | a butterfly, the start of the one that stays |
 | 0x00043E40, 0x000451B0, 0x000432A0 | 0x000437E0, 0x00044B50, 0x00042C30 | a cloud begins, lives for a frame, ends its effect at +0x400 |
 | 0x00092B90 | 0x00092440 | what the player can pick up lives for a frame |
