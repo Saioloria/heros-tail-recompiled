@@ -6,6 +6,7 @@
   { "at": "0x000159BA", "as": "step" },
   { "at": "0x00015A19", "as": "count" },
   { "at": "0x00015AF0", "as": "once" },
+  { "at": "0x00018524", "as": "step" },
   { "at": "0x0001BA86", "as": "step" },
   { "at": "0x0001BAD9", "as": "way" },
   { "at": "0x0001C5A2", "as": "step" },

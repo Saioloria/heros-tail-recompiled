@@ -249,6 +249,8 @@ READ = {
     **dict.fromkeys((0x0018B54C, 0x0018B5EE, 0x0018B9C1, 0x0018BA26, 0x0018BA52), "onto"),
     # A rock monster that goes into the ground
     0x0005DCC2: "onto",
+    # How the picture and the pages of the menus fade
+    0x00018524: "step",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
