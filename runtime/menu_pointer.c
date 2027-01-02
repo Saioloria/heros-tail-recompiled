@@ -35,6 +35,8 @@ static SDL_AtomicInt over_frame, now_frame;
 static uint32_t frame, menu_frame, page_frame, dragged;
 /* The bar that was dragged until this frame. */
 static uint32_t let_go;
+/* Whether the chosen row of the menu in this frame has one above it and below it that can be chosen. */
+static struct { uint32_t frame; bool above, below; } beside;
 /* The menu with a row under the pointer, which stays there until it moves. */
 static uint32_t over_menu;
 static bool held, clicked, has_moved;
@@ -249,6 +251,28 @@ static void light(uint32_t menu, uint32_t lit)
     }
 }
 
+bool menu_pointer_has_more(bool up)
+{
+    return beside.frame && frame - beside.frame <= 2 && (up ? beside.above : beside.below);
+}
+
+static void look_beside(uint32_t menu)
+{
+    const uint32_t chosen = MEM32(menu + MENU_CHOSEN);
+    bool passed = false;
+
+    beside.frame = frame;
+    beside.above = beside.below = false;
+    for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT)) {
+        const uint32_t row = MEM32(node + NODE_ROW);
+
+        if (MEM32(row + ROW_NUMBER) == chosen)
+            passed = true;
+        else if (!MEM32(row + ROW_FLAGS))
+            *(passed ? &beside.below : &beside.above) = true;
+    }
+}
+
 void menu_pointer_menu(const MenuAddresses *game)
 {
     static int listing = -1;
@@ -275,6 +299,8 @@ void menu_pointer_menu(const MenuAddresses *game)
             over_menu = 0;
         }
         buttons_frame = frame;
+    } else {
+        look_beside(menu);
     }
     menu_frame = frame;
     for (uint32_t node = MEM32(menu + MENU_ROWS); let_go && node; node = MEM32(node + NEXT))
