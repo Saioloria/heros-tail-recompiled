@@ -265,6 +265,8 @@ READ = {
     0x000BC3B1: "onto",
     # A mine that circles
     0x000DB1E3: "onto",
+    # The colour of an enemy that was hit
+    0x00078683: "decay",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.

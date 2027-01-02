@@ -227,6 +227,7 @@
   { "at": "0x00076DDB", "as": "part" },
   { "at": "0x00076DF8", "as": "part" },
   { "at": "0x00077F74", "as": "part" },
+  { "at": "0x00078683", "as": "decay" },
   { "at": "0x0007A3EE", "as": "part" },
   { "at": "0x0007A718", "as": "part" },
   { "at": "0x0007AA58", "as": "part" },
