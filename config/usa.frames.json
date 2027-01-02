@@ -71,6 +71,8 @@
   { "at": "0x000433C1", "as": "step" },
   { "at": "0x00043FBF", "as": "part" },
   { "at": "0x00044B23", "as": "onto" },
+  { "at": "0x00047566", "as": "step" },
+  { "at": "0x000475D0", "as": "step" },
   { "at": "0x00047BBF", "as": "step" },
   { "at": "0x00047BEE", "as": "step" },
   { "at": "0x00047C50", "as": "onto" },
