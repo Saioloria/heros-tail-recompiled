@@ -225,6 +225,8 @@ READ = {
     0x00036F5F: "way",
     # The ball goes in whole steps, one for each frame: now one for each sixtieth. What is inside of them stays as it is
     0x0011DDA7: "onto",
+    # A platform that waits before it rises, and how often it shakes the camera
+    0x0003B139: "step", 0x0003B2A1: "count",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
