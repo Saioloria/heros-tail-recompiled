@@ -2,6 +2,37 @@
 
 What changed for players in each release.
 
+## v1.0.2 (2027-01-02)
+
+Two things in this one: the game behaves the same at every frame rate in many more places, and Spyro no longer runs out of
+breath. After the update the launcher translates your disc again by itself, which takes a moment.
+
+### Playing
+
+- **Continuous breath.** Spyro breathes for as long as the button is held, with fire, water, ice and electricity, also while he
+  walks and jumps. In the original he stops to inhale. It is on from the start and can be turned off under Comfort, in the game
+  and in the launcher.
+
+### Above 60 frames a second
+
+Much in the game counted in frames and not in time. With 60 in the settings nothing changes.
+
+- The water wheel with the two poles in Coastal Remains never charged, so there was no way on. Now it does.
+- The ball ran much too fast on its tracks and bounced off the first edge.
+- Boulders, rising platforms and spikes waited much too long.
+- Platforms that a switch turns were too slow.
+- Chests and vases fell too fast. Dynamos, wind-up platforms, water jets and sliding poles moved too fast.
+- Bosses, other enemies and much in the minigames are corrected too.
+- Birds lean into their curves again.
+- Looking around with the right stick is as fast as it should be.
+- The numbers of gems and eggs count up at the right speed, the shop's list no longer races through, and the picture fades as
+  slowly as it should.
+- The icon while the game saves by itself no longer blinks too fast.
+
+### Windows
+
+- The program and its installer say their name and version in Windows, under Properties.
+
 ## v1.0.1 (2026-12-31)
 
 - On Linux with an AMD graphics card, such as on a ROG Ally, the graphics test crashed as soon as it drew the sea in Awakened, and
