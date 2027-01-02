@@ -137,7 +137,8 @@ A figure's speed is kept nowhere. 0x00052DA0 answers with how far its place is f
 functions of the states multiply it by +0x718, which makes it the way in a sixtieth. Whoever compares the way with a speed and leaves that
 out goes by the frame: 0x000EADC0, whether a charge ends at a wall, never said yes at 240 frames a second. The same goes for 0x000EF2C0, whether Spyro
 is slow enough to stand, 0x000DF510, how sharply he turns while he glides, 0x001782F0, how fast a [gem](#gems) flies to him, and
-0x0009FAC0, how fast Sparx flies after a butterfly: at 240 frames a second he stood still before it.
+0x0009FAC0, how fast Sparx flies after a butterfly: at 240 frames a second he stood still before it. Birds lean into a curve by 25 or 50
+times what they turned in one frame, such as in 0x0015B5C0 and 0x0015EC00.
 
 The engine's particles go in steps of a fixed time, as many as fit into the frame.
 
