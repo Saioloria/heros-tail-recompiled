@@ -429,6 +429,32 @@
       "defaults": {"shoulder-buttons": "1"}
     },
     {
+      "id": "touchpads",
+      "label": "Touchpads",
+      "help": "On a Steam Controller or Steam Deck. The right one turns the camera like a mouse, the left one is a D-pad where it is pressed.",
+      "group": "Controls",
+      "choices": [{"label": "Off", "set": {"touchpads": "0"}}, {"label": "On", "set": {"touchpads": "1"}}],
+      "defaults": {"touchpads": "1"}
+    },
+    {
+      "id": "touchpad_speed",
+      "label": "Touchpad Speed",
+      "help": "In percent.",
+      "group": "Controls",
+      "slider": {"key": "touchpad-speed", "min": 10, "max": 400, "step": 5, "format": "%g"},
+      "defaults": {"touchpad-speed": "100"},
+      "when": {"touchpads": "1"}
+    },
+    {
+      "id": "touchpad_y",
+      "label": "Touchpad, Up and Down",
+      "help": "Normal: the thumb upwards looks up. Inverted: it looks down.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"touchpad-invert": "0"}}, {"label": "Inverted", "set": {"touchpad-invert": "1"}}],
+      "defaults": {"touchpad-invert": "0"},
+      "when": {"touchpads": "1"}
+    },
+    {
       "id": "button_pictures",
       "label": "Button Pictures",
       "help": "The buttons in the game's texts. Automatic follows what you play with.",

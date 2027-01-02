@@ -174,6 +174,49 @@ static void check_left_touchpad(void)
     setting_override(SETTING_TOUCHPADS, 1);
 }
 
+static void touch_right(bool down, float x, float y)
+{
+    XBOX_INPUT_STATE state;
+
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, down, x, y, down ? 1.0f : 0.0f);
+    xbox_InputGetState(0, &state);
+}
+
+static void need_swipe(float right, float down, const char *what)
+{
+    float x, y;
+
+    gamepads_swiped(&x, &y);
+    if (SDL_fabsf(x - right) > 0.001f || SDL_fabsf(y - down) > 0.001f)
+        printf("%.3f %.3f and not %.3f %.3f\n", x, y, right, down);
+    need(SDL_fabsf(x - right) <= 0.001f && SDL_fabsf(y - down) <= 0.001f, what);
+}
+
+/* Only the way of a finger counts, and never the one through the air. */
+static void check_right_touchpad(void)
+{
+    need(!gamepads_touched(), "a touchpad is touched before anybody did");
+    touch_right(true, 0.2f, 0.8f);
+    need(gamepads_touched(), "nobody noticed the finger");
+    need_swipe(0, 0, "the camera jumps to where the finger is put");
+    touch_right(true, 0.3f, 0.7f);
+    touch_right(true, 0.5f, 0.75f);
+    need_swipe(0.3f, -0.05f, "the finger's way is wrong");
+    need_swipe(0, 0, "the same way counts twice");
+    touch_right(false, 0.5f, 0.75f);
+    touch_right(true, 0.1f, 0.1f);
+    need_swipe(0, 0, "the camera jumps when the finger is put elsewhere");
+    touch_right(true, 0.1f, 0.2f);
+    need_swipe(0, 0.1f, "the second swipe is lost");
+    setting_override(SETTING_TOUCHPADS, 0);
+    touch_right(true, 0.9f, 0.9f);
+    need_swipe(0, 0, "the right touchpad turns although it is off");
+    setting_override(SETTING_TOUCHPADS, 1);
+    touch_right(true, 0.5f, 0.5f);
+    need_swipe(0, 0, "the camera jumps when the touchpads are switched on");
+    touch_right(false, 0.5f, 0.5f);
+}
+
 /* One touchpad in the middle, as on a PlayStation's, is a button like any other. */
 static void check_one_touchpad(void)
 {
@@ -247,6 +290,7 @@ int main(void)
     if (!plug_in(2))
         return 1;
     check_usual(1);
+    check_right_touchpad();
     check_left_touchpad();
     pull_out();
     printf(faults ? "%d faults\n" : "every button does what it should\n", faults);

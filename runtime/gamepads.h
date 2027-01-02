@@ -18,6 +18,12 @@ ButtonKind gamepads_buttons(void);
 ButtonKind gamepads_kind(SDL_GamepadType type);
 /* What a pressed button counts as: one of the directional pad for the left of two touchpads, by where the thumb is. */
 int gamepads_meant(SDL_Gamepad *gamepad, int button);
+/* How far a thumb went on the right of two touchpads since the last call, in widths of it. Down is towards the player. On any thread. */
+void gamepads_swiped(float *right, float *down);
+/* As if one had, for tests. */
+void gamepads_swipe(float right, float down);
+/* Whether a thumb is on one of them, or was a moment ago. While Steam runs it moves the mouse and turns its wheel by that as well. */
+bool gamepads_touched(void);
 
 /* The button that does something: the player's choice, or the usual one on such a controller. */
 int gamepads_code(PadAct act, ButtonKind kind);

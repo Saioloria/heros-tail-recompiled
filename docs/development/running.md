@@ -69,6 +69,8 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
 | `--stick-invert N` | 0 | with the right stick to the right one looks to the left, as in the original; with 1 to the right |
 | `--touchpads N` | 1 | what the [touchpads](#controller) of a Steam Controller or a Steam Deck do; 0 leaves them alone |
+| `--touchpad-speed N` | 100 | percent, 10 to 400 |
+| `--touchpad-invert N` | 0 | 1 looks down when the thumb goes up |
 | `--vibration N` | 1 | 0 keeps the controller still |
 | `--active-camera N` | 0 | the game's option "Camera": 1 is [active](../game-notes/controls.md#cameras) and goes behind the figure while it walks too |
 | `--first-person-invert N`, `--byrd-invert N`, `--sparx-invert N` | 0 | 1 changes over [up and down](../game-notes/controls.md#up-and-down) through a figure's eyes, as Sgt. Byrd and as Sparx |
@@ -149,6 +151,10 @@ touchpad, as on a PlayStation's controller, is a button like any other.
 | Touchpad | What it does |
 |---|---|
 | left | a second D-pad where it is pressed: up, down, left or right of the middle. Touching it does nothing. It works in the launcher too |
+| right | what the mouse does for the camera, guns and Sparx, with its own speed and direction, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees |
+
+Steam, when it runs beside the game, makes a mouse of the same touchpads. So the mouse does nothing while a thumb is on one of
+them, and for a second after that. A game that is started through Steam gets what the layout chosen there makes of them.
 
 ## Environment
 

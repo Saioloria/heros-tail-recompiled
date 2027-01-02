@@ -9,6 +9,7 @@
 
 #include "engine.h"
 #include "frame_rate.h"
+#include "gamepads.h"
 #include "gpu/grass.h"
 #include "gpu/water.h"
 #include "imports.h"
@@ -63,7 +64,7 @@ static struct {
 /* The game's thread. */
 static bool keys[KEY_CODES], again[KEY_CODES], in_menu, touched;
 static uint32_t controller, new_buttons;
-/* Of the mouse, in counts, until a camera takes it. */
+/* Of the mouse and the right touchpad, in counts of the mouse, until a camera takes it. */
 static float turn_x, turn_y;
 static uint32_t frame_number, figure_frame, title_frame, turn_frame;
 
@@ -111,6 +112,10 @@ void controls_event(const SDL_Event *event)
 {
     static const int buttons[] = { 0, MOUSE_LEFT, MOUSE_MIDDLE, MOUSE_RIGHT, MOUSE_BACK, MOUSE_FORWARD };
 
+    /* Steam's mouse, moved by the same thumb. A button that is let go still counts. */
+    if (gamepads_touched() && (event->type == SDL_EVENT_MOUSE_MOTION || event->type == SDL_EVENT_MOUSE_WHEEL
+                               || event->type == SDL_EVENT_MOUSE_BUTTON_DOWN))
+        return;
     switch (event->type) {
     case SDL_EVENT_KEY_DOWN:
     case SDL_EVENT_KEY_UP:
@@ -174,7 +179,8 @@ void controls_window(SDL_Window *window)
 }
 
 /* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the mouse at that many
- * milliseconds; point:320:240 puts it there in the game's 640x480. It goes the whole way through the window's thread. */
+ * milliseconds; point:320:240 puts it there in the game's 640x480. It goes the whole way through the window's thread.
+ * touch:100:-50 is a thumb on the right touchpad that goes so many thousandths of it. */
 static void run_test(void)
 {
     static const char *const names[] = { "mouse-left", "mouse-middle", "mouse-right", "mouse-back", "mouse-forward",
@@ -210,6 +216,10 @@ static void run_test(void)
             event.motion.xrel = (float)first;
             event.motion.yrel = (float)second;
             SDL_PushEvent(&event);
+            continue;
+        }
+        if (!strcmp(what, "touch")) {
+            gamepads_swipe((float)first / 1000, (float)second / 1000);
             continue;
         }
         if (!strcmp(what, "point")) {
@@ -812,6 +822,22 @@ static bool catches(void)
     return catching || silent;
 }
 
+/* A thumb turns as the mouse does, whatever that one's own speed and direction are. */
+static void take_swipe(void)
+{
+    /* The whole touchpad, in counts of a mouse at 100 percent: 143 degrees. */
+    static const float across = 1000;
+    const float speed = across * (float)setting(SETTING_TOUCHPAD_SPEED) / (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
+    float right, down;
+
+    gamepads_swiped(&right, &down);
+    if (right == 0 && down == 0)
+        return;
+    SDL_SetAtomicInt(&by_keys, 0);
+    turn_x += speed * right;
+    turn_y += setting(SETTING_TOUCHPAD_INVERT) == setting(SETTING_MOUSE_INVERT) ? speed * down : -speed * down;
+}
+
 void controls_read(const ControlAddresses *game)
 {
     static uint32_t before;
@@ -820,6 +846,7 @@ void controls_read(const ControlAddresses *game)
     const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
     float stick;
     bool playing;
+    int counts_x, counts_y;
 
     known = game;
     /* All of what the controller said, so that the game finds the changes since then. */
@@ -855,8 +882,13 @@ void controls_read(const ControlAddresses *game)
     /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
     if (frame_number - turn_frame > 4)
         turn_x = turn_y = 0;
-    turn_x += (float)SDL_SetAtomicInt(&mouse_x, 0) / 256;
-    turn_y += (float)SDL_SetAtomicInt(&mouse_y, 0) / 256;
+    counts_x = SDL_SetAtomicInt(&mouse_x, 0);
+    counts_y = SDL_SetAtomicInt(&mouse_y, 0);
+    if (setting(SETTING_MOUSE_CAMERA)) {
+        turn_x += (float)counts_x / 256;
+        turn_y += (float)counts_y / 256;
+    }
+    take_swipe();
 
     playing = lately(figure_frame);
     SDL_SetAtomicInt(&playing_now, playing);
@@ -883,7 +915,7 @@ void controls_read(const ControlAddresses *game)
     wish.pressed = (bits & ~before) | pressed;
     wish.released = before & ~bits;
     before = bits;
-    if (playing) {
+    if (playing && setting(SETTING_MOUSE_CAMERA)) {
         const float speed = 900.0f / (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
 
         /* As fast as a hand that moves the mouse on without a stop. */
@@ -966,7 +998,7 @@ void controls_follow(uint32_t original)
         offset = 0;
     last = camera;
     turn_frame = frame_number;
-    if ((turn_x != 0 || turn_y != 0) && setting(SETTING_MOUSE_CAMERA)) {
+    if (turn_x != 0 || turn_y != 0) {
         moved = SDL_GetTicks();
         turned = -turn_x * radians();
         MEMF(turn) += turned;
@@ -995,7 +1027,7 @@ void controls_follow(uint32_t original)
         pitch_wanted = 0;
     }
     MEMF(camera + FOLLOW_PITCH) = own + offset;
-    makes_room = known->room.ray && camera == follow_camera && setting(SETTING_MOUSE_CAMERA)
+    makes_room = known->room.ray && camera == follow_camera
                  && ((moved && SDL_GetTicks() - moved < still_turns) || (makes_room && camera_room_is_narrow(camera)));
     if (makes_room) {
         const float pitch = camera_room_make(&known->room, camera, MEMF(turn), own + offset, highest);
@@ -1052,8 +1084,6 @@ void controls_eyes(void)
     const uint32_t camera = g_ecx;
 
     turn_frame = frame_number;
-    if (!setting(SETTING_MOUSE_CAMERA))
-        return;
     MEMF(camera + EYES_YAW) += turn_x * radians();
     MEMF(camera + EYES_PITCH) += look_up();
     turn_x = turn_y = 0;
@@ -1067,8 +1097,6 @@ void controls_turret_angle(uint32_t original)
 
     library_original(original);
     turn_frame = frame_number;
-    if (!setting(SETTING_MOUSE_CAMERA))
-        return;
     if (part == OF_YAW) {
         MEMF(angle + ANGLE_YAW) += turn_x * radians();
         turn_x = 0;
@@ -1084,7 +1112,7 @@ void controls_cannon_angle(uint32_t original)
 
     library_original(original);
     turn_frame = frame_number;
-    if (part == OF_YAW && setting(SETTING_MOUSE_CAMERA)) {
+    if (part == OF_YAW) {
         MEMF(angle + ANGLE_YAW) += turn_x * radians();
         turn_x = 0;
     }
@@ -1094,8 +1122,6 @@ void controls_cannon_angle(uint32_t original)
 void controls_cannon(void)
 {
     controls_figure();
-    if (!setting(SETTING_MOUSE_CAMERA))
-        return;
     MEMF(g_ecx + CANNON_PITCH) += look_up();
     turn_y = 0;
 }
@@ -1113,7 +1139,7 @@ void controls_sparx_flight(const ControlAddresses *game)
         MEMF(axes + LEFT_X) = walk_x;
         MEMF(axes + LEFT_Y) = walk_y;
     }
-    if (setting(SETTING_MOUSE_CAMERA) && time > 0) {
+    if (time > 0) {
         MEMF(axes + LEFT_X) += turn_x * radians() / (yaw * time);
         MEMF(axes + LEFT_Y) += (MEM32(game->sparx_invert) ? look_up() : -look_up()) / (pitch * time);
         turn_x = turn_y = 0;

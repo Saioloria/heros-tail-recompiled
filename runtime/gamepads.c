@@ -93,6 +93,60 @@ int gamepads_meant(SDL_Gamepad *gamepad, int button)
     return y < 0 ? SDL_GAMEPAD_BUTTON_DPAD_UP : SDL_GAMEPAD_BUTTON_DPAD_DOWN;
 }
 
+/* In 1/65536 of a touchpad. */
+static SDL_AtomicInt swiped_right, swiped_down;
+/* When a thumb was there last, by SDL's clock, 0 for never. */
+static SDL_AtomicInt touched_at;
+
+void gamepads_swipe(float right, float down)
+{
+    SDL_AddAtomicInt(&swiped_right, (int)(right * 65536));
+    SDL_AddAtomicInt(&swiped_down, (int)(down * 65536));
+}
+
+void gamepads_swiped(float *right, float *down)
+{
+    *right = (float)SDL_SetAtomicInt(&swiped_right, 0) / 65536;
+    *down = (float)SDL_SetAtomicInt(&swiped_down, 0) / 65536;
+}
+
+bool gamepads_touched(void)
+{
+    /* Steam's mouse rolls on when the thumb lets go. */
+    enum { ROLLS_ON = 1000 };
+    const int at = SDL_GetAtomicInt(&touched_at);
+
+    return at && (int)SDL_GetTicks() - at < ROLLS_ON;
+}
+
+static bool is_touched(SDL_Gamepad *gamepad, int touchpad, float *x, float *y)
+{
+    bool down;
+
+    return has_touchpads(gamepad) && SDL_GetGamepadTouchpadFinger(gamepad, touchpad, 0, &down, x, y, NULL) && down;
+}
+
+/* Of the controller on port 1. */
+static void follow_thumbs(SDL_Gamepad *gamepad)
+{
+    static SDL_JoystickID last;
+    static float last_x, last_y;
+    const bool left = is_touched(gamepad, TOUCHPAD_LEFT, NULL, NULL);
+    float x, y;
+
+    if (!is_touched(gamepad, TOUCHPAD_RIGHT, &x, &y)) {
+        last = 0;
+    } else {
+        if (last == SDL_GetGamepadID(gamepad))
+            gamepads_swipe(x - last_x, y - last_y);
+        last = SDL_GetGamepadID(gamepad);
+        last_x = x;
+        last_y = y;
+    }
+    if (left || last)
+        SDL_SetAtomicInt(&touched_at, SDL_max((int)SDL_GetTicks(), 1));
+}
+
 static bool is_down(SDL_Gamepad *gamepad, int button)
 {
     if (SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_TOUCHPAD) && gamepads_meant(gamepad, SDL_GAMEPAD_BUTTON_TOUCHPAD) == button)
@@ -287,7 +341,7 @@ static int in_hand(SDL_Gamepad *gamepad)
 
     memset(&now, 0, sizeof now);
     read_pad(gamepad, &now);
-    return is_used(&now);
+    return is_used(&now) || is_touched(gamepad, TOUCHPAD_RIGHT, NULL, NULL);
 }
 
 ButtonKind gamepads_buttons(void)
@@ -377,6 +431,8 @@ DWORD xbox_InputGetState(DWORD port, XBOX_INPUT_STATE *state)
     if (port == 0) {
         choose_first();
         gamepad = pads[0];
+        if (gamepad)
+            follow_thumbs(gamepad);
     }
     if (gamepad) {
         memset(state, 0, sizeof *state);

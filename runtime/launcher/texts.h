@@ -543,6 +543,24 @@
       "Dónde están apuntar y el ataque fuerte. En la Xbox estaban en los gatillos.", \
       "Dove sono la mira e l'attacco forte. Sulla Xbox erano sui grilletti.", \
       "Waar richten en de sterke aanval zitten. Op de Xbox zaten ze op de triggers.") \
+    X(ABOUT_TOUCHPADS, "On a Steam Controller or Steam Deck. The right one turns the camera like a mouse, the left one is a D-pad where you press it.", \
+      "Am Steam Controller oder Steam Deck. Das rechte dreht die Kamera wie eine Maus, das linke ist ein Steuerkreuz, wo du es drückst.", \
+      "Sur une manette Steam ou un Steam Deck. Le droit tourne la caméra comme une souris, le gauche sert de croix là où vous appuyez.", \
+      "En un Steam Controller o una Steam Deck. El derecho gira la cámara como un ratón, el izquierdo es una cruceta donde lo pulsas.", \
+      "Su Steam Controller o Steam Deck. Il destro gira la telecamera come un mouse, il sinistro fa da croce direzionale dove lo premi.", \
+      "Op een Steam Controller of Steam Deck. De rechter draait de camera als een muis, de linker is een D-pad waar je hem indrukt.") \
+    X(ABOUT_TOUCHPAD_SPEED, "How far the camera turns when your thumb moves on the right touchpad.", \
+      "Wie weit sich die Kamera dreht, wenn dein Daumen über das rechte Touchpad streicht.", \
+      "De combien la caméra tourne quand votre pouce glisse sur le pavé tactile droit.", \
+      "Cuánto gira la cámara al mover el pulgar por el panel táctil derecho.", \
+      "Quanto gira la telecamera quando il pollice scorre sul touchpad destro.", \
+      "Hoe ver de camera draait als je duim over het rechter touchpad beweegt.") \
+    X(ABOUT_TOUCHPAD_Y, "Normal: the thumb upwards looks up. Inverted: it looks down.", \
+      "Normal: Daumen nach oben schaut nach oben. Invertiert: nach unten.", \
+      "Normal : le pouce vers le haut regarde en haut. Inversé : en bas.", \
+      "Normal: el pulgar hacia arriba mira arriba. Invertido: abajo.", \
+      "Normale: il pollice verso l'alto guarda in alto. Invertito: in basso.", \
+      "Normaal: de duim omhoog kijkt omhoog. Omgekeerd: omlaag.") \
     X(ABOUT_PICTURES, "Which buttons the game's texts show. Automatic follows what you play with.", \
       "Welche Knöpfe in den Texten des Spiels stehen. Automatisch richtet sich danach, womit du spielst.", \
       "Les boutons montrés dans les textes du jeu. Automatique suit ce que vous utilisez.", \

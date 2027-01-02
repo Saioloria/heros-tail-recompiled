@@ -94,6 +94,11 @@ static bool mouse_is_free(void)
     return !setting(SETTING_MOUSE_CAMERA);
 }
 
+static bool touchpads_are_off(void)
+{
+    return !setting(SETTING_TOUCHPADS);
+}
+
 static bool not_wide(void)
 {
     return !setting(SETTING_WIDESCREEN);
@@ -166,6 +171,9 @@ static const Row display[] = {
 }, pads[] = {
     CHOICE(T_VIBRATION, SETTING_VIBRATION, on_off, NULL),
     CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
+    CHOICE(T_TOUCHPADS, SETTING_TOUCHPADS, on_off, NULL),
+    CHOICE(T_TOUCHPAD_SPEED, SETTING_TOUCHPAD_SPEED, speeds, touchpads_are_off),
+    CHOICE(T_TOUCHPAD_Y, SETTING_TOUCHPAD_INVERT, directions, touchpads_are_off),
     { ROW_PAGE, T_BUTTON_LAYOUT, PAGE_BUTTONS }, { ROW_DEFAULTS, T_DEFAULTS }
 }, layout[] = {
     { ROW_PAGE, T_ACTING, PAGE_PAD_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_PAD_LOOKING }, { ROW_DEFAULTS, T_DEFAULTS }
