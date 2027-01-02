@@ -167,11 +167,12 @@ static void check_directional_touchpad(void)
     XBOX_INPUT_STATE state;
 
     check_directions(0);
-    need(!seen_pressed(0.5f, 0.1f, 0.005f), "a thumb that only lies on the left touchpad does something");
-    need(seen_pressed(0.5f, 0.1f, 0.06f) == XBOX_GAMEPAD_DPAD_UP, "the left touchpad has to be pressed until it clicks");
-    need(seen_pressed(0.5f, 0.1f, 0.04f) == XBOX_GAMEPAD_DPAD_UP, "a thumb that trembles lets go");
-    need(!seen_pressed(0.5f, 0.1f, 0.02f), "a thumb that lets go still presses");
-    need(!seen_pressed(0.5f, 0.1f, 0.04f), "a thumb that trembles presses twice");
+    /* Measured on a Steam Controller of 2026: tapping lightly is up to 0.071, pressing from 0.089 on, and it clicks at 0.27. */
+    need(!seen_pressed(0.5f, 0.1f, 0.071f), "a thumb that only taps the left touchpad does something");
+    need(seen_pressed(0.5f, 0.1f, 0.089f) == XBOX_GAMEPAD_DPAD_UP, "the left touchpad has to be pressed until it clicks");
+    need(seen_pressed(0.5f, 0.1f, 0.07f) == XBOX_GAMEPAD_DPAD_UP, "a thumb that trembles lets go");
+    need(!seen_pressed(0.5f, 0.1f, 0.03f), "a thumb that lets go still presses");
+    need(!seen_pressed(0.5f, 0.1f, 0.07f), "a thumb that trembles presses twice");
     SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, 0.5f, 0.1f, 0);
 
     /* It is a second directional pad, also for who gave that one something else to do. */
@@ -218,9 +219,9 @@ static void check_launcher(void)
     int last = SDL_GAMEPAD_BUTTON_INVALID;
 
     went_down(&last);
-    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.9f, 0.005f);
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.9f, 0.071f);
     need(!went_down(&last), "touching is pressing in the launcher");
-    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.9f, 0.07f);
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.9f, 0.1f);
     need(went_down(&last) == 1 && last == SDL_GAMEPAD_BUTTON_DPAD_DOWN, "the left touchpad does not go down in the launcher");
     press(SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, true);
     SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.88f, 0.3f);

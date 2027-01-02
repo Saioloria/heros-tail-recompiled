@@ -86,8 +86,8 @@ static const SDL_GamepadButton clicks[TOUCHPADS] = { SDL_GAMEPAD_BUTTON_TOUCHPAD
 /* These touchpads click only when they are pressed hard, and say how hard all along. */
 static bool is_pushed(SDL_Gamepad *gamepad, int touchpad)
 {
-    /* Apart, so that a thumb that trembles does not press twice. */
-    static const float pushed = 0.05f, let_go = 0.03f;
+    /* A light tap is up to 0.07, the click comes at 0.27. Apart, so that a thumb that trembles does not press twice. */
+    static const float pushed = 0.08f, let_go = 0.05f;
     static const char *const names[TOUCHPADS] = { "heros-tail.left-pushed", "heros-tail.right-pushed" };
     const SDL_PropertiesID properties = SDL_GetGamepadProperties(gamepad);
     const bool before = SDL_GetBooleanProperty(properties, names[touchpad], false);
