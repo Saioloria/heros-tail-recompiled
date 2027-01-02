@@ -39,6 +39,8 @@
   { "at": "0x0003AAC9", "as": "step" },
   { "at": "0x0003ABA6", "as": "step" },
   { "at": "0x0003AC31", "as": "count" },
+  { "at": "0x0003AF42", "as": "step" },
+  { "at": "0x0003AF70", "as": "step" },
   { "at": "0x0003BDBD", "as": "way" },
   { "at": "0x0003BDC7", "as": "way" },
   { "at": "0x0003BE0C", "as": "step" },

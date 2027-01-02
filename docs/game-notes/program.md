@@ -110,7 +110,7 @@ Among them:
 | 0x000EC310 | Spyro falls, and goes on by a tenth of +0x6B0 in every frame |
 | 0x000FEB20, 0x000FF5E0, 0x000FAE10 | water: he keeps 0.8 to 0.95 of his speed, and is lifted by 0.03 of how much deeper he is than 0.8. How fast he falls, +0x7C of the body, goes back to 0 in every frame |
 | 0x000EC7C0, 0x0010A530, 0x00123B50, 0x001315B0 | count at +0x770 100 frames, the last one 200, until a figure that died comes back |
-| 0x0003F190, 0x0004B3E0 | the waits of a [water wheel](#water-wheels) before it turns back, and of `PhilsElecNodePuzzleCtrlr`. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
+| 0x0003F190, 0x0004B3E0, 0x0003B430 | the waits of a [water wheel](#water-wheels) before it turns back, of `PhilsElecNodePuzzleCtrlr` and of a `SpikeTrap`. They begin as so many of the frames a second at 0x0034FBD8, but go down by the length of the frame, which fits only at 60 |
 | 0x0003B0E0 | how long a `RisingBeachPlatform` waits, made of the frames a second in the same way. It goes down by 1 in every frame (0x0003B1D0), which fits as long as the rate stays the same |
 | 0x0005F3E0 | the same for the time between two boulders (0x000605E0) |
 | 0x00094FF0 | the other way round: what a `SwitchActivatedPlatform` turns in a second, divided by the frames a second. 0x00095110 and 0x00095350 add it in every frame |

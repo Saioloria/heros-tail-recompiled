@@ -231,6 +231,8 @@ READ = {
     0x0005F4A2: "step",
     # Platforms that a switch turns, by an angle that is made for the rate
     0x00095024: "step",
+    # How long spikes stay in and out
+    0x0003B5B2: "step", 0x0003B5E0: "step",
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
