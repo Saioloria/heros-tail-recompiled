@@ -28,8 +28,11 @@ bool gamepads_moves_mouse(void);
 /* How far thumbs went on touchpads that turn the camera since the last call, in widths of them. Down is towards the player. On any
  * thread. */
 void gamepads_swiped(float *right, float *down);
-/* As if one had, for tests. */
+/* The same for touchpads that are a directional pad: under the left thumb, they aim where the left stick does. */
+void gamepads_aimed(float *right, float *down);
+/* As if they had, for tests. */
 void gamepads_swipe(float right, float down);
+void gamepads_aim(float right, float down);
 /* Whether Steam made this key or this move of the mouse. While it runs, it makes them of everything that is done with its controller,
  * which would count twice. On the thread that gets the events. */
 bool gamepads_made(const SDL_Event *event);

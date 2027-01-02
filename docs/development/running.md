@@ -70,7 +70,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--stick-invert N` | 0 | with the right stick to the right one looks to the left, as in the original; with 1 to the right |
 | `--touchpad-left N`, `--touchpad-right N` | 2, 1 | what the [touchpads](#controller) of a Steam Controller or a Steam Deck do: 1 turns the camera, 2 is a D-pad, 0 nothing |
 | `--touchpad-speed N` | 100 | percent, 10 to 400 |
-| `--touchpad-invert-x N` | 0 | with the thumb to the right one looks to the left, as with the right stick in the original; with 1 to the right |
+| `--touchpad-invert-x N` | 0 | the thumb turns the camera as the right stick does, also with `stick-invert`; with 1 the other way |
 | `--touchpad-invert-y N` | 0 | 1 looks down when the thumb goes up |
 | `--vibration N` | 1 | 0 keeps the controller still |
 | `--active-camera N` | 0 | the game's option "Camera": 1 is [active](../game-notes/controls.md#cameras) and goes behind the figure while it walks too |
@@ -152,8 +152,8 @@ single touchpad, as on a PlayStation's controller, is a button like any other.
 | Number | What a touchpad does |
 |---|---|
 | 0 | nothing. Pressing it is a button that can be given to an act, as with 1 |
-| 1, the right one at first | what the mouse does for the camera, guns and Sparx, with its own speed and directions, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees. In menus pressing it until it clicks is A, unless it was given to an act |
-| 2, the left one at first | a second D-pad where it is pressed: up, down, left or right of the middle. Less is enough than it takes to click, and touching it does nothing. It works in the launcher too |
+| 1, the right one at first | what the mouse does for the camera, guns and Sparx, with its own speed and directions, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees. In menus pressing it is A, unless it was given to an act |
+| 2, the left one at first | a second D-pad where it is pressed: up, down, left or right of the middle. Less is enough than it takes to click, and touching it does nothing. It works in the launcher too. Where the left stick aims, through a figure's eyes, at guns, in cannons and as Sparx, the way of the thumb aims as well |
 
 Steam, when it runs beside the game, makes keys and a mouse of all this controller does, such as Enter of A, and everything
 would count twice. A game that is started through Steam gets what the layout chosen there makes of it. Beside it this is left out:

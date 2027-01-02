@@ -203,6 +203,12 @@ static void check_click_in_menu(void)
     need(!seen(SDL_GAMEPAD_BUTTON_MISC2 + 1), "pressing the right touchpad does something while somebody is moved");
     gamepads_in_menu(true);
     need(seen(SDL_GAMEPAD_BUTTON_MISC2 + 1) == ANALOG(XBOX_BUTTON_A), "pressing the right touchpad does not confirm in a menu");
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, true, 0.5f, 0.5f, 0.071f);
+    need(!seen(SDL_GAMEPAD_BUTTON_MISC1 + 1), "a thumb that only taps the right touchpad confirms");
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, true, 0.5f, 0.5f, 0.1f);
+    need(seen(SDL_GAMEPAD_BUTTON_MISC1 + 1) == ANALOG(XBOX_BUTTON_A), "the right touchpad has to be pressed until it clicks");
+    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, false, 0.5f, 0.5f, 0);
+    seen(SDL_GAMEPAD_BUTTON_MISC1 + 1);
     gamepads_give(PAD_BREATH, SDL_GAMEPAD_BUTTON_MISC2 + 1, BUTTONS_XBOX_360);
     need(seen(SDL_GAMEPAD_BUTTON_MISC2 + 1) == ANALOG(XBOX_BUTTON_X), "the right touchpad confirms although it was given to an act");
     gamepads_usual();
@@ -244,6 +250,16 @@ static void check_launcher(void)
     press(SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, false);
     SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, 0.5f, 0.88f, 0);
     need(!went_down(&last), "letting go counts");
+    /* While the launcher measures the computer it looks at all of this at once, long after it happened. */
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.1f, 0.5f, 0.02f);
+    SDL_UpdateJoysticks();
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.1f, 0.5f, 0.12f);
+    SDL_UpdateJoysticks();
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.1f, 0.5f, 0.01f);
+    SDL_UpdateJoysticks();
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, 0.1f, 0.5f, 0);
+    SDL_UpdateJoysticks();
+    need(went_down(&last) == 1 && last == SDL_GAMEPAD_BUTTON_DPAD_LEFT, "a press that is over already is lost in the launcher");
     press(SDL_GAMEPAD_BUTTON_SOUTH + 1, true);
     need(went_down(&last) == 1 && last == SDL_GAMEPAD_BUTTON_SOUTH, "A does not go down in the launcher");
     press(SDL_GAMEPAD_BUTTON_SOUTH + 1, false);
@@ -335,6 +351,8 @@ static void check_no_steam(void)
 /* Only the way of a finger counts, and never the one through the air. */
 static void check_turning_touchpad(void)
 {
+    float x, y;
+
     touch(1, true, 0.2f, 0.8f);
     need_swipe(0, 0, "the camera jumps to where the finger is put");
     touch(1, true, 0.3f, 0.7f);
@@ -355,8 +373,11 @@ static void check_turning_touchpad(void)
     touch(1, false, 0.5f, 0.5f);
 
     touch(0, true, 0.2f, 0.2f);
-    touch(0, true, 0.4f, 0.2f);
+    touch(0, true, 0.4f, 0.1f);
     need_swipe(0, 0, "the left touchpad turns although it is a directional pad");
+    gamepads_aimed(&x, &y);
+    need(SDL_fabsf(x - 0.2f) <= 0.001f && SDL_fabsf(y + 0.1f) <= 0.001f, "the left touchpad does not aim as the left stick does");
+    touch(0, false, 0.4f, 0.1f);
     setting_override(SETTING_TOUCHPAD_LEFT, TOUCHPAD_CAMERA);
     touch(0, true, 0.4f, 0.2f);
     touch(0, true, 0.6f, 0.3f);

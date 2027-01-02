@@ -555,12 +555,12 @@
       "Cuánto gira la cámara al mover el pulgar por el panel táctil.", \
       "Quanto gira la telecamera quando il pollice scorre sul touchpad.", \
       "Hoe ver de camera draait als je duim over de touchpad beweegt.") \
-    X(ABOUT_TOUCHPAD_X, "Normal, like the right stick: the thumb to the right looks to the left. Inverted: to the right. Aiming follows the thumb.", \
-      "Normal, wie der rechte Stick: Daumen nach rechts schaut nach links. Invertiert: nach rechts. Zielen folgt dem Daumen.", \
-      "Normal, comme le stick droit : le pouce à droite regarde à gauche. Inversé : à droite. La visée suit le pouce.", \
-      "Normal, como el stick derecho: el pulgar a la derecha mira a la izquierda. Invertido: a la derecha. Apuntar sigue al pulgar.", \
-      "Normale, come la levetta destra: il pollice a destra guarda a sinistra. Invertito: a destra. La mira segue il pollice.", \
-      "Normaal, zoals de rechterstick: de duim naar rechts kijkt naar links. Omgekeerd: naar rechts. Richten volgt de duim.") \
+    X(ABOUT_TOUCHPAD_X, "Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.", \
+      "Normal: Die Kamera dreht wie mit dem rechten Stick, auch wenn der invertiert ist. Invertiert: andersherum. Zielen folgt dem Daumen.", \
+      "Normal : la caméra tourne comme avec le stick droit, même inversé. Inversé : dans l'autre sens. La visée suit le pouce.", \
+      "Normal: la cámara gira como con el stick derecho, también si está invertido. Invertido: al revés. Apuntar sigue al pulgar.", \
+      "Normale: la telecamera gira come con la levetta destra, anche se invertita. Invertito: al contrario. La mira segue il pollice.", \
+      "Normaal: de camera draait als met de rechterstick, ook als die omgekeerd is. Omgekeerd: andersom. Richten volgt de duim.") \
     X(ABOUT_TOUCHPAD_Y, "Normal: the thumb upwards looks up. Inverted: it looks down.", \
       "Normal: Daumen nach oben schaut nach oben. Invertiert: nach unten.", \
       "Normal : le pouce vers le haut regarde en haut. Inversé : en bas.", \

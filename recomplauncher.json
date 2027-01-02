@@ -455,7 +455,7 @@
     {
       "id": "touchpad_x",
       "label": "Touchpad, Sideways",
-      "help": "Normal, like the right stick: the thumb to the right looks to the left. Inverted: to the right. Aiming follows the thumb.",
+      "help": "Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.",
       "group": "Controls",
       "choices": [{"label": "Normal", "set": {"touchpad-invert-x": "0"}}, {"label": "Inverted", "set": {"touchpad-invert-x": "1"}}],
       "defaults": {"touchpad-invert-x": "0"}

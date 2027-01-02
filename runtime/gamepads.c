@@ -84,10 +84,16 @@ static TouchpadUse use_of(SDL_Gamepad *gamepad, int touchpad)
 static const SDL_GamepadButton clicks[TOUCHPADS] = { SDL_GAMEPAD_BUTTON_TOUCHPAD, SDL_GAMEPAD_BUTTON_MISC2 };
 
 /* These touchpads click only when they are pressed hard, and say how hard all along. */
-static bool is_pushed(SDL_Gamepad *gamepad, int touchpad)
+static bool is_hard(float pressure, bool before)
 {
     /* A light tap is up to 0.07, the click comes at 0.27. Apart, so that a thumb that trembles does not press twice. */
     static const float pushed = 0.08f, let_go = 0.05f;
+
+    return pressure > (before ? let_go : pushed);
+}
+
+static bool is_pushed(SDL_Gamepad *gamepad, int touchpad)
+{
     static const char *const names[TOUCHPADS] = { "heros-tail.left-pushed", "heros-tail.right-pushed" };
     const SDL_PropertiesID properties = SDL_GetGamepadProperties(gamepad);
     const bool before = SDL_GetBooleanProperty(properties, names[touchpad], false);
@@ -95,21 +101,18 @@ static bool is_pushed(SDL_Gamepad *gamepad, int touchpad)
     float pressure = 0;
 
     SDL_GetGamepadTouchpadFinger(gamepad, touchpad, 0, &touched, NULL, NULL, &pressure);
-    now = SDL_GetGamepadButton(gamepad, clicks[touchpad]) || (touched && pressure > (before ? let_go : pushed));
+    now = SDL_GetGamepadButton(gamepad, clicks[touchpad]) || (touched && is_hard(pressure, before));
     if (now != before)
         SDL_SetBooleanProperty(properties, names[touchpad], now);
     return now;
 }
 
 /* The button of the directional pad that a touchpad is where the thumb is. */
-static int direction_of(SDL_Gamepad *gamepad, int touchpad)
+static int direction_at(float x, float y)
 {
     /* Whoever presses the middle has not chosen a direction. */
     static const float middle = 0.12f;
-    float x, y;
 
-    if (!SDL_GetGamepadTouchpadFinger(gamepad, touchpad, 0, NULL, &x, &y, NULL))
-        return SDL_GAMEPAD_BUTTON_INVALID;
     x -= 0.5f;
     y -= 0.5f;
     if (SDL_max(SDL_fabsf(x), SDL_fabsf(y)) < middle)
@@ -119,31 +122,42 @@ static int direction_of(SDL_Gamepad *gamepad, int touchpad)
     return y < 0 ? SDL_GAMEPAD_BUTTON_DPAD_UP : SDL_GAMEPAD_BUTTON_DPAD_DOWN;
 }
 
+static int direction_of(SDL_Gamepad *gamepad, int touchpad)
+{
+    float x, y;
+
+    return SDL_GetGamepadTouchpadFinger(gamepad, touchpad, 0, NULL, &x, &y, NULL) ? direction_at(x, y) : SDL_GAMEPAD_BUTTON_INVALID;
+}
+
+/* All from the events themselves: whoever looks late would find a thumb that has let go again. */
 int gamepads_pressed(const SDL_Event *event)
 {
-    static bool before[TOUCHPADS];
-    const bool button = event->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || event->type == SDL_EVENT_GAMEPAD_BUTTON_UP;
-    const bool touch = event->type == SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN || event->type == SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION
-                       || event->type == SDL_EVENT_GAMEPAD_TOUCHPAD_UP;
+    static struct { bool hard, clicks; float x, y; } thumbs[TOUCHPADS];
+    const bool down = event->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN, button = down || event->type == SDL_EVENT_GAMEPAD_BUTTON_UP;
+    const bool lifts = event->type == SDL_EVENT_GAMEPAD_TOUCHPAD_UP;
+    const bool touch = lifts || event->type == SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN || event->type == SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION;
     SDL_Gamepad *gamepad = button ? SDL_GetGamepadFromID(event->gbutton.which) : touch ? SDL_GetGamepadFromID(event->gtouchpad.which) : NULL;
 
     for (int touchpad = 0; gamepad && touchpad < TOUCHPADS; touchpad++) {
-        bool was;
+        const bool before = thumbs[touchpad].hard || thumbs[touchpad].clicks;
 
-        if (use_of(gamepad, touchpad) != TOUCHPAD_DPAD)
+        if (use_of(gamepad, touchpad) != TOUCHPAD_DPAD || (button ? event->gbutton.button != clicks[touchpad] : event->gtouchpad.touchpad != touchpad))
             continue;
-        was = before[touchpad];
-        before[touchpad] = is_pushed(gamepad, touchpad);
-        if (before[touchpad] && !was)
-            return direction_of(gamepad, touchpad);
-        if (button && event->gbutton.button == clicks[touchpad])
-            return SDL_GAMEPAD_BUTTON_INVALID;
+        if (button) {
+            thumbs[touchpad].clicks = down;
+        } else {
+            thumbs[touchpad].hard = !lifts && is_hard(event->gtouchpad.pressure, thumbs[touchpad].hard);
+            thumbs[touchpad].x = event->gtouchpad.x;
+            thumbs[touchpad].y = event->gtouchpad.y;
+        }
+        return !before && (thumbs[touchpad].hard || thumbs[touchpad].clicks) ? direction_at(thumbs[touchpad].x, thumbs[touchpad].y)
+                                                                             : SDL_GAMEPAD_BUTTON_INVALID;
     }
-    return event->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? event->gbutton.button : SDL_GAMEPAD_BUTTON_INVALID;
+    return down ? event->gbutton.button : SDL_GAMEPAD_BUTTON_INVALID;
 }
 
 /* In 1/65536 of a touchpad. */
-static SDL_AtomicInt swiped_right, swiped_down;
+static SDL_AtomicInt swiped_right, swiped_down, aimed_right, aimed_down;
 
 void gamepads_swipe(float right, float down)
 {
@@ -155,6 +169,18 @@ void gamepads_swiped(float *right, float *down)
 {
     *right = (float)SDL_SetAtomicInt(&swiped_right, 0) / 65536;
     *down = (float)SDL_SetAtomicInt(&swiped_down, 0) / 65536;
+}
+
+void gamepads_aim(float right, float down)
+{
+    SDL_AddAtomicInt(&aimed_right, (int)(right * 65536));
+    SDL_AddAtomicInt(&aimed_down, (int)(down * 65536));
+}
+
+void gamepads_aimed(float *right, float *down)
+{
+    *right = (float)SDL_SetAtomicInt(&aimed_right, 0) / 65536;
+    *down = (float)SDL_SetAtomicInt(&aimed_down, 0) / 65536;
 }
 
 static bool is_touched(SDL_Gamepad *gamepad, int touchpad, float *x, float *y)
@@ -172,12 +198,17 @@ static void follow_thumbs(SDL_Gamepad *gamepad)
     for (int touchpad = 0; touchpad < TOUCHPADS; touchpad++) {
         float x, y;
 
-        if (use_of(gamepad, touchpad) != TOUCHPAD_CAMERA || !is_touched(gamepad, touchpad, &x, &y)) {
+        if (!is_touched(gamepad, touchpad, &x, &y)) {
             last[touchpad].on = 0;
             continue;
         }
-        if (last[touchpad].on == SDL_GetGamepadID(gamepad))
-            gamepads_swipe(x - last[touchpad].x, y - last[touchpad].y);
+        if (last[touchpad].on == SDL_GetGamepadID(gamepad)) {
+            if (use_of(gamepad, touchpad) == TOUCHPAD_CAMERA) {
+                gamepads_swipe(x - last[touchpad].x, y - last[touchpad].y);
+            } else {
+                gamepads_aim(x - last[touchpad].x, y - last[touchpad].y);
+            }
+        }
         last[touchpad].on = SDL_GetGamepadID(gamepad);
         last[touchpad].x = x;
         last[touchpad].y = y;
@@ -420,7 +451,7 @@ static void confirm(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
     const ButtonKind kind = buttons_of(gamepad);
 
     for (int touchpad = 0; touchpad < TOUCHPADS; touchpad++)
-        if (use_of(gamepad, touchpad) == TOUCHPAD_CAMERA && is_free(clicks[touchpad] + 1, kind) && SDL_GetGamepadButton(gamepad, clicks[touchpad]))
+        if (use_of(gamepad, touchpad) == TOUCHPAD_CAMERA && is_free(clicks[touchpad] + 1, kind) && is_pushed(gamepad, touchpad))
             out->bAnalogButtons[XBOX_BUTTON_A] = 255;
 }
 

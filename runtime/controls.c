@@ -66,6 +66,9 @@ static bool keys[KEY_CODES], again[KEY_CODES], in_menu, touched;
 static uint32_t controller, new_buttons;
 /* Of the mouse and of thumbs on touchpads, in counts of the mouse, until a camera takes it. Thumbs turn some cameras the other way. */
 static float turn_x, swipe_x, turn_y;
+/* The same of thumbs that only aim, and when something aimed by it last. */
+static float aim_x, aim_y;
+static uint32_t aim_frame;
 static uint32_t frame_number, figure_frame, title_frame, turn_frame;
 
 static void press(int code, bool is_down)
@@ -181,7 +184,7 @@ void controls_window(SDL_Window *window)
 
 /* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the mouse at that many
  * milliseconds; point:320:240 puts it there in the game's 640x480. It goes the whole way through the window's thread.
- * touch:100:-50 is a thumb on a touchpad that goes so many thousandths of it. */
+ * touch:100:-50 is a thumb on a touchpad that goes so many thousandths of it, touch-aim on one that only aims. */
 static void run_test(void)
 {
     static const char *const names[] = { "mouse-left", "mouse-middle", "mouse-right", "mouse-back", "mouse-forward",
@@ -219,8 +222,8 @@ static void run_test(void)
             SDL_PushEvent(&event);
             continue;
         }
-        if (!strcmp(what, "touch")) {
-            gamepads_swipe((float)first / 1000, (float)second / 1000);
+        if (!strcmp(what, "touch") || !strcmp(what, "touch-aim")) {
+            (what[5] ? gamepads_aim : gamepads_swipe)((float)first / 1000, (float)second / 1000);
             continue;
         }
         if (!strcmp(what, "point")) {
@@ -829,14 +832,20 @@ static void take_swipe(void)
     /* The whole touchpad, in counts of a mouse at 100 percent: 143 degrees. */
     static const float across = 1000;
     const float speed = across * (float)setting(SETTING_TOUCHPAD_SPEED) / (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
-    float right, down;
+    const float up_or_down = setting(SETTING_TOUCHPAD_INVERT_Y) == setting(SETTING_MOUSE_INVERT) ? speed : -speed;
+    float right, down, aim_right, aim_down;
 
     gamepads_swiped(&right, &down);
-    if (right == 0 && down == 0)
+    gamepads_aimed(&aim_right, &aim_down);
+    if (frame_number - aim_frame > 4)
+        aim_x = aim_y = 0;
+    if (right == 0 && down == 0 && aim_right == 0 && aim_down == 0)
         return;
     SDL_SetAtomicInt(&by_keys, 0);
     swipe_x += speed * right;
-    turn_y += setting(SETTING_TOUCHPAD_INVERT_Y) == setting(SETTING_MOUSE_INVERT) ? speed * down : -speed * down;
+    turn_y += up_or_down * down;
+    aim_x += speed * aim_right;
+    aim_y += up_or_down * aim_down;
 }
 
 void controls_read(const ControlAddresses *game)
@@ -933,19 +942,31 @@ static float radians(void)
     return 0.0025f * (float)setting(SETTING_MOUSE_SPEED) / 100;
 }
 
-/* How far to look to the right, for whoever turns by it now. */
-static float take_right(void)
-{
-    const float right = (turn_x + swipe_x) * radians();
-
-    turn_x = swipe_x = 0;
-    return right;
-}
-
 /* Moving the mouse away looks up. */
 static float look_up(void)
 {
     return (setting(SETTING_MOUSE_INVERT) ? turn_y : -turn_y) * radians();
+}
+
+/* How far to look to the right and up, for whoever aims by it now. */
+static float aim_right(void)
+{
+    const float right = (turn_x + swipe_x + aim_x) * radians();
+
+    turn_x = swipe_x = aim_x = 0;
+    aim_frame = frame_number;
+    return right;
+}
+
+static float aim_up(void)
+{
+    float up;
+
+    turn_y += aim_y;
+    up = look_up();
+    turn_y = aim_y = 0;
+    aim_frame = frame_number;
+    return up;
 }
 
 /* The pitch a camera is on its way to because of the mouse, 0 for none. */
@@ -1011,8 +1032,8 @@ void controls_follow(uint32_t original)
     turn_frame = frame_number;
     if (turn_x != 0 || swipe_x != 0 || turn_y != 0) {
         moved = SDL_GetTicks();
-        /* A thumb to the right is the right stick to the right, which looks to the left in the original. */
-        turned = -(turn_x + (setting(SETTING_TOUCHPAD_INVERT_X) ? swipe_x : -swipe_x)) * radians();
+        /* A thumb turns as the right stick does, which to the right looks to the left unless somebody changed that. */
+        turned = -(turn_x + (setting(SETTING_TOUCHPAD_INVERT_X) != setting(SETTING_STICK_INVERT) ? swipe_x : -swipe_x)) * radians();
         MEMF(turn) += turned;
         offset = SDL_clamp(own + offset + look_up(), highest, lowest) - own;
         turn_x = swipe_x = turn_y = 0;
@@ -1096,9 +1117,8 @@ void controls_eyes(void)
     const uint32_t camera = g_ecx;
 
     turn_frame = frame_number;
-    MEMF(camera + EYES_YAW) += take_right();
-    MEMF(camera + EYES_PITCH) += look_up();
-    turn_y = 0;
+    MEMF(camera + EYES_YAW) += aim_right();
+    MEMF(camera + EYES_PITCH) += aim_up();
 }
 
 /* A gun has one part that turns and one that tilts. The game adds the stick's speed to what it reads here and keeps its
@@ -1110,10 +1130,9 @@ void controls_turret_angle(uint32_t original)
     library_original(original);
     turn_frame = frame_number;
     if (part == OF_YAW) {
-        MEMF(angle + ANGLE_YAW) += take_right();
+        MEMF(angle + ANGLE_YAW) += aim_right();
     } else if (part == OF_PITCH) {
-        MEMF(angle + ANGLE_PITCH) += look_up();
-        turn_y = 0;
+        MEMF(angle + ANGLE_PITCH) += aim_up();
     }
 }
 
@@ -1124,15 +1143,14 @@ void controls_cannon_angle(uint32_t original)
     library_original(original);
     turn_frame = frame_number;
     if (part == OF_YAW)
-        MEMF(angle + ANGLE_YAW) += take_right();
+        MEMF(angle + ANGLE_YAW) += aim_right();
 }
 
 /* The height goes in steps with the stick, from a number the figure keeps. */
 void controls_cannon(void)
 {
     controls_figure();
-    MEMF(g_ecx + CANNON_PITCH) += look_up();
-    turn_y = 0;
+    MEMF(g_ecx + CANNON_PITCH) += aim_up();
 }
 
 /* The flight turns by the stick times these two and the time of a frame, without a limit: the mouse asks for the
@@ -1149,9 +1167,10 @@ void controls_sparx_flight(const ControlAddresses *game)
         MEMF(axes + LEFT_Y) = walk_y;
     }
     if (time > 0) {
-        MEMF(axes + LEFT_X) += take_right() / (yaw * time);
-        MEMF(axes + LEFT_Y) += (MEM32(game->sparx_invert) ? look_up() : -look_up()) / (pitch * time);
-        turn_y = 0;
+        const float up = aim_up();
+
+        MEMF(axes + LEFT_X) += aim_right() / (yaw * time);
+        MEMF(axes + LEFT_Y) += (MEM32(game->sparx_invert) ? up : -up) / (pitch * time);
     }
     library_original(game->sparx_flight);
     MEMF(axes + LEFT_X) = x;
