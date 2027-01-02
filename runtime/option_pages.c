@@ -59,6 +59,7 @@ static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECO
 static const Value rates[] = { { 0, T_ORIGINAL }, { 60, T_RATE_60 }, { 120, T_RATE_120 }, { 144, T_RATE_144 },
                                { 240, T_RATE_240 }, { FRAME_RATE_UNLIMITED, T_UNLIMITED } };
 static const Value shoulders[] = { { 1, T_LB_RB }, { 0, T_LT_RT } };
+static const Value touchpads[] = { { TOUCHPAD_OFF, T_OFF }, { TOUCHPAD_CAMERA, T_CAMERA }, { TOUCHPAD_DPAD, T_DPAD } };
 static const Value styles[] = { { 0, T_STYLE_CLEAR }, { 1, T_STYLE_ORIGINAL } };
 static const Value looks[] = { { STYLE_ORIGINAL, T_ORIGINAL }, { STYLE_AWAKENED, T_AWAKENED }, { STYLE_CUSTOM, T_OWN_STYLE } };
 static const Value strengths[] = { { PART_OFF, T_OFF }, { PART_LOW, T_LITTLE }, { PART_HIGH, T_MUCH } };
@@ -94,9 +95,9 @@ static bool mouse_is_free(void)
     return !setting(SETTING_MOUSE_CAMERA);
 }
 
-static bool touchpads_are_off(void)
+static bool no_touchpad_turns(void)
 {
-    return !setting(SETTING_TOUCHPADS);
+    return setting(SETTING_TOUCHPAD_LEFT) != TOUCHPAD_CAMERA && setting(SETTING_TOUCHPAD_RIGHT) != TOUCHPAD_CAMERA;
 }
 
 static bool not_wide(void)
@@ -171,9 +172,11 @@ static const Row display[] = {
 }, pads[] = {
     CHOICE(T_VIBRATION, SETTING_VIBRATION, on_off, NULL),
     CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
-    CHOICE(T_TOUCHPADS, SETTING_TOUCHPADS, on_off, NULL),
-    CHOICE(T_TOUCHPAD_SPEED, SETTING_TOUCHPAD_SPEED, speeds, touchpads_are_off),
-    CHOICE(T_TOUCHPAD_Y, SETTING_TOUCHPAD_INVERT, directions, touchpads_are_off),
+    CHOICE(T_TOUCHPAD_LEFT, SETTING_TOUCHPAD_LEFT, touchpads, NULL),
+    CHOICE(T_TOUCHPAD_RIGHT, SETTING_TOUCHPAD_RIGHT, touchpads, NULL),
+    CHOICE(T_TOUCHPAD_SPEED, SETTING_TOUCHPAD_SPEED, speeds, no_touchpad_turns),
+    CHOICE(T_TOUCHPAD_X, SETTING_TOUCHPAD_INVERT_X, directions, no_touchpad_turns),
+    CHOICE(T_TOUCHPAD_Y, SETTING_TOUCHPAD_INVERT_Y, directions, no_touchpad_turns),
     { ROW_PAGE, T_BUTTON_LAYOUT, PAGE_BUTTONS }, { ROW_DEFAULTS, T_DEFAULTS }
 }, layout[] = {
     { ROW_PAGE, T_ACTING, PAGE_PAD_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_PAD_LOOKING }, { ROW_DEFAULTS, T_DEFAULTS }

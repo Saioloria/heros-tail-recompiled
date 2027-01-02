@@ -64,8 +64,8 @@ static struct {
 /* The game's thread. */
 static bool keys[KEY_CODES], again[KEY_CODES], in_menu, touched;
 static uint32_t controller, new_buttons;
-/* Of the mouse and the right touchpad, in counts of the mouse, until a camera takes it. */
-static float turn_x, turn_y;
+/* Of the mouse and of thumbs on touchpads, in counts of the mouse, until a camera takes it. Thumbs turn some cameras the other way. */
+static float turn_x, swipe_x, turn_y;
 static uint32_t frame_number, figure_frame, title_frame, turn_frame;
 
 static void press(int code, bool is_down)
@@ -163,8 +163,12 @@ void controls_window(SDL_Window *window)
     const bool focus = SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS;
     const bool take = focus && SDL_GetAtomicInt(&playing_now) && SDL_GetAtomicInt(&by_keys)
                       && setting(SETTING_MOUSE_CAMERA);
+    /* Steam's mouse would go to the next screen, and click there. */
+    const bool keep = focus && !SDL_GetAtomicInt(&by_keys) && gamepads_moves_mouse();
 
     if (SDL_GetWindowRelativeMouseMode(window) != take && !SDL_SetWindowRelativeMouseMode(window, take))
+        fprintf(stderr, "[KEYS] %s\n", SDL_GetError());
+    if (SDL_GetWindowMouseGrab(window) != keep && !SDL_SetWindowMouseGrab(window, keep))
         fprintf(stderr, "[KEYS] %s\n", SDL_GetError());
     /* A pointer nobody moves is in the way of films. */
     if (SDL_GetTicks() - mouse_moved > POINTER_RESTS || !SDL_GetAtomicInt(&by_keys))
@@ -177,7 +181,7 @@ void controls_window(SDL_Window *window)
 
 /* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the mouse at that many
  * milliseconds; point:320:240 puts it there in the game's 640x480. It goes the whole way through the window's thread.
- * touch:100:-50 is a thumb on the right touchpad that goes so many thousandths of it. */
+ * touch:100:-50 is a thumb on a touchpad that goes so many thousandths of it. */
 static void run_test(void)
 {
     static const char *const names[] = { "mouse-left", "mouse-middle", "mouse-right", "mouse-back", "mouse-forward",
@@ -831,8 +835,8 @@ static void take_swipe(void)
     if (right == 0 && down == 0)
         return;
     SDL_SetAtomicInt(&by_keys, 0);
-    turn_x += speed * right;
-    turn_y += setting(SETTING_TOUCHPAD_INVERT) == setting(SETTING_MOUSE_INVERT) ? speed * down : -speed * down;
+    swipe_x += speed * right;
+    turn_y += setting(SETTING_TOUCHPAD_INVERT_Y) == setting(SETTING_MOUSE_INVERT) ? speed * down : -speed * down;
 }
 
 void controls_read(const ControlAddresses *game)
@@ -878,7 +882,7 @@ void controls_read(const ControlAddresses *game)
     touched = new_buttons || memchr(again, true, sizeof again);
     /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
     if (frame_number - turn_frame > 4)
-        turn_x = turn_y = 0;
+        turn_x = swipe_x = turn_y = 0;
     counts_x = SDL_SetAtomicInt(&mouse_x, 0);
     counts_y = SDL_SetAtomicInt(&mouse_y, 0);
     if (setting(SETTING_MOUSE_CAMERA)) {
@@ -926,6 +930,15 @@ void controls_read(const ControlAddresses *game)
 static float radians(void)
 {
     return 0.0025f * (float)setting(SETTING_MOUSE_SPEED) / 100;
+}
+
+/* How far to look to the right, for whoever turns by it now. */
+static float take_right(void)
+{
+    const float right = (turn_x + swipe_x) * radians();
+
+    turn_x = swipe_x = 0;
+    return right;
 }
 
 /* Moving the mouse away looks up. */
@@ -995,12 +1008,13 @@ void controls_follow(uint32_t original)
         offset = 0;
     last = camera;
     turn_frame = frame_number;
-    if (turn_x != 0 || turn_y != 0) {
+    if (turn_x != 0 || swipe_x != 0 || turn_y != 0) {
         moved = SDL_GetTicks();
-        turned = -turn_x * radians();
+        /* A thumb to the right is the right stick to the right, which looks to the left in the original. */
+        turned = -(turn_x + (setting(SETTING_TOUCHPAD_INVERT_X) ? swipe_x : -swipe_x)) * radians();
         MEMF(turn) += turned;
         offset = SDL_clamp(own + offset + look_up(), highest, lowest) - own;
-        turn_x = turn_y = 0;
+        turn_x = swipe_x = turn_y = 0;
         /* An active camera leaves out every turn of up to 0.025 radian, and a slow hand asks for less. */
         if (camera == follow_camera && MEM32(known->active) == 1) {
             active_again = known->active;
@@ -1081,9 +1095,9 @@ void controls_eyes(void)
     const uint32_t camera = g_ecx;
 
     turn_frame = frame_number;
-    MEMF(camera + EYES_YAW) += turn_x * radians();
+    MEMF(camera + EYES_YAW) += take_right();
     MEMF(camera + EYES_PITCH) += look_up();
-    turn_x = turn_y = 0;
+    turn_y = 0;
 }
 
 /* A gun has one part that turns and one that tilts. The game adds the stick's speed to what it reads here and keeps its
@@ -1095,8 +1109,7 @@ void controls_turret_angle(uint32_t original)
     library_original(original);
     turn_frame = frame_number;
     if (part == OF_YAW) {
-        MEMF(angle + ANGLE_YAW) += turn_x * radians();
-        turn_x = 0;
+        MEMF(angle + ANGLE_YAW) += take_right();
     } else if (part == OF_PITCH) {
         MEMF(angle + ANGLE_PITCH) += look_up();
         turn_y = 0;
@@ -1109,10 +1122,8 @@ void controls_cannon_angle(uint32_t original)
 
     library_original(original);
     turn_frame = frame_number;
-    if (part == OF_YAW) {
-        MEMF(angle + ANGLE_YAW) += turn_x * radians();
-        turn_x = 0;
-    }
+    if (part == OF_YAW)
+        MEMF(angle + ANGLE_YAW) += take_right();
 }
 
 /* The height goes in steps with the stick, from a number the figure keeps. */
@@ -1137,9 +1148,9 @@ void controls_sparx_flight(const ControlAddresses *game)
         MEMF(axes + LEFT_Y) = walk_y;
     }
     if (time > 0) {
-        MEMF(axes + LEFT_X) += turn_x * radians() / (yaw * time);
+        MEMF(axes + LEFT_X) += take_right() / (yaw * time);
         MEMF(axes + LEFT_Y) += (MEM32(game->sparx_invert) ? look_up() : -look_up()) / (pitch * time);
-        turn_x = turn_y = 0;
+        turn_y = 0;
     }
     library_original(game->sparx_flight);
     MEMF(axes + LEFT_X) = x;

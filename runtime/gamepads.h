@@ -18,9 +18,13 @@ bool gamepads_shoulders(ButtonKind kind);
 /* How the buttons of the controller on port 1 look. On any thread. */
 ButtonKind gamepads_buttons(void);
 ButtonKind gamepads_kind(SDL_GamepadType type);
-/* What a pressed button counts as: one of the directional pad for the left of two touchpads, by where the thumb is. */
-int gamepads_meant(SDL_Gamepad *gamepad, int button);
-/* How far a thumb went on the right of two touchpads since the last call, in widths of it. Down is towards the player. On any thread. */
+/* The button that goes down with this event, or SDL_GAMEPAD_BUTTON_INVALID. Where a touchpad is a directional pad that is one of its
+ * buttons, by the place of the thumb. On one thread. */
+int gamepads_pressed(const SDL_Event *event);
+/* Whether the controller on port 1 is one that Steam makes a mouse of while it runs. On any thread. */
+bool gamepads_moves_mouse(void);
+/* How far thumbs went on touchpads that turn the camera since the last call, in widths of them. Down is towards the player. On any
+ * thread. */
 void gamepads_swiped(float *right, float *down);
 /* As if one had, for tests. */
 void gamepads_swipe(float right, float down);

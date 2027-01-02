@@ -3,7 +3,7 @@
     python tools/mouse_turns.py europe               once round to each side at six places of Dragon Village, at 60 frames a second
     python tools/mouse_turns.py usa --hz 60 144      at other rates
     python tools/mouse_turns.py europe --stick       with the right stick instead: what the original does
-    python tools/mouse_turns.py europe --touch       with a thumb on the right touchpad instead, and the mouse switched off
+    python tools/mouse_turns.py europe --touch       with a thumb on a touchpad instead, and the mouse switched off
     python tools/mouse_turns.py europe --active --slow     with the option "Camera" at active, and at a third of the speed
     python tools/mouse_turns.py europe --places 2    only the first two places, in 80 seconds
 
@@ -79,7 +79,7 @@ def main():
     parser.add_argument("version", choices=VERSIONS)
     parser.add_argument("--hz", nargs="+", type=int, default=[60])
     parser.add_argument("--stick", action="store_true", help="the right stick of a controller in place of the mouse")
-    parser.add_argument("--touch", action="store_true", help="a thumb on the right touchpad in place of the mouse")
+    parser.add_argument("--touch", action="store_true", help="a thumb on a touchpad in place of the mouse")
     parser.add_argument("--active", action="store_true", help='the option "Camera" at active')
     parser.add_argument("--slow", action="store_true", help="a third of the speed")
     parser.add_argument("--places", type=int, default=len(PLACES), help="only the first so many")

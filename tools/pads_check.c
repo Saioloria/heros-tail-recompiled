@@ -127,58 +127,118 @@ static void check_reversed(void)
     setting_override(SETTING_STICK_INVERT, 0);
 }
 
-/* What the game sees while the left touchpad is touched there, and pressed or not. */
-static Uint32 seen_on_touchpad(float x, float y, bool pressed)
+/* What the game sees while a touchpad is touched there and pressed until it clicks. */
+static Uint32 seen_on_touchpad(int touchpad, float x, float y)
 {
     Uint32 found;
 
-    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, x, y, 1);
-    found = pressed ? seen(SDL_GAMEPAD_BUTTON_TOUCHPAD + 1) : seen(SDL_GAMEPAD_BUTTON_MISC1 + 1);
-    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, x, y, 0);
+    SDL_SetJoystickVirtualTouchpad(joystick, touchpad, 0, true, x, y, 0.5f);
+    found = seen((touchpad ? SDL_GAMEPAD_BUTTON_MISC2 : SDL_GAMEPAD_BUTTON_TOUCHPAD) + 1);
+    SDL_SetJoystickVirtualTouchpad(joystick, touchpad, 0, false, x, y, 0);
+    seen(SDL_GAMEPAD_BUTTON_MISC1 + 1);
     return found;
 }
 
-static void check_left_touchpad(void)
+/* The same with so much pressure and no click. The thumb stays there. */
+static Uint32 seen_pressed(float x, float y, float pressure)
 {
-    const struct { float x, y; Uint32 is; int code; } places[] = {
-        { 0.5f, 0.1f, XBOX_GAMEPAD_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_UP + 1 }, { 0.4f, 0.9f, XBOX_GAMEPAD_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN + 1 },
-        { 0.1f, 0.6f, XBOX_GAMEPAD_DPAD_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT + 1 }, { 0.8f, 0.5f, XBOX_GAMEPAD_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1 },
-        { 0.52f, 0.47f, 0, 0 }
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, x, y, pressure);
+    return seen(SDL_GAMEPAD_BUTTON_MISC1 + 1);
+}
+
+static void check_directions(int touchpad)
+{
+    const struct { float x, y; Uint32 is; } places[] = {
+        { 0.5f, 0.1f, XBOX_GAMEPAD_DPAD_UP }, { 0.4f, 0.9f, XBOX_GAMEPAD_DPAD_DOWN }, { 0.1f, 0.6f, XBOX_GAMEPAD_DPAD_LEFT },
+        { 0.8f, 0.5f, XBOX_GAMEPAD_DPAD_RIGHT }, { 0.52f, 0.47f, 0 }
     };
-    XBOX_INPUT_STATE state;
     char what[80];
 
     for (size_t i = 0; i < SDL_arraysize(places); i++) {
-        const Uint32 found = seen_on_touchpad(places[i].x, places[i].y, true);
+        const Uint32 found = seen_on_touchpad(touchpad, places[i].x, places[i].y);
 
-        SDL_snprintf(what, sizeof what, "the left touchpad pressed at %.2f %.2f is %08X, not %08X", places[i].x, places[i].y, found, places[i].is);
+        SDL_snprintf(what, sizeof what, "touchpad %d pressed at %.2f %.2f is %08X, not %08X", touchpad, places[i].x, places[i].y, found, places[i].is);
         need(found == places[i].is, what);
-        need(!seen_on_touchpad(places[i].x, places[i].y, false), "a finger that does not press the left touchpad does something");
     }
+}
+
+static void check_directional_touchpad(void)
+{
+    XBOX_INPUT_STATE state;
+
+    check_directions(0);
+    need(!seen_pressed(0.5f, 0.1f, 0.005f), "a thumb that only lies on the left touchpad does something");
+    need(seen_pressed(0.5f, 0.1f, 0.06f) == XBOX_GAMEPAD_DPAD_UP, "the left touchpad has to be pressed until it clicks");
+    need(seen_pressed(0.5f, 0.1f, 0.04f) == XBOX_GAMEPAD_DPAD_UP, "a thumb that trembles lets go");
+    need(!seen_pressed(0.5f, 0.1f, 0.02f), "a thumb that lets go still presses");
+    need(!seen_pressed(0.5f, 0.1f, 0.04f), "a thumb that trembles presses twice");
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, 0.5f, 0.1f, 0);
+
     /* It is a second directional pad, also for who gave that one something else to do. */
     gamepads_give(PAD_ATLAS, SDL_GAMEPAD_BUTTON_DPAD_UP + 1, BUTTONS_XBOX_360);
-    need(seen_on_touchpad(0.5f, 0.1f, true) == XBOX_GAMEPAD_BACK, "the left touchpad does not do what the directional pad was given");
+    need(seen_on_touchpad(0, 0.5f, 0.1f) == XBOX_GAMEPAD_BACK, "the left touchpad does not do what the directional pad was given");
     gamepads_usual();
     gamepads_catch(true);
     xbox_InputGetState(0, &state);
-    seen_on_touchpad(0.5f, 0.1f, true);
+    seen_on_touchpad(0, 0.5f, 0.1f);
     need(gamepads_caught() == SDL_GAMEPAD_BUTTON_DPAD_UP + 1, "the left touchpad was not caught as the directional pad");
     gamepads_catch(false);
     xbox_InputGetState(0, &state);
 
-    setting_override(SETTING_TOUCHPADS, 0);
-    need(!seen_on_touchpad(0.5f, 0.1f, true), "the left touchpad does something although it is off");
+    setting_override(SETTING_TOUCHPAD_LEFT, TOUCHPAD_OFF);
+    need(!seen_on_touchpad(0, 0.5f, 0.1f), "the left touchpad does something although it is off");
     gamepads_give(PAD_JUMP, SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, BUTTONS_XBOX_360);
-    need(seen_on_touchpad(0.5f, 0.1f, true) == ANALOG(XBOX_BUTTON_A), "the touchpad cannot be given to an act while it is off");
+    need(seen_on_touchpad(0, 0.5f, 0.1f) == ANALOG(XBOX_BUTTON_A), "the touchpad cannot be given to an act while it is off");
     gamepads_usual();
-    setting_override(SETTING_TOUCHPADS, 1);
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_DPAD);
+    check_directions(1);
+    setting_override(SETTING_TOUCHPAD_LEFT, TOUCHPAD_DPAD);
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_CAMERA);
 }
 
-static void touch_right(bool down, float x, float y)
+/* All buttons that go down with what happened since the last call, as the launcher gets them: how many, and the last one. */
+static int went_down(int *last)
+{
+    SDL_Event event;
+    int count = 0;
+
+    while (SDL_PollEvent(&event)) {
+        const int button = gamepads_pressed(&event);
+
+        if (button == SDL_GAMEPAD_BUTTON_INVALID)
+            continue;
+        *last = button;
+        count++;
+    }
+    return count;
+}
+
+static void check_launcher(void)
+{
+    int last = SDL_GAMEPAD_BUTTON_INVALID;
+
+    went_down(&last);
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.9f, 0.005f);
+    need(!went_down(&last), "touching is pressing in the launcher");
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.9f, 0.07f);
+    need(went_down(&last) == 1 && last == SDL_GAMEPAD_BUTTON_DPAD_DOWN, "the left touchpad does not go down in the launcher");
+    press(SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, true);
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, true, 0.5f, 0.88f, 0.3f);
+    need(!went_down(&last), "the click after that counts once more");
+    press(SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, false);
+    SDL_SetJoystickVirtualTouchpad(joystick, 0, 0, false, 0.5f, 0.88f, 0);
+    need(!went_down(&last), "letting go counts");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, true);
+    need(went_down(&last) == 1 && last == SDL_GAMEPAD_BUTTON_SOUTH, "A does not go down in the launcher");
+    press(SDL_GAMEPAD_BUTTON_SOUTH + 1, false);
+    need(!went_down(&last), "A goes down when it is let go");
+}
+
+static void touch(int touchpad, bool down, float x, float y)
 {
     XBOX_INPUT_STATE state;
 
-    SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, down, x, y, down ? 1.0f : 0.0f);
+    SDL_SetJoystickVirtualTouchpad(joystick, touchpad, 0, down, x, y, 0);
     xbox_InputGetState(0, &state);
 }
 
@@ -231,7 +291,7 @@ static void check_steam(void)
     press(SDL_GAMEPAD_BUTTON_MISC5 + 1, false);
 
     /* Its own sensor tells a thumb on the right stick from one that does not rest in the middle. */
-    setting_override(SETTING_TOUCHPADS, 0);
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_OFF);
     SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 4000);
     need(!is_steams(SDL_EVENT_MOUSE_MOTION), "a stick nobody touches keeps the mouse away");
     SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 0);
@@ -240,8 +300,8 @@ static void check_steam(void)
     press(SDL_GAMEPAD_BUTTON_MISC4 + 1, false);
     SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, true, 0.5f, 0.5f, 1);
     SDL_Delay(AFTER_MOUSE);
-    need(!is_steams(SDL_EVENT_MOUSE_MOTION), "Steam's mouse is away although the touchpads are off");
-    setting_override(SETTING_TOUCHPADS, 1);
+    need(!is_steams(SDL_EVENT_MOUSE_MOTION), "Steam's mouse is away although the touchpad is off");
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_CAMERA);
     need(is_steams(SDL_EVENT_MOUSE_MOTION), "nobody noticed the thumb on the right touchpad");
     SDL_SetJoystickVirtualTouchpad(joystick, 1, 0, false, 0.5f, 0.5f, 0);
     need(is_steams(SDL_EVENT_MOUSE_MOTION), "the mouse that rolls on counts");
@@ -257,33 +317,47 @@ static void check_no_steam(void)
 }
 
 /* Only the way of a finger counts, and never the one through the air. */
-static void check_right_touchpad(void)
+static void check_turning_touchpad(void)
 {
-    touch_right(true, 0.2f, 0.8f);
+    touch(1, true, 0.2f, 0.8f);
     need_swipe(0, 0, "the camera jumps to where the finger is put");
-    touch_right(true, 0.3f, 0.7f);
-    touch_right(true, 0.5f, 0.75f);
+    touch(1, true, 0.3f, 0.7f);
+    touch(1, true, 0.5f, 0.75f);
     need_swipe(0.3f, -0.05f, "the finger's way is wrong");
     need_swipe(0, 0, "the same way counts twice");
-    touch_right(false, 0.5f, 0.75f);
-    touch_right(true, 0.1f, 0.1f);
+    touch(1, false, 0.5f, 0.75f);
+    touch(1, true, 0.1f, 0.1f);
     need_swipe(0, 0, "the camera jumps when the finger is put elsewhere");
-    touch_right(true, 0.1f, 0.2f);
+    touch(1, true, 0.1f, 0.2f);
     need_swipe(0, 0.1f, "the second swipe is lost");
-    setting_override(SETTING_TOUCHPADS, 0);
-    touch_right(true, 0.9f, 0.9f);
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_OFF);
+    touch(1, true, 0.9f, 0.9f);
     need_swipe(0, 0, "the right touchpad turns although it is off");
-    setting_override(SETTING_TOUCHPADS, 1);
-    touch_right(true, 0.5f, 0.5f);
-    need_swipe(0, 0, "the camera jumps when the touchpads are switched on");
-    touch_right(false, 0.5f, 0.5f);
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_CAMERA);
+    touch(1, true, 0.5f, 0.5f);
+    need_swipe(0, 0, "the camera jumps when the touchpad is switched on");
+    touch(1, false, 0.5f, 0.5f);
+
+    touch(0, true, 0.2f, 0.2f);
+    touch(0, true, 0.4f, 0.2f);
+    need_swipe(0, 0, "the left touchpad turns although it is a directional pad");
+    setting_override(SETTING_TOUCHPAD_LEFT, TOUCHPAD_CAMERA);
+    touch(0, true, 0.4f, 0.2f);
+    touch(0, true, 0.6f, 0.3f);
+    need_swipe(0.2f, 0.1f, "the left touchpad does not turn although it should");
+    touch(1, true, 0.1f, 0.1f);
+    touch(1, true, 0.2f, 0.1f);
+    need_swipe(0.1f, 0, "the right touchpad does not turn beside the left one");
+    touch(0, false, 0.6f, 0.3f);
+    touch(1, false, 0.2f, 0.1f);
+    setting_override(SETTING_TOUCHPAD_LEFT, TOUCHPAD_DPAD);
 }
 
 /* One touchpad in the middle, as on a PlayStation's, is a button like any other. */
 static void check_one_touchpad(void)
 {
     gamepads_give(PAD_JUMP, SDL_GAMEPAD_BUTTON_TOUCHPAD + 1, BUTTONS_XBOX_360);
-    need(seen_on_touchpad(0.5f, 0.1f, true) == ANALOG(XBOX_BUTTON_A), "the only touchpad of a controller is no button any more");
+    need(seen_on_touchpad(0, 0.5f, 0.1f) == ANALOG(XBOX_BUTTON_A), "the only touchpad of a controller is no button any more");
     gamepads_usual();
 }
 
@@ -347,6 +421,7 @@ int main(void)
     pull_out();
     if (!plug_in(1))
         return 1;
+    need(!gamepads_moves_mouse(), "a controller with one touchpad is one of Steam's");
     check_one_touchpad();
     check_no_steam();
     pull_out();
@@ -354,8 +429,10 @@ int main(void)
         return 1;
     check_usual(1);
     check_steam();
-    check_right_touchpad();
-    check_left_touchpad();
+    need(gamepads_moves_mouse(), "a controller with two touchpads is none of Steam's");
+    check_turning_touchpad();
+    check_directional_touchpad();
+    check_launcher();
     pull_out();
     printf(faults ? "%d faults\n" : "every button does what it should\n", faults);
     SDL_Quit();

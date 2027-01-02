@@ -44,7 +44,7 @@ nothing then.
 | the same at a pole, in water, against a wall and at a water wheel | `compare_moves.py europe` |
 | find objects that go too far or too fast above 60 | `compare_objects.py europe Swamp` |
 | turn quickly with the keyboard, and count full circles | `key_turns.py europe` |
-| turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe`, with `--touch` by the right touchpad, with `--active --slow` for the option "Camera" at active |
+| turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe`, with `--touch` by a touchpad, with `--active --slow` for the option "Camera" at active |
 | find where a level has something, such as poles | `places.py europe 0x01000039 Pole` |
 | find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
@@ -104,7 +104,7 @@ None of them sees the game.
 | `HT_SHAPE=32:9` | the shape of the picture without a window, with `--widescreen 1`. Pictures are in the game's 640x480 and look squeezed |
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md#the-maps)); one the game does not have prints the list |
 | `HT_GO=60000:0x01000039,90000:0x0100005B:0x0500000C` | goes [to those maps](../game-notes/levels.md#from-one-to-another) after so many milliseconds, out of a game that runs |
-| `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480, and `62000:touch:100:-50` is a thumb on the [right touchpad](running.md#controller) that goes so many thousandths of it |
+| `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480, and `62000:touch:100:-50` is a thumb on a [touchpad](running.md#controller) that turns the camera that goes so many thousandths of it |
 | `HT_OBJECT_KINDS=1` | writes the kinds of objects and their bits in saved games into the log when a new game begins, with their classes, for `save_layout.py` and `places.py` |
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
 | `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back. With `HT_STICK_RIGHT=1` it is the right one |
