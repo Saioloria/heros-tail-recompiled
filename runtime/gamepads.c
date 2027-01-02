@@ -14,7 +14,7 @@
 static SDL_Gamepad *pads[XBOX_MAX_CONTROLLERS];
 static DWORD packets[XBOX_MAX_CONTROLLERS];
 static Uint64 last_search;
-static SDL_AtomicInt first_buttons, first_is_steams;
+static SDL_AtomicInt first_buttons, first_is_steams, in_menu;
 
 static int is_open(SDL_JoystickID id)
 {
@@ -414,6 +414,16 @@ static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
     out->sThumbRY = upward(gamepad, SDL_GAMEPAD_AXIS_RIGHTY);
 }
 
+/* A touchpad that turns the camera has nothing to turn in a menu. One that was given to an act does that there too. */
+static void confirm(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
+{
+    const ButtonKind kind = buttons_of(gamepad);
+
+    for (int touchpad = 0; touchpad < TOUCHPADS; touchpad++)
+        if (use_of(gamepad, touchpad) == TOUCHPAD_CAMERA && is_free(clicks[touchpad] + 1, kind) && SDL_GetGamepadButton(gamepad, clicks[touchpad]))
+            out->bAnalogButtons[XBOX_BUTTON_A] = 255;
+}
+
 /* Worn sticks do not rest quite in the middle. */
 static int is_used(const XBOX_GAMEPAD *pad)
 {
@@ -441,6 +451,11 @@ static int in_hand(SDL_Gamepad *gamepad)
 ButtonKind gamepads_buttons(void)
 {
     return (ButtonKind)SDL_GetAtomicInt(&first_buttons);
+}
+
+void gamepads_in_menu(bool is_in_menu)
+{
+    SDL_SetAtomicInt(&in_menu, is_in_menu);
 }
 
 bool gamepads_moves_mouse(void)
@@ -541,6 +556,8 @@ DWORD xbox_InputGetState(DWORD port, XBOX_INPUT_STATE *state)
             catch_button(gamepad);
         else
             read_pad(gamepad, &state->Gamepad);
+        if (SDL_GetAtomicInt(&in_menu) && !SDL_GetAtomicInt(&catching))
+            confirm(gamepad, &state->Gamepad);
     }
     SDL_UnlockJoysticks();
     return gamepad ? ERROR_SUCCESS : ERROR_DEVICE_NOT_CONNECTED;

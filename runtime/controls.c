@@ -893,6 +893,7 @@ void controls_read(const ControlAddresses *game)
 
     playing = lately(figure_frame);
     SDL_SetAtomicInt(&playing_now, playing);
+    gamepads_in_menu(!playing);
 
     if (catches()) {
         memset(keys, 0, sizeof keys);

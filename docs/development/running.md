@@ -152,7 +152,7 @@ single touchpad, as on a PlayStation's controller, is a button like any other.
 | Number | What a touchpad does |
 |---|---|
 | 0 | nothing. Pressing it is a button that can be given to an act, as with 1 |
-| 1, the right one at first | what the mouse does for the camera, guns and Sparx, with its own speed and directions, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees |
+| 1, the right one at first | what the mouse does for the camera, guns and Sparx, with its own speed and directions, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees. In menus pressing it until it clicks is A, unless it was given to an act |
 | 2, the left one at first | a second D-pad where it is pressed: up, down, left or right of the middle. Less is enough than it takes to click, and touching it does nothing. It works in the launcher too |
 
 Steam, when it runs beside the game, makes keys and a mouse of all this controller does, such as Enter of A, and everything

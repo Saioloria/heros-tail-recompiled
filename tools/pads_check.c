@@ -197,6 +197,21 @@ static void check_directional_touchpad(void)
     setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_CAMERA);
 }
 
+/* Nobody is moved there, so the thumb that turns the camera has nothing to do but press. */
+static void check_click_in_menu(void)
+{
+    need(!seen(SDL_GAMEPAD_BUTTON_MISC2 + 1), "pressing the right touchpad does something while somebody is moved");
+    gamepads_in_menu(true);
+    need(seen(SDL_GAMEPAD_BUTTON_MISC2 + 1) == ANALOG(XBOX_BUTTON_A), "pressing the right touchpad does not confirm in a menu");
+    gamepads_give(PAD_BREATH, SDL_GAMEPAD_BUTTON_MISC2 + 1, BUTTONS_XBOX_360);
+    need(seen(SDL_GAMEPAD_BUTTON_MISC2 + 1) == ANALOG(XBOX_BUTTON_X), "the right touchpad confirms although it was given to an act");
+    gamepads_usual();
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_OFF);
+    need(!seen(SDL_GAMEPAD_BUTTON_MISC2 + 1), "the right touchpad confirms although it is off");
+    setting_override(SETTING_TOUCHPAD_RIGHT, TOUCHPAD_CAMERA);
+    gamepads_in_menu(false);
+}
+
 /* All buttons that go down with what happened since the last call, as the launcher gets them: how many, and the last one. */
 static int went_down(int *last)
 {
@@ -433,6 +448,7 @@ int main(void)
     need(gamepads_moves_mouse(), "a controller with two touchpads is none of Steam's");
     check_turning_touchpad();
     check_directional_touchpad();
+    check_click_in_menu();
     check_launcher();
     pull_out();
     printf(faults ? "%d faults\n" : "every button does what it should\n", faults);
