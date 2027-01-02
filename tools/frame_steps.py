@@ -278,6 +278,8 @@ READ = {
     # Critters that split: how the small ones grow and fly apart
     0x001680E2: "onto",
     **dict.fromkeys((0x0016814A, 0x0016815E, 0x00168172, 0x0016818E), "step"),
+    # Looking around with the right stick, and the zoom in a figure's eyes
+    **dict.fromkeys((0x0014C37B, 0x0014C39E, 0x0013F6E6), "way"),
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
