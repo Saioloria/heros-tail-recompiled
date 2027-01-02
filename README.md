@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=qRacZWR1QWA"><img alt="Watch the trailer on YouTube" src="https://img.shields.io/badge/Watch%20the%20trailer-6b3fa0?style=for-the-badge&logo=youtube&logoColor=white" height="48"></a>
+  <a href="https://youtu.be/IzY6p-MkuGs"><img alt="Watch the trailer on YouTube" src="https://img.shields.io/badge/Watch%20the%20trailer-6b3fa0?style=for-the-badge&logo=youtube&logoColor=white" height="48"></a>
   <a href="https://discord.gg/myfKsuTnYE"><img alt="Join our Discord server" src="https://img.shields.io/badge/Join%20our%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="48"></a>
 </p>
 
