@@ -117,7 +117,6 @@
   { "at": "0x0004CE75", "as": "step" },
   { "at": "0x0004CF5E", "as": "onto" },
   { "at": "0x0004CF64", "as": "step" },
-  { "at": "0x0004DB32", "as": "way" },
   { "at": "0x0004E012", "as": "way" },
   { "at": "0x000522A6", "as": "onto" },
   { "at": "0x000522EC", "as": "step" },

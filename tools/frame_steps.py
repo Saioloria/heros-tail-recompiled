@@ -173,9 +173,9 @@ READ = {
     0x00155380: "divisor", 0x00155A5D: "divisor",
     # How a figure tilts with the ground, which 0x00060980 gets in registers, and how birds get higher and lower
     0x000E015F: "step", 0x000E017E: "divisor", 0x00160B08: "step", 0x00160B28: "step",
-    # How a mine cart, the ball and a platform on springs tilt, a cannon turns, a crate falls, and a figure on the display grows
+    # How a mine cart, the ball and a platform on springs tilt, a cannon turns, and a figure on the display grows
     **dict.fromkeys((0x000613CB, 0x000613E9, 0x00061407, 0x0011C29E, 0x0011C2BC, 0x0011C2DA, 0x000F7B38, 0x0019CC12, 0x0019F7DD), "part"),
-    0x00094B97: "divisor", 0x00094BB6: "divisor", 0x0004E152: "way",
+    0x00094B97: "divisor", 0x00094BB6: "divisor",
     # How a figure turns a cannon with the stick, and turns and tilts a gun: the angle comes from one function and goes back through another
     **dict.fromkeys((0x000F7AD1, 0x000FA03D, 0x000FA052), "way"),
     # Sparx beside Spyro: a tenth of the way round him in every frame, but no more than so much, and where he looks. Then Treena
