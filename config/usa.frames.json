@@ -164,6 +164,7 @@
   { "at": "0x0005CE05", "as": "way" },
   { "at": "0x0005CE11", "as": "way" },
   { "at": "0x0005D690", "as": "part" },
+  { "at": "0x0005D6A2", "as": "onto" },
   { "at": "0x0005EE62", "as": "step" },
   { "at": "0x0005F10F", "as": "step" },
   { "at": "0x0005F160", "as": "onto" },
