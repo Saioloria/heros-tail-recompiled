@@ -153,8 +153,9 @@ touchpad, as on a PlayStation's controller, is a button like any other.
 | left | a second D-pad where it is pressed: up, down, left or right of the middle. Touching it does nothing. It works in the launcher too |
 | right | what the mouse does for the camera, guns and Sparx, with its own speed and direction, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees |
 
-Steam, when it runs beside the game, makes a mouse of the same touchpads. So the mouse does nothing while a thumb is on one of
-them, and for a second after that. A game that is started through Steam gets what the layout chosen there makes of them.
+Steam, when it runs beside the game, makes a mouse of the same touchpads and of the right stick. So the mouse does nothing
+while a thumb is on one of them, and for a second after that; for the stick also with `touchpads` at 0. A game that is
+started through Steam gets what the layout chosen there makes of them.
 
 ## Environment
 

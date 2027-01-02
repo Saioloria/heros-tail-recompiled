@@ -69,9 +69,14 @@ static SHORT axis_of(SDL_Gamepad *gamepad, SDL_GamepadAxis axis)
 /* The Steam Controller and the Steam Deck have a touchpad for each thumb. A single one, as on a PlayStation's, stays a button. */
 enum { TOUCHPAD_LEFT, TOUCHPAD_RIGHT, TOUCHPADS };
 
+static bool is_steams(SDL_Gamepad *gamepad)
+{
+    return SDL_GetNumGamepadTouchpads(gamepad) == TOUCHPADS;
+}
+
 static bool has_touchpads(SDL_Gamepad *gamepad)
 {
-    return setting(SETTING_TOUCHPADS) && SDL_GetNumGamepadTouchpads(gamepad) == TOUCHPADS;
+    return setting(SETTING_TOUCHPADS) && is_steams(gamepad);
 }
 
 int gamepads_meant(SDL_Gamepad *gamepad, int button)
@@ -132,6 +137,8 @@ static void follow_thumbs(SDL_Gamepad *gamepad)
     static SDL_JoystickID last;
     static float last_x, last_y;
     const bool left = is_touched(gamepad, TOUCHPAD_LEFT, NULL, NULL);
+    /* These controllers feel a thumb on the right stick, and SDL calls that a button. */
+    const bool stick = is_steams(gamepad) && SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_MISC4);
     float x, y;
 
     if (!is_touched(gamepad, TOUCHPAD_RIGHT, &x, &y)) {
@@ -143,7 +150,7 @@ static void follow_thumbs(SDL_Gamepad *gamepad)
         last_x = x;
         last_y = y;
     }
-    if (left || last)
+    if (left || stick || last)
         SDL_SetAtomicInt(&touched_at, SDL_max((int)SDL_GetTicks(), 1));
 }
 

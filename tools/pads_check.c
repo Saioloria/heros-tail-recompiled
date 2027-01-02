@@ -192,6 +192,26 @@ static void need_swipe(float right, float down, const char *what)
     need(SDL_fabsf(x - right) <= 0.001f && SDL_fabsf(y - down) <= 0.001f, what);
 }
 
+/* Steam makes a mouse of the right stick too. Its own sensor tells a thumb from a stick that does not rest in the middle. */
+static void check_right_stick_touched(void)
+{
+    XBOX_INPUT_STATE state;
+
+    setting_override(SETTING_TOUCHPADS, 0);
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 9000);
+    xbox_InputGetState(0, &state);
+    need(!gamepads_touched(), "a stick nobody touches keeps the mouse away");
+    SDL_SetJoystickVirtualAxis(joystick, SDL_GAMEPAD_AXIS_RIGHTX, 0);
+    press(SDL_GAMEPAD_BUTTON_MISC4 + 1, true);
+    xbox_InputGetState(0, &state);
+    need(gamepads_touched(), "nobody noticed the thumb on the right stick");
+    press(SDL_GAMEPAD_BUTTON_MISC4 + 1, false);
+    xbox_InputGetState(0, &state);
+    SDL_Delay(1100);
+    need(!gamepads_touched(), "the mouse stays away after the thumb has left the stick");
+    setting_override(SETTING_TOUCHPADS, 1);
+}
+
 /* Only the way of a finger counts, and never the one through the air. */
 static void check_right_touchpad(void)
 {
@@ -290,6 +310,7 @@ int main(void)
     if (!plug_in(2))
         return 1;
     check_usual(1);
+    check_right_stick_touched();
     check_right_touchpad();
     check_left_touchpad();
     pull_out();

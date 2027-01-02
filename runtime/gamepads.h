@@ -22,7 +22,8 @@ int gamepads_meant(SDL_Gamepad *gamepad, int button);
 void gamepads_swiped(float *right, float *down);
 /* As if one had, for tests. */
 void gamepads_swipe(float right, float down);
-/* Whether a thumb is on one of them, or was a moment ago. While Steam runs it moves the mouse and turns its wheel by that as well. */
+/* Whether a thumb is on one of them or on the right stick beside them, or was a moment ago. While Steam runs it moves the mouse and
+ * turns its wheel by that as well. */
 bool gamepads_touched(void);
 
 /* The button that does something: the player's choice, or the usual one on such a controller. */
