@@ -224,6 +224,7 @@
   { "at": "0x00094770", "as": "step" },
   { "at": "0x00094B97", "as": "divisor" },
   { "at": "0x00094BB6", "as": "divisor" },
+  { "at": "0x00095024", "as": "step" },
   { "at": "0x0009515C", "as": "onto" },
   { "at": "0x00095237", "as": "onto" },
   { "at": "0x000953DB", "as": "onto" },
