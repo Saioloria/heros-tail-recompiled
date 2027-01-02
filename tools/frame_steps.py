@@ -239,6 +239,8 @@ READ = {
     0x000B845F: "count",
     # Her platforms: how they sink and rise
     0x00047BC6: "step", 0x00047C30: "step",
+    # Platforms on a jet of water: how they level out, tip over and come back
+    **dict.fromkeys((0x00052112, 0x00052188, 0x000521DE), "step"),
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
