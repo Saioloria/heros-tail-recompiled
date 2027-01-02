@@ -285,6 +285,9 @@ READ = {
     **dict.fromkeys((0x001A74E2, 0x001A74F8, 0x001A7517, 0x001A752D, 0x001A7544, 0x001A7560), "part"),
     # Spyro's size in a state of his own
     **dict.fromkeys((0x000F249F, 0x000F24BA, 0x000F24D2, 0x000F250A, 0x000F2525, 0x000F253D), "part"),
+    # Hunter on his way onto a ledge
+    **dict.fromkeys((0x001097B6, 0x001097C8, 0x001097DE, 0x00109838), "part"),
+    **dict.fromkeys((0x00109849, 0x0010984F, 0x00109864, 0x0010986A), "step"),
 }
 # Asked for 0 by 0x0002E1D0, as if it had not begun yet. The others are in the functions that move and turn any object, by whatever
 # their caller says, in one that pushes a figure, which only goes on while it is held in the air, and beside the once at 0x0017D4DA.
