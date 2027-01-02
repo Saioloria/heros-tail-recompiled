@@ -567,6 +567,12 @@
       "Mantener B, Espacio o E omite vídeos y escenas enteras. En los diálogos, A, Espacio, E o un clic muestra primero todo el texto y luego continúa.", \
       "Tenere premuto B, Spazio o E salta filmati e scene intere. Nei dialoghi A, Spazio, E o un clic mostra prima tutto il testo, poi va avanti.", \
       "B, spatie of E vasthouden slaat films en hele scènes over. In gesprekken toont A, spatie, E of een klik eerst de hele tekst en gaat dan verder.") \
+    X(ABOUT_BREATH, "Spyro breathes on for as long as the button is held. In the original he stops to inhale.", \
+      "Spyro speit weiter, solange die Taste gehalten wird. Im Original holt er zwischendurch Luft.", \
+      "Spyro souffle tant que le bouton est maintenu. Dans l'original, il s'arrête pour inspirer.", \
+      "Spyro sigue lanzando su aliento mientras se mantiene el botón. En el original para a tomar aire.", \
+      "Spyro continua a soffiare finché si tiene premuto il pulsante. Nell'originale si ferma a inspirare.", \
+      "Spyro blijft spuwen zolang de knop wordt vastgehouden. In het origineel stopt hij om adem te halen.") \
     X(ABOUT_WIDE_MENUS, "With widescreen: the atlas and the shop get wider, and the display goes closer to the edges. Still being tried out.", \
       "Mit Breitbild: Atlas und Shop werden breiter, und die Anzeigen rücken näher an den Rand. Noch in der Erprobung.", \
       "En écran large : l'atlas et la boutique s'élargissent, l'affichage se rapproche des bords. Encore à l'essai.", \

@@ -92,6 +92,7 @@ set(RUNTIME_SOURCES
     runtime/screen_text.c
     runtime/discord.c
     runtime/activity.c
+    runtime/breath.c
     runtime/gems.c
     runtime/packs.c
     runtime/pointer.c

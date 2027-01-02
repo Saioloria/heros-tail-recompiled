@@ -31,6 +31,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `option_pages.c`, `menu_texts.c` | the pages of the [options](#options), their texts in six languages |
 | `game_options.c` | keeps the original's options in `settings.ini` |
 | `gems.c` | the cheat that lets every [gem](../game-notes/program.md#gems) come to the figure |
+| `breath.c` | Spyro breathes on while the button is held |
 | `activity.c`, `discord.c` | the level and what is done on the player's [Discord profile](../development/discord.md) |
 | `screen_text.c` | lines, sentences and rectangles in the finished picture, in the game's font: for the frame rate, notices, the sentence below a page and the links |
 | `links.c` | the buttons for the source code and the Discord server in the [title's menu](#options) |
@@ -144,7 +145,7 @@ The options in the game and the settings of the launcher are the same tree with 
 | Awakened | the style and its parts |
 | Sound | both volumes of the game, speakers. The launcher adds its own sounds |
 | Controls | pages for the mouse, for camera and flying, for keys, and for the controller with its buttons; button pictures and style |
-| Comfort | skipping scenes and the intro, wide menus |
+| Comfort | skipping scenes and the intro, continuous breath, wide menus |
 | only in the game | "Language" in the title on the European disc, "Save Game" in the pause, which are the game's own |
 | only in the launcher | Cheats: gems come to you. System: language, updates, portable, log |
 
@@ -469,6 +470,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [the options](#options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows, and the volumes get their number |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
+| `breath_goes_on`, `lightning_goes_on`, `breathing_pose` | before the frame of a breath, and of Spyro standing and breathing | with `continuous-breath` and the button held, the game forgets an effect as its light goes out and begins the next at once, lightning lasts, and breathing out follows on itself ([controls.md](../game-notes/controls.md#breathing)) |
 | `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |
 

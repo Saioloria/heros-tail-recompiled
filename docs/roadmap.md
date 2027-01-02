@@ -178,6 +178,7 @@ decided.
 - [x] LB, RB, LT, RT and View in the hints for today's Xbox controllers, the Switch's buttons, and Select, Share or
       Create for the PlayStation. Not seen yet with such controllers either
 - [x] A page for cheats, only in the launcher: gems come by themselves
+- [x] A breath lasts as long as the button is held. `continuous-breath` switches it
 - [ ] The developers' menu for cheats and debugging
       ([program.md](game-notes/program.md#traces-of-the-developers))
 - [x] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,

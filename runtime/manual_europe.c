@@ -1,5 +1,6 @@
 #include "activity.h"
 #include "atlas.h"
+#include "breath.h"
 #include "console.h"
 #include "controls.h"
 #include "d3d.h"
@@ -342,6 +343,23 @@ static void title(void)
     controls_title(0x00033550);
 }
 
+static const BreathAddresses breath = { .figure = 0x0044D6D4, .held = 0x000C51C0, .animate = 0x000C3540, .frame_time = 0x0034FBE4 };
+
+static void breath_goes_on(void)
+{
+    breath_frame(&breath);
+}
+
+static void lightning_goes_on(void)
+{
+    breath_lightning(&breath);
+}
+
+static void breathing_pose(void)
+{
+    breath_pose(&breath);
+}
+
 static const DiscHook hooks[] = {
     HOOK_REPLACE(0x001C1C30, frame_length),
     HOOK_REPLACE(0x000CD160, fall),
@@ -385,6 +403,9 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x00033550, title),
     HOOK_ENTER(0x000F9570, controls_figure),
     HOOK_ENTER(0x001782F0, gems_reach),
+    HOOK_ENTER(0x000E3980, breath_goes_on),
+    HOOK_ENTER(0x000EA510, lightning_goes_on),
+    HOOK_ENTER(0x000F6EC0, breathing_pose),
     HOOK_REPLACE(0x000A9AE0, turret_angle),
     HOOK_ENTER(0x000F7490, controls_cannon),
     HOOK_REPLACE(0x0007E500, cannon_angle),

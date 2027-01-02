@@ -134,6 +134,27 @@ From the hints of the game:
 0x0043DCE0 has the breath: 1 fire, 2 water, 4 ice, 8 electric. 0x0043DD08 has what was learned: 0x80 water, 0x20 ice,
 0x40 electric.
 
+## Breathing
+
+X held is action 4 (0x000C51C0 asks for it). Each breath is an object in Spyro, with a table of its own:
+
+| At | Breath | Starts and stops | A frame | Effect |
+|---|---|---|---|---|
+| +0x13F0 | fire | 0x000E2720 | 0x000E3980 | 0x040000B7, at the end 0x040000BD |
+| +0x1428 | ice | 0x000E2950 | 0x000E3980 | 0x0400007A, at the end 0x0400019C |
+| +0x1460 | water | 0x000E2B10 | 0x000E3980 | 0x04000183, at the end 0x0400019D |
+| +0x1498 | electric | 0x000E90A0 | 0x000EA510 | made by its frame: 0x040001A7, 0x040001A8 |
+
+| In one | What |
+|---|---|
+| +0x4 | the number of its effect. While that is there, +0x20 is set to 30, and the next one begins only when it got to 0 |
+| +0x38, +0x5FC | electric only: 1 while it lasts, 3 as it ends; how long it still lasts, from 90 down |
+
+An effect lasts 100 sixtieths of a second. So a breath held while walking stops for half a second after each. Standing, in state 0x1A (0x000F6EC0), Spyro
+goes through animations instead: 0x0900002C breathes in, then 0x0900006B, or for electric, ice and water 0x090001AB to 0x090001AD, breathes out with a
+turn of the head, 0x0900006C ends it. Then all begins anew while X is held. +0x7A8 has what the animation came to in this frame: 1 its end, 4 from where
+on X may be let go, 8 where the breath begins.
+
 ## Cameras
 
 Every camera is a class of its own. These two follow the player:

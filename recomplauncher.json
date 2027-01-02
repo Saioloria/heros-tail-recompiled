@@ -475,6 +475,14 @@
       "defaults": {"skip-intro": "0"}
     },
     {
+      "id": "continuous_breath",
+      "label": "Continuous Breath",
+      "help": "Spyro breathes on for as long as the button is held. Off is as in the original, where he stops to inhale.",
+      "group": "Comfort",
+      "choices": [{"label": "Off", "set": {"continuous-breath": "0"}}, {"label": "On", "set": {"continuous-breath": "1"}}],
+      "defaults": {"continuous-breath": "1"}
+    },
+    {
       "id": "wide_menus",
       "label": "Wide Menus (experimental)",
       "help": "With widescreen the atlas and the shop get wider, and the display goes closer to the edges.",

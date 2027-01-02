@@ -75,6 +75,9 @@ Functions and variables of the program, for both versions.
 | 0x000A85B0, 0x000ED520 | 0x000A7E70, 0x000ECC50 | rising air carries a figure, a frame of Spyro in it |
 | 0x000EF2C0, 0x000DF510 | 0x000EE9D0, 0x000DECB0 | a frame of Spyro in state 0xA, his turning while he glides |
 | 0x001782F0 | 0x00177900 | how fast [gems](program.md#gems) fly to the figure |
+| 0x000F6EC0, 0x000F6C50 | 0x000F65F0, 0x000F6380 | Spyro stands and [breathes](controls.md#breathing), begins to in all other states |
+| 0x000E3980, 0x000EA510 | 0x000E30D0, 0x000E9C60 | a frame of fire, water and ice, of lightning |
+| 0x000C3540 | 0x000C2D20 | gives a figure another animation |
 | 0x0044DCC8, 0x0017A220 | not looked up, 0x00179830 | what all gems have in common, its frame |
 | 0x00178F70 | not looked up | whether a gem begins to fly |
 | 0x00143F10, 0x00139CD0 | 0x00143610, 0x00139390 | bring the follow camera and the one behind the ball to their place |
